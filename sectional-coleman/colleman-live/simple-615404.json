@@ -1,0 +1,866 @@
+{
+    "productInfo": {
+        "ProductId": 615404,
+        "sku": "JAK-444528-172926",
+        "url": "https://colemanfurniture.com/posh-dove-cocktail-ottoman.htm",
+        "isCustomSet": false,
+        "colorCrush": null,
+        "route": "https://colemanfurniture.com/catalog/product/view/id/615404",
+        "hasTangiblee": false,
+        "arWidget": false,
+        "hasShippingEstimate": true,
+        "productAvailability": "In Stock",
+        "freeSampleAllowed": 0,
+        "hasFreeGuardianPlan": 0,
+        "visible": false,
+        "customSetMinimumQuantity": null,
+        "attributes": {
+            "taxClassId": [
+                {
+                    "label": 2
+                }
+            ],
+            "manufacturer": [
+                {
+                    "label": "Jackson"
+                }
+            ],
+            "delivery": [
+                {
+                    "label": "Free White Glove"
+                }
+            ],
+            "onSale": [
+                {
+                    "label": "Holiday Sale"
+                }
+            ],
+            "status": [
+                {
+                    "label": 1
+                }
+            ],
+            "affirmProductMfpType": [
+                {
+                    "label": "0"
+                }
+            ],
+            "style": [
+                {
+                    "label": "Transitional"
+                }
+            ],
+            "ships": [
+                {
+                    "label": "White Glove"
+                }
+            ],
+            "marginTier": [
+                {
+                    "label": "A Tier"
+                }
+            ],
+            "color": [
+                {
+                    "label": "Grays"
+                }
+            ],
+            "warrantyCovered": [
+                {
+                    "label": "Indoor (Regular Plan)"
+                }
+            ],
+            "outOfStockBackend": [
+                {
+                    "label": "In Stock"
+                }
+            ],
+            "specials": [
+                {
+                    "label": "Free White Glove Delivery"
+                }
+            ],
+            "clearance": [
+                {
+                    "label": "Sale"
+                }
+            ],
+            "visibility": [
+                {
+                    "label": 4
+                }
+            ]
+        },
+        "title": "Posh Dove Performance Fabric Cocktail Ottoman",
+        "viewInSet": {
+            "title": "Posh Dove Performance Fabric Modular Sectional",
+            "image": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/263x/9df78eab33525d08d6e5fb8d27136e95/4/4/4445_posh_dove_4pc_roomshot_jakcat20231_2.webp",
+            "imageName": "/4/4/4445_posh_dove_4pc_roomshot_jakcat20231_2.webp",
+            "url": "https://colemanfurniture.com/posh-dove-modular-sectional-bundle.htm",
+            "price": 835,
+            "setPrice": 595,
+            "discount": 240,
+            "priceLabel": {
+                "text": "July 4th Sale",
+                "color": "black"
+            },
+            "route": "https://colemanfurniture.com/catalog/product/view/id/801192",
+            "sku": "JAK-444531172926-HOST"
+        },
+        "colorcode": null,
+        "coupon": null,
+        "ratings": {
+            "rating": 4.6,
+            "reviewCount": 31
+        },
+        "setIncludes": null,
+        "reward": {
+            "title": "Trusted by 1,000,000+ homes furnished",
+            "url": "https://colemanfurniture.com/rewards"
+        },
+        "shipping": "",
+        "delivery": {
+            "title": "Free White Glove",
+            "message": "<p class=\"fs-16\">Exclusively for Coleman Furniture customers, this item includes <b class=\"primary-font-bold\">Free Delivery &amp; In-Home Setup!</b> Your order will be delivered to the room of your choice and assembled at no extra cost.*\u2028 </p>\r\n<div class=\"shipping-charges\" style=\"margin-top: 12px;color: #5E5E5E;\">*Additional shipping charges apply to Hawaii or Alaska.</div>"
+        },
+        "type": "simple",
+        "discontinued": false,
+        "priceLock": false,
+        "price": {
+            "regular": 1129,
+            "final": 835,
+            "saleThrough": "Jul 10",
+            "discount": 26,
+            "nonProPrice": 835
+        },
+        "manufacturer": {
+            "title": "Jackson",
+            "id": 107,
+            "url": "https://colemanfurniture.com/jackson-furniture.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/107"
+        },
+        "categories": [
+            {
+                "id": 55,
+                "title": "Ottomans"
+            },
+            {
+                "id": 55,
+                "title": "Ottomans"
+            },
+            {
+                "id": 12171,
+                "title": "Living Room Sale"
+            },
+            {
+                "id": 12171,
+                "title": "Living Room Sale"
+            },
+            {
+                "id": 13156,
+                "title": "Sale"
+            },
+            {
+                "id": 13156,
+                "title": "Sale"
+            },
+            {
+                "id": 13399,
+                "title": "Made in USA"
+            },
+            {
+                "id": 13399,
+                "title": "Made in USA"
+            }
+        ],
+        "label": [],
+        "simpleConfigurableProduct": {
+            "label": "Color",
+            "styleOptionFormat": "drawer",
+            "options": [
+                {
+                    "label": "Dove",
+                    "url": "https://colemanfurniture.com/posh-dove-cocktail-ottoman.htm",
+                    "productId": 615404,
+                    "price": 835,
+                    "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_dove_angl_jakcat20231.webp",
+                    "imageName": "/4/4/444528_posh_dove_angl_jakcat20231.webp",
+                    "selected": true
+                },
+                {
+                    "label": "Porcelain",
+                    "url": "https://colemanfurniture.com/posh-porcelain-cocktail-ottoman.htm",
+                    "productId": 615403,
+                    "price": 835,
+                    "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_porcelain_front_jakcat20231.webp",
+                    "imageName": "/4/4/444528_posh_porcelain_front_jakcat20231.webp"
+                }
+            ]
+        },
+        "wishList": 0,
+        "prop65": {
+            "enabled": false,
+            "material": "Cadmium"
+        },
+        "priceMatchGuarantee": {
+            "enabled": false
+        },
+        "priceValidUntil": "2026-07-10",
+        "deliversIn": null,
+        "helpfulLinks": [],
+        "uploadDate": "2019-07-24T14:13:32+00:00",
+        "color": {
+            "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/swatch_pdp/48x48/db978388cfd007780066eaab38556cef/j/a/jak-444528-172926_1.webp",
+            "imageName": "/j/a/jak-444528-172926_1.webp",
+            "label": null
+        },
+        "pageDesign": "",
+        "professionalLabel": "",
+        "professionalCustomerLabel": []
+    },
+    "categoryTree": [
+        {
+            "title": "Ottomans"
+        },
+        {
+            "title": "Ottomans"
+        },
+        {
+            "title": "Living Room Sale"
+        },
+        {
+            "title": "Living Room Sale"
+        },
+        {
+            "title": "Sale"
+        },
+        {
+            "title": "Sale"
+        },
+        {
+            "title": "Made in USA"
+        },
+        {
+            "title": "Made in USA"
+        }
+    ],
+    "highlights": [
+        {
+            "id": 191,
+            "title": "Performance Fabric",
+            "description": "Advanced textile designed for durability, comfort, and resistance to wear.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Performance_Fabric.svg",
+            "altText": "Performance Fabric"
+        },
+        {
+            "id": 198,
+            "title": "Removable Seat Cushions",
+            "description": "Cushions that can be taken off for cleaning or rearranging.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Seat_Cushion.svg",
+            "altText": "Removable Seat Cushions"
+        },
+        {
+            "id": 269,
+            "title": "Made in USA",
+            "description": "Crafted with care and precision right here in the United States.",
+            "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+            "altText": "Made in USA"
+        }
+    ],
+    "aPlusContent": null,
+    "gallery": [
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_dove_angl_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/4/4/444528_posh_dove_angl_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/4/4/444528_posh_dove_angl_jakcat20231.webp",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "originalAlt": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "imageName": "/4/4/444528_posh_dove_angl_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_dove_roomshot_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/4/4/444528_posh_dove_roomshot_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/4/4/444528_posh_dove_roomshot_jakcat20231.webp",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "originalAlt": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "imageName": "/4/4/444528_posh_dove_roomshot_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_dove_sidert_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/4/4/444528_posh_dove_sidert_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/4/4/444528_posh_dove_sidert_jakcat20231.webp",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "originalAlt": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "imageName": "/4/4/444528_posh_dove_sidert_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_dove_top_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/4/4/444528_posh_dove_top_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/4/4/444528_posh_dove_top_jakcat20231.webp",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "originalAlt": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "imageName": "/4/4/444528_posh_dove_top_jakcat20231.webp"
+        }
+    ],
+    "crossSell": {
+        "title": "Bundle & Save",
+        "subTitle": "Discount Applied",
+        "items": []
+    },
+    "accordion": {
+        "productDetail": {
+            "position": "1",
+            "open": "true",
+            "descriptionInfo": "Posh Dove Cocktail Ottoman by Jackson",
+            "features": {
+                "items": [
+                    "Part Of Posh Collection From Jackson",
+                    "Dove finish",
+                    "Fabric Content: 100% Polyester (LiveSmart)",
+                    "Hip Transitional Design",
+                    "Soft Suede LiveSmart Performance Fabric upholstery",
+                    "Steel Tech Framing",
+                    "Carefree Casual Seating",
+                    "Removable seat cushion",
+                    "Attached back cushions",
+                    "Plastic legs",
+                    "Made In The USA",
+                    "Maximum Weight Capacity: 200lbs."
+                ],
+                "tags": []
+            },
+            "similarProducts": {
+                "manufacturer": {
+                    "title": "Jackson",
+                    "id": 107,
+                    "url": "https://colemanfurniture.com/jackson-furniture.html",
+                    "route": "https://colemanfurniture.com/manufacturer/detail/107"
+                },
+                "category": {
+                    "name": "Ottomans",
+                    "url": "https://colemanfurniture.com/living/ottomans.htm",
+                    "route": "https://colemanfurniture.com/catalog/category/view/id/55"
+                },
+                "family": {
+                    "name": "Posh",
+                    "description": "Posh  by Jackson. The Posh Collection  Soft Suede Like LiveSmart Performance Fabric. Hip Transitional Design. Carefree Casual Seating and Customizable Modular Design. ",
+                    "url": "https://colemanfurniture.com/posh-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21964"
+                }
+            },
+            "aboutCollection": {
+                "name": "Posh",
+                "description": "Posh  by Jackson. The Posh Collection  Soft Suede Like LiveSmart Performance Fabric. Hip Transitional Design. Carefree Casual Seating and Customizable Modular Design. ",
+                "url": "https://colemanfurniture.com/posh-jackson.html",
+                "route": "https://colemanfurniture.com/family/view/id/21964"
+            }
+        },
+        "dimensions": {
+            "position": "2",
+            "open": false,
+            "title": "Posh Dove Performance Fabric Cocktail Ottoman",
+            "image": {
+                "name": "no_selection",
+                "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+            },
+            "dimensionList": [
+                "Cocktail Ottoman: 47\"W x 47\"D x 21\"H - 81lbs.",
+                "Seat Width: \""
+            ]
+        },
+        "specifications": {
+            "items": [
+                {
+                    "title": "Manufacturer",
+                    "value": "Jackson"
+                },
+                {
+                    "title": "Style",
+                    "value": "Transitional"
+                },
+                {
+                    "title": "Color",
+                    "value": "Grays"
+                }
+            ],
+            "position": "3",
+            "open": false
+        },
+        "manufacturer": {
+            "name": "Jackson",
+            "url": "https://colemanfurniture.com/jackson-furniture.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/107",
+            "rating": 3,
+            "description": "<p>Your house is more than just four walls and a door \u2013 it\u2019s your home, a place where you feel safe and where you can escape from all the stress. Jackson Furniture creates beautiful pieces that are a great fit for any room. Livable and stylish, you\u2019ll find sectionals to relax in, an armchair to watch your favorite TV show, plus stands and tables that will tie it all together. Whether you\u2019re dressing up a current room or looking to furnish a new place, you\u2019ll find a piece that\u2019s just the right fit \u2013 just read the reviews to understand why this is one of our most popular brands. We\u2019re happy to offer a wide variety of Jackson Furniture\u2019s collections and colors. Shipping is always free to the 48 contiguous United States! In-home delivery and setup are available on qualifying orders to enhance your shopping experience.</p>",
+            "logo": "https://d9dvmj2a7k2dc.cloudfront.net/manufacturers/files/h/e/header_jackson.jpg",
+            "position": "6",
+            "open": false,
+            "collections": [
+                {
+                    "title": "Ava",
+                    "url": "https://colemanfurniture.com/ava-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/15490"
+                },
+                {
+                    "title": "Bradshaw",
+                    "url": "https://colemanfurniture.com/bradshaw-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17811"
+                },
+                {
+                    "title": "Mammoth",
+                    "url": "https://colemanfurniture.com/mammoth-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17815"
+                },
+                {
+                    "title": "Hyde Park",
+                    "url": "https://colemanfurniture.com/hyde-park-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41949"
+                },
+                {
+                    "title": "Snowball",
+                    "url": "https://colemanfurniture.com/snowball-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41960"
+                },
+                {
+                    "title": "Ritzy",
+                    "url": "https://colemanfurniture.com/ritzy-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41959"
+                },
+                {
+                    "title": "Olympus",
+                    "url": "https://colemanfurniture.com/olympus-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41958"
+                },
+                {
+                    "title": "Magnolia",
+                    "url": "https://colemanfurniture.com/magnolia-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41956"
+                },
+                {
+                    "title": "Livingston",
+                    "url": "https://colemanfurniture.com/livingston-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41954"
+                },
+                {
+                    "title": "Lindsey",
+                    "url": "https://colemanfurniture.com/lindsey-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41953"
+                },
+                {
+                    "title": "Jonesport",
+                    "url": "https://colemanfurniture.com/jonesport-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41952"
+                },
+                {
+                    "title": "Jetson",
+                    "url": "https://colemanfurniture.com/jetson-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41951"
+                },
+                {
+                    "title": "Tori",
+                    "url": "https://colemanfurniture.com/tori-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41962"
+                },
+                {
+                    "title": "Harper",
+                    "url": "https://colemanfurniture.com/harper-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41948"
+                },
+                {
+                    "title": "Foley",
+                    "url": "https://colemanfurniture.com/foley-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41947"
+                },
+                {
+                    "title": "Corvara",
+                    "url": "https://colemanfurniture.com/corvara-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41946"
+                },
+                {
+                    "title": "Ciampino",
+                    "url": "https://colemanfurniture.com/ciampino-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41945"
+                },
+                {
+                    "title": "Cape May",
+                    "url": "https://colemanfurniture.com/cape-may-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41944"
+                },
+                {
+                    "title": "Titan",
+                    "url": "https://colemanfurniture.com/titan-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41961"
+                },
+                {
+                    "title": "Briarcliff",
+                    "url": "https://colemanfurniture.com/briarcliff-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41942"
+                },
+                {
+                    "title": "Trevor",
+                    "url": "https://colemanfurniture.com/trevor-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41963"
+                },
+                {
+                    "title": "Varner",
+                    "url": "https://colemanfurniture.com/varner-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41964"
+                },
+                {
+                    "title": "Zeke",
+                    "url": "https://colemanfurniture.com/zeke-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41965"
+                },
+                {
+                    "title": "Brett",
+                    "url": "https://colemanfurniture.com/brett-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47604"
+                },
+                {
+                    "title": "Cozy",
+                    "url": "https://colemanfurniture.com/cozy-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47605"
+                },
+                {
+                    "title": "Ezra",
+                    "url": "https://colemanfurniture.com/ezra-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47606"
+                },
+                {
+                    "title": "Matty",
+                    "url": "https://colemanfurniture.com/matty-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47607"
+                },
+                {
+                    "title": "Reddington",
+                    "url": "https://colemanfurniture.com/reddington-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47608"
+                },
+                {
+                    "title": "Stockbridge",
+                    "url": "https://colemanfurniture.com/stockbridge-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47609"
+                },
+                {
+                    "title": "Turner",
+                    "url": "https://colemanfurniture.com/turner-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47610"
+                },
+                {
+                    "title": "Tyson",
+                    "url": "https://colemanfurniture.com/tyson-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47611"
+                },
+                {
+                    "title": "Kimpton",
+                    "url": "https://colemanfurniture.com/kimpton-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50438"
+                },
+                {
+                    "title": "Hooten",
+                    "url": "https://colemanfurniture.com/hooten-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38904"
+                },
+                {
+                    "title": "Cumberland",
+                    "url": "https://colemanfurniture.com/cumberland-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/11540"
+                },
+                {
+                    "title": "Hudson ",
+                    "url": "https://colemanfurniture.com/hudson-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/14763"
+                },
+                {
+                    "title": "Denali",
+                    "url": "https://colemanfurniture.com/denali-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/15487"
+                },
+                {
+                    "title": "Alyssa",
+                    "url": "https://colemanfurniture.com/alyssa-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21875"
+                },
+                {
+                    "title": "Freemont",
+                    "url": "https://colemanfurniture.com/freemont-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21876"
+                },
+                {
+                    "title": "Posh",
+                    "url": "https://colemanfurniture.com/posh-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21964"
+                },
+                {
+                    "title": "Lamar",
+                    "url": "https://colemanfurniture.com/lamar-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32955"
+                },
+                {
+                    "title": "Legend",
+                    "url": "https://colemanfurniture.com/legend-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32956"
+                },
+                {
+                    "title": "Lewiston",
+                    "url": "https://colemanfurniture.com/lewiston-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32957"
+                },
+                {
+                    "title": "Middleton",
+                    "url": "https://colemanfurniture.com/middleton-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32958"
+                },
+                {
+                    "title": "Midwood",
+                    "url": "https://colemanfurniture.com/midwood-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32959"
+                },
+                {
+                    "title": "Zeller",
+                    "url": "https://colemanfurniture.com/zeller-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32961"
+                },
+                {
+                    "title": "Crawford",
+                    "url": "https://colemanfurniture.com/crawford-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38900"
+                },
+                {
+                    "title": "Bucktown",
+                    "url": "https://colemanfurniture.com/bucktown-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41943"
+                },
+                {
+                    "title": "Howell",
+                    "url": "https://colemanfurniture.com/howell-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38905"
+                },
+                {
+                    "title": "Marco",
+                    "url": "https://colemanfurniture.com/marco-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38906"
+                },
+                {
+                    "title": "McMahon",
+                    "url": "https://colemanfurniture.com/mcmahon-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38907"
+                },
+                {
+                    "title": "Polaris",
+                    "url": "https://colemanfurniture.com/polaris-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38909"
+                },
+                {
+                    "title": "Prato",
+                    "url": "https://colemanfurniture.com/prato-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38910"
+                },
+                {
+                    "title": "Roberto",
+                    "url": "https://colemanfurniture.com/roberto-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38911"
+                },
+                {
+                    "title": "Royce",
+                    "url": "https://colemanfurniture.com/royce-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38912"
+                },
+                {
+                    "title": "Comfrey",
+                    "url": "https://colemanfurniture.com/comfrey-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41867"
+                },
+                {
+                    "title": "Eagan",
+                    "url": "https://colemanfurniture.com/eagan-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41868"
+                },
+                {
+                    "title": "Remington",
+                    "url": "https://colemanfurniture.com/remington-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41869"
+                },
+                {
+                    "title": "Sploosh",
+                    "url": "https://colemanfurniture.com/sploosh-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41891"
+                },
+                {
+                    "title": "Bankside",
+                    "url": "https://colemanfurniture.com/bankside-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41941"
+                },
+                {
+                    "title": "Grant",
+                    "url": "https://colemanfurniture.com/grant-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7742"
+                }
+            ]
+        },
+        "warranty": {
+            "content": "All Jackson, Inc. products are warranted for the period of one year from the day of purchase. Jackson, Inc. warrants all its products to be free from defects in material and workmanship for a term of one (1) year from the date of purchase by the original purchaser. This warranty is made SOLELY TO THE RETAILER and is NOT TRANSFERABLE under any circumstances. It is the retailer\u2019s responsibility to contact Jackson, Inc. with a claim. We will not handle claims from consumers directly; all requests must go through the retailer who sold the merchandise to the consumer. We advise all retailers to retain invoices for a minimum of one (1) year for warranty purposes.\r\n\r\n<p style=\"margin:16px 0 8px\" class=\"font-16 font-600\">General Limitations</p>\r\n<ul>\r\n<li>\r\n1. This warranty is voided if the product is modified or altered in any way after shipment from Jackson, Inc.\r\n</li>\r\n<li>\r\n2. This warranty is voided if any aftermarket protective treatments are applied to the product after the original factory packing has been opened\r\n</li>\r\n<li>\r\n3. Freight or handling damages are not considered defects under this warranty.\r\n</li>\r\n<li>\r\n4. This warranty applies under conditions of normal residential usage. It does not apply to defects or damage resulting from negligence, abuse, or misuse\u2014including, but not limited to, inadequate or improper maintenance, exposure to water, salt air, chemicals, accidents, or any use for which the product was not designed, or for commercial use (including rental, business, commercial, institutional or any non-residential use), nor does it cover ordinary wear-and-tear.\r\n</li>\r\n<li>\r\n5. Jackson, Inc. reserve the right to determine the amount of factory, transportation, dealers and consumer responsibility.\r\n</li>\r\n<li>\r\n6. It will be necessary to have defective products inspected by a factory representative before replacement or allowance can be authorized. All service, replacements, etc. must be approved by our Customer Service Department.\r\n</li>\r\n<li>\r\n7. Jackson, Inc. shall neither bear responsibility for the cost of return or any other cost which the consumer may incidentally incur in returning the merchandise to the dealer\r\n</li>\r\n</ul>\r\n<p>Warranty is void for the following conditions:</p>\r\n<p>1. Any product modification by dealer, consumer, or other parties not authorized by Jackson, Inc., Inc. will void this warranty.</p>\r\n<p>2. Floor samples sold or products designated \u201cAS IS\u201d at the time of purchase are not covered by the warranty.</p>\r\n<p>3. This warranty covers furniture intended for residential use only, does not cover any industrial, commercial, institutional, or rental use.</p>\r\n<p>4. Dissatisfaction due to buyer\u2019s remorse.</p>\r\n<p>5. Normal wear and tear.</p>\r\n<p>6. Damages incurred during transportation or assembly or maintenance.</p>\r\n<p>7. Furniture that has been abused exposed to extreme temperatures or humidity or direct sunlight.</p>",
+            "position": "7",
+            "open": false
+        },
+        "shipping": {
+            "content": "<div ><h4 class=\"font-16 font-600\">How much does Coleman Furniture charge for delivery?</h4></div>\r\n<div>Delivery is always free within the continental United States. Speak to our friendly customer service team for deliveries outside this area.</span></div>\r\n<br /> \r\n<div><h4 class=\"font-16 font-600\">How would my furniture be delivered?</h4></div>\r\n<div>On each product\u2019s page it states whether the product qualifies for \u201cFree Delivery\u201d or \u201cFree Premium White Glove Delivery\u201d. \u201cFree Delivery\u201d means the product will be delivered to the entrance of your home or building, free of charge. \u201cFree Premium White Glove Delivery\u201d means not only will the product be delivered to your home free of charge, it will also be assembled in your room of choice at no additional cost.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">Where does Coleman Furniture deliver?</h4></div>\r\n<div>Coleman Furniture delivers to customers within the continental United States as well as Hawaii and Alaska. International customers can make arrangements with a US-based freight forwarder, and we will ship to the selected freight forwarder free of charge.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">How long does it take to receive my furniture?</h4></div>\r\n<div>Transit time for in-stock items shipping via Fedex or UPS generally takes 2-4 business days, while transit time for in-stock items shipping with our White Glove delivery service takes 2 weeks. Please contact us to determine stock availability.</div>\r\n<br/>\r\n<div></span>For more information about our shipping and delivery process, please visit our  <a class=\"button-link-underline\" title=\"FAQ\" href=\"/faq\">FAQ Page.</a></div>",
+            "position": "8",
+            "open": false
+        },
+        "reviews": {
+            "brokenReviews": [],
+            "reviewsList": {
+                "items": [],
+                "pager": {
+                    "items": 0,
+                    "size": 0,
+                    "current": 0,
+                    "total": 0
+                }
+            },
+            "ratingFormValue": [
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 1,
+                    "ratingOptionId": 16
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 2,
+                    "ratingOptionId": 17
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 3,
+                    "ratingOptionId": 18
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 4,
+                    "ratingOptionId": 19
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 5,
+                    "ratingOptionId": 20
+                }
+            ]
+        },
+        "questionAnswers": []
+    },
+    "setIncludes": {
+        "title": "Set Includes",
+        "subTitle": " / SET DISCOUNT APPLIED",
+        "items": []
+    },
+    "additionalItems": {
+        "title": "Save on these Additional Pieces",
+        "subTitle": "",
+        "items": []
+    },
+    "configurables": [
+        {
+            "config_id": 1496,
+            "code": "variant_color",
+            "label": "Color",
+            "ui_type": "image",
+            "selected_option_id": 13834,
+            "options": [
+                {
+                    "option_id": 13834,
+                    "sku": "JAK-444528-172926",
+                    "name": "Posh Dove Performance Fabric Cocktail Ottoman",
+                    "label": "Dove",
+                    "products": [
+                        615404
+                    ],
+                    "regular_price": 1129,
+                    "final_price": 835,
+                    "priceLabel": {
+                        "text": "July 4th Sale",
+                        "color": "black"
+                    },
+                    "product_id_matched": 615404,
+                    "detail_link": "https://colemanfurniture.com/posh-dove-cocktail-ottoman.htm",
+                    "route": "https://colemanfurniture.com/catalog/product/view/id/615404",
+                    "image_url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/swatch_pdp/48x48/db978388cfd007780066eaab38556cef/j/a/jak-444528-172926_1.webp",
+                    "imageName": "/j/a/jak-444528-172926_1.webp",
+                    "is_swatch": true,
+                    "thumbnail": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_dove_angl_jakcat20231.webp",
+                    "rollOverImage": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_dove_roomshot_jakcat20231.webp",
+                    "thumbnailName": "/4/4/444528_posh_dove_angl_jakcat20231.webp",
+                    "rollOverImageName": "/4/4/444528_posh_dove_roomshot_jakcat20231.webp"
+                },
+                {
+                    "option_id": 14176,
+                    "sku": "JAK-444528-172911",
+                    "name": "Posh Porcelain Performance Fabric Cocktail Ottoman",
+                    "label": "Porcelain",
+                    "products": [
+                        615403
+                    ],
+                    "regular_price": 1129,
+                    "final_price": 835,
+                    "priceLabel": {
+                        "text": "July 4th Sale",
+                        "color": "black"
+                    },
+                    "product_id_matched": 615403,
+                    "detail_link": "https://colemanfurniture.com/posh-porcelain-cocktail-ottoman.htm",
+                    "route": "https://colemanfurniture.com/catalog/product/view/id/615403",
+                    "image_url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/swatch_pdp/48x48/db978388cfd007780066eaab38556cef/j/a/jak-444528-172911.webp",
+                    "imageName": "/j/a/jak-444528-172911.webp",
+                    "is_swatch": true,
+                    "thumbnail": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_porcelain_front_jakcat20231.webp",
+                    "rollOverImage": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/4/4/444528_posh_porcelain_roomshot_jakcat20231.webp",
+                    "thumbnailName": "/4/4/444528_posh_porcelain_front_jakcat20231.webp",
+                    "rollOverImageName": "/4/4/444528_posh_porcelain_roomshot_jakcat20231.webp"
+                }
+            ]
+        }
+    ],
+    "configurablesJson": "",
+    "affirm": {
+        "promoId": "promo_set_zero_3_6_standard_12"
+    },
+    "productLayouts": {
+        "showBuildYourOwn": true,
+        "selectedLayoutId": null,
+        "groupItems": [],
+        "simpleItems": []
+    },
+    "associatedBundles": [],
+    "reducer": "ProductDetailReducer",
+    "container": "",
+    "component": "catalog/detail/containers/DetailPage"
+}

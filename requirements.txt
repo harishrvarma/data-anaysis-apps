@@ -1,0 +1,35 @@
+# Image Matching
+torch
+openai-clip
+Pillow
+tabulate
+
+# Scraping Core
+requests>=2.31.0
+beautifulsoup4>=4.12.0
+lxml>=4.9.0
+playwright>=1.40.0
+selenium>=4.18.1
+Scrapy>=2.11.0
+cloudscraper>=1.2.60
+markdownify
+
+# Browser Automation
+undetected-chromedriver>=3.5.5
+webdriver-manager>=4.0.1
+fake-useragent>=1.4.0
+
+# Data Processing
+pandas>=2.0.0
+openpyxl>=3.0.0
+
+# Utilities
+tqdm>=4.66.0
+colorama>=0.4.6
+python-dotenv>=1.0.0
+PyYAML>=6.0.0
+
+# Dashboard
+flask>=3.0.0
+
+XlsxWriter

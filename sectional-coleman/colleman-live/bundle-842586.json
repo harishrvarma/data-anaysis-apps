@@ -1,0 +1,2258 @@
+{
+    "productInfo": {
+        "ProductId": 843322,
+        "sku": "JAK-144575127312307312-SEC1-HOST",
+        "url": "https://colemanfurniture.com/ciampino-ice-sectional.htm",
+        "isCustomSet": false,
+        "colorCrush": null,
+        "route": "https://colemanfurniture.com/catalog/product/view/id/843322",
+        "hasTangiblee": false,
+        "arWidget": false,
+        "hasShippingEstimate": true,
+        "productAvailability": null,
+        "freeSampleAllowed": 0,
+        "hasFreeGuardianPlan": 0,
+        "visible": false,
+        "customSetMinimumQuantity": null,
+        "attributes": {
+            "taxClassId": [
+                {
+                    "label": 2
+                }
+            ],
+            "manufacturer": [
+                {
+                    "label": "Jackson"
+                }
+            ],
+            "delivery": [
+                {
+                    "label": "Free White Glove"
+                }
+            ],
+            "onSale": [
+                {
+                    "label": "Holiday Sale"
+                }
+            ],
+            "status": [
+                {
+                    "label": 1
+                }
+            ],
+            "affirmProductMfpType": [
+                {
+                    "label": "0"
+                }
+            ],
+            "sofaType": [
+                {
+                    "label": "Stationary"
+                }
+            ],
+            "sofaSpecialFeatures": [
+                {
+                    "label": "Removable Cushions"
+                }
+            ],
+            "style": [
+                {
+                    "label": "Contemporary and Modern"
+                }
+            ],
+            "ships": [
+                {
+                    "label": "White Glove"
+                }
+            ],
+            "marginTier": [
+                {
+                    "label": "A Tier"
+                }
+            ],
+            "color": [
+                {
+                    "label": "Beiges"
+                }
+            ],
+            "warrantyCovered": [
+                {
+                    "label": "Indoor (Regular Plan)"
+                }
+            ],
+            "outOfStockBackend": [
+                {
+                    "label": "In Stock"
+                }
+            ],
+            "specials": [
+                {
+                    "label": "Free White Glove Delivery"
+                }
+            ],
+            "clearance": [
+                {
+                    "label": "Sale"
+                }
+            ],
+            "visibility": [
+                {
+                    "label": 4
+                }
+            ]
+        },
+        "title": "Ciampino Ice Sectional",
+        "viewInSet": [],
+        "colorcode": null,
+        "coupon": null,
+        "ratings": {
+            "rating": 0,
+            "reviewCount": 0
+        },
+        "setIncludes": null,
+        "reward": {
+            "title": "Trusted by 1,000,000+ homes furnished",
+            "url": "https://colemanfurniture.com/rewards"
+        },
+        "shipping": "",
+        "delivery": {
+            "title": "Free White Glove",
+            "message": "<p class=\"fs-16\">Exclusively for Coleman Furniture customers, this item includes <b class=\"primary-font-bold\">Free Delivery &amp; In-Home Setup!</b> Your order will be delivered to the room of your choice and assembled at no extra cost.*\u2028 </p>\r\n<div class=\"shipping-charges\" style=\"margin-top: 12px;color: #5E5E5E;\">*Additional shipping charges apply to Hawaii or Alaska.</div>"
+        },
+        "type": "bundle",
+        "discontinued": false,
+        "priceLock": false,
+        "price": {
+            "regular": 3256,
+            "final": 2146,
+            "saleThrough": "Jul 10",
+            "discount": 34,
+            "nonProPrice": 2146
+        },
+        "manufacturer": {
+            "title": "Jackson",
+            "id": 107,
+            "url": "https://colemanfurniture.com/jackson-furniture.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/107"
+        },
+        "categories": [
+            {
+                "id": 17,
+                "title": "Sectional Couches"
+            },
+            {
+                "id": 17,
+                "title": "Sectional Couches"
+            },
+            {
+                "id": 12171,
+                "title": "Living Room Sale"
+            },
+            {
+                "id": 12171,
+                "title": "Living Room Sale"
+            },
+            {
+                "id": 13156,
+                "title": "Sale"
+            },
+            {
+                "id": 13156,
+                "title": "Sale"
+            },
+            {
+                "id": 13399,
+                "title": "Made in USA"
+            },
+            {
+                "id": 13399,
+                "title": "Made in USA"
+            }
+        ],
+        "label": [],
+        "simpleConfigurableProduct": [],
+        "wishList": 0,
+        "prop65": {
+            "enabled": false,
+            "material": ""
+        },
+        "priceMatchGuarantee": {
+            "enabled": false
+        },
+        "priceValidUntil": "2026-07-10",
+        "deliversIn": null,
+        "helpfulLinks": [],
+        "uploadDate": "2024-11-11T19:16:34+00:00",
+        "color": {
+            "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/swatch_pdp/48x48/db978388cfd007780066eaab38556cef/c/i/ciampino_ice_swatch_jak2024.webp",
+            "imageName": "/c/i/ciampino_ice_swatch_jak2024.webp",
+            "label": "Ice "
+        },
+        "pageDesign": null,
+        "professionalLabel": "",
+        "professionalCustomerLabel": []
+    },
+    "categoryTree": [
+        {
+            "title": "Sectional Couches"
+        },
+        {
+            "title": "Sectional Couches"
+        },
+        {
+            "title": "Living Room Sale"
+        },
+        {
+            "title": "Living Room Sale"
+        },
+        {
+            "title": "Sale"
+        },
+        {
+            "title": "Sale"
+        },
+        {
+            "title": "Made in USA"
+        },
+        {
+            "title": "Made in USA"
+        }
+    ],
+    "highlights": [
+        {
+            "id": 184,
+            "title": "Genuine Leather",
+            "description": "Authentic material made from real animal hides, offering premium quality.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Genuine%20Leather.svg",
+            "altText": "Genuine Leather"
+        },
+        {
+            "id": 189,
+            "title": "Modular",
+            "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+            "altText": "Modular"
+        },
+        {
+            "id": 197,
+            "title": "Removable Back Cushions",
+            "description": "Detached cushions for customizable comfort and easy cleaning or repositioning.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Back_Cushion.svg",
+            "altText": "Removable Back Cushions"
+        },
+        {
+            "id": 198,
+            "title": "Removable Seat Cushions",
+            "description": "Cushions that can be taken off for cleaning or rearranging.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Seat_Cushion.svg",
+            "altText": "Removable Seat Cushions"
+        },
+        {
+            "id": 269,
+            "title": "Made in USA",
+            "description": "Crafted with care and precision right here in the United States.",
+            "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+            "altText": "Made in USA"
+        }
+    ],
+    "aPlusContent": null,
+    "gallery": [
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1822_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1822_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1822_jak20241.webp",
+            "title": "LAF Chaise & RAF Loveseat",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1822_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lsfchaise_rsflvst_dims_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lsfchaise_rsflvst_dims_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lsfchaise_rsflvst_dims_jak20241.webp",
+            "title": "LAF Chaise & RAF Loveseat (Dimension Image)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_lsfchaise_rsflvst_dims_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1818_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1818_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1818_jak20241.webp",
+            "title": "LAF Loveseat & RAF Chaise",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1818_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1820_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1820_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1820_jak20241.webp",
+            "title": "LAF Loveseat & RAF Chaise",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1820_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rsfchaise_lsflvst_dims_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rsfchaise_lsflvst_dims_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rsfchaise_lsflvst_dims_jak20241.webp",
+            "title": "LAF Loveseat & RAF Chaise (Dimension Image)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_rsfchaise_lsflvst_dims_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1815_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1815_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1815_jak20241.webp",
+            "title": "LAF Loveseat, Corner Chair & RAF Loveseat",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1815_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1815a_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1815a_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1815a_jak20241.webp",
+            "title": "LAF Loveseat, Corner Chair & RAF Loveseat",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1815a_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lsflvst_corner_rsflvst_dims_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lsflvst_corner_rsflvst_dims_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lsflvst_corner_rsflvst_dims_jak20241.webp",
+            "title": "LAF Loveseat, Corner Chair & RAF Loveseat (Dimension Image)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_lsflvst_corner_rsflvst_dims_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp",
+            "title": "LAF Chaise, Armless Sofa, RAF Section & Cocktail Ottoman",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rsfsofa_armless_lsfchaise_cktotto_dims_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rsfsofa_armless_lsfchaise_cktotto_dims_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rsfsofa_armless_lsfchaise_cktotto_dims_jak20241.webp",
+            "title": "LAF Chaise, Armless Sofa, RAF Section & Cocktail Ottoman (Dimension Image)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_rsfsofa_armless_lsfchaise_cktotto_dims_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp",
+            "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1812_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1812_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1812_jak20241.webp",
+            "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1812_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1814_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1814_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1814_jak20241.webp",
+            "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ice_ju1814_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lsfsofa_armless_rsfchaise_cktotto_dims_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lsfsofa_armless_rsfchaise_cktotto_dims_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lsfsofa_armless_rsfchaise_cktotto_dims_jak20241.webp",
+            "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman (Dimension Image)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_lsfsofa_armless_rsfchaise_cktotto_dims_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_sect_ice_silo_ju1814_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_sect_ice_silo_ju1814_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_sect_ice_silo_ju1814_jak20241.webp",
+            "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman (Angle)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_sect_ice_silo_ju1814_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafsection_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lafsection_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lafsection_jak20241.webp",
+            "title": "LAF Section",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_lafsection_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_armlesslv_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_armlesslv_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_armlesslv_jak20241.webp",
+            "title": "Armless Sofa",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_armlesslv_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafchaise_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rafchaise_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rafchaise_jak20241.webp",
+            "title": "RAF Chaise",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_rafchaise_jak20241.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ottoman_jak20241.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ottoman_jak20241.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ottoman_jak20241.webp",
+            "title": "Cocktail Ottoman",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Ciampino Ice Sectional",
+            "originalAlt": "Ciampino Ice Sectional",
+            "imageName": "/1/4/1445_ciampino_ottoman_jak20241.webp"
+        }
+    ],
+    "crossSell": {
+        "title": "Bundle & Save",
+        "subTitle": "Discount Applied",
+        "items": [
+            {
+                "productId": 842598,
+                "title": "Ciampino Ice Armless Sofa",
+                "sku": "JAK-144530127312307312",
+                "type": "simple",
+                "price": {
+                    "final": 1016,
+                    "regular": 1570
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 842598,
+                "imageName": "/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                "stockAvailability": "inStocked"
+            },
+            {
+                "productId": 842600,
+                "title": "Ciampino Ice 40\" Square Ottoman",
+                "sku": "JAK-144512127312307312",
+                "type": "simple",
+                "price": {
+                    "final": 690,
+                    "regular": 1255
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": "https://colemanfurniture.com/ciampino-ice-40-square-ottoman.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/842600",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/144528307312_ciampino_ice_angl_jak20241.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 842600,
+                "imageName": "/1/4/144528307312_ciampino_ice_angl_jak20241.webp",
+                "stockAvailability": "inStocked"
+            },
+            {
+                "productId": 842601,
+                "title": "Ciampino Ice 47\" Square Cocktail Ottoman",
+                "sku": "JAK-144528127312307312",
+                "type": "simple",
+                "price": {
+                    "final": 738,
+                    "regular": 1301
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": "https://colemanfurniture.com/ciampino-ice-47-square-cocktail-ottoman.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/842601",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ottoman_jak20241.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 842601,
+                "imageName": "/1/4/1445_ciampino_ottoman_jak20241.webp",
+                "stockAvailability": "inStocked"
+            }
+        ]
+    },
+    "accordion": {
+        "productDetail": {
+            "position": "1",
+            "open": "true",
+            "descriptionInfo": "Ciampino Ice LAF Chaise by Jackson",
+            "features": {
+                "items": [
+                    "Part Of Ciampino Collection From Jackson",
+                    "Left-arm (LAF) and Right-arm (RAF) refer to the arm's position as viewed from the perspective of someone facing the piece",
+                    "Ice finish",
+                    "Plastic legs",
+                    "Removable seat cushion",
+                    "Irreversible seat cushion",
+                    "Removable back cushion",
+                    "Irreversible back cushion",
+                    "Maximum Weight Capacity: 250lbs."
+                ],
+                "tags": []
+            },
+            "similarProducts": {
+                "manufacturer": {
+                    "title": "Jackson",
+                    "id": 107,
+                    "url": "https://colemanfurniture.com/jackson-furniture.html",
+                    "route": "https://colemanfurniture.com/manufacturer/detail/107"
+                },
+                "category": {
+                    "name": "Sectional Couches",
+                    "url": "https://colemanfurniture.com/living/sectionals.htm",
+                    "route": "https://colemanfurniture.com/catalog/category/view/id/17"
+                },
+                "family": {
+                    "name": "Ciampino",
+                    "description": "Ciampino Collection from Jackson is a modular sectional with a full assortment of pieces. This casual contemporary Italian Leather design features a thin shark fin arm along with our Carefree Casual seating of loose pillow backs.",
+                    "url": "https://colemanfurniture.com/ciampino-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41945"
+                }
+            },
+            "aboutCollection": {
+                "name": "Ciampino",
+                "description": "Ciampino Collection from Jackson is a modular sectional with a full assortment of pieces. This casual contemporary Italian Leather design features a thin shark fin arm along with our Carefree Casual seating of loose pillow backs.",
+                "url": "https://colemanfurniture.com/ciampino-jackson.html",
+                "route": "https://colemanfurniture.com/family/view/id/41945"
+            }
+        },
+        "dimensions": {
+            "position": "2",
+            "open": false,
+            "title": "Ciampino Ice Sectional",
+            "image": {
+                "name": "no_selection",
+                "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+            },
+            "dimensionList": [
+                "LAF Chaise: 36\"W x 59\"D x 39\"H - 118lbs.",
+                "Distance Between Arms: 32\"",
+                "Seat Depth: 47\"",
+                "Seat Height: 22\"",
+                "Arm Width: 4\"",
+                "Arm Height: 27\"",
+                "Width of Leg (At Widest Point): 3.25\"",
+                "Leg Height: 1.75\"",
+                "Thickness Of Seat Cushion: 7\"",
+                "Height of Back Cushion (From Seat To Top Of Back): 17\"",
+                "RAF Loveseat: 60\"W x 37\"D x 39\"H - 106lbs.",
+                "Distance Between Arms: 57\"",
+                "Seat Depth: 22\""
+            ]
+        },
+        "specifications": {
+            "items": [
+                {
+                    "title": "Manufacturer",
+                    "value": "Jackson"
+                },
+                {
+                    "title": "Style",
+                    "value": "Contemporary and Modern"
+                },
+                {
+                    "title": "Sofa Type",
+                    "value": "Stationary"
+                },
+                {
+                    "title": "Color",
+                    "value": "Beiges"
+                }
+            ],
+            "position": "3",
+            "open": false
+        },
+        "manufacturer": {
+            "name": "Jackson",
+            "url": "https://colemanfurniture.com/jackson-furniture.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/107",
+            "rating": 3,
+            "description": "<p>Your house is more than just four walls and a door \u2013 it\u2019s your home, a place where you feel safe and where you can escape from all the stress. Jackson Furniture creates beautiful pieces that are a great fit for any room. Livable and stylish, you\u2019ll find sectionals to relax in, an armchair to watch your favorite TV show, plus stands and tables that will tie it all together. Whether you\u2019re dressing up a current room or looking to furnish a new place, you\u2019ll find a piece that\u2019s just the right fit \u2013 just read the reviews to understand why this is one of our most popular brands. We\u2019re happy to offer a wide variety of Jackson Furniture\u2019s collections and colors. Shipping is always free to the 48 contiguous United States! In-home delivery and setup are available on qualifying orders to enhance your shopping experience.</p>",
+            "logo": "https://d9dvmj2a7k2dc.cloudfront.net/manufacturers/files/h/e/header_jackson.jpg",
+            "position": "6",
+            "open": false,
+            "collections": [
+                {
+                    "title": "Ava",
+                    "url": "https://colemanfurniture.com/ava-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/15490"
+                },
+                {
+                    "title": "Bradshaw",
+                    "url": "https://colemanfurniture.com/bradshaw-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17811"
+                },
+                {
+                    "title": "Mammoth",
+                    "url": "https://colemanfurniture.com/mammoth-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17815"
+                },
+                {
+                    "title": "Hyde Park",
+                    "url": "https://colemanfurniture.com/hyde-park-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41949"
+                },
+                {
+                    "title": "Snowball",
+                    "url": "https://colemanfurniture.com/snowball-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41960"
+                },
+                {
+                    "title": "Ritzy",
+                    "url": "https://colemanfurniture.com/ritzy-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41959"
+                },
+                {
+                    "title": "Olympus",
+                    "url": "https://colemanfurniture.com/olympus-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41958"
+                },
+                {
+                    "title": "Magnolia",
+                    "url": "https://colemanfurniture.com/magnolia-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41956"
+                },
+                {
+                    "title": "Livingston",
+                    "url": "https://colemanfurniture.com/livingston-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41954"
+                },
+                {
+                    "title": "Lindsey",
+                    "url": "https://colemanfurniture.com/lindsey-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41953"
+                },
+                {
+                    "title": "Jonesport",
+                    "url": "https://colemanfurniture.com/jonesport-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41952"
+                },
+                {
+                    "title": "Jetson",
+                    "url": "https://colemanfurniture.com/jetson-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41951"
+                },
+                {
+                    "title": "Tori",
+                    "url": "https://colemanfurniture.com/tori-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41962"
+                },
+                {
+                    "title": "Harper",
+                    "url": "https://colemanfurniture.com/harper-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41948"
+                },
+                {
+                    "title": "Foley",
+                    "url": "https://colemanfurniture.com/foley-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41947"
+                },
+                {
+                    "title": "Corvara",
+                    "url": "https://colemanfurniture.com/corvara-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41946"
+                },
+                {
+                    "title": "Ciampino",
+                    "url": "https://colemanfurniture.com/ciampino-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41945"
+                },
+                {
+                    "title": "Cape May",
+                    "url": "https://colemanfurniture.com/cape-may-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41944"
+                },
+                {
+                    "title": "Titan",
+                    "url": "https://colemanfurniture.com/titan-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41961"
+                },
+                {
+                    "title": "Briarcliff",
+                    "url": "https://colemanfurniture.com/briarcliff-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41942"
+                },
+                {
+                    "title": "Trevor",
+                    "url": "https://colemanfurniture.com/trevor-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41963"
+                },
+                {
+                    "title": "Varner",
+                    "url": "https://colemanfurniture.com/varner-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41964"
+                },
+                {
+                    "title": "Zeke",
+                    "url": "https://colemanfurniture.com/zeke-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41965"
+                },
+                {
+                    "title": "Brett",
+                    "url": "https://colemanfurniture.com/brett-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47604"
+                },
+                {
+                    "title": "Cozy",
+                    "url": "https://colemanfurniture.com/cozy-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47605"
+                },
+                {
+                    "title": "Ezra",
+                    "url": "https://colemanfurniture.com/ezra-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47606"
+                },
+                {
+                    "title": "Matty",
+                    "url": "https://colemanfurniture.com/matty-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47607"
+                },
+                {
+                    "title": "Reddington",
+                    "url": "https://colemanfurniture.com/reddington-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47608"
+                },
+                {
+                    "title": "Stockbridge",
+                    "url": "https://colemanfurniture.com/stockbridge-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47609"
+                },
+                {
+                    "title": "Turner",
+                    "url": "https://colemanfurniture.com/turner-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47610"
+                },
+                {
+                    "title": "Tyson",
+                    "url": "https://colemanfurniture.com/tyson-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47611"
+                },
+                {
+                    "title": "Kimpton",
+                    "url": "https://colemanfurniture.com/kimpton-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50438"
+                },
+                {
+                    "title": "Hooten",
+                    "url": "https://colemanfurniture.com/hooten-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38904"
+                },
+                {
+                    "title": "Cumberland",
+                    "url": "https://colemanfurniture.com/cumberland-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/11540"
+                },
+                {
+                    "title": "Hudson ",
+                    "url": "https://colemanfurniture.com/hudson-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/14763"
+                },
+                {
+                    "title": "Denali",
+                    "url": "https://colemanfurniture.com/denali-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/15487"
+                },
+                {
+                    "title": "Alyssa",
+                    "url": "https://colemanfurniture.com/alyssa-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21875"
+                },
+                {
+                    "title": "Freemont",
+                    "url": "https://colemanfurniture.com/freemont-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21876"
+                },
+                {
+                    "title": "Posh",
+                    "url": "https://colemanfurniture.com/posh-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21964"
+                },
+                {
+                    "title": "Lamar",
+                    "url": "https://colemanfurniture.com/lamar-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32955"
+                },
+                {
+                    "title": "Legend",
+                    "url": "https://colemanfurniture.com/legend-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32956"
+                },
+                {
+                    "title": "Lewiston",
+                    "url": "https://colemanfurniture.com/lewiston-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32957"
+                },
+                {
+                    "title": "Middleton",
+                    "url": "https://colemanfurniture.com/middleton-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32958"
+                },
+                {
+                    "title": "Midwood",
+                    "url": "https://colemanfurniture.com/midwood-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32959"
+                },
+                {
+                    "title": "Zeller",
+                    "url": "https://colemanfurniture.com/zeller-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32961"
+                },
+                {
+                    "title": "Crawford",
+                    "url": "https://colemanfurniture.com/crawford-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38900"
+                },
+                {
+                    "title": "Bucktown",
+                    "url": "https://colemanfurniture.com/bucktown-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41943"
+                },
+                {
+                    "title": "Howell",
+                    "url": "https://colemanfurniture.com/howell-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38905"
+                },
+                {
+                    "title": "Marco",
+                    "url": "https://colemanfurniture.com/marco-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38906"
+                },
+                {
+                    "title": "McMahon",
+                    "url": "https://colemanfurniture.com/mcmahon-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38907"
+                },
+                {
+                    "title": "Polaris",
+                    "url": "https://colemanfurniture.com/polaris-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38909"
+                },
+                {
+                    "title": "Prato",
+                    "url": "https://colemanfurniture.com/prato-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38910"
+                },
+                {
+                    "title": "Roberto",
+                    "url": "https://colemanfurniture.com/roberto-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38911"
+                },
+                {
+                    "title": "Royce",
+                    "url": "https://colemanfurniture.com/royce-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38912"
+                },
+                {
+                    "title": "Comfrey",
+                    "url": "https://colemanfurniture.com/comfrey-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41867"
+                },
+                {
+                    "title": "Eagan",
+                    "url": "https://colemanfurniture.com/eagan-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41868"
+                },
+                {
+                    "title": "Remington",
+                    "url": "https://colemanfurniture.com/remington-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41869"
+                },
+                {
+                    "title": "Sploosh",
+                    "url": "https://colemanfurniture.com/sploosh-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41891"
+                },
+                {
+                    "title": "Bankside",
+                    "url": "https://colemanfurniture.com/bankside-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41941"
+                },
+                {
+                    "title": "Grant",
+                    "url": "https://colemanfurniture.com/grant-jackson.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7742"
+                }
+            ]
+        },
+        "warranty": {
+            "content": "All Jackson, Inc. products are warranted for the period of one year from the day of purchase. Jackson, Inc. warrants all its products to be free from defects in material and workmanship for a term of one (1) year from the date of purchase by the original purchaser. This warranty is made SOLELY TO THE RETAILER and is NOT TRANSFERABLE under any circumstances. It is the retailer\u2019s responsibility to contact Jackson, Inc. with a claim. We will not handle claims from consumers directly; all requests must go through the retailer who sold the merchandise to the consumer. We advise all retailers to retain invoices for a minimum of one (1) year for warranty purposes.\r\n\r\n<p style=\"margin:16px 0 8px\" class=\"font-16 font-600\">General Limitations</p>\r\n<ul>\r\n<li>\r\n1. This warranty is voided if the product is modified or altered in any way after shipment from Jackson, Inc.\r\n</li>\r\n<li>\r\n2. This warranty is voided if any aftermarket protective treatments are applied to the product after the original factory packing has been opened\r\n</li>\r\n<li>\r\n3. Freight or handling damages are not considered defects under this warranty.\r\n</li>\r\n<li>\r\n4. This warranty applies under conditions of normal residential usage. It does not apply to defects or damage resulting from negligence, abuse, or misuse\u2014including, but not limited to, inadequate or improper maintenance, exposure to water, salt air, chemicals, accidents, or any use for which the product was not designed, or for commercial use (including rental, business, commercial, institutional or any non-residential use), nor does it cover ordinary wear-and-tear.\r\n</li>\r\n<li>\r\n5. Jackson, Inc. reserve the right to determine the amount of factory, transportation, dealers and consumer responsibility.\r\n</li>\r\n<li>\r\n6. It will be necessary to have defective products inspected by a factory representative before replacement or allowance can be authorized. All service, replacements, etc. must be approved by our Customer Service Department.\r\n</li>\r\n<li>\r\n7. Jackson, Inc. shall neither bear responsibility for the cost of return or any other cost which the consumer may incidentally incur in returning the merchandise to the dealer\r\n</li>\r\n</ul>\r\n<p>Warranty is void for the following conditions:</p>\r\n<p>1. Any product modification by dealer, consumer, or other parties not authorized by Jackson, Inc., Inc. will void this warranty.</p>\r\n<p>2. Floor samples sold or products designated \u201cAS IS\u201d at the time of purchase are not covered by the warranty.</p>\r\n<p>3. This warranty covers furniture intended for residential use only, does not cover any industrial, commercial, institutional, or rental use.</p>\r\n<p>4. Dissatisfaction due to buyer\u2019s remorse.</p>\r\n<p>5. Normal wear and tear.</p>\r\n<p>6. Damages incurred during transportation or assembly or maintenance.</p>\r\n<p>7. Furniture that has been abused exposed to extreme temperatures or humidity or direct sunlight.</p>",
+            "position": "7",
+            "open": false
+        },
+        "shipping": {
+            "content": "<div ><h4 class=\"font-16 font-600\">How much does Coleman Furniture charge for delivery?</h4></div>\r\n<div>Delivery is always free within the continental United States. Speak to our friendly customer service team for deliveries outside this area.</span></div>\r\n<br /> \r\n<div><h4 class=\"font-16 font-600\">How would my furniture be delivered?</h4></div>\r\n<div>On each product\u2019s page it states whether the product qualifies for \u201cFree Delivery\u201d or \u201cFree Premium White Glove Delivery\u201d. \u201cFree Delivery\u201d means the product will be delivered to the entrance of your home or building, free of charge. \u201cFree Premium White Glove Delivery\u201d means not only will the product be delivered to your home free of charge, it will also be assembled in your room of choice at no additional cost.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">Where does Coleman Furniture deliver?</h4></div>\r\n<div>Coleman Furniture delivers to customers within the continental United States as well as Hawaii and Alaska. International customers can make arrangements with a US-based freight forwarder, and we will ship to the selected freight forwarder free of charge.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">How long does it take to receive my furniture?</h4></div>\r\n<div>Transit time for in-stock items shipping via Fedex or UPS generally takes 2-4 business days, while transit time for in-stock items shipping with our White Glove delivery service takes 2 weeks. Please contact us to determine stock availability.</div>\r\n<br/>\r\n<div></span>For more information about our shipping and delivery process, please visit our  <a class=\"button-link-underline\" title=\"FAQ\" href=\"/faq\">FAQ Page.</a></div>",
+            "position": "8",
+            "open": false
+        },
+        "reviews": {
+            "brokenReviews": [],
+            "reviewsList": {
+                "items": [],
+                "pager": {
+                    "items": 0,
+                    "size": 0,
+                    "current": 0,
+                    "total": 0
+                }
+            },
+            "ratingFormValue": [
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 1,
+                    "ratingOptionId": 16
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 2,
+                    "ratingOptionId": 17
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 3,
+                    "ratingOptionId": 18
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 4,
+                    "ratingOptionId": 19
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 5,
+                    "ratingOptionId": 20
+                }
+            ]
+        },
+        "questionAnswers": []
+    },
+    "setIncludes": {
+        "title": "Set Includes",
+        "subTitle": " / SET DISCOUNT APPLIED",
+        "items": [
+            {
+                "productId": 843167,
+                "title": "Ciampino LAF Loveseat",
+                "sku": "JAK-144546127312307312-C",
+                "required": true,
+                "isIncluded": false,
+                "price": {
+                    "final": 1073,
+                    "regular": 1628,
+                    "sale": 1184
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                "minimumQuantity": 1,
+                "defaultQuantity": 1,
+                "optionId": 319866,
+                "imageName": "/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                "outOfStock": false,
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "LAF Loveseat: 60\"W x 37\"D x 39\"H - 106lbs.",
+                        "Distance Between Arms: 57\"",
+                        "Seat Depth: 22\"",
+                        "Seat Height: 22\"",
+                        "Arm Width: 4\"",
+                        "Arm Height: 27\"",
+                        "Width of Leg (At Widest Point): 3.25\"",
+                        "Leg Height: 1.75\"",
+                        "Thickness Of Seat Cushion: 7\"",
+                        "Height of Back Cushion (From Seat To Top Of Back): 17\""
+                    ]
+                },
+                "itemShortName": null,
+                "configurables": [
+                    {
+                        "selectionTitle": "Sectional Configuration",
+                        "attributeId": 209,
+                        "options": [
+                            {
+                                "productId": 842592,
+                                "selectionId": 437203,
+                                "selectionName": "LAF Loveseat",
+                                "title": "Ciampino Ice LAF Loveseat",
+                                "sku": "JAK-144546127312307312",
+                                "price": {
+                                    "final": 1073,
+                                    "regular": 1628,
+                                    "sale": 1184
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/ciampino-ice-laf-loveseat.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/842592",
+                                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                                "optionId": 3077,
+                                "imageName": "/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                                "outOfStock": false,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "LAF Loveseat: 60\"W x 37\"D x 39\"H - 106lbs.",
+                                        "Distance Between Arms: 57\"",
+                                        "Seat Depth: 22\"",
+                                        "Seat Height: 22\"",
+                                        "Arm Width: 4\"",
+                                        "Arm Height: 27\"",
+                                        "Width of Leg (At Widest Point): 3.25\"",
+                                        "Leg Height: 1.75\"",
+                                        "Thickness Of Seat Cushion: 7\"",
+                                        "Height of Back Cushion (From Seat To Top Of Back): 17\""
+                                    ]
+                                },
+                                "itemShortName": "LAF Loveseat"
+                            },
+                            {
+                                "productId": 842593,
+                                "selectionId": 437207,
+                                "selectionName": "LAF Chaise",
+                                "title": "Ciampino Ice LAF Chaise",
+                                "sku": "JAK-144575127312307312",
+                                "price": {
+                                    "final": 958,
+                                    "regular": 1523,
+                                    "sale": 1111
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/ciampino-ice-laf-chaise.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/842593",
+                                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafchaise_jak20241.webp",
+                                "optionId": 2838,
+                                "imageName": "/1/4/1445_ciampino_lafchaise_jak20241.webp",
+                                "outOfStock": false,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "LAF Chaise: 36\"W x 59\"D x 39\"H - 118lbs.",
+                                        "Distance Between Arms: 32\"",
+                                        "Seat Depth: 47\"",
+                                        "Seat Height: 22\"",
+                                        "Arm Width: 4\"",
+                                        "Arm Height: 27\"",
+                                        "Width of Leg (At Widest Point): 3.25\"",
+                                        "Leg Height: 1.75\"",
+                                        "Thickness Of Seat Cushion: 7\"",
+                                        "Height of Back Cushion (From Seat To Top Of Back): 17\""
+                                    ]
+                                },
+                                "itemShortName": "LAF Chaise"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "productId": 843168,
+                "title": "Ciampino RAF Loveseat",
+                "sku": "JAK-144542127312307312-C",
+                "required": true,
+                "isIncluded": false,
+                "price": {
+                    "final": 1073,
+                    "regular": 1628,
+                    "sale": 1184
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                "minimumQuantity": 1,
+                "defaultQuantity": 1,
+                "optionId": 319867,
+                "imageName": "/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                "outOfStock": false,
+                "dimension": {
+                    "image": [],
+                    "list": [
+                        "RAF Loveseat: 60\"W x 37\"D x 39\"H - 106lbs.",
+                        "Distance Between Arms: 57\"",
+                        "Seat Depth: 22\"",
+                        "Seat Height: 22\"",
+                        "Arm Width: 4\"",
+                        "Arm Height: 27\"",
+                        "Width of Leg (At Widest Point): 3.25\"",
+                        "Leg Height: 1.75\"",
+                        "Thickness Of Seat Cushion: 7\"",
+                        "Height of Back Cushion (From Seat To Top Of Back): 17\""
+                    ]
+                },
+                "itemShortName": null,
+                "configurables": [
+                    {
+                        "selectionTitle": "Sectional Configuration",
+                        "attributeId": 209,
+                        "options": [
+                            {
+                                "productId": 842595,
+                                "selectionId": 437081,
+                                "selectionName": "RAF Loveseat",
+                                "title": "Ciampino Ice RAF Loveseat",
+                                "sku": "JAK-144542127312307312",
+                                "price": {
+                                    "final": 1073,
+                                    "regular": 1628,
+                                    "sale": 1184
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/ciampino-ice-raf-loveseat.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/842595",
+                                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                                "optionId": 3076,
+                                "imageName": "/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                                "outOfStock": false,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "RAF Loveseat: 60\"W x 37\"D x 39\"H - 106lbs.",
+                                        "Distance Between Arms: 57\"",
+                                        "Seat Depth: 22\"",
+                                        "Seat Height: 22\"",
+                                        "Arm Width: 4\"",
+                                        "Arm Height: 27\"",
+                                        "Width of Leg (At Widest Point): 3.25\"",
+                                        "Leg Height: 1.75\"",
+                                        "Thickness Of Seat Cushion: 7\"",
+                                        "Height of Back Cushion (From Seat To Top Of Back): 17\""
+                                    ]
+                                },
+                                "itemShortName": "RAF Loveseat"
+                            },
+                            {
+                                "productId": 842596,
+                                "selectionId": 437206,
+                                "selectionName": "RAF Chaise",
+                                "title": "Ciampino Ice RAF Chaise",
+                                "sku": "JAK-144576127312307312",
+                                "price": {
+                                    "final": 958,
+                                    "regular": 1523,
+                                    "sale": 1111
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/ciampino-ice-raf-chaise.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/842596",
+                                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafchaise_jak20241.webp",
+                                "optionId": 2837,
+                                "imageName": "/1/4/1445_ciampino_rafchaise_jak20241.webp",
+                                "outOfStock": false,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "RAF Chaise: 36\"W x 59\"D x 39\"H - 118lbs.",
+                                        "Distance Between Arms: 32\"",
+                                        "Seat Depth: 47\"",
+                                        "Seat Height: 22\"",
+                                        "Arm Width: 4\"",
+                                        "Arm Height: 27\"",
+                                        "Width of Leg (At Widest Point): 3.25\"",
+                                        "Leg Height: 1.75\"",
+                                        "Thickness Of Seat Cushion: 7\"",
+                                        "Height of Back Cushion (From Seat To Top Of Back): 17\""
+                                    ]
+                                },
+                                "itemShortName": "RAF Chaise"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "additionalItems": {
+        "title": "Save on these Additional Pieces",
+        "subTitle": "",
+        "items": [
+            {
+                "productId": 842598,
+                "title": "Ciampino Ice Armless Sofa",
+                "sku": "JAK-144530127312307312",
+                "isPieceSet": false,
+                "price": {
+                    "final": 1016,
+                    "regular": 1570
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/842598",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 319949,
+                "imageName": "/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Armless Sofa: 71\"W x 37\"D x 39\"H - 104lbs.",
+                        "Distance Between Arms: 71\"",
+                        "Seat Depth: 22\"",
+                        "Seat Height: 22\"",
+                        "Width of Leg (At Widest Point): 3.25\"",
+                        "Leg Height: 1.75\"",
+                        "Thickness Of Seat Cushion: 7\"",
+                        "Height of Back Cushion (From Seat To Top Of Back): 17\""
+                    ]
+                },
+                "itemShortName": "Armless Sofa",
+                "selectionId": 437250
+            },
+            {
+                "productId": 842599,
+                "title": "Ciampino Ice Corner Chair",
+                "sku": "JAK-144559127312307312",
+                "isPieceSet": false,
+                "price": {
+                    "final": 641,
+                    "regular": 1206
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/842599",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_corner_jak20241.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 319948,
+                "imageName": "/1/4/1445_ciampino_corner_jak20241.webp",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Corner Chair: 37\"W x 37\"D x 39\"H - 77lbs.",
+                        "Distance Between Arms: 22\"",
+                        "Seat Depth: 22\"",
+                        "Seat Height: 22\"",
+                        "Width of Leg (At Widest Point): 3.25\"",
+                        "Leg Height: 1.75\"",
+                        "Thickness Of Seat Cushion: 7\"",
+                        "Height of Back Cushion (From Seat To Top Of Back): 17\""
+                    ]
+                },
+                "itemShortName": "Corner Chair",
+                "selectionId": 437249
+            },
+            {
+                "productId": 842600,
+                "title": "Ciampino Ice 40\" Square Ottoman",
+                "sku": "JAK-144512127312307312",
+                "isPieceSet": false,
+                "price": {
+                    "final": 690,
+                    "regular": 1255
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": "https://colemanfurniture.com/ciampino-ice-40-square-ottoman.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/842600",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/144528307312_ciampino_ice_angl_jak20241.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 319975,
+                "imageName": "/1/4/144528307312_ciampino_ice_angl_jak20241.webp",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Cocktail Ottoman: 42\"W x 42\"D x 21\"H - 71lbs.",
+                        "Width of Leg (At Widest Point): 3.25\"",
+                        "Leg Height: 1.75\"",
+                        "Thickness Of Seat Cushion: 7\""
+                    ]
+                },
+                "itemShortName": "Ottoman",
+                "selectionId": 437276
+            },
+            {
+                "productId": 842601,
+                "title": "Ciampino Ice 47\" Square Cocktail Ottoman",
+                "sku": "JAK-144528127312307312",
+                "isPieceSet": false,
+                "price": {
+                    "final": 738,
+                    "regular": 1301
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": "https://colemanfurniture.com/ciampino-ice-47-square-cocktail-ottoman.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/842601",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ottoman_jak20241.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 319974,
+                "imageName": "/1/4/1445_ciampino_ottoman_jak20241.webp",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Cocktail Ottoman: 47\"W x 47\"D x 21\"H - 81lbs.",
+                        "Width of Leg (At Widest Point): 3.25\"",
+                        "Leg Height: 1.75\"",
+                        "Thickness Of Seat Cushion: 7\""
+                    ]
+                },
+                "itemShortName": "Cocktail Ottoman",
+                "selectionId": 437275
+            }
+        ]
+    },
+    "configurables": [],
+    "configurablesJson": "",
+    "affirm": {
+        "promoId": null
+    },
+    "productLayouts": {
+        "showBuildYourOwn": true,
+        "selectedLayoutId": 842586,
+        "groupItems": [],
+        "simpleItems": [
+            {
+                "productId": 842584,
+                "sku": "JAK-144575127312307312-SEC1",
+                "itemShortName": "LAF Chaise & RAF Loveseat",
+                "outOfStock": false,
+                "name": "Ciampino Ice LAF Sectional",
+                "url": "https://colemanfurniture.com/ciampino-ice-laf-sectional.htm",
+                "price": {
+                    "final": 2032,
+                    "regular": 2823,
+                    "sale": 2032
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/l/a/laf_corner_chaise_raf_sofa_4_2.svg",
+                "imageName": "/l/a/laf_corner_chaise_raf_sofa_4_2.svg",
+                "defaultImage": "/1/4/1445_ciampino_ice_ju1822_jak20241.webp",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Overall Sectional: 96\"W x 59\"D x 39\"H - 224lbs."
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1822_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1822_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1822_jak20241.webp",
+                        "title": "LAF Chaise & RAF Loveseat",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice LAF Sectional",
+                        "originalAlt": "Ciampino Ice LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1822_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lsfchaise_rsflvst_dims_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lsfchaise_rsflvst_dims_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lsfchaise_rsflvst_dims_jak20241.webp",
+                        "title": "LAF Chaise & RAF Loveseat (Dimension Image)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice LAF Sectional",
+                        "originalAlt": "Ciampino Ice LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_lsfchaise_rsflvst_dims_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafchaise_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lafchaise_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lafchaise_jak20241.webp",
+                        "title": "LAF Chaise",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice LAF Sectional",
+                        "originalAlt": "Ciampino Ice LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_lafchaise_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                        "title": "RAF Loveseat ",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice LAF Sectional",
+                        "originalAlt": "Ciampino Ice LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_rafloveseat_jak20241.webp"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 184,
+                        "title": "Genuine Leather",
+                        "description": "Authentic material made from real animal hides, offering premium quality.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Genuine%20Leather.svg",
+                        "altText": "Genuine Leather"
+                    },
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 197,
+                        "title": "Removable Back Cushions",
+                        "description": "Detached cushions for customizable comfort and easy cleaning or repositioning.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Back_Cushion.svg",
+                        "altText": "Removable Back Cushions"
+                    },
+                    {
+                        "id": 198,
+                        "title": "Removable Seat Cushions",
+                        "description": "Cushions that can be taken off for cleaning or rearranging.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Seat_Cushion.svg",
+                        "altText": "Removable Seat Cushions"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            },
+            {
+                "productId": 842585,
+                "sku": "JAK-144575127312307312-SEC2",
+                "itemShortName": "LAF Loveseat & RAF Chaise",
+                "outOfStock": false,
+                "name": "Ciampino Ice RAF Sectional",
+                "url": "https://colemanfurniture.com/ciampino-ice-raf-sectional.htm",
+                "price": {
+                    "final": 2032,
+                    "regular": 2823,
+                    "sale": 2032
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/r/a/raf_corner_chaise_laf_sofa_49.svg",
+                "imageName": "/r/a/raf_corner_chaise_laf_sofa_49.svg",
+                "defaultImage": "/1/4/1445_ciampino_ice_ju1818_jak20241.webp",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Overall Sectional: 96\"W x 59\"D x 39\"H - 224lbs."
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1818_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1818_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1818_jak20241.webp",
+                        "title": "LAF Loveseat & RAF Chaise",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice RAF Sectional",
+                        "originalAlt": "Ciampino Ice RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1818_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1820_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1820_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1820_jak20241.webp",
+                        "title": "LAF Loveseat & RAF Chaise",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice RAF Sectional",
+                        "originalAlt": "Ciampino Ice RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1820_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rsfchaise_lsflvst_dims_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rsfchaise_lsflvst_dims_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rsfchaise_lsflvst_dims_jak20241.webp",
+                        "title": "LAF Loveseat & RAF Chaise (Dimension Image)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice RAF Sectional",
+                        "originalAlt": "Ciampino Ice RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_rsfchaise_lsflvst_dims_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                        "title": "LAF Loveseat",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice RAF Sectional",
+                        "originalAlt": "Ciampino Ice RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_lafloveseat_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafchaise_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rafchaise_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rafchaise_jak20241.webp",
+                        "title": "RAF Chaise",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice RAF Sectional",
+                        "originalAlt": "Ciampino Ice RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_rafchaise_jak20241.webp"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 184,
+                        "title": "Genuine Leather",
+                        "description": "Authentic material made from real animal hides, offering premium quality.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Genuine%20Leather.svg",
+                        "altText": "Genuine Leather"
+                    },
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 197,
+                        "title": "Removable Back Cushions",
+                        "description": "Detached cushions for customizable comfort and easy cleaning or repositioning.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Back_Cushion.svg",
+                        "altText": "Removable Back Cushions"
+                    },
+                    {
+                        "id": 198,
+                        "title": "Removable Seat Cushions",
+                        "description": "Cushions that can be taken off for cleaning or rearranging.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Seat_Cushion.svg",
+                        "altText": "Removable Seat Cushions"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            },
+            {
+                "productId": 842586,
+                "sku": "JAK-144575127312307312-SEC4",
+                "itemShortName": "LAF Loveseat, Corner Chair & RAF Loveseat",
+                "outOfStock": false,
+                "name": "Ciampino Ice L Shape Sectional",
+                "url": "https://colemanfurniture.com/ciampino-ice-l-shape-sectional.htm",
+                "price": {
+                    "final": 2789,
+                    "regular": 3874,
+                    "sale": 2789
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/l/a/laf_sofa_wedge_raf_sofa_12.svg",
+                "imageName": "/l/a/laf_sofa_wedge_raf_sofa_12.svg",
+                "defaultImage": "/1/4/1445_ciampino_ice_ju1815_jak20241.webp",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Overall Sectional: 97\"W x 97\"D x 39\"H - 289lbs."
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1815_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1815_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1815_jak20241.webp",
+                        "title": "LAF Loveseat, Corner Chair & RAF Loveseat",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice L Shape Sectional",
+                        "originalAlt": "Ciampino Ice L Shape Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1815_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1815a_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1815a_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1815a_jak20241.webp",
+                        "title": "LAF Loveseat, Corner Chair & RAF Loveseat",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice L Shape Sectional",
+                        "originalAlt": "Ciampino Ice L Shape Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1815a_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lsflvst_corner_rsflvst_dims_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lsflvst_corner_rsflvst_dims_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lsflvst_corner_rsflvst_dims_jak20241.webp",
+                        "title": "LAF Loveseat, Corner Chair & RAF Loveseat (Dimension)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice L Shape Sectional",
+                        "originalAlt": "Ciampino Ice L Shape Sectional",
+                        "imageName": "/1/4/1445_ciampino_lsflvst_corner_rsflvst_dims_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lafloveseat_jak20241.webp",
+                        "title": "LAF Loveseat",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice L Shape Sectional",
+                        "originalAlt": "Ciampino Ice L Shape Sectional",
+                        "imageName": "/1/4/1445_ciampino_lafloveseat_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_corner_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_corner_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_corner_jak20241.webp",
+                        "title": "Corner Chair",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice L Shape Sectional",
+                        "originalAlt": "Ciampino Ice L Shape Sectional",
+                        "imageName": "/1/4/1445_ciampino_corner_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rafloveseat_jak20241.webp",
+                        "title": "RAF Loveseat",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice L Shape Sectional",
+                        "originalAlt": "Ciampino Ice L Shape Sectional",
+                        "imageName": "/1/4/1445_ciampino_rafloveseat_jak20241.webp"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 184,
+                        "title": "Genuine Leather",
+                        "description": "Authentic material made from real animal hides, offering premium quality.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Genuine%20Leather.svg",
+                        "altText": "Genuine Leather"
+                    },
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 197,
+                        "title": "Removable Back Cushions",
+                        "description": "Detached cushions for customizable comfort and easy cleaning or repositioning.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Back_Cushion.svg",
+                        "altText": "Removable Back Cushions"
+                    },
+                    {
+                        "id": 198,
+                        "title": "Removable Seat Cushions",
+                        "description": "Cushions that can be taken off for cleaning or rearranging.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Seat_Cushion.svg",
+                        "altText": "Removable Seat Cushions"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            },
+            {
+                "productId": 842588,
+                "sku": "JAK-144575127312307312-SEC7",
+                "itemShortName": "LAF Chaise, Armless Sofa, RAF Section & Cocktail Ottoman",
+                "outOfStock": false,
+                "name": "Ciampino Ice 144\" LAF Sectional",
+                "url": "https://colemanfurniture.com/ciampino-ice-144-laf-sectional.htm",
+                "price": {
+                    "final": 4113,
+                    "regular": 5713,
+                    "sale": 4113
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/a/r/armless_loveseat_laf_corner_chaise_raf_sofa_with_corner_wedge_1_14.svg",
+                "imageName": "/a/r/armless_loveseat_laf_corner_chaise_raf_sofa_with_corner_wedge_1_14.svg",
+                "defaultImage": "/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Overall Sectional: 144\"W x 96\"D x 39\"H - 466lbs."
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp",
+                        "title": "LAF Chaise, Armless Sofa, RAF Section & Cocktail Ottoman",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1812alt_flp_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rsfsofa_armless_lsfchaise_cktotto_dims_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rsfsofa_armless_lsfchaise_cktotto_dims_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rsfsofa_armless_lsfchaise_cktotto_dims_jak20241.webp",
+                        "title": "LAF Chaise, Armless Sofa, RAF Section & Cocktail Ottoman (Dimension Image)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_rsfsofa_armless_lsfchaise_cktotto_dims_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafchaise_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lafchaise_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lafchaise_jak20241.webp",
+                        "title": "LAF Chaise",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_lafchaise_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                        "title": "Armless Sofa",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_armlesslv_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafsection_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rafsection_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rafsection_jak20241.webp",
+                        "title": "RAF Section",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_rafsection_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ottoman_jak20241_1.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ottoman_jak20241_1.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ottoman_jak20241_1.webp",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" LAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ottoman_jak20241_1.webp"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 184,
+                        "title": "Genuine Leather",
+                        "description": "Authentic material made from real animal hides, offering premium quality.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Genuine%20Leather.svg",
+                        "altText": "Genuine Leather"
+                    },
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 197,
+                        "title": "Removable Back Cushions",
+                        "description": "Detached cushions for customizable comfort and easy cleaning or repositioning.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Back_Cushion.svg",
+                        "altText": "Removable Back Cushions"
+                    },
+                    {
+                        "id": 198,
+                        "title": "Removable Seat Cushions",
+                        "description": "Cushions that can be taken off for cleaning or rearranging.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Seat_Cushion.svg",
+                        "altText": "Removable Seat Cushions"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            },
+            {
+                "productId": 842589,
+                "sku": "JAK-144575127312307312-SEC8",
+                "itemShortName": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman",
+                "outOfStock": false,
+                "name": "Ciampino Ice 144\" RAF Sectional",
+                "url": "https://colemanfurniture.com/ciampino-ice-144-raf-sectional.htm",
+                "price": {
+                    "final": 4113,
+                    "regular": 5713,
+                    "sale": 4113
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/a/r/armless_loveseat_raf_corner_chaise_laf_sofa_with_corner_wedge_14.svg",
+                "imageName": "/a/r/armless_loveseat_raf_corner_chaise_laf_sofa_with_corner_wedge_14.svg",
+                "defaultImage": "/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Overall Sectional: 144\"W x 96\"D x 39\"H - 466lbs."
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp",
+                        "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1812alt_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1812_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1812_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1812_jak20241.webp",
+                        "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1812_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ice_ju1814_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ice_ju1814_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ice_ju1814_jak20241.webp",
+                        "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ice_ju1814_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lsfsofa_armless_rsfchaise_cktotto_dims_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lsfsofa_armless_rsfchaise_cktotto_dims_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lsfsofa_armless_rsfchaise_cktotto_dims_jak20241.webp",
+                        "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman (Dimension Image)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_lsfsofa_armless_rsfchaise_cktotto_dims_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_sect_ice_silo_ju1814_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_sect_ice_silo_ju1814_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_sect_ice_silo_ju1814_jak20241.webp",
+                        "title": "LAF Section, Armless Sofa, RAF Chaise & Cocktail Ottoman (Angle)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_sect_ice_silo_ju1814_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_lafsection_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_lafsection_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_lafsection_jak20241.webp",
+                        "title": "LAF Section",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_lafsection_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_armlesslv_jak20241.webp",
+                        "title": "Armless Sofa",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_armlesslv_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_rafchaise_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_rafchaise_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_rafchaise_jak20241.webp",
+                        "title": "RAF Chaise",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_rafchaise_jak20241.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/4/1445_ciampino_ottoman_jak20241.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/4/1445_ciampino_ottoman_jak20241.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/4/1445_ciampino_ottoman_jak20241.webp",
+                        "title": "Cocktail Ottoman",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "originalAlt": "Ciampino Ice 144\" RAF Sectional",
+                        "imageName": "/1/4/1445_ciampino_ottoman_jak20241.webp"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 184,
+                        "title": "Genuine Leather",
+                        "description": "Authentic material made from real animal hides, offering premium quality.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Genuine%20Leather.svg",
+                        "altText": "Genuine Leather"
+                    },
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 197,
+                        "title": "Removable Back Cushions",
+                        "description": "Detached cushions for customizable comfort and easy cleaning or repositioning.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Back_Cushion.svg",
+                        "altText": "Removable Back Cushions"
+                    },
+                    {
+                        "id": 198,
+                        "title": "Removable Seat Cushions",
+                        "description": "Cushions that can be taken off for cleaning or rearranging.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Removable_Seat_Cushion.svg",
+                        "altText": "Removable Seat Cushions"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            }
+        ]
+    },
+    "associatedBundles": [],
+    "reducer": "ProductDetailReducer",
+    "container": "",
+    "component": "catalog/detail/containers/DetailPage"
+}

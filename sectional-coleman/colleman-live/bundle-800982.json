@@ -1,0 +1,1521 @@
+{
+    "productInfo": {
+        "ProductId": 800982,
+        "sku": "CAT-2257215138-HOST",
+        "url": "https://colemanfurniture.com/elliot-pewter-reclining-console-lay-flat-laf-sectional-bundle.htm",
+        "isCustomSet": false,
+        "colorCrush": null,
+        "route": "https://colemanfurniture.com/catalog/product/view/id/800982",
+        "hasTangiblee": false,
+        "arWidget": false,
+        "hasShippingEstimate": true,
+        "productAvailability": null,
+        "freeSampleAllowed": 0,
+        "hasFreeGuardianPlan": 0,
+        "visible": false,
+        "customSetMinimumQuantity": null,
+        "attributes": {
+            "taxClassId": [
+                {
+                    "label": 2
+                }
+            ],
+            "manufacturer": [
+                {
+                    "label": "Catnapper"
+                }
+            ],
+            "delivery": [
+                {
+                    "label": "Free White Glove"
+                }
+            ],
+            "onSale": [
+                {
+                    "label": "Holiday Sale"
+                }
+            ],
+            "status": [
+                {
+                    "label": 1
+                }
+            ],
+            "affirmProductMfpType": [
+                {
+                    "label": "0"
+                }
+            ],
+            "sofaType": [
+                {
+                    "label": "Manual Reclining"
+                }
+            ],
+            "sofaSpecialFeatures": [
+                {
+                    "label": "Storage"
+                }
+            ],
+            "style": [
+                {
+                    "label": "Transitional"
+                }
+            ],
+            "ships": [
+                {
+                    "label": "White Glove"
+                }
+            ],
+            "marginTier": [
+                {
+                    "label": "A Tier"
+                }
+            ],
+            "color": [
+                {
+                    "label": "Browns"
+                }
+            ],
+            "warrantyCovered": [
+                {
+                    "label": "Indoor (Regular Plan)"
+                }
+            ],
+            "outOfStockBackend": [
+                {
+                    "label": "In Stock"
+                }
+            ],
+            "specials": [
+                {
+                    "label": "Free White Glove Delivery"
+                }
+            ],
+            "clearance": [
+                {
+                    "label": "Sale"
+                }
+            ],
+            "visibility": [
+                {
+                    "label": 4
+                }
+            ]
+        },
+        "title": "Elliot Pewter Reclining Sectional",
+        "viewInSet": [],
+        "colorcode": null,
+        "coupon": null,
+        "ratings": {
+            "rating": 4.8,
+            "reviewCount": 4
+        },
+        "setIncludes": null,
+        "reward": {
+            "title": "Trusted by 1,000,000+ homes furnished",
+            "url": "https://colemanfurniture.com/rewards"
+        },
+        "shipping": "",
+        "delivery": {
+            "title": "Free White Glove",
+            "message": "<p class=\"fs-16\">Exclusively for Coleman Furniture customers, this item includes <b class=\"primary-font-bold\">Free Delivery &amp; In-Home Setup!</b> Your order will be delivered to the room of your choice and assembled at no extra cost.*\u2028 </p>\r\n<div class=\"shipping-charges\" style=\"margin-top: 12px;color: #5E5E5E;\">*Additional shipping charges apply to Hawaii or Alaska.</div>"
+        },
+        "type": "bundle",
+        "discontinued": false,
+        "priceLock": false,
+        "price": {
+            "regular": 2889,
+            "final": 2079,
+            "saleThrough": "Jul 10",
+            "discount": 28,
+            "nonProPrice": 2079
+        },
+        "manufacturer": {
+            "title": "Catnapper",
+            "id": 108,
+            "url": "https://colemanfurniture.com/catnapper.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/108"
+        },
+        "categories": [
+            {
+                "id": 17,
+                "title": "Sectional Couches"
+            },
+            {
+                "id": 17,
+                "title": "Sectional Couches"
+            },
+            {
+                "id": 12171,
+                "title": "Living Room Sale"
+            },
+            {
+                "id": 12171,
+                "title": "Living Room Sale"
+            },
+            {
+                "id": 13156,
+                "title": "Sale"
+            },
+            {
+                "id": 13156,
+                "title": "Sale"
+            },
+            {
+                "id": 13338,
+                "title": "Sofa & Sectionals Sale"
+            },
+            {
+                "id": 13338,
+                "title": "Sofa & Sectionals Sale"
+            },
+            {
+                "id": 13399,
+                "title": "Made in USA"
+            },
+            {
+                "id": 13399,
+                "title": "Made in USA"
+            }
+        ],
+        "label": [],
+        "simpleConfigurableProduct": [],
+        "wishList": 0,
+        "prop65": {
+            "enabled": false,
+            "material": ""
+        },
+        "priceMatchGuarantee": {
+            "enabled": false
+        },
+        "priceValidUntil": "2026-07-10",
+        "deliversIn": null,
+        "helpfulLinks": [],
+        "uploadDate": "2023-09-25T07:43:25+00:00",
+        "color": {
+            "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/swatch_pdp/48x48/db978388cfd007780066eaab38556cef/e/l/elliot_pewter.webp",
+            "imageName": "/e/l/elliot_pewter.webp",
+            "label": "Pewter"
+        },
+        "pageDesign": null,
+        "professionalLabel": "",
+        "professionalCustomerLabel": []
+    },
+    "categoryTree": [
+        {
+            "title": "Sectional Couches"
+        },
+        {
+            "title": "Sectional Couches"
+        },
+        {
+            "title": "Living Room Sale"
+        },
+        {
+            "title": "Living Room Sale"
+        },
+        {
+            "title": "Sale"
+        },
+        {
+            "title": "Sale"
+        },
+        {
+            "title": "Sofa & Sectionals Sale"
+        },
+        {
+            "title": "Sofa & Sectionals Sale"
+        },
+        {
+            "title": "Made in USA"
+        },
+        {
+            "title": "Made in USA"
+        }
+    ],
+    "highlights": [
+        {
+            "id": 173,
+            "title": "Cup Holder",
+            "description": "Built-in compartment to securely hold beverage cups or containers.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Cup%20Holder.svg",
+            "altText": "Cup Holders"
+        },
+        {
+            "id": 196,
+            "title": "Reclining",
+            "description": "Adjustable seating position, often leaning back for enhanced comfort and relaxation.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Reclining.svg",
+            "altText": "Reclining"
+        },
+        {
+            "id": 206,
+            "title": "Storage",
+            "description": "Space-saving compartments for organized keeping of belongings or items.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Storage.svg",
+            "altText": "Storage"
+        },
+        {
+            "id": 208,
+            "title": "Throw Pillows Included",
+            "description": "Comes with decorative pillows, enhancing comfort and aesthetic appeal.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Throw_Pillows.svg",
+            "altText": "Throw Pillows Included"
+        },
+        {
+            "id": 269,
+            "title": "Made in USA",
+            "description": "Crafted with care and precision right here in the United States.",
+            "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+            "altText": "Made in USA"
+        },
+        {
+            "id": 278,
+            "title": "Lay-Flat Recline",
+            "description": "Reclines to a fully flat position, ideal for resting or napping in total comfort.",
+            "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Layflat.svg",
+            "altText": "Lay-Flat Recline"
+        }
+    ],
+    "aPlusContent": null,
+    "gallery": [
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_sectional_dim_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_sectional_dim_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_sectional_dim_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Dimension)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_sectional_dim_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_room_cu2121_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_room_cu2121_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_room_cu2121_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_room_cu2121_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_room_cu2122_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_room_cu2122_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_room_cu2122_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_room_cu2122_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_frnt_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_frnt_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_frnt_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Front)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_sect_frnt_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_frnt1_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_frnt1_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_frnt1_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Front Detail)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_sect_frnt1_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_side_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_side_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_side_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Side)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_sect_side_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_side1_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_side1_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_side1_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Side Detail)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_sect_side1_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_side2_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_side2_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_side2_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Side Detail)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_sect_side2_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_side3_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_side3_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_side3_jakcat20231.webp",
+            "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Side Detail)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_sect_side3_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_storage_cu2124_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_storage_cu2124_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_storage_cu2124_jakcat20231.webp",
+            "title": "Detail",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_storage_cu2124_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_swatch2_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_swatch2_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_swatch2_jakcat20231.webp",
+            "title": "Accent Swatch",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Elliot Pewter Reclining Sectional",
+            "originalAlt": "Elliot Pewter Reclining Sectional",
+            "imageName": "/2/2/225_elliott_pewter_swatch2_jakcat20231.webp"
+        }
+    ],
+    "crossSell": {
+        "title": "Bundle & Save",
+        "subTitle": "Discount Applied",
+        "items": []
+    },
+    "accordion": {
+        "productDetail": {
+            "position": "1",
+            "open": "true",
+            "descriptionInfo": "The Elliot Pewter Reclining Console Lay Flat Sectional is the perfect addition to your living space. It features a transitional design with soft chenille fabric and decorative throw pillows that are sure to complement any room in your home. This sectional has independent recliners for maximum comfort where you can sit back and relax or even take a little nap.",
+            "features": {
+                "items": [
+                    "Part Of Elliot Collection From Catnapper",
+                    "Left-arm (LAF) and Right-arm (RAF) refer to the arm's position as viewed from the perspective of someone facing the piece",
+                    "Pewter finish",
+                    "Fabric Content: 100% Polyester",
+                    "Comfort coil seating with comfor-gel",
+                    "Comfort coil seating features 15 gauge heat tempered coils for long term support and durability",
+                    "Over 50 independently active coils per seat for uniform luxurious seating coil",
+                    "Soft Chenille fabric",
+                    "Decorative correlating throw pillows",
+                    "Steel seat box construction",
+                    "Made in the USA"
+                ],
+                "tags": []
+            },
+            "similarProducts": {
+                "manufacturer": {
+                    "title": "Catnapper",
+                    "id": 108,
+                    "url": "https://colemanfurniture.com/catnapper.html",
+                    "route": "https://colemanfurniture.com/manufacturer/detail/108"
+                },
+                "category": {
+                    "name": "Sectional Couches",
+                    "url": "https://colemanfurniture.com/living/sectionals.htm",
+                    "route": "https://colemanfurniture.com/catalog/category/view/id/17"
+                },
+                "family": {
+                    "name": "Elliot",
+                    "description": "Elliot by Catnapper. The Elliot Collection is a Two Piece Sectional Available in Standard or Power Operation and Features Soft Chenille Fabric, Decorative Correlating Throw Pillows, Lay Flat Reclining, Steel Seat Box Construction, and Comfort Coil Seating with Comfor-Gel.",
+                    "url": "https://colemanfurniture.com/elliot-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21871"
+                }
+            },
+            "aboutCollection": {
+                "name": "Elliot",
+                "description": "Elliot by Catnapper. The Elliot Collection is a Two Piece Sectional Available in Standard or Power Operation and Features Soft Chenille Fabric, Decorative Correlating Throw Pillows, Lay Flat Reclining, Steel Seat Box Construction, and Comfort Coil Seating with Comfor-Gel.",
+                "url": "https://colemanfurniture.com/elliot-catnapper.html",
+                "route": "https://colemanfurniture.com/family/view/id/21871"
+            }
+        },
+        "dimensions": {
+            "position": "2",
+            "open": false,
+            "title": "Elliot Pewter Reclining Sectional",
+            "image": {
+                "name": "no_selection",
+                "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+            },
+            "dimensionList": [
+                "Overall Sectional: 102\"W x 89\"D x 40\"H - 387lbs.",
+                "LAF Reclining Console Section: 102\"W x 46\"D x 40\"H - 177lbs.",
+                "RAF Reclining Section: 89\"W x 46\"D x 40\"H - 210lbs."
+            ]
+        },
+        "specifications": {
+            "items": [
+                {
+                    "title": "Manufacturer",
+                    "value": "Catnapper"
+                },
+                {
+                    "title": "Style",
+                    "value": "Transitional"
+                },
+                {
+                    "title": "Sofa Type",
+                    "value": "Manual Reclining"
+                },
+                {
+                    "title": "Color",
+                    "value": "Browns"
+                }
+            ],
+            "position": "3",
+            "open": false
+        },
+        "manufacturer": {
+            "name": "Catnapper",
+            "url": "https://colemanfurniture.com/catnapper.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/108",
+            "rating": 3,
+            "description": "<p><span style=\"font-family: verdana, geneva; font-size: small;\">Just like their name suggests, these pieces will make you want to curl up with a blanket and relax. Catnapper by Jackson Furniture has some of the most comfortable and high quality living room seating options in the market. You'll find recliners that are ideal for watching your favorite team play, sofas and sectionals that are cozy for the whole family, and even reclining sofas that make great additions to a home theatre. These pieces are made of the highest quality materials, including leather and suede. With a variety of styles to choose from, you'll be able to find a traditionally cozy chair or a more modern take on comfort. Whatever your style, you'll find just what you need. Shipping is always free to the 48 contiguous United States! In-home delivery and setup are available on qualifying orders to enhance your shopping experience.</span></p>",
+            "logo": "https://d9dvmj2a7k2dc.cloudfront.net/manufacturers/files/h/e/header_catnapper.jpg",
+            "position": "6",
+            "open": false,
+            "collections": [
+                {
+                    "title": "Sedona",
+                    "url": "https://colemanfurniture.com/sedona-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17169"
+                },
+                {
+                    "title": "Reyes",
+                    "url": "https://colemanfurniture.com/reyes-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17817"
+                },
+                {
+                    "title": "Westport",
+                    "url": "https://colemanfurniture.com/westport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32950"
+                },
+                {
+                    "title": "Royster",
+                    "url": "https://colemanfurniture.com/royster-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41870"
+                },
+                {
+                    "title": "Searsport",
+                    "url": "https://colemanfurniture.com/searsport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41998"
+                },
+                {
+                    "title": "Shaggy",
+                    "url": "https://colemanfurniture.com/shaggy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41999"
+                },
+                {
+                    "title": "Sydney",
+                    "url": "https://colemanfurniture.com/sydney-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42003"
+                },
+                {
+                    "title": "Paradise",
+                    "url": "https://colemanfurniture.com/paradise-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42400"
+                },
+                {
+                    "title": "Rockport",
+                    "url": "https://colemanfurniture.com/rockport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42401"
+                },
+                {
+                    "title": "Atlas",
+                    "url": "https://colemanfurniture.com/atlas-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7807"
+                },
+                {
+                    "title": "Invincible",
+                    "url": "https://colemanfurniture.com/invincible-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7869"
+                },
+                {
+                    "title": "Omni",
+                    "url": "https://colemanfurniture.com/omni-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7899"
+                },
+                {
+                    "title": "Soother",
+                    "url": "https://colemanfurniture.com/soother-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7949"
+                },
+                {
+                    "title": "Ferrington",
+                    "url": "https://colemanfurniture.com/ferrington-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/11546"
+                },
+                {
+                    "title": "Elliot",
+                    "url": "https://colemanfurniture.com/elliot-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21871"
+                },
+                {
+                    "title": "Positano",
+                    "url": "https://colemanfurniture.com/positano-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/23193"
+                },
+                {
+                    "title": "Tosh",
+                    "url": "https://colemanfurniture.com/tosh-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/23195"
+                },
+                {
+                    "title": "Berman",
+                    "url": "https://colemanfurniture.com/berman-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25708"
+                },
+                {
+                    "title": "Brody",
+                    "url": "https://colemanfurniture.com/brody-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25710"
+                },
+                {
+                    "title": "Buckley",
+                    "url": "https://colemanfurniture.com/buckley-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25711"
+                },
+                {
+                    "title": "Burns",
+                    "url": "https://colemanfurniture.com/burns-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25713"
+                },
+                {
+                    "title": "Capri",
+                    "url": "https://colemanfurniture.com/capri-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25714"
+                },
+                {
+                    "title": "Chandler",
+                    "url": "https://colemanfurniture.com/chandler-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25715"
+                },
+                {
+                    "title": "Cloud",
+                    "url": "https://colemanfurniture.com/cloud-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25716"
+                },
+                {
+                    "title": "Cole",
+                    "url": "https://colemanfurniture.com/cole-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25717"
+                },
+                {
+                    "title": "Daly",
+                    "url": "https://colemanfurniture.com/daly-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25719"
+                },
+                {
+                    "title": "Duncan",
+                    "url": "https://colemanfurniture.com/duncan-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25720"
+                },
+                {
+                    "title": "Hoffner",
+                    "url": "https://colemanfurniture.com/hoffner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25723"
+                },
+                {
+                    "title": "Mayfield",
+                    "url": "https://colemanfurniture.com/mayfield-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25727"
+                },
+                {
+                    "title": "Nettles",
+                    "url": "https://colemanfurniture.com/nettles-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25729"
+                },
+                {
+                    "title": "Niles",
+                    "url": "https://colemanfurniture.com/niles-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25730"
+                },
+                {
+                    "title": "Oliver",
+                    "url": "https://colemanfurniture.com/oliver-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25732"
+                },
+                {
+                    "title": "Patriot",
+                    "url": "https://colemanfurniture.com/patriot-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25734"
+                },
+                {
+                    "title": "Pearson",
+                    "url": "https://colemanfurniture.com/pearson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25735"
+                },
+                {
+                    "title": "Pendleton",
+                    "url": "https://colemanfurniture.com/pendleton-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25736"
+                },
+                {
+                    "title": "Preston",
+                    "url": "https://colemanfurniture.com/preston-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25738"
+                },
+                {
+                    "title": "Ramsey",
+                    "url": "https://colemanfurniture.com/ramsey-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25739"
+                },
+                {
+                    "title": "Rialto",
+                    "url": "https://colemanfurniture.com/rialto-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25740"
+                },
+                {
+                    "title": "Stallworth",
+                    "url": "https://colemanfurniture.com/stallworth-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25743"
+                },
+                {
+                    "title": "Victor",
+                    "url": "https://colemanfurniture.com/victor-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25746"
+                },
+                {
+                    "title": "Warner",
+                    "url": "https://colemanfurniture.com/warner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25747"
+                },
+                {
+                    "title": "Winner",
+                    "url": "https://colemanfurniture.com/winner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25748"
+                },
+                {
+                    "title": "Ceretti",
+                    "url": "https://colemanfurniture.com/ceretti-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32939"
+                },
+                {
+                    "title": "Costa",
+                    "url": "https://colemanfurniture.com/costa-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32940"
+                },
+                {
+                    "title": "Elliott",
+                    "url": "https://colemanfurniture.com/elliott-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32941"
+                },
+                {
+                    "title": "Flynn",
+                    "url": "https://colemanfurniture.com/flynn-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32942"
+                },
+                {
+                    "title": "McPherson",
+                    "url": "https://colemanfurniture.com/mcpherson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32946"
+                },
+                {
+                    "title": "Torretta",
+                    "url": "https://colemanfurniture.com/torretta-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32949"
+                },
+                {
+                    "title": "Recharger",
+                    "url": "https://colemanfurniture.com/recharger-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38896"
+                },
+                {
+                    "title": "Refresher",
+                    "url": "https://colemanfurniture.com/refresher-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38897"
+                },
+                {
+                    "title": "Sterling",
+                    "url": "https://colemanfurniture.com/sterling-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38898"
+                },
+                {
+                    "title": "Como",
+                    "url": "https://colemanfurniture.com/como-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41338"
+                },
+                {
+                    "title": "Abraxas",
+                    "url": "https://colemanfurniture.com/abraxas-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41865"
+                },
+                {
+                    "title": "Ashland",
+                    "url": "https://colemanfurniture.com/ashland-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41866"
+                },
+                {
+                    "title": "Tyler",
+                    "url": "https://colemanfurniture.com/tyler-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41890"
+                },
+                {
+                    "title": "Hollins",
+                    "url": "https://colemanfurniture.com/hollins-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41904"
+                },
+                {
+                    "title": "Angelo",
+                    "url": "https://colemanfurniture.com/angelo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41966"
+                },
+                {
+                    "title": "Beckley",
+                    "url": "https://colemanfurniture.com/beckley-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41967"
+                },
+                {
+                    "title": "Bosa",
+                    "url": "https://colemanfurniture.com/bosa-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41968"
+                },
+                {
+                    "title": "Calvin",
+                    "url": "https://colemanfurniture.com/calvin-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41969"
+                },
+                {
+                    "title": "Cirrus",
+                    "url": "https://colemanfurniture.com/cirrus-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41970"
+                },
+                {
+                    "title": "Dawkins",
+                    "url": "https://colemanfurniture.com/dawkins-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41971"
+                },
+                {
+                    "title": "Dorian",
+                    "url": "https://colemanfurniture.com/dorian-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41972"
+                },
+                {
+                    "title": "Elsie",
+                    "url": "https://colemanfurniture.com/elsie-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41973"
+                },
+                {
+                    "title": "Felix",
+                    "url": "https://colemanfurniture.com/felix-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41974"
+                },
+                {
+                    "title": "Foxy",
+                    "url": "https://colemanfurniture.com/foxy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41975"
+                },
+                {
+                    "title": "Fredda",
+                    "url": "https://colemanfurniture.com/fredda-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41976"
+                },
+                {
+                    "title": "Gadson",
+                    "url": "https://colemanfurniture.com/gadson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41977"
+                },
+                {
+                    "title": "Harmony",
+                    "url": "https://colemanfurniture.com/harmony-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41978"
+                },
+                {
+                    "title": "Hayden",
+                    "url": "https://colemanfurniture.com/hayden-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41979"
+                },
+                {
+                    "title": "Hollifield",
+                    "url": "https://colemanfurniture.com/hollifield-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41980"
+                },
+                {
+                    "title": "Jet",
+                    "url": "https://colemanfurniture.com/jet-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41981"
+                },
+                {
+                    "title": "Justine",
+                    "url": "https://colemanfurniture.com/justine-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41982"
+                },
+                {
+                    "title": "Kellen",
+                    "url": "https://colemanfurniture.com/kellen-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41983"
+                },
+                {
+                    "title": "Kyle",
+                    "url": "https://colemanfurniture.com/kyle-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41984"
+                },
+                {
+                    "title": "Longevity",
+                    "url": "https://colemanfurniture.com/longevity-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41985"
+                },
+                {
+                    "title": "Machado",
+                    "url": "https://colemanfurniture.com/machado-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41986"
+                },
+                {
+                    "title": "Maddie",
+                    "url": "https://colemanfurniture.com/maddie-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41987"
+                },
+                {
+                    "title": "Majesty",
+                    "url": "https://colemanfurniture.com/majesty-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41988"
+                },
+                {
+                    "title": "Manfred",
+                    "url": "https://colemanfurniture.com/manfred-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41989"
+                },
+                {
+                    "title": "Maxwell",
+                    "url": "https://colemanfurniture.com/maxwell-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41990"
+                },
+                {
+                    "title": "Nico",
+                    "url": "https://colemanfurniture.com/nico-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41991"
+                },
+                {
+                    "title": "Nirvana",
+                    "url": "https://colemanfurniture.com/nirvana-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41992"
+                },
+                {
+                    "title": "Paxon",
+                    "url": "https://colemanfurniture.com/paxon-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41993"
+                },
+                {
+                    "title": "Pickett",
+                    "url": "https://colemanfurniture.com/pickett-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41994"
+                },
+                {
+                    "title": "Relaxer",
+                    "url": "https://colemanfurniture.com/relaxer-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41995"
+                },
+                {
+                    "title": "Reliever",
+                    "url": "https://colemanfurniture.com/reliever-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41996"
+                },
+                {
+                    "title": "Renaldo",
+                    "url": "https://colemanfurniture.com/renaldo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41997"
+                },
+                {
+                    "title": "Simpson",
+                    "url": "https://colemanfurniture.com/simpson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42001"
+                },
+                {
+                    "title": "Trifecta",
+                    "url": "https://colemanfurniture.com/trifecta-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42004"
+                },
+                {
+                    "title": "Unity",
+                    "url": "https://colemanfurniture.com/unity-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42005"
+                },
+                {
+                    "title": "Vito",
+                    "url": "https://colemanfurniture.com/vito-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42006"
+                },
+                {
+                    "title": "Zane",
+                    "url": "https://colemanfurniture.com/zane-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42007"
+                },
+                {
+                    "title": "Transformer II ",
+                    "url": "https://colemanfurniture.com/transformer-ii-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42195"
+                },
+                {
+                    "title": "Anders",
+                    "url": "https://colemanfurniture.com/anders-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42395"
+                },
+                {
+                    "title": "Belton",
+                    "url": "https://colemanfurniture.com/belton-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42396"
+                },
+                {
+                    "title": "Daydream",
+                    "url": "https://colemanfurniture.com/daydream-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42398"
+                },
+                {
+                    "title": "Madison",
+                    "url": "https://colemanfurniture.com/madison-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42399"
+                },
+                {
+                    "title": "Cushy",
+                    "url": "https://colemanfurniture.com/cushy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/43552"
+                },
+                {
+                    "title": "Carmen",
+                    "url": "https://colemanfurniture.com/carmen-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/45534"
+                },
+                {
+                    "title": "Lynx",
+                    "url": "https://colemanfurniture.com/lynx-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/45535"
+                },
+                {
+                    "title": "Arezzo",
+                    "url": "https://colemanfurniture.com/arezzo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47594"
+                },
+                {
+                    "title": "Chappy",
+                    "url": "https://colemanfurniture.com/chappy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47595"
+                },
+                {
+                    "title": "Dreamtime",
+                    "url": "https://colemanfurniture.com/dreamtime-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47596"
+                },
+                {
+                    "title": "Lenny",
+                    "url": "https://colemanfurniture.com/lenny-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47597"
+                },
+                {
+                    "title": "Micah",
+                    "url": "https://colemanfurniture.com/micah-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47598"
+                },
+                {
+                    "title": "Quinn",
+                    "url": "https://colemanfurniture.com/quinn-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47599"
+                },
+                {
+                    "title": "Regenerator",
+                    "url": "https://colemanfurniture.com/regenerator-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47600"
+                },
+                {
+                    "title": "Rendezvous",
+                    "url": "https://colemanfurniture.com/rendezvous-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47601"
+                },
+                {
+                    "title": "Snoozer",
+                    "url": "https://colemanfurniture.com/snoozer-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47602"
+                },
+                {
+                    "title": "Terrence",
+                    "url": "https://colemanfurniture.com/terrence-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47603"
+                },
+                {
+                    "title": "Beacon",
+                    "url": "https://colemanfurniture.com/beacon-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50429"
+                },
+                {
+                    "title": "Escape",
+                    "url": "https://colemanfurniture.com/escape-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50430"
+                },
+                {
+                    "title": "Joya",
+                    "url": "https://colemanfurniture.com/joya-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50431"
+                },
+                {
+                    "title": "Lullaby",
+                    "url": "https://colemanfurniture.com/lullaby-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50432"
+                },
+                {
+                    "title": "Maldini",
+                    "url": "https://colemanfurniture.com/maldini-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50433"
+                },
+                {
+                    "title": "Malloy",
+                    "url": "https://colemanfurniture.com/malloy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50434"
+                },
+                {
+                    "title": "Tramonti",
+                    "url": "https://colemanfurniture.com/tramonti-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50435"
+                },
+                {
+                    "title": "Tranquility",
+                    "url": "https://colemanfurniture.com/tranquility-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50436"
+                }
+            ]
+        },
+        "warranty": {
+            "content": "All Catnapper, Inc. products are warranted for the period of one year from the day of purchase. Catnapper, Inc. warrants all its products to be free from defects in material and workmanship for a term of one (1) year from the date of purchase by the original purchaser. This warranty is made SOLELY TO THE RETAILER and is NOT TRANSFERABLE under any circumstances. It is the retailer\u2019s responsibility to contact Catnapper, Inc. with a claim. We will not handle claims from consumers directly; all requests must go through the retailer who sold the merchandise to the consumer. We advise all retailers to retain invoices for a minimum of one (1) year for warranty purposes.\r\n\r\n<p style=\"margin:16px 0 8px\" class=\"font-16 font-600\">General Limitations</p>\r\n<ul>\r\n<li>\r\n1. This warranty is voided if the product is modified or altered in any way after shipment from Catnapper, Inc.\r\n</li>\r\n<li>\r\n2. This warranty is voided if any aftermarket protective treatments are applied to the product after the original factory packing has been opened\r\n</li>\r\n<li>\r\n3. Freight or handling damages are not considered defects under this warranty.\r\n</li>\r\n<li>\r\n4. This warranty applies under conditions of normal residential usage. It does not apply to defects or damage resulting from negligence, abuse, or misuse\u2014including, but not limited to, inadequate or improper maintenance, exposure to water, salt air, chemicals, accidents, or any use for which the product was not designed, or for commercial use (including rental, business, commercial, institutional or any non-residential use), nor does it cover ordinary wear-and-tear.\r\n</li>\r\n<li>\r\n5. Catnapper, Inc. reserve the right to determine the amount of factory, transportation, dealers and consumer responsibility.\r\n</li>\r\n<li>\r\n6. It will be necessary to have defective products inspected by a factory representative before replacement or allowance can be authorized. All service, replacements, etc. must be approved by our Customer Service Department.\r\n</li>\r\n<li>\r\n7. Catnapper, Inc. shall neither bear responsibility for the cost of return or any other cost which the consumer may incidentally incur in returning the merchandise to the dealer\r\n</li>\r\n</ul>\r\n<p>Warranty is void for the following conditions:</p>\r\n<p>1. Any product modification by dealer, consumer, or other parties not authorized by Catnapper, Inc., Inc. will void this warranty.</p>\r\n<p>2. Floor samples sold or products designated \u201cAS IS\u201d at the time of purchase are not covered by the warranty.</p>\r\n<p>3. This warranty covers furniture intended for residential use only, does not cover any industrial, commercial, institutional, or rental use.</p>\r\n<p>4. Dissatisfaction due to buyer\u2019s remorse.</p>\r\n<p>5. Normal wear and tear.</p>\r\n<p>6. Damages incurred during transportation or assembly or maintenance.</p>\r\n<p>7. Furniture that has been abused exposed to extreme temperatures or humidity or direct sunlight.</p>",
+            "position": "7",
+            "open": false
+        },
+        "shipping": {
+            "content": "<div ><h4 class=\"font-16 font-600\">How much does Coleman Furniture charge for delivery?</h4></div>\r\n<div>Delivery is always free within the continental United States. Speak to our friendly customer service team for deliveries outside this area.</span></div>\r\n<br /> \r\n<div><h4 class=\"font-16 font-600\">How would my furniture be delivered?</h4></div>\r\n<div>On each product\u2019s page it states whether the product qualifies for \u201cFree Delivery\u201d or \u201cFree Premium White Glove Delivery\u201d. \u201cFree Delivery\u201d means the product will be delivered to the entrance of your home or building, free of charge. \u201cFree Premium White Glove Delivery\u201d means not only will the product be delivered to your home free of charge, it will also be assembled in your room of choice at no additional cost.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">Where does Coleman Furniture deliver?</h4></div>\r\n<div>Coleman Furniture delivers to customers within the continental United States as well as Hawaii and Alaska. International customers can make arrangements with a US-based freight forwarder, and we will ship to the selected freight forwarder free of charge.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">How long does it take to receive my furniture?</h4></div>\r\n<div>Transit time for in-stock items shipping via Fedex or UPS generally takes 2-4 business days, while transit time for in-stock items shipping with our White Glove delivery service takes 2 weeks. Please contact us to determine stock availability.</div>\r\n<br/>\r\n<div></span>For more information about our shipping and delivery process, please visit our  <a class=\"button-link-underline\" title=\"FAQ\" href=\"/faq\">FAQ Page.</a></div>",
+            "position": "8",
+            "open": false
+        },
+        "reviews": {
+            "brokenReviews": [],
+            "reviewsList": {
+                "items": [],
+                "pager": {
+                    "items": 0,
+                    "size": 0,
+                    "current": 0,
+                    "total": 0
+                }
+            },
+            "ratingFormValue": [
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 1,
+                    "ratingOptionId": 16
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 2,
+                    "ratingOptionId": 17
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 3,
+                    "ratingOptionId": 18
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 4,
+                    "ratingOptionId": 19
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 5,
+                    "ratingOptionId": 20
+                }
+            ]
+        },
+        "questionAnswers": []
+    },
+    "setIncludes": {
+        "title": "Set Includes",
+        "subTitle": " / SET DISCOUNT APPLIED",
+        "items": [
+            {
+                "productId": 615072,
+                "title": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                "sku": "CAT-2257215138-2256215138",
+                "required": true,
+                "isIncluded": false,
+                "price": {
+                    "final": 2079,
+                    "regular": 2889,
+                    "sale": 2079
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": "https://colemanfurniture.com/elliot-pewter-raf-reclining-sectional.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/615072",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+                "minimumQuantity": 1,
+                "defaultQuantity": 1,
+                "optionId": 300504,
+                "imageName": "/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+                "outOfStock": false,
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Overall Sectional: 102\"W x 89\"D x 40\"H - 387lbs.",
+                        "LAF Reclining Console Section: 102\"W x 46\"D x 40\"H - 177lbs.",
+                        "RAF Reclining Section: 89\"W x 46\"D x 40\"H - 210lbs."
+                    ]
+                },
+                "itemShortName": "LAF Reclining Console Loveseat & RAF Reclining Sofa",
+                "selectionId": 410130
+            }
+        ]
+    },
+    "additionalItems": {
+        "title": "Save on these Additional Pieces",
+        "subTitle": "",
+        "items": []
+    },
+    "configurables": [],
+    "configurablesJson": "",
+    "affirm": {
+        "promoId": null
+    },
+    "productLayouts": {
+        "showBuildYourOwn": false,
+        "selectedLayoutId": null,
+        "groupItems": [],
+        "simpleItems": [
+            {
+                "productId": 615072,
+                "sku": "CAT-2257215138-2256215138",
+                "itemShortName": "LAF Reclining Console Loveseat & RAF Reclining Sofa",
+                "outOfStock": false,
+                "name": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                "url": "https://colemanfurniture.com/elliot-pewter-raf-reclining-sectional.htm",
+                "price": {
+                    "final": 2079,
+                    "regular": 2889,
+                    "sale": 2079
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/l/a/laf_reclining_console_loveseat_wedge_raf_reclining_loveseat.svg",
+                "imageName": "/l/a/laf_reclining_console_loveseat_wedge_raf_reclining_loveseat.svg",
+                "defaultImage": "/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Overall Sectional: 102\"W x 89\"D x 40\"H - 387lbs.",
+                        "LAF Reclining Console Section: 102\"W x 46\"D x 40\"H - 177lbs.",
+                        "RAF Reclining Section: 89\"W x 46\"D x 40\"H - 210lbs."
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_room_cu2120_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_sectional_dim_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_sectional_dim_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_sectional_dim_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Dimension)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_sectional_dim_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_room_cu2121_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_room_cu2121_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_room_cu2121_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_room_cu2121_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_room_cu2122_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_room_cu2122_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_room_cu2122_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_room_cu2122_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_frnt_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_frnt_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_frnt_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Front)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_sect_frnt_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_frnt1_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_frnt1_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_frnt1_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Front Detail)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_sect_frnt1_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_side_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_side_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_side_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Side)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_sect_side_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_side1_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_side1_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_side1_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Side Detail)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_sect_side1_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_side2_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_side2_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_side2_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Side Detail)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_sect_side2_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_sect_side3_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_sect_side3_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_sect_side3_jakcat20231.webp",
+                        "title": "Reclining Console Loveseat, Wedge & Reclining Sofa (Side Detail)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_sect_side3_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_storage_cu2124_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_storage_cu2124_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_storage_cu2124_jakcat20231.webp",
+                        "title": "Detail",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_storage_cu2124_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_pewter_swatch2_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/2/225_elliott_pewter_swatch2_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/2/225_elliott_pewter_swatch2_jakcat20231.webp",
+                        "title": "Accent Swatch",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "originalAlt": "Elliot Pewter Reclining Console Lay Flat LAF Sectional",
+                        "imageName": "/2/2/225_elliott_pewter_swatch2_jakcat20231.webp"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 173,
+                        "title": "Cup Holder",
+                        "description": "Built-in compartment to securely hold beverage cups or containers.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Cup%20Holder.svg",
+                        "altText": "Cup Holders"
+                    },
+                    {
+                        "id": 196,
+                        "title": "Reclining",
+                        "description": "Adjustable seating position, often leaning back for enhanced comfort and relaxation.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Reclining.svg",
+                        "altText": "Reclining"
+                    },
+                    {
+                        "id": 206,
+                        "title": "Storage",
+                        "description": "Space-saving compartments for organized keeping of belongings or items.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Storage.svg",
+                        "altText": "Storage"
+                    },
+                    {
+                        "id": 208,
+                        "title": "Throw Pillows Included",
+                        "description": "Comes with decorative pillows, enhancing comfort and aesthetic appeal.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Throw_Pillows.svg",
+                        "altText": "Throw Pillows Included"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    },
+                    {
+                        "id": 278,
+                        "title": "Lay-Flat Recline",
+                        "description": "Reclines to a fully flat position, ideal for resting or napping in total comfort.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Layflat.svg",
+                        "altText": "Lay-Flat Recline"
+                    }
+                ]
+            }
+        ]
+    },
+    "associatedBundles": [
+        {
+            "productId": 800981,
+            "url": "https://colemanfurniture.com/elliot-chocolate-reclining-console-lay-flat-sectional-bundle.htm",
+            "color": {
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/swatch_pdp/48x48/db978388cfd007780066eaab38556cef/e/l/elliot_chocolate.webp",
+                "imageName": "/e/l/elliot_chocolate.webp",
+                "label": "Chocolate"
+            },
+            "thumbnail": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_choco_room_cu2126_jakcat20231.webp",
+            "rollOverImage": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/2/225_elliott_choco_sect_silo_cu2129_jakcat20231.webp",
+            "thumbnailName": "/2/2/225_elliott_choco_room_cu2126_jakcat20231.webp",
+            "rollOverImageName": "/2/2/225_elliott_choco_sect_silo_cu2129_jakcat20231.webp"
+        }
+    ],
+    "reducer": "ProductDetailReducer",
+    "container": "",
+    "component": "catalog/detail/containers/DetailPage"
+}

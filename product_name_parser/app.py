@@ -1,0 +1,2296 @@
+"""Pure Starlette + HTML web application with persistent background job status and 2 pages."""
+
+from __future__ import annotations
+
+import argparse
+import csv
+import json
+import os
+import re
+import sys
+import tempfile
+import threading
+import time
+from pathlib import Path
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
+
+if __package__ is None or __package__ == "":
+    _pkg_dir = Path(__file__).resolve().parent
+    sys.path.insert(0, str(_pkg_dir.parent))
+    __package__ = _pkg_dir.name
+
+import openpyxl
+from openpyxl.cell import WriteOnlyCell
+from openpyxl.styles import Alignment, Font, PatternFill
+import pandas as pd
+import uvicorn
+from starlette.applications import Starlette
+from starlette.background import BackgroundTask
+from starlette.requests import Request
+from starlette.responses import FileResponse, HTMLResponse, JSONResponse
+from starlette.routing import Mount, Route
+from starlette.staticfiles import StaticFiles
+from starlette.templating import Jinja2Templates
+
+from .attribute_analyser import _parse_synonyms, analyze_attribute_csv, build_attribute_dictionary
+from .config import (
+    APPROVED_ATTR_TO_EXTRACTED_LABEL,
+    ATTR_CODE_CANDIDATES,
+    ATTR_LABEL_CANDIDATES,
+    ATTR_OPTION_CANDIDATES,
+    ATTR_SYNONYM_CANDIDATES,
+    BASE_DIR,
+    DATA_DIR,
+    ExtractionConfig,
+    LOGS_DIR,
+    OUTPUT_DIR,
+)
+from .extractor import ProductAttributeExtractor
+from .file_handler import _sanitize_excel_cell, detect_product_columns, load_attribute_master, load_product_master
+from .format_identifier import _missing_format_id_from_index, sort_attributes_general_order
+from .pipeline import (
+    PipelineCancelledError,
+    build_category_attr_rules,
+    compute_other_attributes_map,
+    run_extraction_pipeline,
+    save_all_outputs,
+)
+
+_PKG_DIR = BASE_DIR
+_PARENT_DIR = BASE_DIR.parent
+_TEMPLATES = Jinja2Templates(directory=str(_PKG_DIR / "templates"))
+_STATIC_DIR = _PKG_DIR / "static"
+_STATUS_FILE = OUTPUT_DIR / "job_status.json"
+_JOB_LOCK = threading.Lock()
+_ACTIVE_JOB_THREAD: Optional[threading.Thread] = None
+_ACTIVE_STOP_EVENT: Optional[threading.Event] = None
+_ACTIVE_JOB_ID: int = 0
+_CACHE_LOCK = threading.Lock()
+_DETAIL_LOCK = threading.Lock()
+_ATTR_OPT_LOCK = threading.Lock()
+_PROD_MASTER_LOCK = threading.Lock()
+_ATTR_OPTIONS_CACHE_FILE = DATA_DIR / "attr_options_cache.json"
+
+# Cached explorer DataFrames keyed by file mtimes so Page 2 stays instant
+_EXPLORER_CACHE: Dict[str, Any] = {
+    "mtime_key": None,
+    "df_all": None,
+    "df_cat": None,
+    "df_rec": None,
+    "summary_df": None,
+    "bundle": None,
+}
+
+# Cached attribute/category dictionary matcher for showing filtered-out product options
+_DETAIL_CACHE: Dict[str, Any] = {
+    "mtime_key": None,
+    "extractor": None,
+    "cat_id_map": None,
+    "cat_path_map": None,
+    "cat_leaf_map": None,
+    "cat_id_pcts": None,
+    "cat_path_pcts": None,
+    "cat_leaf_pcts": None,
+    "webid_meta": None,
+}
+
+# Cached attribute -> sorted unique options index built from attribute-option.xlsx
+_ATTR_OPTIONS_CACHE: Dict[str, Any] = {
+    "mtime_key": None,
+    "index": None,
+}
+
+# Cached enabled_products.xlsx rows keyed by WebID and product ID for URL links & XLSX exports
+_PRODUCT_MASTER_CACHE: Dict[str, Any] = {
+    "mtime_key": None,
+    "master": None,
+}
+
+
+def _default_idle_status(message: str = "Ready.") -> Dict[str, Any]:
+    """Return a clean zeroed job status payload."""
+    return {
+        "status": "idle",
+        "processed": 0,
+        "total": 0,
+        "percent": 0.0,
+        "extracted": 0,
+        "complete": 0,
+        "errors": 0,
+        "message": message,
+        "stats": {},
+    }
+
+
+def _read_job_status() -> Dict[str, Any]:
+    if _STATUS_FILE.exists():
+        try:
+            return json.loads(_STATUS_FILE.read_text(encoding="utf-8"))
+        except Exception:
+            pass
+    return _default_idle_status()
+
+
+def _write_job_status(payload: Dict[str, Any]) -> None:
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    tmp = _STATUS_FILE.with_suffix(".tmp")
+    tmp.write_text(json.dumps(payload, ensure_ascii=False), encoding="utf-8")
+    tmp.replace(_STATUS_FILE)
+
+
+def _invalidate_explorer_cache() -> None:
+    with _CACHE_LOCK:
+        _EXPLORER_CACHE["mtime_key"] = None
+        _EXPLORER_CACHE["df_all"] = None
+        _EXPLORER_CACHE["df_cat"] = None
+        _EXPLORER_CACHE["df_rec"] = None
+        _EXPLORER_CACHE["summary_df"] = None
+        _EXPLORER_CACHE["bundle"] = None
+    with _DETAIL_LOCK:
+        _DETAIL_CACHE["mtime_key"] = None
+        _DETAIL_CACHE["extractor"] = None
+    with _ATTR_OPT_LOCK:
+        _ATTR_OPTIONS_CACHE["mtime_key"] = None
+        _ATTR_OPTIONS_CACHE["index"] = None
+        try:
+            if _ATTR_OPTIONS_CACHE_FILE.exists():
+                _ATTR_OPTIONS_CACHE_FILE.unlink()
+        except Exception:
+            pass
+    with _PROD_MASTER_LOCK:
+        _PRODUCT_MASTER_CACHE["mtime_key"] = None
+        _PRODUCT_MASTER_CACHE["master"] = None
+
+
+def _find_detail_source_files() -> Tuple[Optional[Path], Optional[Path], Optional[Path]]:
+    """Locate attribute-option, category-attributes, and optional products master files."""
+    status = _read_job_status()
+    attr_path: Optional[Path] = None
+    cat_attr_path: Optional[Path] = None
+    prod_path: Optional[Path] = None
+
+    for key, target in (("attributes_path", "attr"), ("cat_attrs_path", "cat"), ("products_path", "prod")):
+        raw = status.get(key)
+        if raw and Path(raw).exists():
+            if target == "attr":
+                attr_path = Path(raw)
+            elif target == "cat":
+                cat_attr_path = Path(raw)
+            else:
+                prod_path = Path(raw)
+
+    def _pick_first(candidates: List[Path]) -> Optional[Path]:
+        for c in candidates:
+            if c.exists():
+                return c
+        return None
+
+    uploads_dir = DATA_DIR / "uploads"
+    if attr_path is None:
+        attr_path = _pick_first([
+            uploads_dir / "attribute-option.xlsx",
+            uploads_dir / "attribute-option.csv",
+            DATA_DIR / "attribute-option.xlsx",
+            DATA_DIR / "attribute-option.csv",
+            _PARENT_DIR / "attribute-option.xlsx",
+            _PARENT_DIR / "attribute-option.csv",
+            BASE_DIR / "attribute-option.xlsx",
+            BASE_DIR / "attribute-option.csv",
+        ])
+    if cat_attr_path is None:
+        cat_attr_path = _pick_first([
+            uploads_dir / "1sb-category_attributes.xlsx",
+            DATA_DIR / "1sb-category_attributes.xlsx",
+            _PARENT_DIR / "1sb-category_attributes.xlsx",
+            BASE_DIR / "1sb-category_attributes.xlsx",
+        ])
+    if prod_path is None:
+        prod_path = _pick_first([
+            uploads_dir / "enabled_products.xlsx",
+            DATA_DIR / "enabled_products.xlsx",
+            _PARENT_DIR / "enabled_products.xlsx",
+            BASE_DIR / "enabled_products.xlsx",
+        ])
+    return attr_path, cat_attr_path, prod_path
+
+
+def _get_detail_matcher() -> Optional[Dict[str, Any]]:
+    """Load and cache unscoped/scoped extractor and category attribute mappings."""
+    attr_path, cat_attr_path, prod_path = _find_detail_source_files()
+    if attr_path is None or cat_attr_path is None:
+        return None
+
+    mtime_key = (
+        str(attr_path),
+        attr_path.stat().st_mtime,
+        str(cat_attr_path),
+        cat_attr_path.stat().st_mtime,
+        str(prod_path) if prod_path else "",
+        prod_path.stat().st_mtime if prod_path and prod_path.exists() else 0.0,
+    )
+    with _DETAIL_LOCK:
+        if _DETAIL_CACHE["mtime_key"] == mtime_key and _DETAIL_CACHE["extractor"] is not None:
+            return _DETAIL_CACHE
+
+        attributes_df = load_attribute_master(attr_path)
+        cat_attrs_df = load_attribute_master(cat_attr_path)
+        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=80.0)
+        analysis = analyze_attribute_csv(attributes_df, cfg)
+        attr_dict = build_attribute_dictionary(attributes_df, analysis=analysis, config=cfg)
+        extractor = ProductAttributeExtractor(attr_dict, cfg)
+        cat_id_map, cat_path_map, cat_leaf_map, cat_id_pcts, cat_path_pcts, cat_leaf_pcts = build_category_attr_rules(
+            cat_attrs_df
+        )
+
+        webid_meta: Dict[str, Tuple[str, str]] = {}
+        if prod_path and prod_path.exists():
+            try:
+                wb = openpyxl.load_workbook(prod_path, read_only=True, data_only=True)
+                ws = wb.active
+                rows_iter = ws.iter_rows(values_only=True)
+                hdr = next(rows_iter, None)
+                if hdr:
+                    hdr_idx = {str(h).strip().lower(): idx for idx, h in enumerate(hdr) if h is not None}
+                    w_i = hdr_idx.get("web id") or hdr_idx.get("webid") or hdr_idx.get("web_id")
+                    c_i = hdr_idx.get("category id") or hdr_idx.get("category_id")
+                    p_i = hdr_idx.get("product category path") or hdr_idx.get("category path")
+                    if w_i is not None:
+                        for row in rows_iter:
+                            wid = row[w_i] if w_i < len(row) else None
+                            if wid is None:
+                                continue
+                            wid_s = str(wid).strip()
+                            if not wid_s:
+                                continue
+                            cid_val = str(row[c_i]).strip() if (c_i is not None and c_i < len(row) and row[c_i] is not None) else ""
+                            path_val = str(row[p_i]).strip().lower() if (p_i is not None and p_i < len(row) and row[p_i] is not None) else ""
+                            webid_meta[wid_s] = (cid_val, path_val)
+                wb.close()
+            except Exception:
+                pass
+
+        _DETAIL_CACHE["mtime_key"] = mtime_key
+        _DETAIL_CACHE["extractor"] = extractor
+        _DETAIL_CACHE["cat_id_map"] = cat_id_map
+        _DETAIL_CACHE["cat_path_map"] = cat_path_map
+        _DETAIL_CACHE["cat_leaf_map"] = cat_leaf_map
+        _DETAIL_CACHE["cat_id_pcts"] = cat_id_pcts
+        _DETAIL_CACHE["cat_path_pcts"] = cat_path_pcts
+        _DETAIL_CACHE["cat_leaf_pcts"] = cat_leaf_pcts
+        _DETAIL_CACHE["webid_meta"] = webid_meta
+        return _DETAIL_CACHE
+
+
+def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
+    """Return cached enabled_products.xlsx headers, URL column index, and row lookup keyed by WebID / PRODUCT ID."""
+    _, _, prod_path = _find_detail_source_files()
+    if prod_path is None or not prod_path.exists():
+        return None
+
+    mtime_key = (str(prod_path), prod_path.stat().st_mtime)
+    with _PROD_MASTER_LOCK:
+        if _PRODUCT_MASTER_CACHE["mtime_key"] == mtime_key and _PRODUCT_MASTER_CACHE["master"] is not None:
+            return _PRODUCT_MASTER_CACHE["master"]
+
+        headers: List[str] = []
+        by_webid: Dict[str, Tuple[Any, ...]] = {}
+        by_pid: Dict[str, Tuple[Any, ...]] = {}
+        url_idx: Optional[int] = None
+        wid_idx: Optional[int] = None
+        pid_idx: Optional[int] = None
+        cat_idx: Optional[int] = None
+        cat_path_idx: Optional[int] = None
+        cat_to_paths: Dict[str, Set[str]] = {}
+
+        try:
+            wb = openpyxl.load_workbook(prod_path, read_only=True, data_only=True)
+            try:
+                ws = wb.active
+                rows_iter = ws.iter_rows(values_only=True)
+                hdr = next(rows_iter, None)
+                if hdr:
+                    headers = [str(h).strip() if h is not None else f"Column_{i + 1}" for i, h in enumerate(hdr)]
+                    hdr_lower = {h.lower(): idx for idx, h in enumerate(headers)}
+                    for cand in ("web id", "webid", "web_id", "sku"):
+                        if cand in hdr_lower:
+                            wid_idx = hdr_lower[cand]
+                            break
+                    for cand in ("product id", "product_id", "id"):
+                        if cand in hdr_lower:
+                            pid_idx = hdr_lower[cand]
+                            break
+                    for cand in ("product category", "product_category", "category"):
+                        if cand in hdr_lower:
+                            cat_idx = hdr_lower[cand]
+                            break
+                    for cand in ("product category path", "product_category_path", "category path", "category_path"):
+                        if cand in hdr_lower:
+                            cat_path_idx = hdr_lower[cand]
+                            break
+                    for cand in ("product url", "product_url", "url", "product link", "link"):
+                        if cand in hdr_lower:
+                            url_idx = hdr_lower[cand]
+                            break
+                    if url_idx is None:
+                        for lc, idx in hdr_lower.items():
+                            if "url" in lc:
+                                url_idx = idx
+                                break
+
+                    n_cols = len(headers)
+                    for row in rows_iter:
+                        if not row:
+                            continue
+                        row_t = tuple(row[:n_cols]) if len(row) >= n_cols else tuple(row) + (None,) * (n_cols - len(row))
+                        if wid_idx is not None and row_t[wid_idx] is not None:
+                            wid_s = str(row_t[wid_idx]).strip()
+                            if wid_s:
+                                by_webid[wid_s] = row_t
+                        if pid_idx is not None and row_t[pid_idx] is not None:
+                            pid_s = str(row_t[pid_idx]).strip()
+                            if pid_s:
+                                by_pid[pid_s] = row_t
+                        if cat_idx is not None and cat_path_idx is not None:
+                            raw_c = row_t[cat_idx]
+                            raw_cp = row_t[cat_path_idx]
+                            c_s = "" if raw_c is None else str(raw_c).strip()
+                            cp_s = "" if raw_cp is None else str(raw_cp).strip()
+                            if c_s and cp_s and c_s.lower() != "nan" and cp_s.lower() != "nan":
+                                cat_to_paths.setdefault(c_s, set()).add(cp_s)
+            finally:
+                wb.close()
+        except Exception:
+            return None
+
+        cat_to_path = {c: " | ".join(sorted(paths)) for c, paths in cat_to_paths.items() if paths}
+        master = {
+            "headers": headers,
+            "url_idx": url_idx,
+            "by_webid": by_webid,
+            "by_pid": by_pid,
+            "cat_to_path": cat_to_path,
+        }
+        _PRODUCT_MASTER_CACHE["mtime_key"] = mtime_key
+        _PRODUCT_MASTER_CACHE["master"] = master
+        return master
+
+
+def _lookup_product_url(master: Optional[Dict[str, Any]], web_id: str, prod_id: str = "") -> str:
+    """Resolve the Product URL for a product row from the cached Product Master."""
+    if not master:
+        return ""
+    url_idx = master.get("url_idx")
+    if url_idx is None:
+        return ""
+    row = master["by_webid"].get(str(web_id or "").strip())
+    if row is None and prod_id:
+        row = master["by_pid"].get(str(prod_id).strip())
+    if row is None or url_idx >= len(row) or row[url_idx] is None:
+        return ""
+    val = str(row[url_idx]).strip()
+    return "" if val.lower() == "nan" else val
+
+
+def _attach_category_paths(cat_records: List[Dict[str, Any]], master: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
+    """Attach `Category Path` from enabled_products.xlsx (`PRODUCT CATEGORY PATH`) to each category summary row."""
+    if master is None:
+        master = _get_product_master_lookup()
+    cat_to_path: Dict[str, str] = master.get("cat_to_path", {}) if master else {}
+    for rec in cat_records:
+        cat_name = str(rec.get("Category", "") or "").strip()
+        rec["Category Path"] = cat_to_path.get(cat_name, "") or cat_name
+    return cat_records
+
+
+def _ensure_missing_format_columns(df_all: pd.DataFrame) -> pd.DataFrame:
+    """Ensure Unapproved Attributes, Missing Attributes, and Missing Format ID exist on df_all."""
+    has_all_cols = all(
+        c in df_all.columns for c in ("Unapproved Attributes", "Missing Attributes", "Missing Format ID")
+    )
+    if not has_all_cols:
+        other_col = df_all["other_attributes"].tolist() if "other_attributes" in df_all.columns else ["{}"] * len(df_all)
+        attr_col = df_all["Attributes"].tolist() if "Attributes" in df_all.columns else [""] * len(df_all)
+
+        unapp_list: List[str] = []
+        miss_attr_list: List[str] = []
+        miss_counts: Dict[str, int] = {}
+
+        for app_s, raw_other in zip(attr_col, other_col):
+            raw_o = str(raw_other or "").strip()
+            if not raw_o or raw_o in {"{}", "null", "None", "nan"}:
+                unapp_list.append("")
+                miss_attr_list.append("")
+                continue
+            try:
+                omap = json.loads(raw_o)
+            except Exception:
+                omap = {}
+            if not isinstance(omap, dict) or not omap:
+                unapp_list.append("")
+                miss_attr_list.append("")
+                continue
+
+            approved_parts = [p.strip() for p in str(app_s or "").split(",") if p.strip()]
+            approved_lower = {a.lower() for a in approved_parts}
+            unapp_sorted = sort_attributes_general_order(
+                [str(k).strip() for k in omap.keys() if str(k).strip() and str(k).strip().lower() not in approved_lower]
+            )
+            comb_sorted = sort_attributes_general_order(approved_parts + [str(k).strip() for k in omap.keys() if str(k).strip()])
+            m_str = ", ".join(comb_sorted)
+            unapp_list.append(", ".join(unapp_sorted))
+            miss_attr_list.append(m_str)
+            miss_counts[m_str] = miss_counts.get(m_str, 0) + 1
+
+        sorted_combos = sorted(miss_counts.keys(), key=lambda s: (-miss_counts[s], s))
+        combo_to_mfid = {combo: _missing_format_id_from_index(i + 1) for i, combo in enumerate(sorted_combos)}
+        df_all["Unapproved Attributes"] = unapp_list
+        df_all["Missing Attributes"] = miss_attr_list
+        df_all["Missing Format ID"] = [combo_to_mfid[m] if m else "" for m in miss_attr_list]
+
+    has_missing = df_all["Missing Format ID"].astype(str).str.strip() != ""
+    df_all["_has_missing"] = has_missing
+    df_all["_effective_fid"] = df_all["Missing Format ID"].where(has_missing, df_all["Format ID"])
+    df_all["_effective_attrs"] = df_all["Missing Attributes"].where(has_missing, df_all["Attributes"])
+    return df_all
+
+
+def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
+    """Single-pass aggregation building instant lookup tables for all 3 format modes."""
+    cat_mode_buckets: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {}
+    glob_mode_buckets: Dict[str, Dict[str, Dict[str, Any]]] = {
+        "present": {},
+        "contains_missing": {},
+        "missing": {},
+    }
+    cat_approved_attrs: Dict[str, Set[str]] = {}
+    cat_unapproved_attrs: Dict[str, Set[str]] = {}
+    glob_approved_attrs: Set[str] = set()
+    cat_missing_count: Dict[str, int] = {}
+    glob_missing_count = 0
+
+    cats_iter = df_all["Category"].tolist()
+    fids_iter = df_all["Format ID"].tolist()
+    attrs_iter = df_all["Attributes"].tolist()
+    mfids_iter = df_all["Missing Format ID"].tolist()
+    mattrs_iter = df_all["Missing Attributes"].tolist()
+    uattrs_iter = df_all["Unapproved Attributes"].tolist()
+    has_miss_iter = df_all["_has_missing"].tolist()
+
+    for cat, fid, attr_s, mfid, mattr_s, uattr_s, is_miss in zip(
+        cats_iter, fids_iter, attrs_iter, mfids_iter, mattrs_iter, uattrs_iter, has_miss_iter
+    ):
+        cat_s = str(cat or "")
+        fid_s = str(fid or "")
+        attr_str = str(attr_s or "")
+
+        c_buckets = cat_mode_buckets.get(cat_s)
+        if c_buckets is None:
+            c_buckets = {"present": {}, "contains_missing": {}, "missing": {}}
+            cat_mode_buckets[cat_s] = c_buckets
+            cat_approved_attrs[cat_s] = set()
+            cat_unapproved_attrs[cat_s] = set()
+            cat_missing_count[cat_s] = 0
+
+        app_parts = [p.strip() for p in attr_str.split(",") if p.strip()]
+        cat_approved_attrs[cat_s].update(app_parts)
+        glob_approved_attrs.update(app_parts)
+
+        # 1. Present mode (always uses approved Format ID)
+        for bucket in (c_buckets["present"], glob_mode_buckets["present"]):
+            entry = bucket.get(fid_s)
+            if entry is None:
+                bucket[fid_s] = {
+                    "format_id": fid_s,
+                    "format_type": "Approved",
+                    "attributes": attr_str,
+                    "unapproved_set": set(),
+                    "count": 1,
+                }
+            else:
+                entry["count"] += 1
+
+        # 2. Contains Missing & Missing modes
+        if is_miss:
+            glob_missing_count += 1
+            cat_missing_count[cat_s] += 1
+            mfid_s = str(mfid or "")
+            mattr_str = str(mattr_s or "")
+            u_parts = [p.strip() for p in str(uattr_s or "").split(",") if p.strip()]
+            cat_unapproved_attrs[cat_s].update(u_parts)
+
+            for bucket in (
+                c_buckets["contains_missing"],
+                c_buckets["missing"],
+                glob_mode_buckets["contains_missing"],
+                glob_mode_buckets["missing"],
+            ):
+                entry = bucket.get(mfid_s)
+                if entry is None:
+                    bucket[mfid_s] = {
+                        "format_id": mfid_s,
+                        "format_type": "Missing",
+                        "attributes": mattr_str,
+                        "unapproved_set": set(u_parts),
+                        "count": 1,
+                    }
+                else:
+                    entry["count"] += 1
+                    if u_parts:
+                        entry["unapproved_set"].update(u_parts)
+        else:
+            for bucket in (c_buckets["contains_missing"], glob_mode_buckets["contains_missing"]):
+                entry = bucket.get(fid_s)
+                if entry is None:
+                    bucket[fid_s] = {
+                        "format_id": fid_s,
+                        "format_type": "Approved",
+                        "attributes": attr_str,
+                        "unapproved_set": set(),
+                        "count": 1,
+                    }
+                else:
+                    entry["count"] += 1
+
+    def _finalize_bucket(bucket: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
+        rows = []
+        for item in bucket.values():
+            rows.append(
+                {
+                    "format_id": item["format_id"],
+                    "format_type": item["format_type"],
+                    "attributes": item["attributes"],
+                    "unapproved_attributes": sort_attributes_general_order(list(item["unapproved_set"])),
+                    "count": item["count"],
+                }
+            )
+        rows.sort(key=lambda r: (-r["count"], r["format_id"]))
+        return rows
+
+    global_modes = {m: _finalize_bucket(b) for m, b in glob_mode_buckets.items()}
+    cat_modes = {
+        cat_s: {m: _finalize_bucket(b) for m, b in m_dict.items()}
+        for cat_s, m_dict in cat_mode_buckets.items()
+    }
+    for cat_s, app_set in cat_approved_attrs.items():
+        app_lower = {a.lower() for a in app_set}
+        cat_unapproved_attrs[cat_s] = {
+            u for u in cat_unapproved_attrs[cat_s] if u.lower() not in app_lower
+        }
+
+    return {
+        "global_modes": global_modes,
+        "cat_modes": cat_modes,
+        "cat_approved_attrs": cat_approved_attrs,
+        "cat_unapproved_attrs": cat_unapproved_attrs,
+        "glob_approved_attrs": glob_approved_attrs,
+        "cat_missing_count": cat_missing_count,
+        "glob_missing_count": glob_missing_count,
+    }
+
+
+def _get_explorer_bundle() -> Optional[Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame, Dict[str, Any]]]:
+    p1 = OUTPUT_DIR / "all_products_extraction.csv"
+    p2_mapped = OUTPUT_DIR / "category-wise-name-formats-mapped-attributes.xlsx"
+    p2 = p2_mapped if p2_mapped.exists() else (OUTPUT_DIR / "category-wise-name-formats.xlsx")
+    p3 = OUTPUT_DIR / "format-records.xlsx"
+    if not (p1.exists() and p2.exists() and p3.exists()):
+        return None
+
+    mtime_key = (p1.stat().st_mtime, p2.stat().st_mtime, p3.stat().st_mtime)
+    with _CACHE_LOCK:
+        if _EXPLORER_CACHE["mtime_key"] == mtime_key and _EXPLORER_CACHE["bundle"] is not None:
+            return (
+                _EXPLORER_CACHE["df_all"],
+                _EXPLORER_CACHE["df_cat"],
+                _EXPLORER_CACHE["df_rec"],
+                _EXPLORER_CACHE["summary_df"],
+                _EXPLORER_CACHE["bundle"],
+            )
+
+        df_all = pd.read_csv(p1, dtype=str, keep_default_na=False)
+        df_all = _ensure_missing_format_columns(df_all)
+        df_cat = pd.read_excel(p2, keep_default_na=False)
+        df_rec = pd.read_excel(p3, keep_default_na=False)
+
+        # Ensure numeric columns on df_cat and df_rec
+        df_cat["Total Items"] = pd.to_numeric(df_cat["Total Items"], errors="coerce").fillna(0).astype(int)
+        df_cat["Match Pattern Items"] = pd.to_numeric(df_cat["Match Pattern Items"], errors="coerce").fillna(0).astype(int)
+        df_rec["Total Products"] = pd.to_numeric(df_rec["Total Products"], errors="coerce").fillna(0).astype(int)
+
+        df_cat_approved = df_cat[df_cat["Format Type"] == "Approved"] if "Format Type" in df_cat.columns else df_cat
+
+        summary = df_cat_approved.groupby("Category", as_index=False).agg(
+            Items=("Total Items", "first"),
+            **{"Total Formats": ("Format ID", "count")},
+        )
+        cat_attr_sets: Dict[str, set] = {}
+        for cat, attr_str in zip(df_cat_approved["Category"], df_cat_approved["Attributes"]):
+            s = cat_attr_sets.setdefault(str(cat), set())
+            for part in str(attr_str).split(","):
+                p = part.strip()
+                if p:
+                    s.add(p)
+        summary["Total Attributes"] = [len(cat_attr_sets.get(str(c), set())) for c in summary["Category"]]
+        summary["Items"] = pd.to_numeric(summary["Items"], errors="coerce").fillna(0).astype(int)
+        summary["Total Attributes"] = summary["Total Attributes"].astype(int)
+        summary["Total Formats"] = summary["Total Formats"].astype(int)
+        summary = summary[["Category", "Items", "Total Attributes", "Total Formats"]].sort_values("Items", ascending=False).reset_index(drop=True)
+
+        bundle = _build_explorer_bundle(df_all)
+
+        _EXPLORER_CACHE["mtime_key"] = mtime_key
+        _EXPLORER_CACHE["df_all"] = df_all
+        _EXPLORER_CACHE["df_cat"] = df_cat
+        _EXPLORER_CACHE["df_rec"] = df_rec
+        _EXPLORER_CACHE["summary_df"] = summary
+        _EXPLORER_CACHE["bundle"] = bundle
+        return df_all, df_cat, df_rec, summary, bundle
+
+
+def _get_explorer_data() -> Optional[Tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, pd.DataFrame]]:
+    res = _get_explorer_bundle()
+    if res is None:
+        return None
+    df_all, df_cat, df_rec, summary, _ = res
+    return df_all, df_cat, df_rec, summary
+
+
+def _is_current_job_active(job_id: int, stop_event: threading.Event) -> bool:
+    """Return True only when this thread matches the active job ID and was not stopped."""
+    return (not stop_event.is_set()) and (job_id == _ACTIVE_JOB_ID)
+
+
+def _write_if_current_job(job_id: int, stop_event: threading.Event, payload: Dict[str, Any]) -> bool:
+    """Persist job status only if this thread has not been stopped or superseded."""
+    with _JOB_LOCK:
+        if not _is_current_job_active(job_id, stop_event):
+            return False
+        _write_job_status(payload)
+        return True
+
+
+def _run_job_thread(
+    products_path: Path,
+    attributes_path: Path,
+    cat_attrs_path: Path,
+    threshold: float,
+    job_id: int,
+    stop_event: threading.Event,
+) -> None:
+    global _ACTIVE_JOB_THREAD, _ACTIVE_STOP_EVENT
+    try:
+        if not _write_if_current_job(
+            job_id,
+            stop_event,
+            {
+                "status": "running",
+                "processed": 0,
+                "total": 0,
+                "percent": 0.0,
+                "extracted": 0,
+                "complete": 0,
+                "errors": 0,
+                "message": "Loading input files...",
+                "stats": {},
+            },
+        ):
+            raise PipelineCancelledError("Processing stopped by user.")
+
+        attributes_df = load_attribute_master(attributes_path)
+        if not _is_current_job_active(job_id, stop_event):
+            raise PipelineCancelledError("Processing stopped by user.")
+        cat_attrs_df = load_attribute_master(cat_attrs_path)
+        if not _is_current_job_active(job_id, stop_event):
+            raise PipelineCancelledError("Processing stopped by user.")
+        products_df, meta = load_product_master(products_path)
+        if not _is_current_job_active(job_id, stop_event):
+            raise PipelineCancelledError("Processing stopped by user.")
+
+        det = meta["detected_columns"]
+        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=threshold)
+
+        def on_progress(done: int, total: int, stats: dict) -> None:
+            if not _is_current_job_active(job_id, stop_event):
+                return
+            pct = round((done / total * 100.0), 1) if total else 100.0
+            _write_if_current_job(
+                job_id,
+                stop_event,
+                {
+                    "status": "running",
+                    "processed": done,
+                    "total": total,
+                    "percent": pct,
+                    "extracted": stats["extracted"],
+                    "complete": stats["complete"],
+                    "errors": stats["errors"],
+                    "message": f"Processing {done:,} / {total:,} ({pct}%)",
+                    "stats": {},
+                },
+            )
+
+        res = run_extraction_pipeline(
+            products_df=products_df,
+            attributes_df=attributes_df,
+            name_col=det["name_col"],
+            brand_col=det["brand_col"],
+            category_col=det["category_col"],
+            category_path_col=det.get("category_path_col"),
+            web_id_col=det["web_id_col"],
+            approved_df=cat_attrs_df,
+            config=cfg,
+            progress_callback=on_progress,
+            cancel_check=lambda: not _is_current_job_active(job_id, stop_event),
+        )
+
+        if not _write_if_current_job(
+            job_id,
+            stop_event,
+            {
+                "status": "running",
+                "processed": len(products_df),
+                "total": len(products_df),
+                "percent": 99.0,
+                "extracted": res.extraction_stats["Products Extracted"],
+                "complete": res.extraction_stats["Full Coverage (No Unmatched Words)"],
+                "errors": res.error_count,
+                "message": "Writing output CSV & XLSX files...",
+                "stats": {},
+            },
+        ):
+            raise PipelineCancelledError("Processing stopped by user.")
+
+        save_all_outputs(res, output_dir=OUTPUT_DIR)
+        _invalidate_explorer_cache()
+
+        _write_if_current_job(
+            job_id,
+            stop_event,
+            {
+                "status": "completed",
+                "processed": len(products_df),
+                "total": len(products_df),
+                "percent": 100.0,
+                "extracted": res.extraction_stats["Products Extracted"],
+                "complete": res.extraction_stats["Full Coverage (No Unmatched Words)"],
+                "errors": res.error_count,
+                "message": f"Completed {len(products_df):,} products.",
+                "stats": res.extraction_stats,
+                "products_path": str(products_path),
+                "attributes_path": str(attributes_path),
+                "cat_attrs_path": str(cat_attrs_path),
+                "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+            },
+        )
+    except PipelineCancelledError:
+        # Stop endpoint already reset job_status.json cleanly to idle with zeroed counters.
+        return
+    except Exception as exc:
+        _write_if_current_job(
+            job_id,
+            stop_event,
+            {
+                "status": "failed",
+                "processed": 0,
+                "total": 0,
+                "percent": 0.0,
+                "extracted": 0,
+                "complete": 0,
+                "errors": 1,
+                "message": f"Error: {exc}",
+                "stats": {},
+            },
+        )
+    finally:
+        with _JOB_LOCK:
+            if job_id == _ACTIVE_JOB_ID:
+                _ACTIVE_JOB_THREAD = None
+                _ACTIVE_STOP_EVENT = None
+
+
+def _start_background_job(
+    products_path: Path,
+    attributes_path: Path,
+    cat_attrs_path: Path,
+    threshold: float,
+) -> Tuple[bool, str]:
+    global _ACTIVE_JOB_THREAD, _ACTIVE_STOP_EVENT, _ACTIVE_JOB_ID
+    with _JOB_LOCK:
+        if _ACTIVE_JOB_THREAD is not None and _ACTIVE_JOB_THREAD.is_alive():
+            return False, "A job is already running."
+        _ACTIVE_JOB_ID += 1
+        job_id = _ACTIVE_JOB_ID
+        stop_event = threading.Event()
+        _ACTIVE_STOP_EVENT = stop_event
+        t = threading.Thread(
+            target=_run_job_thread,
+            args=(products_path, attributes_path, cat_attrs_path, threshold, job_id, stop_event),
+            daemon=True,
+        )
+        _ACTIVE_JOB_THREAD = t
+        t.start()
+        return True, "Started."
+
+
+def _stop_and_reset_job() -> Dict[str, Any]:
+    """Stop any running extraction thread and reset persistent job status counters."""
+    global _ACTIVE_JOB_THREAD, _ACTIVE_STOP_EVENT, _ACTIVE_JOB_ID
+    with _JOB_LOCK:
+        cur_status = _read_job_status().get("status")
+        was_running = (_ACTIVE_JOB_THREAD is not None and _ACTIVE_JOB_THREAD.is_alive()) or (
+            cur_status == "running"
+        )
+        if _ACTIVE_STOP_EVENT is not None:
+            _ACTIVE_STOP_EVENT.set()
+        _ACTIVE_JOB_ID += 1
+        _ACTIVE_JOB_THREAD = None
+        _ACTIVE_STOP_EVENT = None
+        msg = "Process stopped and counter reset." if was_running else "Counter reset. Ready."
+        payload = _default_idle_status(message=msg)
+        _write_job_status(payload)
+        return payload
+
+
+_EXPECTED_DATA_FILENAMES: Dict[str, str] = {
+    "products_file": "enabled_products.xlsx",
+    "attributes_file": "attribute-option.xlsx",
+    "category_attributes_file": "1sb-category_attributes.xlsx",
+}
+
+
+def _scan_data_dir_exact_files() -> Dict[str, Optional[Path]]:
+    """Return exact-filename matches inside DATA_DIR for the 3 expected input slots."""
+    matched: Dict[str, Optional[Path]] = {}
+    for slot, fname in _EXPECTED_DATA_FILENAMES.items():
+        candidate = DATA_DIR / fname
+        if candidate.is_file() and candidate.name == fname:
+            matched[slot] = candidate
+        else:
+            matched[slot] = None
+    return matched
+
+
+def _find_local_workspace_files() -> Optional[Tuple[Path, Path, Path]]:
+    """Locate the 3 standard input XLSX files in DATA_DIR, DATA_DIR/uploads, or _PARENT_DIR."""
+    names = ("enabled_products.xlsx", "attribute-option.xlsx", "1sb-category_attributes.xlsx")
+    for base in (DATA_DIR, DATA_DIR / "uploads", _PARENT_DIR, BASE_DIR):
+        paths = tuple(base / n for n in names)
+        if all(p.exists() for p in paths):
+            return paths[0], paths[1], paths[2]
+    return None
+
+
+async def page_upload(request: Request) -> HTMLResponse:
+    local_ready = _find_local_workspace_files() is not None
+    return _TEMPLATES.TemplateResponse(
+        request,
+        "upload.html",
+        {"active_page": "upload", "local_ready": local_ready},
+    )
+
+
+async def page_explorer(request: Request) -> HTMLResponse:
+    return _TEMPLATES.TemplateResponse(
+        request,
+        "explorer.html",
+        {"active_page": "explorer"},
+    )
+
+
+def _outputs_ready_map() -> Dict[str, bool]:
+    return {
+        fname: (OUTPUT_DIR / fname).exists()
+        for fname in (
+            "all_products_extraction.csv",
+            "category-wise-name-formats-mapped-attributes.xlsx",
+            "category-wise-name-formats-all-attributes.xlsx",
+            "format-records.xlsx",
+        )
+    }
+
+
+async def api_status(request: Request) -> JSONResponse:
+    st_data = _read_job_status()
+    st_data["outputs_ready"] = _outputs_ready_map()
+    return JSONResponse(st_data)
+
+
+async def api_process_stop(request: Request) -> JSONResponse:
+    """Stop any running pipeline job and reset the persisted progress counter."""
+    payload = _stop_and_reset_job()
+    payload["outputs_ready"] = _outputs_ready_map()
+    return JSONResponse({"ok": True, **payload})
+
+
+async def api_local_data_files(request: Request) -> JSONResponse:
+    """List which of the 3 expected input files exist by exact filename inside DATA_DIR."""
+    matched = _scan_data_dir_exact_files()
+    files_info: Dict[str, Any] = {}
+    for slot, fname in _EXPECTED_DATA_FILENAMES.items():
+        fpath = matched.get(slot)
+        files_info[slot] = {
+            "found": fpath is not None,
+            "filename": fname,
+            "size": fpath.stat().st_size if fpath is not None else 0,
+        }
+    return JSONResponse({"ok": True, "data_dir": DATA_DIR.name, "files": files_info})
+
+
+async def api_local_data_file(request: Request) -> FileResponse | JSONResponse:
+    """Serve an exact-matched input file from DATA_DIR so the browser can populate the file input."""
+    slot = request.path_params.get("slot", "")
+    if slot not in _EXPECTED_DATA_FILENAMES:
+        return JSONResponse({"error": "Invalid file slot"}, status_code=404)
+    fpath = _scan_data_dir_exact_files().get(slot)
+    if fpath is None or not fpath.is_file():
+        return JSONResponse({"error": "File not found in data directory"}, status_code=404)
+    return FileResponse(path=str(fpath), filename=fpath.name)
+
+
+async def api_process(request: Request) -> JSONResponse:
+    form = await request.form()
+    threshold = float(form.get("threshold", 80.0))
+
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    uploads_dir = DATA_DIR / "uploads"
+    uploads_dir.mkdir(parents=True, exist_ok=True)
+
+    local_matches = _scan_data_dir_exact_files()
+    resolved_paths: Dict[str, Path] = {}
+
+    for slot, expected_name in _EXPECTED_DATA_FILENAMES.items():
+        up = form.get(slot)
+        up_name = (getattr(up, "filename", None) or "").strip() if up is not None else ""
+        if up is not None and up_name:
+            dest = uploads_dir / Path(up_name).name
+            dest.write_bytes(await up.read())
+            resolved_paths[slot] = dest
+        elif str(form.get(f"use_local_{slot}", "")).strip() == "1" and local_matches.get(slot) is not None:
+            resolved_paths[slot] = local_matches[slot]  # type: ignore[assignment]
+        else:
+            return JSONResponse(
+                {"ok": False, "message": f"Please upload or load {expected_name}."},
+                status_code=400,
+            )
+
+    started, msg = _start_background_job(
+        resolved_paths["products_file"],
+        resolved_paths["attributes_file"],
+        resolved_paths["category_attributes_file"],
+        threshold,
+    )
+    return JSONResponse({"ok": started, "message": msg})
+
+
+async def api_process_local(request: Request) -> JSONResponse:
+    body = await request.json() if request.headers.get("content-type", "").startswith("application/json") else {}
+    threshold = float(body.get("threshold", 80.0))
+    found = _find_local_workspace_files()
+    if found is None:
+        return JSONResponse({"ok": False, "message": "Local input files not found."}, status_code=404)
+    p_path, a_path, c_path = found
+    started, msg = _start_background_job(p_path, a_path, c_path, threshold)
+    return JSONResponse({"ok": started, "message": msg})
+
+
+async def api_categories(request: Request) -> JSONResponse:
+    data = _get_explorer_data()
+    if data is None:
+        return JSONResponse({"ready": False, "categories": [], "all_category_names": []})
+
+    _, _, _, summary_df = data
+    all_names = sorted(summary_df["Category"].astype(str).unique().tolist())
+
+    q = request.query_params.get("q", "").strip()
+    selected = [s for s in request.query_params.getlist("selected") if s]
+    sort_by = request.query_params.get("sort_by", "Items")
+    order = request.query_params.get("order", "desc")
+
+    view = summary_df.copy()
+    if selected:
+        view = view[view["Category"].isin(selected)]
+    if q:
+        view = view[view["Category"].astype(str).str.contains(q, case=False, na=False)]
+
+    if sort_by not in {"Category", "Items", "Total Attributes", "Total Formats"}:
+        sort_by = "Items"
+    view = view.sort_values(by=sort_by, ascending=(order == "asc")).reset_index(drop=True)
+
+    return JSONResponse(
+        {
+            "ready": True,
+            "all_category_names": all_names,
+            "rows": _attach_category_paths(view.to_dict(orient="records")),
+        }
+    )
+
+
+async def api_category_detail(request: Request) -> JSONResponse:
+    data = _get_explorer_data()
+    if data is None:
+        return JSONResponse({"ready": False}, status_code=404)
+
+    df_all, df_cat, _, _ = data
+    category = request.query_params.get("category", "")
+    if not category:
+        return JSONResponse({"ready": False, "message": "Missing category"}, status_code=400)
+
+    filter_attrs = [a.strip() for a in request.query_params.getlist("attr") if a.strip()]
+    op = request.query_params.get("op", "AND").upper().replace("_", " ").strip()
+    only_missing = request.query_params.get("missing", "").strip().lower() in {"1", "true", "yes", "on"}
+    prod_q = request.query_params.get("q", "").strip()
+    limit = max(1, int(request.query_params.get("limit", "10")))
+
+    cat_formats = df_cat[(df_cat["Category"] == category) & (df_cat["Format Type"] == "Approved")].copy() if "Format Type" in df_cat.columns else df_cat[df_cat["Category"] == category].copy()
+    cat_prods = df_all[df_all["Category"] == category].copy()
+
+    # All unique attributes used in this category
+    unique_attrs: List[str] = []
+    seen = set()
+    for attr_str in cat_formats["Attributes"]:
+        for part in str(attr_str).split(","):
+            p = part.strip()
+            if p and p not in seen:
+                seen.add(p)
+                unique_attrs.append(p)
+
+    # Filter formats by multi-attribute AND / OR
+    if filter_attrs:
+        sel_set = set(filter_attrs)
+
+        def _match(attr_csv: str) -> bool:
+            rset = {x.strip() for x in str(attr_csv).split(",") if x.strip()}
+            return sel_set.issubset(rset) if op == "AND" else bool(sel_set & rset)
+
+        cat_formats = cat_formats[cat_formats["Attributes"].apply(_match)]
+
+    fmt_cols = [
+        c
+        for c in [
+            "Format ID",
+            "Match Pattern Items",
+            "Match Pattern Percentage",
+            "Attribute Used Count",
+            "Attributes",
+            "Sequence",
+            "Product Name",
+        ]
+        if c in cat_formats.columns
+    ]
+
+    # Filter products by search bar
+    if only_missing:
+        cat_prods = cat_prods[cat_prods["_has_missing"]]
+
+    if prod_q:
+        mask = (
+            cat_prods["Product Name"].astype(str).str.contains(prod_q, case=False, na=False)
+            | cat_prods["WebID"].astype(str).str.contains(prod_q, case=False, na=False)
+            | cat_prods["Brand"].astype(str).str.contains(prod_q, case=False, na=False)
+            | cat_prods["Format ID"].astype(str).str.contains(prod_q, case=False, na=False)
+        )
+        cat_prods = cat_prods[mask]
+
+    total_prods = len(cat_prods)
+    prod_cols = [c for c in ["product ID", "Product Name", "WebID", "Brand", "Format ID", "Attributes", "Data"] if c in cat_prods.columns]
+    prods_slice = cat_prods[prod_cols].head(limit).to_dict(orient="records")
+
+    return JSONResponse(
+        {
+            "ready": True,
+            "category": category,
+            "attributes": unique_attrs,
+            "formats": cat_formats[fmt_cols].to_dict(orient="records"),
+            "products": prods_slice,
+            "total_products": total_prods,
+            "showing_products": len(prods_slice),
+        }
+    )
+
+
+_OP_DISPLAY_LABELS: Dict[str, str] = {
+    "AND": "Contains (AND)",
+    "OR": "Contains (OR)",
+    "CONTAINS (OR)": "Contains (OR)",
+    "EXACT": "EXACT",
+    "NOT AND": "Not Contains (AND)",
+    "NOT CONTAINS (AND)": "Not Contains (AND)",
+    "NOT OR": "Not Contains (OR)",
+    "NOT CONTAINS (OR)": "Not Contains (OR)",
+}
+
+
+def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any]]:
+    """Shared filtering pipeline used by both `/api/explorer-view` and `/api/export-products`."""
+    res = _get_explorer_bundle()
+    if res is None:
+        return None
+
+    df_all, _, _, summary_df, bundle = res
+
+    selected_cats = [c for c in query_params.getlist("category") if c]
+    selected_attrs = [a.strip() for a in query_params.getlist("attr") if a.strip()]
+    selected_format_ids = [f.strip() for f in query_params.getlist("format_id") if f.strip()]
+    op = query_params.get("op", "AND").upper().replace("_", " ").strip()
+    fmt_mode = query_params.get("fmt_mode", "present").strip().lower()
+    if fmt_mode not in {"present", "contains_missing", "missing"}:
+        fmt_mode = "present"
+    only_missing = query_params.get("missing", "").strip().lower() in {"1", "true", "yes", "on"}
+    prod_q = query_params.get("q", "").strip()
+
+    cat_view = summary_df
+    all_category_names = sorted(summary_df["Category"].astype(str).unique().tolist())
+
+    def _merge_cat_formats(cats: List[str], mode_name: str) -> List[Dict[str, Any]]:
+        if len(cats) == 1:
+            return list(bundle["cat_modes"].get(cats[0], {}).get(mode_name, []))
+        merged: Dict[str, Dict[str, Any]] = {}
+        for c in cats:
+            for row in bundle["cat_modes"].get(c, {}).get(mode_name, []):
+                fid = row["format_id"]
+                cur = merged.get(fid)
+                if cur is None:
+                    merged[fid] = {
+                        "format_id": fid,
+                        "format_type": row["format_type"],
+                        "attributes": row["attributes"],
+                        "unapproved_set": set(row["unapproved_attributes"]),
+                        "count": row["count"],
+                    }
+                else:
+                    cur["count"] += row["count"]
+                    cur["unapproved_set"].update(row["unapproved_attributes"])
+        out = [
+            {
+                "format_id": v["format_id"],
+                "format_type": v["format_type"],
+                "attributes": v["attributes"],
+                "unapproved_attributes": sort_attributes_general_order(list(v["unapproved_set"])),
+                "count": v["count"],
+            }
+            for v in merged.values()
+        ]
+        out.sort(key=lambda r: (-r["count"], r["format_id"]))
+        return out
+
+    if selected_cats:
+        base_formats = _merge_cat_formats(selected_cats, fmt_mode)
+        approved_in_scope: Set[str] = set()
+        unapproved_in_scope: Set[str] = set()
+        for c in selected_cats:
+            approved_in_scope.update(bundle["cat_approved_attrs"].get(c, set()))
+            unapproved_in_scope.update(bundle["cat_unapproved_attrs"].get(c, set()))
+        app_lower = {a.lower() for a in approved_in_scope}
+        unapproved_in_scope = {u for u in unapproved_in_scope if u.lower() not in app_lower}
+    else:
+        base_formats = list(bundle["global_modes"].get(fmt_mode, []))
+        approved_in_scope = set(bundle["glob_approved_attrs"])
+        unapproved_in_scope = set()
+
+    total_scope_items = sum(int(f["count"]) for f in base_formats)
+    total_scope_formats = len(base_formats)
+
+    attr_fmt_counter: Dict[str, int] = {}
+    attr_prod_counter: Dict[str, int] = {}
+    for f in base_formats:
+        parts = [p.strip() for p in str(f["attributes"]).split(",") if p.strip()]
+        seen_in_fmt = set()
+        for p in parts:
+            if p not in seen_in_fmt:
+                seen_in_fmt.add(p)
+                attr_fmt_counter[p] = attr_fmt_counter.get(p, 0) + 1
+                attr_prod_counter[p] = attr_prod_counter.get(p, 0) + int(f["count"])
+
+    approved_lower = {a.lower() for a in approved_in_scope}
+    attributes_list: List[Dict[str, Any]] = [
+        {
+            "name": name,
+            "format_count": cnt,
+            "total_formats": total_scope_formats,
+            "product_count": attr_prod_counter.get(name, 0),
+            "is_unapproved": False,
+        }
+        for name, cnt in sorted(attr_fmt_counter.items(), key=lambda x: (-x[1], x[0]))
+        if name.lower() in approved_lower
+    ]
+
+    if selected_cats and unapproved_in_scope:
+        if fmt_mode == "present":
+            red_ref_formats = _merge_cat_formats(selected_cats, "contains_missing")
+            red_total_fmts = len(red_ref_formats)
+            red_fmt_counter: Dict[str, int] = {}
+            red_prod_counter: Dict[str, int] = {}
+            for f in red_ref_formats:
+                parts = [p.strip() for p in str(f["attributes"]).split(",") if p.strip()]
+                seen_in_fmt = set()
+                for p in parts:
+                    if p not in seen_in_fmt:
+                        seen_in_fmt.add(p)
+                        red_fmt_counter[p] = red_fmt_counter.get(p, 0) + 1
+                        red_prod_counter[p] = red_prod_counter.get(p, 0) + int(f["count"])
+        else:
+            red_total_fmts = total_scope_formats
+            red_fmt_counter = attr_fmt_counter
+            red_prod_counter = attr_prod_counter
+
+        red_rows = [
+            {
+                "name": u_name,
+                "format_count": red_fmt_counter.get(u_name, 0),
+                "total_formats": red_total_fmts,
+                "product_count": red_prod_counter.get(u_name, 0),
+                "is_unapproved": True,
+            }
+            for u_name in unapproved_in_scope
+            if (fmt_mode != "missing" or red_fmt_counter.get(u_name, 0) > 0)
+        ]
+        red_rows.sort(key=lambda r: (-r["format_count"], r["name"]))
+        attributes_list.extend(red_rows)
+
+    filtered_formats = base_formats
+    if selected_attrs:
+        sel_set = set(selected_attrs)
+
+        def _fmt_attr_set(fmt_row: Dict[str, Any]) -> Set[str]:
+            return {x.strip() for x in str(fmt_row["attributes"]).split(",") if x.strip()}
+
+        if op in {"OR", "CONTAINS (OR)"}:
+            filtered_formats = [f for f in base_formats if bool(sel_set & _fmt_attr_set(f))]
+        elif op == "EXACT":
+            filtered_formats = [f for f in base_formats if sel_set == _fmt_attr_set(f)]
+        elif op in {"NOT OR", "NOT CONTAINS (OR)"}:
+            filtered_formats = [f for f in base_formats if not (sel_set & _fmt_attr_set(f))]
+        elif op in {"NOT AND", "NOT CONTAINS (AND)"}:
+            filtered_formats = [f for f in base_formats if not sel_set.issubset(_fmt_attr_set(f))]
+        else:
+            filtered_formats = [f for f in base_formats if sel_set.issubset(_fmt_attr_set(f))]
+
+    format_rows = [
+        {
+            "format_id": f["format_id"],
+            "format_type": f["format_type"],
+            "attributes": f["attributes"],
+            "unapproved_attributes": f["unapproved_attributes"],
+            "count": int(f["count"]),
+            "total": total_scope_items,
+        }
+        for f in filtered_formats
+    ]
+
+    prod_mask = pd.Series(True, index=df_all.index)
+    if selected_cats:
+        prod_mask &= df_all["Category"].isin(selected_cats)
+
+    if fmt_mode == "missing":
+        prod_mask &= df_all["_has_missing"]
+        fid_col = "Missing Format ID"
+        scope_total_products = (
+            bundle["glob_missing_count"]
+            if not selected_cats
+            else sum(bundle["cat_missing_count"].get(c, 0) for c in selected_cats)
+        )
+    elif fmt_mode == "contains_missing":
+        fid_col = "_effective_fid"
+        scope_total_products = (
+            len(df_all)
+            if not selected_cats
+            else int(summary_df.loc[summary_df["Category"].isin(selected_cats), "Items"].sum())
+        )
+    else:
+        fid_col = "Format ID"
+        scope_total_products = (
+            len(df_all)
+            if not selected_cats
+            else int(summary_df.loc[summary_df["Category"].isin(selected_cats), "Items"].sum())
+        )
+
+    if selected_format_ids:
+        prod_mask &= df_all[fid_col].isin(selected_format_ids)
+    elif selected_attrs:
+        allowed_fids = {f["format_id"] for f in filtered_formats}
+        prod_mask &= df_all[fid_col].isin(allowed_fids)
+
+    filtered_prods = df_all[prod_mask]
+
+    if only_missing:
+        filtered_prods = filtered_prods[filtered_prods["_has_missing"]]
+
+    if prod_q:
+        q_mask = (
+            filtered_prods["Product Name"].astype(str).str.contains(prod_q, case=False, na=False)
+            | filtered_prods["WebID"].astype(str).str.contains(prod_q, case=False, na=False)
+        )
+        filtered_prods = filtered_prods[q_mask]
+
+    return {
+        "df_all": df_all,
+        "cat_view": cat_view,
+        "all_category_names": all_category_names,
+        "attributes_list": attributes_list,
+        "total_scope_formats": total_scope_formats,
+        "format_rows": format_rows,
+        "filtered_prods": filtered_prods,
+        "scope_total_products": scope_total_products,
+        "filters": {
+            "selected_cats": selected_cats,
+            "selected_attrs": selected_attrs,
+            "selected_format_ids": selected_format_ids,
+            "op": op,
+            "fmt_mode": fmt_mode,
+            "only_missing": only_missing,
+            "prod_q": prod_q,
+        },
+    }
+
+
+def _build_filter_description(filters: Dict[str, Any]) -> str:
+    """Format active Explorer filter criteria (excluding category name) for the exported XLSX `Filter` column."""
+    parts: List[str] = []
+    if filters["selected_attrs"]:
+        op_lbl = _OP_DISPLAY_LABELS.get(filters["op"], "Contains (AND)")
+        parts.append(f"{op_lbl} {', '.join(filters['selected_attrs'])}")
+    if filters["fmt_mode"] == "contains_missing":
+        parts.append("Format Mode: All")
+    elif filters["fmt_mode"] == "missing":
+        parts.append("Format Mode: Missing")
+    if filters["selected_format_ids"]:
+        parts.append("Format ID: " + ", ".join(filters["selected_format_ids"]))
+    if filters["only_missing"]:
+        parts.append("Missing Only")
+    if filters["prod_q"]:
+        parts.append(f"Search: {filters['prod_q']}")
+    if parts:
+        return " | ".join(parts)
+    return "All Products" if filters["selected_cats"] else "Global (All Products)"
+
+
+def _slugify_part(text: str, max_len: int = 40) -> str:
+    slug = re.sub(r"[^a-z0-9]+", "_", str(text or "").strip().lower()).strip("_")
+    return slug[:max_len].strip("_") or "item"
+
+
+def _build_export_filename(filters: Dict[str, Any]) -> str:
+    """Build a unique XLSX filename from category (or global), active filters, and timestamp."""
+    cats = filters["selected_cats"]
+    if not cats:
+        cat_part = "global"
+    elif len(cats) <= 2:
+        cat_part = "_".join(_slugify_part(c, 28) for c in cats)
+    else:
+        cat_part = f"{_slugify_part(cats[0], 24)}_{_slugify_part(cats[1], 24)}_plus{len(cats) - 2}"
+
+    filter_parts: List[str] = []
+    if filters["selected_attrs"]:
+        op_lbl = _OP_DISPLAY_LABELS.get(filters["op"], "Contains (AND)")
+        attrs_slug = "_".join(_slugify_part(a, 24) for a in filters["selected_attrs"][:4])
+        if len(filters["selected_attrs"]) > 4:
+            attrs_slug += f"_plus{len(filters['selected_attrs']) - 4}"
+        filter_parts.append(f"{_slugify_part(op_lbl, 24)}_{attrs_slug}")
+    if filters["fmt_mode"] == "contains_missing":
+        filter_parts.append("mode_all")
+    elif filters["fmt_mode"] == "missing":
+        filter_parts.append("mode_missing")
+    if filters["selected_format_ids"]:
+        filter_parts.append("fmt_" + "_".join(_slugify_part(f, 16) for f in filters["selected_format_ids"][:4]))
+    if filters["only_missing"]:
+        filter_parts.append("missing_only")
+    if filters["prod_q"]:
+        filter_parts.append("q_" + _slugify_part(filters["prod_q"], 24))
+
+    filter_slug = "_".join(filter_parts) if filter_parts else "all_products"
+    base_name = f"{cat_part}_{filter_slug}"[:110].strip("_")
+    ts = time.strftime("%Y%m%d_%H%M%S")
+    return f"{base_name}_{ts}.xlsx"
+
+
+def _cleanup_temp_file(path: Path) -> None:
+    try:
+        if path.exists():
+            path.unlink()
+    except Exception:
+        pass
+
+
+async def api_explorer_view(request: Request) -> JSONResponse:
+    """
+    Unified 3-panel explorer endpoint supporting global/category view,
+    3 format modes (`present`, `contains_missing`, `missing`),
+    category-scoped unapproved red attributes, 5 operators, and product filters.
+    """
+    computed = _compute_explorer_filtered_data(request.query_params)
+    if computed is None:
+        return JSONResponse({"ready": False})
+
+    df_all = computed["df_all"]
+    filtered_prods = computed["filtered_prods"]
+    limit = max(1, int(request.query_params.get("limit", "50")))
+
+    total_matching_prods = len(filtered_prods)
+    prod_cols = [
+        c
+        for c in [
+            "product ID",
+            "WebID",
+            "Product Name",
+            "Data",
+            "other_attributes",
+            "Category",
+            "Brand",
+            "Format ID",
+            "Missing Format ID",
+            "Unapproved Attributes",
+        ]
+        if c in filtered_prods.columns
+    ]
+    prods_slice = filtered_prods[prod_cols].head(limit).to_dict(orient="records")
+    master = _get_product_master_lookup()
+    if master is not None:
+        for p in prods_slice:
+            p["Product URL"] = _lookup_product_url(master, p.get("WebID", ""), p.get("product ID", ""))
+    else:
+        for p in prods_slice:
+            p.setdefault("Product URL", "")
+
+    return JSONResponse(
+        {
+            "ready": True,
+            "all_category_names": computed["all_category_names"],
+            "categories": _attach_category_paths(computed["cat_view"].to_dict(orient="records"), master),
+            "attributes": computed["attributes_list"],
+            "total_scope_formats": computed["total_scope_formats"],
+            "filtered_formats_count": len(computed["format_rows"]),
+            "formats": computed["format_rows"],
+            "products": prods_slice,
+            "showing_products": len(prods_slice),
+            "filtered_total_products": total_matching_prods,
+            "scope_total_products": computed["scope_total_products"],
+            "global_total_products": len(df_all),
+        }
+    )
+
+
+async def api_export_products(request: Request) -> FileResponse | JSONResponse:
+    """Export all currently filtered Explorer products to a styled XLSX file with enabled_products fields, Data JSON, and Filter info."""
+    computed = _compute_explorer_filtered_data(request.query_params)
+    if computed is None:
+        return JSONResponse({"ok": False, "error": "No processed output found yet."}, status_code=404)
+
+    filtered_prods = computed["filtered_prods"]
+    filters = computed["filters"]
+    filter_desc = _build_filter_description(filters)
+    export_filename = _build_export_filename(filters)
+
+    master = _get_product_master_lookup()
+    if master is not None and master["headers"]:
+        master_headers = list(master["headers"])
+        by_webid = master["by_webid"]
+        by_pid = master["by_pid"]
+    else:
+        master_headers = ["PRODUCT ID", "PRODUCT NAME", "PRODUCT CATEGORY", "BRAND", "WEB ID"]
+        by_webid = {}
+        by_pid = {}
+
+    extra_headers = ["Format ID", "Missing Format ID", "Data", "other_attributes", "Filter"]
+    all_headers = master_headers + [h for h in extra_headers if h not in master_headers]
+
+    fd, tmp_name = tempfile.mkstemp(prefix="explorer_export_", suffix=".xlsx")
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+
+    try:
+        wb = openpyxl.Workbook(write_only=True)
+        ws = wb.create_sheet(title="Filtered Products")
+        header_fill = PatternFill(start_color="1F4E78", end_color="1F4E78", fill_type="solid")
+        header_font = Font(bold=True, color="FFFFFF")
+        header_align = Alignment(horizontal="left", vertical="center")
+
+        header_cells = []
+        for h in all_headers:
+            cell = WriteOnlyCell(ws, value=h)
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = header_align
+            header_cells.append(cell)
+        ws.append(header_cells)
+
+        pids = filtered_prods["product ID"].tolist() if "product ID" in filtered_prods.columns else [""] * len(filtered_prods)
+        wids = filtered_prods["WebID"].tolist() if "WebID" in filtered_prods.columns else [""] * len(filtered_prods)
+        pnames = filtered_prods["Product Name"].tolist() if "Product Name" in filtered_prods.columns else [""] * len(filtered_prods)
+        pcats = filtered_prods["Category"].tolist() if "Category" in filtered_prods.columns else [""] * len(filtered_prods)
+        pbrands = filtered_prods["Brand"].tolist() if "Brand" in filtered_prods.columns else [""] * len(filtered_prods)
+        fids = filtered_prods["Format ID"].tolist() if "Format ID" in filtered_prods.columns else [""] * len(filtered_prods)
+        mfids = filtered_prods["Missing Format ID"].tolist() if "Missing Format ID" in filtered_prods.columns else [""] * len(filtered_prods)
+        pdata = filtered_prods["Data"].tolist() if "Data" in filtered_prods.columns else ["{}"] * len(filtered_prods)
+        pother = filtered_prods["other_attributes"].tolist() if "other_attributes" in filtered_prods.columns else ["{}"] * len(filtered_prods)
+
+        has_master = master is not None and bool(master["headers"])
+        for pid, wid, pname, pcat, pbrand, fid, mfid, data_j, other_j in zip(
+            pids, wids, pnames, pcats, pbrands, fids, mfids, pdata, pother
+        ):
+            wid_s = str(wid or "").strip()
+            pid_s = str(pid or "").strip()
+            m_row = by_webid.get(wid_s) or (by_pid.get(pid_s) if pid_s else None)
+            if has_master and m_row is not None:
+                base_vals = [_sanitize_excel_cell(v) for v in m_row]
+            elif has_master:
+                fallback_map = {
+                    "product id": pid_s,
+                    "product name": pname,
+                    "product category": pcat,
+                    "brand": pbrand,
+                    "web id": wid_s,
+                    "webid": wid_s,
+                }
+                base_vals = [_sanitize_excel_cell(fallback_map.get(h.lower(), "")) for h in master_headers]
+            else:
+                base_vals = [
+                    _sanitize_excel_cell(pid_s),
+                    _sanitize_excel_cell(pname),
+                    _sanitize_excel_cell(pcat),
+                    _sanitize_excel_cell(pbrand),
+                    _sanitize_excel_cell(wid_s),
+                ]
+
+            extra_map = {
+                "Format ID": _sanitize_excel_cell(fid),
+                "Missing Format ID": _sanitize_excel_cell(mfid),
+                "Data": _sanitize_excel_cell(data_j or "{}"),
+                "other_attributes": _sanitize_excel_cell(other_j or "{}"),
+                "Filter": filter_desc,
+            }
+            extra_vals = [extra_map[h] for h in extra_headers if h not in master_headers]
+            ws.append(base_vals + extra_vals)
+
+        wb.save(tmp_path)
+    except Exception:
+        _cleanup_temp_file(tmp_path)
+        raise
+
+    return FileResponse(
+        path=str(tmp_path),
+        filename=export_filename,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        background=BackgroundTask(_cleanup_temp_file, tmp_path),
+    )
+
+
+async def api_product_detail(request: Request) -> JSONResponse:
+    """
+    Inspect a single clicked product and return options that exist in the product name & attribute-option
+    dictionary but were filtered out by the category's 1sb-category_attributes mapping.
+    """
+    web_id = request.query_params.get("web_id", "").strip()
+    product_name = request.query_params.get("product_name", "").strip()
+    category = request.query_params.get("category", "").strip()
+    brand = request.query_params.get("brand", "").strip()
+
+    if not product_name:
+        return JSONResponse({"ok": True, "filtered_out": {}})
+
+    # Fast path: use precomputed `other_attributes` column from all_products_extraction.csv when available
+    explorer_data = _get_explorer_data()
+    if explorer_data is not None:
+        df_all = explorer_data[0]
+        if "other_attributes" in df_all.columns:
+            match_rows = df_all[(df_all["WebID"] == web_id) & (df_all["Product Name"] == product_name)] if web_id else df_all[df_all["Product Name"] == product_name]
+            if not match_rows.empty:
+                raw_other = str(match_rows.iloc[0]["other_attributes"] or "{}")
+                try:
+                    parsed_other = json.loads(raw_other)
+                    if isinstance(parsed_other, dict):
+                        return JSONResponse({"ok": True, "filtered_out": parsed_other})
+                except Exception:
+                    pass
+
+    matcher = _get_detail_matcher()
+    if matcher is None:
+        return JSONResponse({"ok": True, "filtered_out": {}, "source_missing": True})
+
+    extractor: ProductAttributeExtractor = matcher["extractor"]
+    cat_id_map: Dict[str, Set[str]] = matcher["cat_id_map"]
+    cat_path_map: Dict[str, Set[str]] = matcher["cat_path_map"]
+    cat_leaf_map: Dict[str, Set[str]] = matcher["cat_leaf_map"]
+    cat_id_pcts: Dict[str, Dict[str, float]] = matcher["cat_id_pcts"]
+    cat_path_pcts: Dict[str, Dict[str, float]] = matcher["cat_path_pcts"]
+    cat_leaf_pcts: Dict[str, Dict[str, float]] = matcher["cat_leaf_pcts"]
+    webid_meta: Dict[str, Tuple[str, str]] = matcher["webid_meta"]
+
+    cid_s, path_s = webid_meta.get(web_id, ("", ""))
+    cat_s = category.lower()
+
+    allowed_ids: Set[str] = set()
+    allowed_pcts: Dict[str, float] = {}
+    scope_key = "unmapped"
+
+    cid_parts = [p.strip() for p in cid_s.split("|") if p.strip() in cat_id_map] if cid_s else []
+    path_parts = [p.strip() for p in path_s.split("|") if p.strip() in cat_path_map] if path_s else []
+
+    if cid_parts:
+        allowed_ids = set().union(*(cat_id_map[p] for p in cid_parts))
+        for p in cid_parts:
+            for k_aid, v_pct in cat_id_pcts.get(p, {}).items():
+                if k_aid not in allowed_pcts or v_pct > allowed_pcts[k_aid]:
+                    allowed_pcts[k_aid] = v_pct
+        scope_key = f"cid:{'|'.join(cid_parts)}"
+    elif path_parts:
+        allowed_ids = set().union(*(cat_path_map[p] for p in path_parts))
+        for p in path_parts:
+            for k_aid, v_pct in cat_path_pcts.get(p, {}).items():
+                if k_aid not in allowed_pcts or v_pct > allowed_pcts[k_aid]:
+                    allowed_pcts[k_aid] = v_pct
+        scope_key = f"path:{'|'.join(path_parts)}"
+    elif cat_s and cat_s in cat_path_map:
+        allowed_ids = cat_path_map[cat_s]
+        allowed_pcts = cat_path_pcts.get(cat_s, {})
+        scope_key = f"cat:{cat_s}"
+    elif cat_s and cat_s in cat_leaf_map:
+        allowed_ids = cat_leaf_map[cat_s]
+        allowed_pcts = cat_leaf_pcts.get(cat_s, {})
+        scope_key = f"leaf:{cat_s}"
+
+    res_scoped = extractor.extract(
+        product_name,
+        ref_brand=brand,
+        ref_category=category,
+        allowed_attr_ids=allowed_ids,
+        attr_priority_pcts=allowed_pcts,
+        scope_key=scope_key,
+    )
+    res_global = extractor.extract(
+        product_name,
+        ref_brand=brand,
+        ref_category=category,
+        allowed_attr_ids=None,
+        attr_priority_pcts=None,
+        scope_key="global_unscoped",
+    )
+
+    filtered_out = compute_other_attributes_map(res_scoped, res_global, allowed_ids)
+    return JSONResponse({"ok": True, "filtered_out": filtered_out})
+
+
+def _iter_attribute_option_rows(attr_path: Path) -> Iterable[Tuple[Any, ...]]:
+    """Stream rows from an attribute-option XLSX/CSV file with minimal memory overhead."""
+    suffix = attr_path.suffix.lower()
+    if suffix in {".xlsx", ".xls"}:
+        wb = openpyxl.load_workbook(attr_path, read_only=True, data_only=True)
+        try:
+            ws = wb.active
+            for row in ws.iter_rows(values_only=True):
+                yield row
+        finally:
+            wb.close()
+        return
+
+    for enc in ("utf-8-sig", "latin-1"):
+        try:
+            with attr_path.open("r", encoding=enc, newline="") as f:
+                reader = csv.reader(f)
+                for row in reader:
+                    yield tuple(row)
+            return
+        except UnicodeDecodeError:
+            continue
+
+
+def _add_option_synonyms(target: Dict[str, Dict[str, List[str]]], key: str, opt_val: str, syn_terms: List[str]) -> None:
+    """Record unique synonym terms in insertion order for a given attribute key and option."""
+    if not syn_terms:
+        return
+    opt_map = target.setdefault(key, {})
+    existing = opt_map.setdefault(opt_val, [])
+    seen_low = {s.lower() for s in existing}
+    for term in syn_terms:
+        low = term.lower()
+        if low not in seen_low:
+            seen_low.add(low)
+            existing.append(term)
+
+
+def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
+    """Single-pass streaming scan to group unique sorted options and their synonyms by attribute label & code."""
+    rows_iter = iter(_iter_attribute_option_rows(attr_path))
+    header = next(rows_iter, None)
+    if not header:
+        return {"by_label": {}, "by_code": {}, "syn_by_label": {}, "syn_by_code": {}}
+
+    hdr_lower = {str(h).strip().lower(): idx for idx, h in enumerate(header) if h is not None}
+
+    def _pick_idx(candidates: List[str]) -> Optional[int]:
+        for cand in candidates:
+            if cand in hdr_lower:
+                return hdr_lower[cand]
+        return None
+
+    code_idx = _pick_idx(ATTR_CODE_CANDIDATES)
+    label_idx = _pick_idx(ATTR_LABEL_CANDIDATES)
+    opt_idx = _pick_idx(ATTR_OPTION_CANDIDATES)
+    syn_idx = _pick_idx(ATTR_SYNONYM_CANDIDATES)
+    if opt_idx is None:
+        opt_idx = len(header) - 1
+    if label_idx is None:
+        label_idx = code_idx if code_idx is not None else 0
+
+    sets_by_label: Dict[str, Set[str]] = {}
+    sets_by_code: Dict[str, Set[str]] = {}
+    syn_by_label: Dict[str, Dict[str, List[str]]] = {}
+    syn_by_code: Dict[str, Dict[str, List[str]]] = {}
+
+    for row in rows_iter:
+        if not row or opt_idx >= len(row):
+            continue
+        raw_opt = row[opt_idx]
+        if raw_opt is None:
+            continue
+        opt_val = str(raw_opt).strip()
+        if not opt_val or opt_val.lower() == "nan":
+            continue
+
+        syn_terms: List[str] = []
+        if syn_idx is not None and syn_idx < len(row) and row[syn_idx] is not None:
+            syn_terms = _parse_synonyms(str(row[syn_idx]))
+
+        if label_idx is not None and label_idx < len(row) and row[label_idx] is not None:
+            lbl_key = str(row[label_idx]).strip().lower()
+            if lbl_key and lbl_key != "nan":
+                sets_by_label.setdefault(lbl_key, set()).add(opt_val)
+                if syn_terms:
+                    _add_option_synonyms(syn_by_label, lbl_key, opt_val, syn_terms)
+
+        if code_idx is not None and code_idx < len(row) and row[code_idx] is not None:
+            code_key = str(row[code_idx]).strip().lower()
+            if code_key and code_key != "nan":
+                sets_by_code.setdefault(code_key, set()).add(opt_val)
+                if syn_terms:
+                    _add_option_synonyms(syn_by_code, code_key, opt_val, syn_terms)
+
+    by_label = {k: sorted(v, key=lambda s: (s.lower(), s)) for k, v in sets_by_label.items()}
+    by_code = {k: sorted(v, key=lambda s: (s.lower(), s)) for k, v in sets_by_code.items()}
+    return {
+        "by_label": by_label,
+        "by_code": by_code,
+        "syn_by_label": syn_by_label,
+        "syn_by_code": syn_by_code,
+    }
+
+
+def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
+    """Return cached attribute->options index, using in-memory and disk JSON caches."""
+    attr_path, _, _ = _find_detail_source_files()
+    if attr_path is None or not attr_path.exists():
+        return None
+
+    mtime_key = (str(attr_path), attr_path.stat().st_mtime)
+    with _ATTR_OPT_LOCK:
+        if _ATTR_OPTIONS_CACHE["mtime_key"] == mtime_key and _ATTR_OPTIONS_CACHE["index"] is not None:
+            return _ATTR_OPTIONS_CACHE["index"]
+
+        # Fast disk cache hit across server restarts
+        if _ATTR_OPTIONS_CACHE_FILE.exists():
+            try:
+                cached = json.loads(_ATTR_OPTIONS_CACHE_FILE.read_text(encoding="utf-8"))
+                if (
+                    cached.get("source_path") == mtime_key[0]
+                    and cached.get("source_mtime") == mtime_key[1]
+                    and isinstance(cached.get("by_label"), dict)
+                    and isinstance(cached.get("by_code"), dict)
+                    and isinstance(cached.get("syn_by_label"), dict)
+                    and isinstance(cached.get("syn_by_code"), dict)
+                ):
+                    idx = {
+                        "by_label": cached["by_label"],
+                        "by_code": cached["by_code"],
+                        "syn_by_label": cached["syn_by_label"],
+                        "syn_by_code": cached["syn_by_code"],
+                    }
+                    _ATTR_OPTIONS_CACHE["mtime_key"] = mtime_key
+                    _ATTR_OPTIONS_CACHE["index"] = idx
+                    return idx
+            except Exception:
+                pass
+
+        idx = _build_attribute_options_index(attr_path)
+        _ATTR_OPTIONS_CACHE["mtime_key"] = mtime_key
+        _ATTR_OPTIONS_CACHE["index"] = idx
+
+        try:
+            DATA_DIR.mkdir(parents=True, exist_ok=True)
+            tmp = _ATTR_OPTIONS_CACHE_FILE.with_suffix(".tmp")
+            tmp.write_text(
+                json.dumps(
+                    {
+                        "source_path": mtime_key[0],
+                        "source_mtime": mtime_key[1],
+                        "by_label": idx["by_label"],
+                        "by_code": idx["by_code"],
+                        "syn_by_label": idx["syn_by_label"],
+                        "syn_by_code": idx["syn_by_code"],
+                    },
+                    ensure_ascii=False,
+                ),
+                encoding="utf-8",
+            )
+            tmp.replace(_ATTR_OPTIONS_CACHE_FILE)
+        except Exception:
+            pass
+
+        return idx
+
+
+def _resolve_options_for_attr(idx: Dict[str, Any], attr_name: str) -> List[str]:
+    """Resolve sorted option list for an attribute label/code from the cached index."""
+    key = attr_name.lower()
+    by_label = idx["by_label"]
+    by_code = idx["by_code"]
+
+    options = by_label.get(key)
+    if options is None:
+        mapped_lbl = APPROVED_ATTR_TO_EXTRACTED_LABEL.get(key, "").lower()
+        if mapped_lbl:
+            options = by_label.get(mapped_lbl)
+    if options is None:
+        options = by_code.get(key, [])
+    return options
+
+
+def _resolve_synonyms_for_attr(idx: Dict[str, Any], attr_name: str) -> Dict[str, List[str]]:
+    """Resolve option -> synonyms mapping for an attribute label/code from the cached index."""
+    key = attr_name.lower()
+    syn_by_label = idx.get("syn_by_label", {})
+    syn_by_code = idx.get("syn_by_code", {})
+    by_label = idx.get("by_label", {})
+
+    if key in by_label:
+        return syn_by_label.get(key, {})
+    mapped_lbl = APPROVED_ATTR_TO_EXTRACTED_LABEL.get(key, "").lower()
+    if mapped_lbl and mapped_lbl in by_label:
+        return syn_by_label.get(mapped_lbl, {})
+    return syn_by_code.get(key, {})
+
+
+async def api_attribute_options(request: Request) -> JSONResponse:
+    """Return all unique sorted options (and any option synonyms) from attribute-option.xlsx for a single attribute."""
+    attr_name = request.query_params.get("attr", "").strip()
+    if not attr_name:
+        return JSONResponse({"ok": True, "attribute": "", "count": 0, "options": [], "synonyms": {}})
+
+    idx = _get_attribute_options_index()
+    if idx is None:
+        return JSONResponse(
+            {"ok": True, "attribute": attr_name, "count": 0, "options": [], "synonyms": {}, "source_missing": True}
+        )
+
+    options = _resolve_options_for_attr(idx, attr_name)
+    synonyms = _resolve_synonyms_for_attr(idx, attr_name)
+    return JSONResponse(
+        {
+            "ok": True,
+            "attribute": attr_name,
+            "count": len(options),
+            "options": options,
+            "synonyms": synonyms,
+        }
+    )
+
+
+async def api_attribute_option_search(request: Request) -> JSONResponse:
+    """Search options (and synonyms) across attributes in attribute-option.xlsx and return matching attributes + counts."""
+    raw_q = request.query_params.get("q", "").strip()
+    q_low = raw_q.lower()
+    if not q_low:
+        return JSONResponse({"ok": True, "q": "", "counts": {}, "matches": {}, "synonyms": {}})
+
+    idx = _get_attribute_options_index()
+    if idx is None:
+        return JSONResponse(
+            {"ok": True, "q": raw_q, "counts": {}, "matches": {}, "synonyms": {}, "source_missing": True}
+        )
+
+    counts: Dict[str, int] = {}
+    matches: Dict[str, List[str]] = {}
+    syn_matches: Dict[str, Dict[str, List[str]]] = {}
+    by_label = idx["by_label"]
+    by_code = idx["by_code"]
+    syn_by_label = idx.get("syn_by_label", {})
+    syn_by_code = idx.get("syn_by_code", {})
+
+    def _collect_matches(opts: List[str], syn_map: Dict[str, List[str]]) -> Tuple[List[str], Dict[str, List[str]]]:
+        matched_opts = [
+            opt
+            for opt in opts
+            if q_low in opt.lower() or any(q_low in s.lower() for s in syn_map.get(opt, ()))
+        ]
+        sliced = matched_opts[:200]
+        sliced_syns = {opt: syn_map[opt] for opt in sliced if opt in syn_map}
+        return matched_opts, sliced_syns
+
+    for lbl_key, opts in by_label.items():
+        syn_map = syn_by_label.get(lbl_key, {})
+        matched, sliced_syns = _collect_matches(opts, syn_map)
+        if matched:
+            counts[lbl_key] = len(matched)
+            matches[lbl_key] = matched[:200]
+            if sliced_syns:
+                syn_matches[lbl_key] = sliced_syns
+
+    for approved_key, extracted_lbl in APPROVED_ATTR_TO_EXTRACTED_LABEL.items():
+        ex_low = extracted_lbl.lower()
+        if ex_low in counts and approved_key not in counts:
+            counts[approved_key] = counts[ex_low]
+            matches[approved_key] = matches[ex_low]
+            if ex_low in syn_matches:
+                syn_matches[approved_key] = syn_matches[ex_low]
+
+    for code_key, opts in by_code.items():
+        if code_key not in counts:
+            syn_map = syn_by_code.get(code_key, {})
+            matched, sliced_syns = _collect_matches(opts, syn_map)
+            if matched:
+                counts[code_key] = len(matched)
+                matches[code_key] = matched[:200]
+                if sliced_syns:
+                    syn_matches[code_key] = sliced_syns
+
+    return JSONResponse(
+        {
+            "ok": True,
+            "q": raw_q,
+            "counts": counts,
+            "matches": matches,
+            "synonyms": syn_matches,
+        }
+    )
+
+
+def _merge_synonym_lists(existing: List[str], incoming: List[str], mode: str) -> List[str]:
+    """Compute deduplicated synonym terms in order for `set`, `add`, or `remove`."""
+    if mode == "remove":
+        drop = {x.lower() for x in incoming}
+        return [s for s in existing if s.lower() not in drop]
+
+    base = list(existing) if mode == "add" else []
+    seen = {s.lower() for s in base}
+    for term in incoming:
+        low = term.lower()
+        if low not in seen:
+            seen.add(low)
+            base.append(term)
+    return base
+
+
+def _rewrite_synonyms_in_file(
+    file_path: Path,
+    target_attr_keys: Set[str],
+    option_val: str,
+    incoming_syns: List[str],
+    mode: str,
+) -> Tuple[int, List[str]]:
+    """Update SYNONYMS for matching (attribute, option) rows atomically in attribute-option XLSX/CSV."""
+    suffix = file_path.suffix.lower()
+    rows_updated = 0
+    final_syns: List[str] = []
+
+    def _find_col(hdr_lower: Dict[str, int], candidates: List[str]) -> Optional[int]:
+        for cand in candidates:
+            if cand in hdr_lower:
+                return hdr_lower[cand]
+        return None
+
+    def _transform_rows(rows_iter: Iterable[Tuple[Any, ...]]) -> Tuple[List[str], List[List[Any]]]:
+        nonlocal rows_updated, final_syns
+        it = iter(rows_iter)
+        hdr = next(it, None)
+        if not hdr:
+            raise ValueError("Attribute-option file has no header row.")
+        headers = [str(h) if h is not None else "" for h in hdr]
+        hdr_lower = {h.strip().lower(): idx for idx, h in enumerate(headers) if h}
+        code_idx = _find_col(hdr_lower, ATTR_CODE_CANDIDATES)
+        label_idx = _find_col(hdr_lower, ATTR_LABEL_CANDIDATES)
+        opt_idx = _find_col(hdr_lower, ATTR_OPTION_CANDIDATES)
+        syn_idx = _find_col(hdr_lower, ATTR_SYNONYM_CANDIDATES)
+        if opt_idx is None:
+            opt_idx = len(headers) - 1
+        if label_idx is None:
+            label_idx = code_idx if code_idx is not None else 0
+        if syn_idx is None:
+            headers.append("SYNONYMS")
+            syn_idx = len(headers) - 1
+
+        width = len(headers)
+        out_rows: List[List[Any]] = []
+        for row in it:
+            row_list = list(row)
+            if len(row_list) < width:
+                row_list.extend([None] * (width - len(row_list)))
+            raw_opt = row_list[opt_idx] if opt_idx < len(row_list) else None
+            opt_s = "" if raw_opt is None else str(raw_opt).strip()
+            lbl_s = (
+                ""
+                if (label_idx is None or label_idx >= len(row_list) or row_list[label_idx] is None)
+                else str(row_list[label_idx]).strip().lower()
+            )
+            code_s = (
+                ""
+                if (code_idx is None or code_idx >= len(row_list) or row_list[code_idx] is None)
+                else str(row_list[code_idx]).strip().lower()
+            )
+            if opt_s == option_val and (lbl_s in target_attr_keys or code_s in target_attr_keys):
+                raw_syn = row_list[syn_idx]
+                cur_syns = _parse_synonyms("" if raw_syn is None else str(raw_syn))
+                updated = _merge_synonym_lists(cur_syns, incoming_syns, mode)
+                syn_str = ", ".join(updated)
+                row_list[syn_idx] = (syn_str if syn_str else None) if suffix in {".xlsx", ".xls"} else syn_str
+                rows_updated += 1
+                final_syns = updated
+            out_rows.append(row_list)
+        return headers, out_rows
+
+    if suffix in {".xlsx", ".xls"}:
+        src_wb = openpyxl.load_workbook(file_path, read_only=True, data_only=True)
+        try:
+            ws_in = src_wb.active
+            sheet_title = ws_in.title or "in"
+            headers, out_rows = _transform_rows(ws_in.iter_rows(values_only=True))
+        finally:
+            src_wb.close()
+
+        if rows_updated == 0:
+            return 0, []
+
+        wb_out = openpyxl.Workbook(write_only=True)
+        ws_out = wb_out.create_sheet(title=sheet_title)
+        ws_out.append(headers)
+        for row_list in out_rows:
+            ws_out.append(row_list)
+        fd, tmp_name = tempfile.mkstemp(prefix="attr_opt_", suffix=suffix, dir=str(file_path.parent))
+        os.close(fd)
+        tmp_path = Path(tmp_name)
+        try:
+            wb_out.save(tmp_path)
+            tmp_path.replace(file_path)
+        except Exception:
+            _cleanup_temp_file(tmp_path)
+            raise
+        return rows_updated, final_syns
+
+    raw_rows = list(_iter_attribute_option_rows(file_path))
+    headers, out_rows = _transform_rows(raw_rows)
+    if rows_updated == 0:
+        return 0, []
+
+    fd, tmp_name = tempfile.mkstemp(prefix="attr_opt_", suffix=".csv", dir=str(file_path.parent))
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+    try:
+        with tmp_path.open("w", encoding="utf-8", newline="") as f:
+            writer = csv.writer(f)
+            writer.writerow(headers)
+            for row_list in out_rows:
+                writer.writerow(["" if v is None else v for v in row_list])
+        tmp_path.replace(file_path)
+    except Exception:
+        _cleanup_temp_file(tmp_path)
+        raise
+    return rows_updated, final_syns
+
+
+async def api_update_option_synonyms(request: Request) -> JSONResponse:
+    """Add, edit, or remove SYNONYMS for a specific attribute option in attribute-option.xlsx."""
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+
+    attr_name = str((payload or {}).get("attr") or "").strip()
+    option_val = str((payload or {}).get("option") or "").strip()
+    mode = str((payload or {}).get("mode") or "set").strip().lower()
+    raw_syns = (payload or {}).get("synonyms")
+
+    if not attr_name or not option_val:
+        return JSONResponse({"ok": False, "error": "Missing attribute or option."}, status_code=400)
+    if mode not in {"set", "add", "remove"}:
+        return JSONResponse({"ok": False, "error": "Invalid mode (expected set, add, or remove)."}, status_code=400)
+
+    if isinstance(raw_syns, list):
+        incoming_syns: List[str] = []
+        for item in raw_syns:
+            incoming_syns.extend(_parse_synonyms(str(item)))
+    else:
+        incoming_syns = _parse_synonyms("" if raw_syns is None else str(raw_syns))
+
+    if mode in {"add", "remove"} and not incoming_syns:
+        return JSONResponse({"ok": False, "error": "Please enter at least one synonym."}, status_code=400)
+
+    attr_path, _, _ = _find_detail_source_files()
+    original_data_candidates = [
+        p for p in (DATA_DIR / "attribute-option.xlsx", DATA_DIR / "attribute-option.csv") if p.exists()
+    ]
+    if not original_data_candidates and (attr_path is None or not attr_path.exists()):
+        return JSONResponse({"ok": False, "error": "attribute-option.xlsx not found."}, status_code=404)
+
+    # Always prioritize the original file inside data/ as primary target, plus active/uploads copies
+    targets: List[Path] = []
+    seen_resolved: Set[Path] = set()
+    for candidate in (
+        *original_data_candidates,
+        attr_path,
+        DATA_DIR / "uploads" / "attribute-option.xlsx",
+        DATA_DIR / "uploads" / "attribute-option.csv",
+    ):
+        if candidate is None or not candidate.exists():
+            continue
+        resolved = candidate.resolve()
+        if resolved not in seen_resolved:
+            seen_resolved.add(resolved)
+            targets.append(candidate)
+
+    primary_target = targets[0]
+    key_low = attr_name.lower()
+    target_keys: Set[str] = {key_low}
+    mapped_lbl = APPROVED_ATTR_TO_EXTRACTED_LABEL.get(key_low, "").lower()
+    if mapped_lbl:
+        target_keys.add(mapped_lbl)
+
+    updated_files: List[str] = []
+    with _ATTR_OPT_LOCK:
+        rows_updated, final_syns = _rewrite_synonyms_in_file(
+            primary_target,
+            target_attr_keys=target_keys,
+            option_val=option_val,
+            incoming_syns=incoming_syns,
+            mode=mode,
+        )
+        if rows_updated == 0:
+            return JSONResponse(
+                {"ok": False, "error": f'Option "{option_val}" under "{attr_name}" was not found.'},
+                status_code=404,
+            )
+        updated_files.append(str(primary_target))
+
+        for sib in targets[1:]:
+            sib_updated, _ = _rewrite_synonyms_in_file(
+                sib,
+                target_attr_keys=target_keys,
+                option_val=option_val,
+                incoming_syns=final_syns,
+                mode="set",
+            )
+            if sib_updated > 0:
+                updated_files.append(str(sib))
+
+        _ATTR_OPTIONS_CACHE["mtime_key"] = None
+        _ATTR_OPTIONS_CACHE["index"] = None
+        try:
+            if _ATTR_OPTIONS_CACHE_FILE.exists():
+                _ATTR_OPTIONS_CACHE_FILE.unlink()
+        except Exception:
+            pass
+
+    with _DETAIL_LOCK:
+        _DETAIL_CACHE["mtime_key"] = None
+        _DETAIL_CACHE["extractor"] = None
+
+    return JSONResponse(
+        {
+            "ok": True,
+            "attribute": attr_name,
+            "option": option_val,
+            "synonyms": final_syns,
+            "synonyms_str": ", ".join(final_syns),
+            "rows_updated": rows_updated,
+            "updated_files": updated_files,
+        }
+    )
+
+
+async def download_output(request: Request) -> FileResponse | JSONResponse:
+    fname = request.path_params["filename"]
+    allowed = {
+        "all_products_extraction.csv",
+        "category-wise-name-formats-mapped-attributes.xlsx",
+        "category-wise-name-formats-all-attributes.xlsx",
+        "category-wise-name-formats.xlsx",
+        "format-records.xlsx",
+    }
+    if fname not in allowed:
+        return JSONResponse({"error": "Invalid file"}, status_code=404)
+    fpath = OUTPUT_DIR / fname
+    if not fpath.exists():
+        return JSONResponse({"error": "File not generated yet"}, status_code=404)
+    return FileResponse(path=str(fpath), filename=fname)
+
+
+routes = [
+    Route("/", page_upload, methods=["GET"]),
+    Route("/explorer", page_explorer, methods=["GET"]),
+    Route("/api/status", api_status, methods=["GET"]),
+    Route("/api/local-data-files", api_local_data_files, methods=["GET"]),
+    Route("/api/local-data-file/{slot}", api_local_data_file, methods=["GET"]),
+    Route("/api/process", api_process, methods=["POST"]),
+    Route("/api/process/stop", api_process_stop, methods=["POST"]),
+    Route("/api/process-local", api_process_local, methods=["POST"]),
+    Route("/api/categories", api_categories, methods=["GET"]),
+    Route("/api/category-detail", api_category_detail, methods=["GET"]),
+    Route("/api/explorer-view", api_explorer_view, methods=["GET"]),
+    Route("/api/export-products", api_export_products, methods=["GET"]),
+    Route("/api/product-detail", api_product_detail, methods=["GET"]),
+    Route("/api/attribute-options", api_attribute_options, methods=["GET"]),
+    Route("/api/attribute-option-search", api_attribute_option_search, methods=["GET"]),
+    Route("/api/attribute-option-synonyms", api_update_option_synonyms, methods=["POST"]),
+    Route("/download/{filename}", download_output, methods=["GET"]),
+    Mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static"),
+]
+
+app = Starlette(routes=routes)
+
+
+def _env_port(default: int = 5053) -> int:
+    """Parse and validate PORT from environment."""
+    raw = (os.getenv("PORT") or "").strip()
+    if not raw:
+        return default
+    port = int(raw)
+    if not (1 <= port <= 65535):
+        raise ValueError("PORT must be between 1 and 65535.")
+    return port
+
+
+def _env_bool(name: str, default: bool = False) -> bool:
+    """Parse a boolean environment variable."""
+    raw = os.getenv(name)
+    if raw is None:
+        return default
+    return raw.strip().lower() in {"1", "true", "yes", "on"}
+
+
+def main() -> None:
+    """Run server using HOST, PORT, and DEBUG loaded from .env (with optional CLI overrides)."""
+    DATA_DIR.mkdir(parents=True, exist_ok=True)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    LOGS_DIR.mkdir(parents=True, exist_ok=True)
+
+    default_host = (os.getenv("HOST") or "127.0.0.1").strip()
+    default_port = _env_port(5053)
+    default_debug = _env_bool("DEBUG", False)
+
+    parser = argparse.ArgumentParser(description="Product Name Attribute Extraction & Category Explorer Server")
+    parser.add_argument("--host", default=default_host, help=f"Host to bind to (default: {default_host})")
+    parser.add_argument("--port", type=int, default=default_port, help=f"Port to listen on (default: {default_port})")
+    args = parser.parse_args()
+
+    if default_debug:
+        reload_pkg = __package__ or _PKG_DIR.name
+        uvicorn.run(
+            f"{reload_pkg}.app:app",
+            host=args.host,
+            port=args.port,
+            reload=True,
+            app_dir=str(_PARENT_DIR),
+            log_level="debug",
+        )
+    else:
+        uvicorn.run(app, host=args.host, port=args.port)
+
+
+if __name__ == "__main__":
+    main()

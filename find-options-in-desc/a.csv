@@ -1,0 +1,29 @@
+attributes,type
+frontend_label,option
+Bed Size,option
+Bed Type,option
+Color,option
+Depth,text
+Height,text
+Material Group,option
+Material,option
+Number Of Drawers,option
+Storage Options,option
+Style,option
+Upholstery Material,option
+Weight,text
+Width,text
+Assembly Required,boolean
+Wood Species,option
+Finish Type,option
+Headboard Design,option
+Box Spring Required,boolean
+With Bookcase,boolean
+With Trundle,boolean
+Tufted,boolean
+Number of Shelves,option
+Number Of Doors,option
+Frame Material,option
+Number of Pieces,text
+With Slats,boolean
+Foundation Required,boolean

@@ -1,0 +1,1150 @@
+Tags,Question,Percent
+.NET 3.5,6,<0.1%
+.NET 6.0,64,0.2%
+.NET 7.0,15,<0.1%
+.NET 8.0,33,0.1%
+.NET Core,20,<0.1%
+.NET Core 5.0,40,0.1%
+.NET Framework 4.6,10,<0.1%
+3DEXPERIENCE CATIA,14,<0.1%
+3ds Max,9,<0.1%
+Ab Initio,29,0.1%
+ABAP,58,0.2%
+ABAP for SAP S/4HANA,34,0.1%
+ACCELQ,19,<0.1%
+Accounting,33,0.1%
+Accounts Payable (AP),18,<0.1%
+Accounts Receivable (AR),23,<0.1%
+Active Directory,35,0.1%
+Active Server Pages,10,<0.1%
+ADO.NET,17,<0.1%
+Adobe After Effects,12,<0.1%
+Adobe Campaign Architect,8,<0.1%
+Adobe Campaign Developer,9,<0.1%
+Adobe ColdFusion,20,<0.1%
+Adobe Dream Weaver,6,<0.1%
+Adobe Experience Manager (AEM) 6.3,6,<0.1%
+Adobe Flash,4,<0.1%
+Adobe Illustrator,35,0.1%
+Adobe Photoshop,38,0.1%
+Adobe Premiere Pro,18,<0.1%
+Adobe XD,24,<0.1%
+ADP Payroll,24,<0.1%
+Advanced API Design and Implementation,11,<0.1%
+Advanced Java,14,<0.1%
+Advanced Numeric Ability,337,1.2%
+AEM Admin,3,<0.1%
+AEM Back-End Development,14,<0.1%
+AEM Developer,15,<0.1%
+Aerospace Engineering,13,<0.1%
+Affiliate Marketing,24,<0.1%
+Agile Program Management,28,<0.1%
+Agile Project Management,69,0.2%
+AI Privacy and Governance,55,0.2%
+Airflow,15,<0.1%
+Ajax,7,<0.1%
+Amazon API Gateway,23,<0.1%
+Amazon Athena,14,<0.1%
+Amazon Aurora,17,<0.1%
+Amazon CloudFront,26,<0.1%
+Amazon Cognito,25,<0.1%
+Amazon DocumentDB,15,<0.1%
+Amazon DynamoDB,17,<0.1%
+Amazon ECS,9,<0.1%
+Amazon ElastiCache,10,<0.1%
+Amazon EMR,21,<0.1%
+Amazon GuardDuty,12,<0.1%
+Amazon Kinesis,17,<0.1%
+Amazon Managed Streaming for Apache Kafka (MSK),26,<0.1%
+Amazon Redshift,10,<0.1%
+Amazon SageMaker,18,<0.1%
+Analog and Digital Gateways,11,<0.1%
+Analog Electronics,24,<0.1%
+Android,161,0.6%
+Android Automotive Operating System,16,<0.1%
+Angular 13,53,0.2%
+Angular 15,11,<0.1%
+Angular 16,19,<0.1%
+Angular 17,35,0.1%
+Angular 18,15,<0.1%
+Angular 7,27,<0.1%
+Angular2,5,<0.1%
+AngularJS,15,<0.1%
+Ansible,29,0.1%
+Ansys Mechanical,15,<0.1%
+Anti-money Laundering (AML),20,<0.1%
+Apache,4,<0.1%
+Apache Ant,4,<0.1%
+Apache Beam,9,<0.1%
+Apache Camel,35,0.1%
+Apache Cordova,4,<0.1%
+Apache CouchDB,9,<0.1%
+Apache Hadoop,39,0.1%
+Apache Hbase,13,<0.1%
+Apache Maven,18,<0.1%
+Apache MXNet,11,<0.1%
+Apache Nifi,1,<0.1%
+Apache Parquet,16,<0.1%
+Apache Tomcat Admin,28,<0.1%
+Apache ZooKeeper,16,<0.1%
+API Orchestration,13,<0.1%
+API Proxy,23,<0.1%
+API Security Practices,11,<0.1%
+API Security Principles,13,<0.1%
+API Testing,9,<0.1%
+APIGEE,20,<0.1%
+Apigee Hybrid,22,<0.1%
+Apigee Hybrid Deployment,10,<0.1%
+Apigee X,11,<0.1%
+AppDynamics,10,<0.1%
+Appian,63,0.2%
+Appium,24,<0.1%
+AppScan,15,<0.1%
+ArcSight,28,<0.1%
+Argo CD,11,<0.1%
+Artificial Intelligence and Machine Learning,127,0.4%
+ASP NET,164,0.6%
+ASP.NET Core,16,<0.1%
+ASP.NET Core MVC,24,<0.1%
+ASP.NET Core Web API,21,<0.1%
+ASP.NET MVC 2.0,13,<0.1%
+ASP.NET MVC 3.0,9,<0.1%
+ASP.NET MVC 4.0,19,<0.1%
+ASP.NET Web API,16,<0.1%
+Assembly language,9,<0.1%
+ATL Marketing,6,<0.1%
+Attention to Detail,29,0.1%
+Auditing and attestation,19,<0.1%
+Australian Taxation,65,0.2%
+AutoCAD,67,0.2%
+AutoCAD for Interior Design,15,<0.1%
+Autodesk Arnold,25,<0.1%
+Autodesk Maya,19,<0.1%
+Automation Anywhere RPA,13,<0.1%
+Automation Testing,34,0.1%
+Automation using C#,24,<0.1%
+AutomationEdge,12,<0.1%
+AWK Programming Language,14,<0.1%
+AWS,85,0.3%
+AWS Backup,23,<0.1%
+AWS Cloud formation,13,<0.1%
+AWS CloudTrail,10,<0.1%
+AWS CloudWatch,16,<0.1%
+AWS CodeBuild,9,<0.1%
+AWS CodePipeline,13,<0.1%
+AWS Command Line Interface (CLI),13,<0.1%
+AWS Config,14,<0.1%
+AWS Cost Optimization,9,<0.1%
+AWS EC2 T3 Instances,13,<0.1%
+AWS Elastic Compute Cloud (AWS EC2),18,<0.1%
+AWS Elastic Kubernetes Service (EKS),15,<0.1%
+AWS ELB (Elastic Load Balancing),19,<0.1%
+AWS Glue,20,<0.1%
+AWS IAM,15,<0.1%
+AWS Lambda,25,<0.1%
+AWS Monitoring and Management Skill,12,<0.1%
+AWS Networking,10,<0.1%
+AWS Organizations,16,<0.1%
+AWS RDS,10,<0.1%
+AWS Serverless Application Model (AWS SAM),20,<0.1%
+AWS Simple Notification Service (SNS),12,<0.1%
+AWS Simple Queue Service (SQS),18,<0.1%
+AWS Simple Storage Service (AWS S3),15,<0.1%
+AWS VPC,10,<0.1%
+Azure,56,0.2%
+Azure Active Directory (Azure AD/MS Entra ID),35,0.1%
+Azure AD MFA,6,<0.1%
+Azure API Management,19,<0.1%
+Azure Application Gateway,16,<0.1%
+Azure Application Insights,7,<0.1%
+Azure Blob Storage,13,<0.1%
+Azure Command-Line Interface (CLI),13,<0.1%
+Azure Cosmos DB,15,<0.1%
+Azure Cost Optimization,18,<0.1%
+Azure Data Factory,13,<0.1%
+Azure Data Lake Storage,14,<0.1%
+Azure Databricks,10,<0.1%
+Azure DevOps,36,0.1%
+Azure Event Hubs,20,<0.1%
+Azure Firewall Premium,28,<0.1%
+Azure Firewall Standard,16,<0.1%
+Azure Functions,14,<0.1%
+Azure Key Vault,18,<0.1%
+Azure Kubernetes Service (AKS),19,<0.1%
+Azure Load Balancer,14,<0.1%
+Azure Logic Apps,19,<0.1%
+Azure ML (Machine Learning),20,<0.1%
+Azure Monitor,15,<0.1%
+Azure OpenAI,16,<0.1%
+Azure Pipelines,12,<0.1%
+Azure Resource Graph,14,<0.1%
+Azure Security Center (MS Defender for Cloud),11,<0.1%
+Azure Service Bus,31,0.1%
+Azure SQL Database,18,<0.1%
+Azure Stream Analytics,11,<0.1%
+Azure Synapse Analytics,15,<0.1%
+Azure Virtual Network,18,<0.1%
+Azure VMs,18,<0.1%
+Azure VMware,11,<0.1%
+Azure Web Application Firewall (WAF),12,<0.1%
+Backbone.js,4,<0.1%
+Basic Arithmetic,423,1.5%
+Basic English,41,0.1%
+Basic Mathematics,45,0.2%
+Basic Statistics,13,<0.1%
+Batch Scripting,15,<0.1%
+BI/BW,11,<0.1%
+BIOS,12,<0.1%
+Bitbucket,12,<0.1%
+BitLocker,11,<0.1%
+BizTalk Server 2020,12,<0.1%
+Black Box Testing,19,<0.1%
+BlazeMeter,11,<0.1%
+Blazor,16,<0.1%
+Blender,10,<0.1%
+Blockchain,10,<0.1%
+Blockchain Architecture,11,<0.1%
+Blood Relations,27,<0.1%
+Bloomberg Terminal,12,<0.1%
+Blue Prism,39,0.1%
+Bluetooth Low Energy (BLE),66,0.2%
+BMC Helix,25,<0.1%
+Bookkeeping,51,0.2%
+Boolean Search,10,<0.1%
+Bootstrap,33,0.1%
+BrightScript Debugger,11,<0.1%
+Browser Developer Tools,15,<0.1%
+BSP Image Testing,13,<0.1%
+BTL Marketing,5,<0.1%
+Budget Analysis,15,<0.1%
+Budget and Forecasting,19,<0.1%
+Build Variants - Android,10,<0.1%
+Building Materials,42,0.1%
+Burp Suite,14,<0.1%
+Business Acumen,5,<0.1%
+Business Analysis - IT,73,0.3%
+Business Continuity and Disaster Recovery (BCDR),18,<0.1%
+Business English,24,<0.1%
+Business Process Modeling,15,<0.1%
+C,81,0.3%
+C#,126,0.4%
+C++,57,0.2%
+C++ 11,9,<0.1%
+C++ for Game Development,12,<0.1%
+CA ACF2,13,<0.1%
+Cake PHP,4,<0.1%
+Camera2 API,18,<0.1%
+CameraX API,26,<0.1%
+Campaign Management,10,<0.1%
+Campus Area Network (CAN),10,<0.1%
+Canadian Payroll,12,<0.1%
+Canadian RRSP,13,<0.1%
+Canva,12,<0.1%
+Capybara,12,<0.1%
+Case Study Puzzles,111,0.4%
+Cashflow and Working Capital Management,16,<0.1%
+Cassandra,22,<0.1%
+CATIA V5,38,0.1%
+CCNA,24,<0.1%
+CCNP,19,<0.1%
+Celery,10,<0.1%
+Charles Proxy,8,<0.1%
+Checkpoint VPN,9,<0.1%
+Chef,40,0.1%
+Chemical and Process Engineering,13,<0.1%
+Chemical Process Calculation,18,<0.1%
+Chemical Reaction Engineering,14,<0.1%
+Chemical Technology,29,0.1%
+CI and CD,45,0.2%
+CICS,23,<0.1%
+Cinema 4D,15,<0.1%
+Cisco,28,<0.1%
+Cisco 8000 Series Routers,9,<0.1%
+Cisco 8300 Series uCPE,10,<0.1%
+Cisco Access Points (AP),11,<0.1%
+Cisco ASA,9,<0.1%
+Cisco ASR 9000,16,<0.1%
+Cisco ASR Series (Aggregation Services Routers),14,<0.1%
+Cisco Border Gateway Protocol (BGP),40,0.1%
+Cisco Catalyst 9300 Series Switches,20,<0.1%
+Cisco Catalyst Series Switches (Cat Series),28,<0.1%
+Cisco Connected Mobile Experiences (CMX),15,<0.1%
+Cisco CRS (Carrier Routing System),12,<0.1%
+Cisco DNAC,10,<0.1%
+Cisco Emergency Responder (CER),10,<0.1%
+Cisco Identity Services Engine (ISE),11,<0.1%
+Cisco IOS XR,15,<0.1%
+Cisco ISR Series (Integrated Services Routers),22,<0.1%
+Cisco Layer 2 VPN (L2VPN),10,<0.1%
+Cisco Mobility Services Engine (MSE),10,<0.1%
+Cisco NCS Series (Network Convergence System),22,<0.1%
+Cisco SD-WAN,17,<0.1%
+Cisco UCCE (Unified Contact Center Enterprise),24,<0.1%
+Cisco UCS,8,<0.1%
+Cisco Unified Communications Manager (CUCM),10,<0.1%
+Cisco Unity Connection (CUC),10,<0.1%
+Cisco VoIP,32,0.1%
+Cisco Wireless LAN Controllers (WLCs),20,<0.1%
+Cloud Fundamentals,13,<0.1%
+COBOL,24,<0.1%
+Codeignitor,31,0.1%
+Collibra Data Lineage,10,<0.1%
+Colour Theory and Visual Communication,19,<0.1%
+Communication Systems,25,<0.1%
+Commvault,23,<0.1%
+Compensation and Benefits,23,<0.1%
+Computer Vision,39,0.1%
+Conflict Management,10,<0.1%
+Confluence,14,<0.1%
+Confluent Kafka,18,<0.1%
+Content Marketing Strategy,11,<0.1%
+Control and User Plane Separation (CUPS),9,<0.1%
+Copywriting,12,<0.1%
+Core Java,14,<0.1%
+Corporate Banking,12,<0.1%
+Corporate Finance,56,0.2%
+Cortex XDR,16,<0.1%
+Cost-Benefit Analysis,13,<0.1%
+Cost-Volume-Profit (CVP) Analysis,48,0.2%
+Coupa,12,<0.1%
+Credit Risk,26,<0.1%
+Critical Reasoning,136,0.5%
+CRM Fundamentals,12,<0.1%
+Cryptography,25,<0.1%
+CSS,101,0.4%
+Cucumber,20,<0.1%
+Customer Service,30,0.1%
+Customer Success,21,<0.1%
+Cypress,38,0.1%
+D3.js (Data-Driven Documents),12,<0.1%
+Dapper ORM,13,<0.1%
+Dart,40,0.1%
+Data Analysis,14,<0.1%
+Data Backup and Recovery Technologies,30,0.1%
+Data Cataloging,19,<0.1%
+Data Cleaning Techniques,12,<0.1%
+Data Exploration,19,<0.1%
+Data Flow Diagram (DFD),10,<0.1%
+Data Governance,29,0.1%
+Data Ingestion,16,<0.1%
+Data Integration,15,<0.1%
+Data Interpretation,215,0.8%
+Data Loss Prevention (DLP),13,<0.1%
+Data Migration,10,<0.1%
+Data Mining,12,<0.1%
+Data Modelling,6,<0.1%
+Data Privacy,10,<0.1%
+Data Science Fundamentals,47,0.2%
+Data Security,10,<0.1%
+Data Security and Backup,7,<0.1%
+Data Structure,96,0.3%
+Data Structures and Algorithms,133,0.5%
+Data Transformation,16,<0.1%
+Data Warehousing,11,<0.1%
+Data Wrangling,12,<0.1%
+Database Management System,17,<0.1%
+Database Performance Tuning,15,<0.1%
+Database testing,24,<0.1%
+Databricks,18,<0.1%
+Datacenter Management,141,0.5%
+Datadog,12,<0.1%
+Decentralized Applications (DApps),10,<0.1%
+Decision Analysis,14,<0.1%
+Decision Making,36,0.1%
+Decision Trees,3,<0.1%
+Delphi,1,<0.1%
+Delta Lake,20,<0.1%
+Denmark Tax Regulation,18,<0.1%
+Design Failure Mode and Effect Analysis (DFMEA),16,<0.1%
+Design for Assembly (DfA),15,<0.1%
+Design for Excellence (DfX),25,<0.1%
+Design of Steel Structures,26,<0.1%
+Design patterns and SOLID principles,17,<0.1%
+Desktop Support,37,0.1%
+Development Testing (DevTest),22,<0.1%
+Devops Fundamentals,29,0.1%
+DevSecOps,16,<0.1%
+Diagrammatic and Spatial Reasoning,30,0.1%
+Digital Electronics,26,<0.1%
+Digital Marketing,104,0.4%
+Directional Puzzles,14,<0.1%
+Django,66,0.2%
+Django REST Framework,12,<0.1%
+Docker,25,<0.1%
+Doctrine ORM,14,<0.1%
+Domain Name System (DNS),10,<0.1%
+Doxygen,9,<0.1%
+Dremio,24,<0.1%
+Drools,32,0.1%
+Drupal,30,0.1%
+Dynamic Host Configuration Protocol (DHCP),16,<0.1%
+Dynatrace,23,<0.1%
+Eclipse IDE,11,<0.1%
+Elasticsearch,15,<0.1%
+Electric Circuits,68,0.2%
+Electrical Engineering,60,0.2%
+Electrical Machines,44,0.2%
+Electricity Transmission and Distribution,43,0.2%
+Electronic Devices and Circuits,25,<0.1%
+Electronics Engineering,86,0.3%
+ELKI - Data Mining Framework,9,<0.1%
+Email Campaigns,15,<0.1%
+Embedded Audio Processing,8,<0.1%
+Embedded C,10,<0.1%
+Embedded Software Design,33,0.1%
+Embedded Testing,19,<0.1%
+Ember.js,13,<0.1%
+Employee Performance Management,25,<0.1%
+Employee Relations,16,<0.1%
+End-User Testing,10,<0.1%
+Engineering Materials,45,0.2%
+Engineering Mechanics,45,0.2%
+Engineering Thermodynamics,30,0.1%
+Enscape,6,<0.1%
+Enterprise Security Fundamentals,56,0.2%
+Enterprise Service Bus (ESB),12,<0.1%
+Entity Framework,31,0.1%
+Equal Employment Opportunity Laws (EEO),14,<0.1%
+ERISA,26,<0.1%
+ERP,4,<0.1%
+ERP Implimentation,28,<0.1%
+ES6 (ECMAScript),21,<0.1%
+Ethereum,22,<0.1%
+Ethernet,11,<0.1%
+Experiential Marketing,9,<0.1%
+Export Import(Foreign Trading),10,<0.1%
+Express,27,<0.1%
+Extract Transform and Load (ETL),24,<0.1%
+Facebook Ads,35,0.1%
+Fair Labor Standards Act (FLSA),14,<0.1%
+Family and Medical Leave Act (FMLA),9,<0.1%
+Fannie Mae Loans,18,<0.1%
+FAST API,25,<0.1%
+Federal Housing Administration (FHA) Loan,13,<0.1%
+FI,25,<0.1%
+FICO Falcon Fraud Manager,15,<0.1%
+Fiddler,10,<0.1%
+Figma,34,0.1%
+Fill in the Blanks,120,0.4%
+Finacle,24,<0.1%
+Finance Management and Reporting,22,<0.1%
+Financial Analysis,27,<0.1%
+Financial Budgeting,38,0.1%
+Financial Forecasting,14,<0.1%
+Financial Instruments,22,<0.1%
+Financial Statement Analysis,75,0.3%
+Finite Element Analysis,32,0.1%
+Finland Finance and Taxation,9,<0.1%
+Firebase,14,<0.1%
+Firewall,9,<0.1%
+Flask,25,<0.1%
+FlexPLM,16,<0.1%
+Flowcharts,58,0.2%
+Force,5,<0.1%
+FortiClient VPN,10,<0.1%
+Fortify,14,<0.1%
+FortiGate VPN,8,<0.1%
+Fortinet,26,<0.1%
+Fortinet NSE 1 (Network Security Expert),12,<0.1%
+Fortinet NSE 2 (Network Security Expert),11,<0.1%
+Freddie Mac Loan,15,<0.1%
+Front Arena,16,<0.1%
+Game Design Principles,11,<0.1%
+General Awareness,16,<0.1%
+General Computer Literacy,35,0.1%
+General Data Protection Regulation (GDPR),10,<0.1%
+Generally Accepted Accounting Principles (GAAP),34,0.1%
+Generative AI (GenAI),34,0.1%
+Geometry and Mensuration,48,0.2%
+GIMP,5,<0.1%
+Git,26,<0.1%
+Gitflow,11,<0.1%
+Github,14,<0.1%
+GitHub Actions,11,<0.1%
+GitHub Projects,10,<0.1%
+GitHub Wiki,14,<0.1%
+Gitlab,21,<0.1%
+Go,55,0.2%
+Good Manufacturing Practices (GMP),24,<0.1%
+Google Adwords,44,0.2%
+Google Analytics,64,0.2%
+Google BigQuery,48,0.2%
+Google Classroom,13,<0.1%
+Google Cloud Data Catalog,31,0.1%
+Google Cloud Data Fusion,25,<0.1%
+Google Cloud Dataflow,23,<0.1%
+Google Cloud Dataproc,25,<0.1%
+Google Cloud Functions,10,<0.1%
+Google Cloud Monitoring,10,<0.1%
+Google Cloud Platform,71,0.3%
+Google Flutter,44,0.2%
+Google Web Toolkit,19,<0.1%
+Grafana,14,<0.1%
+GraphQL,22,<0.1%
+Great Expectations (GX),17,<0.1%
+Groovy,13,<0.1%
+Grunt,13,<0.1%
+GST (India),33,0.1%
+HANA,18,<0.1%
+Hardware Device Testing,14,<0.1%
+HashiCorp Vault,12,<0.1%
+Heat and Mass Transfer,29,0.1%
+Heat Transfer,12,<0.1%
+Hibernate,56,0.2%
+Highway Engineering,10,<0.1%
+Hive,13,<0.1%
+Hootsuite,30,0.1%
+HR Analytics,25,<0.1%
+HR General,28,<0.1%
+HR Operations,86,0.3%
+HRIS fundamentals,12,<0.1%
+HTML,58,0.2%
+HTML5,47,0.2%
+HubSpot,12,<0.1%
+Human Resource Allocation,10,<0.1%
+Hydraulics and Fluid Mechanics,65,0.2%
+Hypermesh,8,<0.1%
+IBM BPM (Business Process Manager),13,<0.1%
+IBM Cognos Analytics,20,<0.1%
+IBM DB2,43,0.2%
+IBM DB2 11.1,14,<0.1%
+IBM DOORS,16,<0.1%
+IBM InfoSphere DataStage,49,0.2%
+IBM Instana,11,<0.1%
+IBM Mainframe zOS,13,<0.1%
+IBM MQ,11,<0.1%
+IBM RACF,15,<0.1%
+IBM Sterling B2B Integrator,19,<0.1%
+IBM Sterling Transformation Extender (ITX),17,<0.1%
+IBM Watson Studio,11,<0.1%
+IBM z14,13,<0.1%
+IBM ZSecure,18,<0.1%
+Icinga,11,<0.1%
+IFRS,22,<0.1%
+Impact Analysis,15,<0.1%
+IMS DB,13,<0.1%
+IMS DC,13,<0.1%
+In-Vehicle Infotainment (IVI) Systems,10,<0.1%
+Incident Triage and Analysis,10,<0.1%
+Indian Auditing Standards and Attestation,15,<0.1%
+Industrial Maintenance Techniques,20,<0.1%
+Infographic Design,12,<0.1%
+Infomatica,22,<0.1%
+Informatica E360,12,<0.1%
+Informatica Intelligent Cloud Services (IICS),14,<0.1%
+Informatica MDM,47,0.2%
+Informatica PIM,12,<0.1%
+Informatica PowerCenter,18,<0.1%
+Information Architecture,16,<0.1%
+Information Security Policy (ISP),21,<0.1%
+Infrastructure Management,25,<0.1%
+Instrumentation and Process Control,31,0.1%
+Integration Patterns,26,<0.1%
+IntelliJ IDEA,13,<0.1%
+Internet Search,14,<0.1%
+Intrusion Detection and Prevention System (IDPS),11,<0.1%
+Inventory Control and Management,6,<0.1%
+Inventory Management,24,<0.1%
+Inventory Valuation,7,<0.1%
+Investment Decisions,43,0.2%
+ION Integration,10,<0.1%
+Ionic,20,<0.1%
+iOS Core Animation,16,<0.1%
+iOS Core Data,20,<0.1%
+iOS Core Location,23,<0.1%
+iOS Development,35,0.1%
+IP-VPN (Internet Protocol Virtual Private Network),15,<0.1%
+IT HelpDesk and ServiceDesk,27,<0.1%
+IT Service Management (ITSM),49,0.2%
+ITIL,53,0.2%
+ITIL 4,18,<0.1%
+ITIL v3,20,<0.1%
+Jasmine,15,<0.1%
+Java,193,0.7%
+Java 11,18,<0.1%
+Java 17,19,<0.1%
+Java 21,7,<0.1%
+Java 8,37,0.1%
+Java Classes and Objects,11,<0.1%
+Java Collections Framework,30,0.1%
+Java Database Connectivity (JDBC),16,<0.1%
+Java Design Patterns,10,<0.1%
+Java EE,74,0.3%
+Java Exception Handling,8,<0.1%
+Java Garbage Collection,10,<0.1%
+Java Generics,11,<0.1%
+Java Interface,13,<0.1%
+Java Multithreading,30,0.1%
+Java Networking,11,<0.1%
+Java OOPS,16,<0.1%
+Java Persistence API,48,0.2%
+Java Web Component,35,0.1%
+Java Web Services,94,0.3%
+JavaScript,143,0.5%
+Javascript Build Tools,13,<0.1%
+JCL,12,<0.1%
+Jenkins,29,0.1%
+Jetpack Compose,35,0.1%
+JIRA,26,<0.1%
+Jmeter,21,<0.1%
+jMonkeyEngine,4,<0.1%
+Joomla,5,<0.1%
+JQuery,68,0.2%
+JSP,19,<0.1%
+Jumbo Loan,12,<0.1%
+Juniper Secure Connect,14,<0.1%
+JUnit,4,<0.1%
+JUnit 5,30,0.1%
+Kafka,64,0.2%
+Kanban,17,<0.1%
+Kappa Architecture,11,<0.1%
+Karma,12,<0.1%
+Keras,13,<0.1%
+Keyword Research and Analysis,11,<0.1%
+Kibana,15,<0.1%
+Kinaxis,14,<0.1%
+Kofax Capture 10.0,14,<0.1%
+Kotlin,62,0.2%
+Kubernetes,33,0.1%
+KYC Compliance,20,<0.1%
+L1 Customer Support,1,<0.1%
+Ladder Logic,6,<0.1%
+Lambda Architecture,15,<0.1%
+LAN VPN and Networking Hardware,39,0.1%
+Language-Integrated Query (LINQ),9,<0.1%
+Laravel,53,0.2%
+Large language models (LLMs),16,<0.1%
+Lease Accounting,19,<0.1%
+LIN (Local Interconnect Network),12,<0.1%
+LinkedIn Ads,41,0.1%
+Linux Administration,55,0.2%
+Linux Setup and Troubleshooting,11,<0.1%
+Listening Comprehension,36,0.1%
+LoadRunner,23,<0.1%
+Local Area Network (LAN),10,<0.1%
+Location-Based Marketing,11,<0.1%
+Logistics Distribution,2,<0.1%
+Logistics Management,19,<0.1%
+Logstash,15,<0.1%
+Low-Level Design (LLD),12,<0.1%
+lua,14,<0.1%
+Machine Design,60,0.2%
+macOS Setup and Troubleshooting,10,<0.1%
+Magento,24,<0.1%
+Magento 2,18,<0.1%
+Mainframe Automation Tools,12,<0.1%
+Maintenance and Troubleshooting,18,<0.1%
+Management Accounting,55,0.2%
+Managerial Economics,24,<0.1%
+Manual Testing,39,0.1%
+Manufacturing Engineering,24,<0.1%
+Map Reduce,35,0.1%
+Maria DB,9,<0.1%
+Market Research and Analysis,23,<0.1%
+Marketing Fundamentals,71,0.3%
+Marketo,11,<0.1%
+Mass Transfer,19,<0.1%
+Material UI (MUI),10,<0.1%
+MATLAB,12,<0.1%
+MCSA,16,<0.1%
+Mechanical Engineering,23,<0.1%
+Mechanical Reasoning,20,<0.1%
+Mechatronics,66,0.2%
+Meta AI,20,<0.1%
+Micro Focus,7,<0.1%
+Micro Focus COBOL,7,<0.1%
+Micro Frontends,16,<0.1%
+Microcontroller Architecture,10,<0.1%
+Microservices,19,<0.1%
+Microsoft 365 Administration,6,<0.1%
+Microsoft 365 Dynamics Developer,40,0.1%
+Microsoft BI,14,<0.1%
+Microsoft Cognitive Toolkit (CNTK),11,<0.1%
+Microsoft Defender,23,<0.1%
+Microsoft Dynamics 365,25,<0.1%
+Microsoft Dynamics 365 CRM Developer,27,<0.1%
+Microsoft Dynamics 365 ERP,47,0.2%
+Microsoft Dynamics AX,19,<0.1%
+Microsoft Dynamics CRM,9,<0.1%
+Microsoft Dynamics CRM Customization,47,0.2%
+Microsoft Dynamics FO,19,<0.1%
+Microsoft Dynamics NAV,12,<0.1%
+Microsoft Endpoint Configuration Manager,25,<0.1%
+Microsoft Fabric,31,0.1%
+Microsoft Graph API,5,<0.1%
+Microsoft Graph SDK,4,<0.1%
+Microsoft Hyper-V,12,<0.1%
+Microsoft Intune,17,<0.1%
+Microsoft Power Apps,36,0.1%
+Microsoft Power Automate,10,<0.1%
+Microsoft Power Fx,25,<0.1%
+Microsoft Power Platform,16,<0.1%
+Microsoft Powerpoint,30,0.1%
+Microsoft Project,20,<0.1%
+Microsoft Share Point,16,<0.1%
+Microsoft Visio,14,<0.1%
+Microsoft Visual C++,12,<0.1%
+MLOps,30,0.1%
+Mobile Application Testing,12,<0.1%
+Mocking and Stubbing,15,<0.1%
+Mockito,18,<0.1%
+Modbus RTU Protocol,14,<0.1%
+Modbus TCP/IP,11,<0.1%
+Model-View-Controller (MVC),7,<0.1%
+MongoDB,125,0.4%
+Mortgage and Loan Processing,73,0.3%
+Mortgage Documentation,10,<0.1%
+MS Excel,92,0.3%
+MS Word,39,0.1%
+MSC Software,9,<0.1%
+Mulesoft,61,0.2%
+MVP (Model-View-Presenter),12,<0.1%
+MVVM (Model-View-ViewModel),5,<0.1%
+MySQL,61,0.2%
+MySQL Database Administrator,24,<0.1%
+Nagios,26,<0.1%
+Natural language processing,27,<0.1%
+Neo4J,10,<0.1%
+NetApp,18,<0.1%
+Network Routing Protocols,32,0.1%
+Network Security Solutions,32,0.1%
+Network Segmentation,18,<0.1%
+Network Switch Management,15,<0.1%
+Network Topology,12,<0.1%
+Networks,73,0.3%
+Neural Network,12,<0.1%
+New Relic,12,<0.1%
+Next.js,25,<0.1%
+Nginx,11,<0.1%
+NIST Cybersecurity Framework (CSF),24,<0.1%
+Nock,10,<0.1%
+NodeJS,100,0.4%
+Non-Banking Financial Companies (NBFC) Operations,11,<0.1%
+Non-Destructive Testing (NDT),37,0.1%
+Nonprofit Accounting,14,<0.1%
+NoSQL,12,<0.1%
+Number Series,44,0.2%
+Numpy,18,<0.1%
+NUnit,17,<0.1%
+Object Detection Algorithms,20,<0.1%
+Object-Oriented Analysis and Design (OOAD),13,<0.1%
+Objective C,34,0.1%
+Odoo Development,21,<0.1%
+Off-Page SEO,9,<0.1%
+Office 365,19,<0.1%
+Office 365 migration,13,<0.1%
+Office Management,5,<0.1%
+On-Page SEO,10,<0.1%
+OOP,24,<0.1%
+Open Vulnerability Assessment Scanner (OpenVAS),24,<0.1%
+OpenCV,17,<0.1%
+OpenShift,4,<0.1%
+OpenText ECM,12,<0.1%
+Oracle Access Manager,16,<0.1%
+Oracle ADF,9,<0.1%
+Oracle Advanced Security,18,<0.1%
+Oracle Application Server 10g,25,<0.1%
+Oracle Application Server 11g,16,<0.1%
+Oracle BI Publisher,20,<0.1%
+Oracle Business Intelligence Enterprise Edition (OBIEE),18,<0.1%
+Oracle Cloud ERP,10,<0.1%
+Oracle Cloud Infrastructure,9,<0.1%
+Oracle Compute Cloud,20,<0.1%
+Oracle Database 19c,20,<0.1%
+Oracle Database Security,23,<0.1%
+Oracle DBA,17,<0.1%
+Oracle E-Business Suite (EBS),8,<0.1%
+Oracle EBS Financials,14,<0.1%
+Oracle Exadata Cloud Service,25,<0.1%
+Oracle Exadata Database Machine,20,<0.1%
+Oracle HRMS,10,<0.1%
+Oracle HTTP Server,15,<0.1%
+Oracle Identity and Access Management Security,30,0.1%
+Oracle Identity Governance,19,<0.1%
+Oracle Identity Manager,20,<0.1%
+Oracle Mobile Application Framework,18,<0.1%
+Oracle Mobile Cloud Service (MCS),20,<0.1%
+Oracle NetSuite,40,0.1%
+Oracle Order Management,12,<0.1%
+Oracle Service Bus,14,<0.1%
+Oracle Siebel,15,<0.1%
+Oracle SOA Suite 12c,16,<0.1%
+Oracle SQL,24,<0.1%
+Oracle WebLogic Server 12c,18,<0.1%
+Outlook Configuration,12,<0.1%
+Owasp,12,<0.1%
+OWASP ZAP,10,<0.1%
+Palo Alto Networks Firewall,7,<0.1%
+Pandas,39,0.1%
+Parajumble,72,0.3%
+ParkMyCloud,10,<0.1%
+Passthrough API,10,<0.1%
+Patterns,64,0.2%
+Pay-Per-Click Advertising (PPC),18,<0.1%
+Paylocity,13,<0.1%
+Payroll,15,<0.1%
+Payroll (India),30,0.1%
+Pega Platform,26,<0.1%
+Penetration Testing,32,0.1%
+PeopleSoft CRM 9.2,14,<0.1%
+Performance Engineering,14,<0.1%
+Performance Testing,28,<0.1%
+Perl,9,<0.1%
+Personally Identifiable Information,23,<0.1%
+Petroleum Production Operations,14,<0.1%
+PHP,89,0.3%
+Pivotal Cloud Foundry (PCF),11,<0.1%
+Pixar RenderMan,29,0.1%
+PL/SQL,62,0.2%
+Polymer Technology,84,0.3%
+Portfolio Management,33,0.1%
+Postgresql,66,0.2%
+Postman,33,0.1%
+Power BI,62,0.2%
+Power Electronics,29,0.1%
+Power Systems,41,0.1%
+Powershell,17,<0.1%
+PrimeCore,29,0.1%
+Prince2,7,<0.1%
+Privileged Identity Management (PIM),12,<0.1%
+Probability,52,0.2%
+Process Management,10,<0.1%
+Procurement,17,<0.1%
+Product Flavors - Android,8,<0.1%
+Product Lifecycle Management,11,<0.1%
+Product Management,39,0.1%
+Production and Industrial Engineering,45,0.2%
+Production Management,11,<0.1%
+Production Support,19,<0.1%
+Professional Ethics,11,<0.1%
+Profit and Loss Analysis,7,<0.1%
+Programmable logic controller,18,<0.1%
+Progressive Web Apps (PWA),11,<0.1%
+Project Budgeting,9,<0.1%
+Project Coordination and Resource Manangement,19,<0.1%
+Project Management,78,0.3%
+Project Management Methodologies and Frameworks,21,<0.1%
+Project Management Techniques,21,<0.1%
+Project Planning and Execution,13,<0.1%
+Project Risk Management,6,<0.1%
+Prompt Engineering,53,0.2%
+Proofpoint,10,<0.1%
+Puerto Rico Tax Regulations,52,0.2%
+Puppet,20,<0.1%
+Purchase Management,7,<0.1%
+Pyomo,16,<0.1%
+Pyspark,60,0.2%
+pytest,12,<0.1%
+Python,130,0.5%
+Python Data Visualization,32,0.1%
+Python for Game Development,12,<0.1%
+Python Package Index (PyPI),11,<0.1%
+Python scripting,48,0.2%
+Pytorch,9,<0.1%
+Qlik Sense,23,<0.1%
+QlikView,10,<0.1%
+Quality of service (QoS),11,<0.1%
+QuickBooks,12,<0.1%
+R,19,<0.1%
+RabbitMQ,10,<0.1%
+RCC Structure and Design,29,0.1%
+RDBMS Design,37,0.1%
+React Native,67,0.2%
+ReactJS,123,0.4%
+Reading Comprehension,201,0.7%
+Real-time Operating Systems (RTOS),11,<0.1%
+Redis,11,<0.1%
+Redux,10,<0.1%
+Reinforcement Learning (RL),9,<0.1%
+REST API,42,0.1%
+REST Assured,4,<0.1%
+Retail Fundamentals,50,0.2%
+Risk Analysis,9,<0.1%
+Risk Management,27,<0.1%
+Robot Framework,19,<0.1%
+Robot Operating System (ROS),12,<0.1%
+Robotic process automation (RPA),26,<0.1%
+Robotics System Design,11,<0.1%
+Roku SDK,11,<0.1%
+Root cause analysis (RCA),10,<0.1%
+Routing and Switching,21,<0.1%
+Ruby,72,0.3%
+Ruby On Rails,37,0.1%
+Rust,10,<0.1%
+RxJava 2.0,9,<0.1%
+SABSA (Sherwood Applied Business Security Architecture),14,<0.1%
+Sales,13,<0.1%
+Sales Negotiation,24,<0.1%
+Sales Order Management,8,<0.1%
+Salesforce Admin,15,<0.1%
+Salesforce Apex,42,0.1%
+Salesforce B2B Commerce,20,<0.1%
+Salesforce CPQ,10,<0.1%
+Salesforce CRM,15,<0.1%
+Salesforce Financial Services Cloud,9,<0.1%
+Salesforce Lightning,43,0.2%
+Salesforce Omnistudio,7,<0.1%
+Salesforce Platform Developer,59,0.2%
+Salesforce Sales Cloud,8,<0.1%
+Salesforce Service Cloud,8,<0.1%
+SAML (Security Assertion Markup Language),15,<0.1%
+SAP ABAP Cloud,13,<0.1%
+SAP Analytics,24,<0.1%
+SAP Analytics Cloud,20,<0.1%
+SAP Ariba,24,<0.1%
+SAP Basis Administrator,14,<0.1%
+SAP BPC,16,<0.1%
+SAP Business Suite,19,<0.1%
+SAP Business Technology Platform,12,<0.1%
+SAP BusinessObjects,24,<0.1%
+SAP Cloud Platform,23,<0.1%
+SAP Cloud Platform Integration,17,<0.1%
+SAP Data Services,25,<0.1%
+SAP ECC,18,<0.1%
+SAP EWM,17,<0.1%
+SAP FICO,37,0.1%
+SAP Fiori,65,0.2%
+SAP GRC,30,0.1%
+SAP HCM,26,<0.1%
+SAP HR,19,<0.1%
+SAP Hybris (Commerce Cloud),18,<0.1%
+SAP Lumira,25,<0.1%
+SAP Master Data Governance,20,<0.1%
+SAP MDM,18,<0.1%
+SAP MM,86,0.3%
+SAP OPP,9,<0.1%
+SAP Order to Cash (O2C),15,<0.1%
+SAP PI/PO,8,<0.1%
+SAP PM,14,<0.1%
+SAP PP,10,<0.1%
+SAP QM,15,<0.1%
+SAP Retail,17,<0.1%
+SAP Roles and Authorizations,20,<0.1%
+SAP S/4HANA,20,<0.1%
+SAP SD,24,<0.1%
+SAP Security and Administration,16,<0.1%
+SAP SQL Anywhere,22,<0.1%
+SAP SuccessFactors,37,0.1%
+SAP TM (Transportation Management),26,<0.1%
+SAP UI5,19,<0.1%
+SAP Vendor Invoice Management,16,<0.1%
+SAP WMS,20,<0.1%
+Sarbanes-Oxley Act (SOX),14,<0.1%
+Scala,44,0.2%
+Scaled Agile Framework (SAFe),23,<0.1%
+Scikit,13,<0.1%
+Scrum Master,13,<0.1%
+Scrum Methodology,9,<0.1%
+SDLC (Software development lifecycle),24,<0.1%
+Search Engine Marketing (SEM),10,<0.1%
+Secure Coding Practices,12,<0.1%
+Secure Software Design,10,<0.1%
+Security and Cloud,3,<0.1%
+Security Assessment,9,<0.1%
+Security Engineering,9,<0.1%
+Security Incident Response,12,<0.1%
+Security Information and Event Management (SIEM),10,<0.1%
+Security Testing,8,<0.1%
+Selenium,57,0.2%
+Selenium with C#,26,<0.1%
+Selenium with Java,19,<0.1%
+Selenium with Python,18,<0.1%
+"Sensors, actuators, and control systems",10,<0.1%
+Sensu,10,<0.1%
+Sentence Correction,117,0.4%
+SEO,49,0.2%
+Sequelize ORM,8,<0.1%
+Serenity BDD,14,<0.1%
+Server-side rendering (SSR),16,<0.1%
+Serverless Architecture,17,<0.1%
+Service-oriented architecture (SOA),13,<0.1%
+ServiceNow Application Developer,21,<0.1%
+ServiceNow Developer,30,0.1%
+ServiceNow ITSM,35,0.1%
+Servlets,28,<0.1%
+SharePoint Client-side Object Model (CSOM),5,<0.1%
+SharePoint Framework (SPFx),15,<0.1%
+SharePoint REST API,5,<0.1%
+SharePoint Server-Side Object Model (SSOM),4,<0.1%
+Shell/Bash Scripting,14,<0.1%
+Shopify,23,<0.1%
+Siemens Teamcenter,13,<0.1%
+Simple Mail Transfer Protocol (SMTP),12,<0.1%
+Simple Network Management Protocol (SNMP),12,<0.1%
+Six sigma black belt,15,<0.1%
+Six Sigma White Belt,24,<0.1%
+Six Sigma Yellow Belt,18,<0.1%
+Sketch,11,<0.1%
+SketchUp,17,<0.1%
+SmartContract,23,<0.1%
+SME Lending and Credit Risk,15,<0.1%
+Smoke Testing,12,<0.1%
+Snowflake Admin,10,<0.1%
+Snowflake Data Warehouse,33,0.1%
+Snowflake QA,8,<0.1%
+SOAP API,50,0.2%
+SOC Compliance,30,0.1%
+Software Architecture,39,0.1%
+Software Testing,60,0.2%
+SolarWinds,15,<0.1%
+Solidity,29,0.1%
+Solidworks,17,<0.1%
+Solution Architecture,15,<0.1%
+SonarQube,11,<0.1%
+Spark,12,<0.1%
+SpecFlow,14,<0.1%
+Splunk,20,<0.1%
+Spring,87,0.3%
+Spring 4.0,10,<0.1%
+Spring Boot,56,0.2%
+Spring Data,11,<0.1%
+Spring MVC,17,<0.1%
+SQL,97,0.3%
+SQL Server,109,0.4%
+SQL Server 2017,19,<0.1%
+SQL Server Analysis Services (SSAS),19,<0.1%
+SQL Server DBA,39,0.1%
+SQL Server Management Studio (SSMS),23,<0.1%
+SQL Server Reporting Services (SSRS),24,<0.1%
+SQLite,24,<0.1%
+SSIS,18,<0.1%
+SSL Certificates,9,<0.1%
+SSL Pinning,8,<0.1%
+SSO Authentication,21,<0.1%
+Stakeholder Management,12,<0.1%
+Stata software,25,<0.1%
+Statistics,55,0.2%
+Storytelling,10,<0.1%
+Stream Processing,15,<0.1%
+Struts,14,<0.1%
+Supply Chain Fundamentals,7,<0.1%
+Supply chain Management,9,<0.1%
+Surveying,37,0.1%
+Surveys and Questionnaires,12,<0.1%
+SUSE Linux,10,<0.1%
+Swagger,20,<0.1%
+Swift,82,0.3%
+SWOT Analysis,20,<0.1%
+Sybase ASA,20,<0.1%
+Sybase ASE,27,<0.1%
+Sybase Developer,18,<0.1%
+Symfony,23,<0.1%
+System Analysis,12,<0.1%
+System and Database Monitoring,12,<0.1%
+System Center Operations Manager (SCOM),11,<0.1%
+System Design,56,0.2%
+Systems Architecture,9,<0.1%
+Systems Modeling Language (SysML),22,<0.1%
+Tableau,65,0.2%
+Tailwind CSS,58,0.2%
+Talend,43,0.2%
+Talent Acquisition,40,0.1%
+Tally,53,0.2%
+Tax Deducted at Source (TDS),29,0.1%
+TCP/IP (Internet Protocol suite),10,<0.1%
+TensorFlow,16,<0.1%
+Teradata DBA,26,<0.1%
+Teradata Developer,21,<0.1%
+Terraform,41,0.1%
+Test Case Design,11,<0.1%
+Test Planning,15,<0.1%
+Test-Driven Development (TDD),9,<0.1%
+TestComplete,34,0.1%
+Theory of Machines,31,0.1%
+ThingWorx,11,<0.1%
+ThreatConnect,6,<0.1%
+Three.js,17,<0.1%
+TIBCO Software,35,0.1%
+TikTok Ads,13,<0.1%
+Time Management,17,<0.1%
+TOGAF (The Open Group Architecture Framework),16,<0.1%
+TortoiseSVN,11,<0.1%
+Training Design and Development,12,<0.1%
+Training Fundamentals,25,<0.1%
+Transact-SQL (T-SQL),17,<0.1%
+Transaction Banking,9,<0.1%
+Transmission Control Protocol (TCP),10,<0.1%
+Turbonomics,11,<0.1%
+Twitter Ads,26,<0.1%
+Typescript,42,0.1%
+Typography,17,<0.1%
+Ubuntu,17,<0.1%
+UDP (User Datagram Protocol),5,<0.1%
+UFT One,20,<0.1%
+UI Design,51,0.2%
+UiPath RPA,101,0.4%
+UK Payroll,41,0.1%
+Unified Architecture Framework (UAF),23,<0.1%
+Unified Functional Testing - QTP,4,<0.1%
+Unified Modeling Language (UML),14,<0.1%
+Unity 3D,32,0.1%
+Unix,20,<0.1%
+Unreal Engine 4,15,<0.1%
+US 401(k),24,<0.1%
+US Payroll,39,0.1%
+US Tax Preparation,25,<0.1%
+Usability testing,18,<0.1%
+User Centered Analysis,17,<0.1%
+User Training and Support,8,<0.1%
+UX Design Principles,16,<0.1%
+UX Fundamentals,53,0.2%
+UX Research,13,<0.1%
+VA Loan,9,<0.1%
+VB NET,32,0.1%
+VBScript,22,<0.1%
+VEED.IO,15,<0.1%
+Veritas NetBackup,14,<0.1%
+Virtual Private Network (VPN),20,<0.1%
+Virtualization,14,<0.1%
+Visual Basic for Applications (VBA),12,<0.1%
+Visual Studio,15,<0.1%
+VisualForce,21,<0.1%
+VisualSVN,18,<0.1%
+VLSI Design,31,0.1%
+Vmware,13,<0.1%
+"Vocabulary, Antonym, Synonym",117,0.4%
+VoIP Protocols,22,<0.1%
+Vue 3.0,15,<0.1%
+Vue.js,75,0.3%
+Vulnerability Identification,6,<0.1%
+Warehouse Equipments,8,<0.1%
+Warehouse Layout,7,<0.1%
+Water Supply Engineering,23,<0.1%
+Waterfall Methodology,13,<0.1%
+WCF,14,<0.1%
+Web and App design concepts,38,0.1%
+Web API,15,<0.1%
+Web Security,74,0.3%
+Web3.js,21,<0.1%
+WebGL,21,<0.1%
+White Box Testing,15,<0.1%
+Wi-Fi 6 (802.11ax),16,<0.1%
+Wi-Fi Protected Access (WPA),13,<0.1%
+Wide Area Network (WAN),14,<0.1%
+WinDbg,12,<0.1%
+Windows API,12,<0.1%
+Windows Autopilot,15,<0.1%
+Windows Driver Frameworks,31,0.1%
+Windows OS Installation,22,<0.1%
+Windows OS Setup and Troubleshooting,10,<0.1%
+Windows Presentation Foundation (WPF),22,<0.1%
+Windows Server 2012,28,<0.1%
+Windows Server 2016,26,<0.1%
+Windows Server Administrator,18,<0.1%
+Windows System Admin,17,<0.1%
+Wireless Network Design,7,<0.1%
+Wireless Networking,34,0.1%
+Wordpress,81,0.3%
+Workshop Technology and Manufacturing Process,28,<0.1%
+WPA2 (Wi-Fi Protected Access 2),14,<0.1%
+Xamarin,29,0.1%
+Xero Accounting Software,40,0.1%
+XML,17,<0.1%
+xUnit.net,15,<0.1%
+Yii,27,<0.1%
+Zabbix,12,<0.1%
+Zachman Framework,21,<0.1%
+Zend,8,<0.1%
+Zephyr for Jira,8,<0.1%
+Zoho Books,23,<0.1%
+Zoho CRM,23,<0.1%

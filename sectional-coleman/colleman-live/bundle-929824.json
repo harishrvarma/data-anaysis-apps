@@ -1,0 +1,2256 @@
+{
+    "productInfo": {
+        "ProductId": 929887,
+        "sku": "CAT-761516182843231743-SEC1-HOST",
+        "url": "https://colemanfurniture.com/escape-artic-modular-power-reclining-raf-chaise-sectional.htm",
+        "isCustomSet": false,
+        "colorCrush": null,
+        "route": "https://colemanfurniture.com/catalog/product/view/id/929887",
+        "hasTangiblee": false,
+        "arWidget": false,
+        "hasShippingEstimate": true,
+        "productAvailability": "In Stock",
+        "freeSampleAllowed": 0,
+        "hasFreeGuardianPlan": 0,
+        "visible": false,
+        "customSetMinimumQuantity": null,
+        "attributes": {
+            "taxClassId": [
+                {
+                    "label": 2
+                }
+            ],
+            "manufacturer": [
+                {
+                    "label": "Catnapper"
+                }
+            ],
+            "delivery": [
+                {
+                    "label": "Free White Glove"
+                }
+            ],
+            "onSale": [
+                {
+                    "label": "Holiday Sale"
+                }
+            ],
+            "status": [
+                {
+                    "label": 1
+                }
+            ],
+            "affirmProductMfpType": [
+                {
+                    "label": "0"
+                }
+            ],
+            "sofaType": [
+                {
+                    "label": "Power Reclining"
+                }
+            ],
+            "sofaSpecialFeatures": [
+                {
+                    "label": "Modular"
+                }
+            ],
+            "style": [
+                {
+                    "label": "Contemporary and Modern"
+                }
+            ],
+            "ships": [
+                {
+                    "label": "White Glove"
+                }
+            ],
+            "marginTier": [
+                {
+                    "label": "A Tier"
+                }
+            ],
+            "color": [
+                {
+                    "label": "Grays"
+                }
+            ],
+            "warrantyCovered": [
+                {
+                    "label": "Indoor (Regular Plan)"
+                }
+            ],
+            "outOfStockBackend": [
+                {
+                    "label": "Out of Stock"
+                }
+            ],
+            "clearance": [
+                {
+                    "label": "Sale"
+                }
+            ],
+            "visibility": [
+                {
+                    "label": 4
+                }
+            ]
+        },
+        "title": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+        "viewInSet": [],
+        "colorcode": null,
+        "coupon": null,
+        "ratings": {
+            "rating": 0,
+            "reviewCount": 0
+        },
+        "setIncludes": null,
+        "reward": {
+            "title": "Trusted by 1,000,000+ homes furnished",
+            "url": "https://colemanfurniture.com/rewards"
+        },
+        "shipping": "",
+        "delivery": {
+            "title": "Free White Glove",
+            "message": "<p class=\"fs-16\">Exclusively for Coleman Furniture customers, this item includes <b class=\"primary-font-bold\">Free Delivery &amp; In-Home Setup!</b> Your order will be delivered to the room of your choice and assembled at no extra cost.*\u2028 </p>\r\n<div class=\"shipping-charges\" style=\"margin-top: 12px;color: #5E5E5E;\">*Additional shipping charges apply to Hawaii or Alaska.</div>"
+        },
+        "type": "bundle",
+        "discontinued": false,
+        "priceLock": false,
+        "price": {
+            "regular": 3530,
+            "final": 2438,
+            "saleThrough": "Jul 10",
+            "discount": 31,
+            "nonProPrice": 2438
+        },
+        "manufacturer": {
+            "title": "Catnapper",
+            "id": 108,
+            "url": "https://colemanfurniture.com/catnapper.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/108"
+        },
+        "categories": [
+            {
+                "id": 17,
+                "title": "Sectional Couches"
+            },
+            {
+                "id": 17,
+                "title": "Sectional Couches"
+            },
+            {
+                "id": 10745,
+                "title": "Reclining Sectionals"
+            },
+            {
+                "id": 10745,
+                "title": "Reclining Sectionals"
+            },
+            {
+                "id": 10932,
+                "title": "Modern Sectional Sofas"
+            },
+            {
+                "id": 10932,
+                "title": "Modern Sectional Sofas"
+            }
+        ],
+        "label": [],
+        "simpleConfigurableProduct": [],
+        "wishList": 0,
+        "prop65": {
+            "enabled": false,
+            "material": ""
+        },
+        "priceMatchGuarantee": {
+            "enabled": false
+        },
+        "priceValidUntil": "2026-07-10",
+        "deliversIn": null,
+        "helpfulLinks": [],
+        "uploadDate": "2026-06-08T09:57:47+00:00",
+        "color": {
+            "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/swatch_pdp/48x48/db978388cfd007780066eaab38556cef/1/5/151_escape_arctic_swatch_cat2026.jpg",
+            "imageName": "/1/5/151_escape_arctic_swatch_cat2026.jpg",
+            "label": "Artic"
+        },
+        "pageDesign": "",
+        "professionalLabel": "",
+        "professionalCustomerLabel": []
+    },
+    "categoryTree": [
+        {
+            "title": "Sectional Couches"
+        },
+        {
+            "title": "Sectional Couches"
+        },
+        {
+            "title": "Reclining Sectionals"
+        },
+        {
+            "title": "Reclining Sectionals"
+        },
+        {
+            "title": "Modern Sectional Sofas"
+        },
+        {
+            "title": "Modern Sectional Sofas"
+        }
+    ],
+    "highlights": [
+        {
+            "id": 189,
+            "title": "Modular",
+            "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+            "altText": "Modular"
+        },
+        {
+            "id": 192,
+            "title": "Power Headrest",
+            "description": "Adjustable headrest angle using powered mechanism for personalized comfort positioning.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Headrest.svg",
+            "altText": "Power Headrest"
+        },
+        {
+            "id": 194,
+            "title": "Power Lumbar",
+            "description": "Motorized support targeting lower back area, enhancing ergonomic seating comfort.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Lumbar.svg",
+            "altText": "Power Lumbar"
+        },
+        {
+            "id": 195,
+            "title": "Power Reclining",
+            "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+            "altText": "Power Reclining"
+        },
+        {
+            "id": 206,
+            "title": "Storage",
+            "description": "Space-saving compartments for organized keeping of belongings or items.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Storage.svg",
+            "altText": "Storage"
+        },
+        {
+            "id": 212,
+            "title": "USB Ports",
+            "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+            "altText": "USB Ports"
+        },
+        {
+            "id": 269,
+            "title": "Made in USA",
+            "description": "Crafted with care and precision right here in the United States.",
+            "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+            "altText": "Made in USA"
+        },
+        {
+            "id": 276,
+            "title": "Built-In Massage",
+            "description": "Relieve tension and unwind with a soothing massage function built right into the seat.",
+            "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Massage.svg",
+            "altText": "Built-In Massage"
+        }
+    ],
+    "aPlusContent": null,
+    "gallery": [
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_lg_cu2458_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_lg_cu2458_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_lg_cu2458_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_lg_cu2458_cat2026.jpg"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_wedge_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_wedge_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_wedge_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_wedge_cat2026.jpg"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_armless-recliner_cat2026.jpg"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_laf_recliner_cat2026.jpg"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_raf_recliner_cat2026.jpg"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_raf_chaise_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_raf_chaise_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_raf_chaise_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_raf_chaise_cat2026.jpg"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_console_cat2026.jpg",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_console_cat2026.jpg",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_console_cat2026.jpg",
+            "title": null,
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "originalAlt": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "imageName": "/1/5/151_escape_arctic_console_cat2026.jpg"
+        }
+    ],
+    "crossSell": {
+        "title": "Bundle & Save",
+        "subTitle": "Discount Applied",
+        "items": [
+            {
+                "productId": 929837,
+                "title": "Escape Artic Armless Chair",
+                "sku": "CAT-1514182843",
+                "type": "simple",
+                "price": {
+                    "final": 489,
+                    "regular": 983
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": null,
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 929837,
+                "imageName": "/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                "stockAvailability": "inStocked"
+            },
+            {
+                "productId": 929838,
+                "title": "Escape Artic Console with USB Charging",
+                "sku": "CAT-1519182843",
+                "type": "simple",
+                "price": {
+                    "final": 413,
+                    "regular": 876
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": null,
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 929838,
+                "imageName": "/1/5/151_escape_arctic_console_cat2026.jpg",
+                "stockAvailability": "inStocked"
+            },
+            {
+                "productId": 929840,
+                "title": "Escape Artic Lay Flat Armless Power Recliner",
+                "sku": "CAT-61515182843",
+                "type": "simple",
+                "price": {
+                    "final": 567,
+                    "regular": 1090
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": null,
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 929840,
+                "imageName": "/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+                "stockAvailability": "inStocked"
+            }
+        ]
+    },
+    "accordion": {
+        "productDetail": {
+            "position": "1",
+            "open": "true",
+            "descriptionInfo": "The Escape Power reclining sectional brings oversized comfort and flexible seating together in one inviting design made for everyday lounging and entertainment. Plush pillow arms, deep padded seats, and supportive backs create a cozy place to relax, while power reclining functions add effortless comfort at the touch of a button. The wedge design enhances the spacious layout, and the storage console keeps essentials close with built in cup holders and charging access. Reclining chaise seating delivers extended leg support for laid back relaxation, making this sectional ideal for movie nights, gatherings, or casual family living spaces.",
+            "features": {
+                "items": [
+                    "Part of Escape Collection from Catnapper",
+                    "Upholstered in Polyester",
+                    "Artic finish",
+                    "Power reclining seats provide smooth customizable comfort for relaxing, reading, or watching television",
+                    "Plush pillow arms and deeply padded cushions create a cozy seating experience for everyday use",
+                    "Reclining chaise design offers extended leg support for enhanced lounging and full body relaxation",
+                    "Wedge component expands the sectional layout while creating a seamless conversational seating arrangement",
+                    "Storage console includes cup holders and charging access to keep essentials organized and within reach",
+                    "Comfort Coil seating with Comfor Gel cushioning delivers supportive comfort with a soft responsive feel",
+                    "Attached back cushions maintain a neat appearance while offering dependable support during daily use",
+                    "Steel seat box construction helps provide added durability and long lasting structural reinforcement",
+                    "Power controls allow effortless reclining adjustments with convenient operation from a seated position",
+                    "Modular sectional configuration creates flexible seating ideal for large gatherings and family spaces",
+                    "Designed and manufactured in the USA"
+                ],
+                "tags": []
+            },
+            "similarProducts": {
+                "manufacturer": {
+                    "title": "Catnapper",
+                    "id": 108,
+                    "url": "https://colemanfurniture.com/catnapper.html",
+                    "route": "https://colemanfurniture.com/manufacturer/detail/108"
+                },
+                "category": {
+                    "name": "Sectional Couches",
+                    "url": "https://colemanfurniture.com/living/sectionals.htm",
+                    "route": "https://colemanfurniture.com/catalog/category/view/id/17"
+                },
+                "family": {
+                    "name": "Escape",
+                    "description": null,
+                    "url": "https://colemanfurniture.com/escape-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50430"
+                }
+            },
+            "aboutCollection": {
+                "name": "Escape",
+                "description": null,
+                "url": "https://colemanfurniture.com/escape-catnapper.html",
+                "route": "https://colemanfurniture.com/family/view/id/50430"
+            }
+        },
+        "dimensions": {
+            "position": "2",
+            "open": false,
+            "title": "Escape Artic Modular Power Reclining RAF Chaise Sectional",
+            "image": {
+                "name": "no_selection",
+                "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+            },
+            "dimensionList": [
+                "Sectional: 143\"W x 135\"D x 41\"H - 521lbs.",
+                "LAF Power Recliner: 46\"W x 41\"D x 41\"H - 124lbs.",
+                "LAF Power Recliner Seat Depth: 22\"",
+                "LAF Power Recliner Seat Height: 20\"",
+                "LAF Power Recliner Arm Height: 29\"",
+                "LAF Power Recliner Seat Between Arms: 34.5\"",
+                "LAF Power Recliner Depth Fully Reclined: 68\"",
+                "LAF Power Recliner From Wall: 8-10\"",
+                "Armless Chair: 36\"W x 41\"D x 41\"H - 62lbs.",
+                "Armless Chair Seat Depth: 22\"",
+                "Armless Chair Seat Height: 20\"",
+                "Armless Chair Seat Between Arms: 31\"",
+                "Armless Chair From Wall: 8-10\"",
+                "Wedge: 72\"W x 41\"D x 41\"H - 84lbs.",
+                "Wedge Seat Depth: 24\"",
+                "Wedge Seat Height: 20\"",
+                "Wedge Seat Between Arms: 48\"",
+                "Wedge From Wall: 8-10\"",
+                "Console: 14\"W x 41\"D x 41\"H - 45lbs.",
+                "Console From Wall: 8\" - 10\"",
+                "RAF Power Reclining Chaise: 43\"W x 83\"D x 41\"H - 144lbs.",
+                "RAF Power Reclining Chaise Seat Depth: 45\"",
+                "RAF Power Reclining Chaise Seat Height: 20\"",
+                "RAF Power Reclining Chaise Arm Height: 29\"",
+                "RAF Power Reclining Chaise Seat Between Arms: 34.5\"",
+                "RAF Power Reclining Chaise Depth Fully Reclined: 78\"",
+                "From Wall: 12-11\""
+            ]
+        },
+        "specifications": {
+            "items": [
+                {
+                    "title": "Manufacturer",
+                    "value": "Catnapper"
+                },
+                {
+                    "title": "Style",
+                    "value": "Contemporary and Modern"
+                },
+                {
+                    "title": "Sofa Type",
+                    "value": "Power Reclining"
+                },
+                {
+                    "title": "Color",
+                    "value": "Grays"
+                }
+            ],
+            "position": "3",
+            "open": false
+        },
+        "manufacturer": {
+            "name": "Catnapper",
+            "url": "https://colemanfurniture.com/catnapper.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/108",
+            "rating": 3,
+            "description": "<p><span style=\"font-family: verdana, geneva; font-size: small;\">Just like their name suggests, these pieces will make you want to curl up with a blanket and relax. Catnapper by Jackson Furniture has some of the most comfortable and high quality living room seating options in the market. You'll find recliners that are ideal for watching your favorite team play, sofas and sectionals that are cozy for the whole family, and even reclining sofas that make great additions to a home theatre. These pieces are made of the highest quality materials, including leather and suede. With a variety of styles to choose from, you'll be able to find a traditionally cozy chair or a more modern take on comfort. Whatever your style, you'll find just what you need. Shipping is always free to the 48 contiguous United States! In-home delivery and setup are available on qualifying orders to enhance your shopping experience.</span></p>",
+            "logo": "https://d9dvmj2a7k2dc.cloudfront.net/manufacturers/files/h/e/header_catnapper.jpg",
+            "position": "6",
+            "open": false,
+            "collections": [
+                {
+                    "title": "Sedona",
+                    "url": "https://colemanfurniture.com/sedona-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17169"
+                },
+                {
+                    "title": "Reyes",
+                    "url": "https://colemanfurniture.com/reyes-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17817"
+                },
+                {
+                    "title": "Westport",
+                    "url": "https://colemanfurniture.com/westport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32950"
+                },
+                {
+                    "title": "Royster",
+                    "url": "https://colemanfurniture.com/royster-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41870"
+                },
+                {
+                    "title": "Searsport",
+                    "url": "https://colemanfurniture.com/searsport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41998"
+                },
+                {
+                    "title": "Shaggy",
+                    "url": "https://colemanfurniture.com/shaggy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41999"
+                },
+                {
+                    "title": "Sydney",
+                    "url": "https://colemanfurniture.com/sydney-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42003"
+                },
+                {
+                    "title": "Paradise",
+                    "url": "https://colemanfurniture.com/paradise-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42400"
+                },
+                {
+                    "title": "Rockport",
+                    "url": "https://colemanfurniture.com/rockport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42401"
+                },
+                {
+                    "title": "Atlas",
+                    "url": "https://colemanfurniture.com/atlas-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7807"
+                },
+                {
+                    "title": "Invincible",
+                    "url": "https://colemanfurniture.com/invincible-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7869"
+                },
+                {
+                    "title": "Omni",
+                    "url": "https://colemanfurniture.com/omni-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7899"
+                },
+                {
+                    "title": "Soother",
+                    "url": "https://colemanfurniture.com/soother-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7949"
+                },
+                {
+                    "title": "Ferrington",
+                    "url": "https://colemanfurniture.com/ferrington-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/11546"
+                },
+                {
+                    "title": "Elliot",
+                    "url": "https://colemanfurniture.com/elliot-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21871"
+                },
+                {
+                    "title": "Positano",
+                    "url": "https://colemanfurniture.com/positano-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/23193"
+                },
+                {
+                    "title": "Tosh",
+                    "url": "https://colemanfurniture.com/tosh-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/23195"
+                },
+                {
+                    "title": "Berman",
+                    "url": "https://colemanfurniture.com/berman-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25708"
+                },
+                {
+                    "title": "Brody",
+                    "url": "https://colemanfurniture.com/brody-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25710"
+                },
+                {
+                    "title": "Buckley",
+                    "url": "https://colemanfurniture.com/buckley-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25711"
+                },
+                {
+                    "title": "Burns",
+                    "url": "https://colemanfurniture.com/burns-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25713"
+                },
+                {
+                    "title": "Capri",
+                    "url": "https://colemanfurniture.com/capri-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25714"
+                },
+                {
+                    "title": "Chandler",
+                    "url": "https://colemanfurniture.com/chandler-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25715"
+                },
+                {
+                    "title": "Cloud",
+                    "url": "https://colemanfurniture.com/cloud-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25716"
+                },
+                {
+                    "title": "Cole",
+                    "url": "https://colemanfurniture.com/cole-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25717"
+                },
+                {
+                    "title": "Daly",
+                    "url": "https://colemanfurniture.com/daly-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25719"
+                },
+                {
+                    "title": "Duncan",
+                    "url": "https://colemanfurniture.com/duncan-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25720"
+                },
+                {
+                    "title": "Hoffner",
+                    "url": "https://colemanfurniture.com/hoffner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25723"
+                },
+                {
+                    "title": "Mayfield",
+                    "url": "https://colemanfurniture.com/mayfield-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25727"
+                },
+                {
+                    "title": "Nettles",
+                    "url": "https://colemanfurniture.com/nettles-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25729"
+                },
+                {
+                    "title": "Niles",
+                    "url": "https://colemanfurniture.com/niles-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25730"
+                },
+                {
+                    "title": "Oliver",
+                    "url": "https://colemanfurniture.com/oliver-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25732"
+                },
+                {
+                    "title": "Patriot",
+                    "url": "https://colemanfurniture.com/patriot-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25734"
+                },
+                {
+                    "title": "Pearson",
+                    "url": "https://colemanfurniture.com/pearson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25735"
+                },
+                {
+                    "title": "Pendleton",
+                    "url": "https://colemanfurniture.com/pendleton-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25736"
+                },
+                {
+                    "title": "Preston",
+                    "url": "https://colemanfurniture.com/preston-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25738"
+                },
+                {
+                    "title": "Ramsey",
+                    "url": "https://colemanfurniture.com/ramsey-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25739"
+                },
+                {
+                    "title": "Rialto",
+                    "url": "https://colemanfurniture.com/rialto-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25740"
+                },
+                {
+                    "title": "Stallworth",
+                    "url": "https://colemanfurniture.com/stallworth-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25743"
+                },
+                {
+                    "title": "Victor",
+                    "url": "https://colemanfurniture.com/victor-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25746"
+                },
+                {
+                    "title": "Warner",
+                    "url": "https://colemanfurniture.com/warner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25747"
+                },
+                {
+                    "title": "Winner",
+                    "url": "https://colemanfurniture.com/winner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25748"
+                },
+                {
+                    "title": "Ceretti",
+                    "url": "https://colemanfurniture.com/ceretti-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32939"
+                },
+                {
+                    "title": "Costa",
+                    "url": "https://colemanfurniture.com/costa-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32940"
+                },
+                {
+                    "title": "Elliott",
+                    "url": "https://colemanfurniture.com/elliott-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32941"
+                },
+                {
+                    "title": "Flynn",
+                    "url": "https://colemanfurniture.com/flynn-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32942"
+                },
+                {
+                    "title": "McPherson",
+                    "url": "https://colemanfurniture.com/mcpherson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32946"
+                },
+                {
+                    "title": "Torretta",
+                    "url": "https://colemanfurniture.com/torretta-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32949"
+                },
+                {
+                    "title": "Recharger",
+                    "url": "https://colemanfurniture.com/recharger-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38896"
+                },
+                {
+                    "title": "Refresher",
+                    "url": "https://colemanfurniture.com/refresher-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38897"
+                },
+                {
+                    "title": "Sterling",
+                    "url": "https://colemanfurniture.com/sterling-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38898"
+                },
+                {
+                    "title": "Como",
+                    "url": "https://colemanfurniture.com/como-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41338"
+                },
+                {
+                    "title": "Abraxas",
+                    "url": "https://colemanfurniture.com/abraxas-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41865"
+                },
+                {
+                    "title": "Ashland",
+                    "url": "https://colemanfurniture.com/ashland-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41866"
+                },
+                {
+                    "title": "Tyler",
+                    "url": "https://colemanfurniture.com/tyler-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41890"
+                },
+                {
+                    "title": "Hollins",
+                    "url": "https://colemanfurniture.com/hollins-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41904"
+                },
+                {
+                    "title": "Angelo",
+                    "url": "https://colemanfurniture.com/angelo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41966"
+                },
+                {
+                    "title": "Beckley",
+                    "url": "https://colemanfurniture.com/beckley-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41967"
+                },
+                {
+                    "title": "Bosa",
+                    "url": "https://colemanfurniture.com/bosa-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41968"
+                },
+                {
+                    "title": "Calvin",
+                    "url": "https://colemanfurniture.com/calvin-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41969"
+                },
+                {
+                    "title": "Cirrus",
+                    "url": "https://colemanfurniture.com/cirrus-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41970"
+                },
+                {
+                    "title": "Dawkins",
+                    "url": "https://colemanfurniture.com/dawkins-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41971"
+                },
+                {
+                    "title": "Dorian",
+                    "url": "https://colemanfurniture.com/dorian-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41972"
+                },
+                {
+                    "title": "Elsie",
+                    "url": "https://colemanfurniture.com/elsie-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41973"
+                },
+                {
+                    "title": "Felix",
+                    "url": "https://colemanfurniture.com/felix-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41974"
+                },
+                {
+                    "title": "Foxy",
+                    "url": "https://colemanfurniture.com/foxy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41975"
+                },
+                {
+                    "title": "Fredda",
+                    "url": "https://colemanfurniture.com/fredda-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41976"
+                },
+                {
+                    "title": "Gadson",
+                    "url": "https://colemanfurniture.com/gadson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41977"
+                },
+                {
+                    "title": "Harmony",
+                    "url": "https://colemanfurniture.com/harmony-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41978"
+                },
+                {
+                    "title": "Hayden",
+                    "url": "https://colemanfurniture.com/hayden-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41979"
+                },
+                {
+                    "title": "Hollifield",
+                    "url": "https://colemanfurniture.com/hollifield-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41980"
+                },
+                {
+                    "title": "Jet",
+                    "url": "https://colemanfurniture.com/jet-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41981"
+                },
+                {
+                    "title": "Justine",
+                    "url": "https://colemanfurniture.com/justine-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41982"
+                },
+                {
+                    "title": "Kellen",
+                    "url": "https://colemanfurniture.com/kellen-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41983"
+                },
+                {
+                    "title": "Kyle",
+                    "url": "https://colemanfurniture.com/kyle-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41984"
+                },
+                {
+                    "title": "Longevity",
+                    "url": "https://colemanfurniture.com/longevity-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41985"
+                },
+                {
+                    "title": "Machado",
+                    "url": "https://colemanfurniture.com/machado-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41986"
+                },
+                {
+                    "title": "Maddie",
+                    "url": "https://colemanfurniture.com/maddie-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41987"
+                },
+                {
+                    "title": "Majesty",
+                    "url": "https://colemanfurniture.com/majesty-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41988"
+                },
+                {
+                    "title": "Manfred",
+                    "url": "https://colemanfurniture.com/manfred-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41989"
+                },
+                {
+                    "title": "Maxwell",
+                    "url": "https://colemanfurniture.com/maxwell-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41990"
+                },
+                {
+                    "title": "Nico",
+                    "url": "https://colemanfurniture.com/nico-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41991"
+                },
+                {
+                    "title": "Nirvana",
+                    "url": "https://colemanfurniture.com/nirvana-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41992"
+                },
+                {
+                    "title": "Paxon",
+                    "url": "https://colemanfurniture.com/paxon-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41993"
+                },
+                {
+                    "title": "Pickett",
+                    "url": "https://colemanfurniture.com/pickett-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41994"
+                },
+                {
+                    "title": "Relaxer",
+                    "url": "https://colemanfurniture.com/relaxer-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41995"
+                },
+                {
+                    "title": "Reliever",
+                    "url": "https://colemanfurniture.com/reliever-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41996"
+                },
+                {
+                    "title": "Renaldo",
+                    "url": "https://colemanfurniture.com/renaldo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41997"
+                },
+                {
+                    "title": "Simpson",
+                    "url": "https://colemanfurniture.com/simpson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42001"
+                },
+                {
+                    "title": "Trifecta",
+                    "url": "https://colemanfurniture.com/trifecta-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42004"
+                },
+                {
+                    "title": "Unity",
+                    "url": "https://colemanfurniture.com/unity-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42005"
+                },
+                {
+                    "title": "Vito",
+                    "url": "https://colemanfurniture.com/vito-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42006"
+                },
+                {
+                    "title": "Zane",
+                    "url": "https://colemanfurniture.com/zane-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42007"
+                },
+                {
+                    "title": "Transformer II ",
+                    "url": "https://colemanfurniture.com/transformer-ii-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42195"
+                },
+                {
+                    "title": "Anders",
+                    "url": "https://colemanfurniture.com/anders-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42395"
+                },
+                {
+                    "title": "Belton",
+                    "url": "https://colemanfurniture.com/belton-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42396"
+                },
+                {
+                    "title": "Daydream",
+                    "url": "https://colemanfurniture.com/daydream-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42398"
+                },
+                {
+                    "title": "Madison",
+                    "url": "https://colemanfurniture.com/madison-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42399"
+                },
+                {
+                    "title": "Cushy",
+                    "url": "https://colemanfurniture.com/cushy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/43552"
+                },
+                {
+                    "title": "Carmen",
+                    "url": "https://colemanfurniture.com/carmen-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/45534"
+                },
+                {
+                    "title": "Lynx",
+                    "url": "https://colemanfurniture.com/lynx-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/45535"
+                },
+                {
+                    "title": "Arezzo",
+                    "url": "https://colemanfurniture.com/arezzo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47594"
+                },
+                {
+                    "title": "Chappy",
+                    "url": "https://colemanfurniture.com/chappy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47595"
+                },
+                {
+                    "title": "Dreamtime",
+                    "url": "https://colemanfurniture.com/dreamtime-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47596"
+                },
+                {
+                    "title": "Lenny",
+                    "url": "https://colemanfurniture.com/lenny-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47597"
+                },
+                {
+                    "title": "Micah",
+                    "url": "https://colemanfurniture.com/micah-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47598"
+                },
+                {
+                    "title": "Quinn",
+                    "url": "https://colemanfurniture.com/quinn-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47599"
+                },
+                {
+                    "title": "Regenerator",
+                    "url": "https://colemanfurniture.com/regenerator-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47600"
+                },
+                {
+                    "title": "Rendezvous",
+                    "url": "https://colemanfurniture.com/rendezvous-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47601"
+                },
+                {
+                    "title": "Snoozer",
+                    "url": "https://colemanfurniture.com/snoozer-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47602"
+                },
+                {
+                    "title": "Terrence",
+                    "url": "https://colemanfurniture.com/terrence-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47603"
+                },
+                {
+                    "title": "Beacon",
+                    "url": "https://colemanfurniture.com/beacon-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50429"
+                },
+                {
+                    "title": "Escape",
+                    "url": "https://colemanfurniture.com/escape-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50430"
+                },
+                {
+                    "title": "Joya",
+                    "url": "https://colemanfurniture.com/joya-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50431"
+                },
+                {
+                    "title": "Lullaby",
+                    "url": "https://colemanfurniture.com/lullaby-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50432"
+                },
+                {
+                    "title": "Maldini",
+                    "url": "https://colemanfurniture.com/maldini-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50433"
+                },
+                {
+                    "title": "Malloy",
+                    "url": "https://colemanfurniture.com/malloy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50434"
+                },
+                {
+                    "title": "Tramonti",
+                    "url": "https://colemanfurniture.com/tramonti-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50435"
+                },
+                {
+                    "title": "Tranquility",
+                    "url": "https://colemanfurniture.com/tranquility-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50436"
+                }
+            ]
+        },
+        "warranty": {
+            "content": "All Catnapper, Inc. products are warranted for the period of one year from the day of purchase. Catnapper, Inc. warrants all its products to be free from defects in material and workmanship for a term of one (1) year from the date of purchase by the original purchaser. This warranty is made SOLELY TO THE RETAILER and is NOT TRANSFERABLE under any circumstances. It is the retailer\u2019s responsibility to contact Catnapper, Inc. with a claim. We will not handle claims from consumers directly; all requests must go through the retailer who sold the merchandise to the consumer. We advise all retailers to retain invoices for a minimum of one (1) year for warranty purposes.\r\n\r\n<p style=\"margin:16px 0 8px\" class=\"font-16 font-600\">General Limitations</p>\r\n<ul>\r\n<li>\r\n1. This warranty is voided if the product is modified or altered in any way after shipment from Catnapper, Inc.\r\n</li>\r\n<li>\r\n2. This warranty is voided if any aftermarket protective treatments are applied to the product after the original factory packing has been opened\r\n</li>\r\n<li>\r\n3. Freight or handling damages are not considered defects under this warranty.\r\n</li>\r\n<li>\r\n4. This warranty applies under conditions of normal residential usage. It does not apply to defects or damage resulting from negligence, abuse, or misuse\u2014including, but not limited to, inadequate or improper maintenance, exposure to water, salt air, chemicals, accidents, or any use for which the product was not designed, or for commercial use (including rental, business, commercial, institutional or any non-residential use), nor does it cover ordinary wear-and-tear.\r\n</li>\r\n<li>\r\n5. Catnapper, Inc. reserve the right to determine the amount of factory, transportation, dealers and consumer responsibility.\r\n</li>\r\n<li>\r\n6. It will be necessary to have defective products inspected by a factory representative before replacement or allowance can be authorized. All service, replacements, etc. must be approved by our Customer Service Department.\r\n</li>\r\n<li>\r\n7. Catnapper, Inc. shall neither bear responsibility for the cost of return or any other cost which the consumer may incidentally incur in returning the merchandise to the dealer\r\n</li>\r\n</ul>\r\n<p>Warranty is void for the following conditions:</p>\r\n<p>1. Any product modification by dealer, consumer, or other parties not authorized by Catnapper, Inc., Inc. will void this warranty.</p>\r\n<p>2. Floor samples sold or products designated \u201cAS IS\u201d at the time of purchase are not covered by the warranty.</p>\r\n<p>3. This warranty covers furniture intended for residential use only, does not cover any industrial, commercial, institutional, or rental use.</p>\r\n<p>4. Dissatisfaction due to buyer\u2019s remorse.</p>\r\n<p>5. Normal wear and tear.</p>\r\n<p>6. Damages incurred during transportation or assembly or maintenance.</p>\r\n<p>7. Furniture that has been abused exposed to extreme temperatures or humidity or direct sunlight.</p>",
+            "position": "7",
+            "open": false
+        },
+        "shipping": {
+            "content": "<div ><h4 class=\"font-16 font-600\">How much does Coleman Furniture charge for delivery?</h4></div>\r\n<div>Delivery is always free within the continental United States. Speak to our friendly customer service team for deliveries outside this area.</span></div>\r\n<br /> \r\n<div><h4 class=\"font-16 font-600\">How would my furniture be delivered?</h4></div>\r\n<div>On each product\u2019s page it states whether the product qualifies for \u201cFree Delivery\u201d or \u201cFree Premium White Glove Delivery\u201d. \u201cFree Delivery\u201d means the product will be delivered to the entrance of your home or building, free of charge. \u201cFree Premium White Glove Delivery\u201d means not only will the product be delivered to your home free of charge, it will also be assembled in your room of choice at no additional cost.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">Where does Coleman Furniture deliver?</h4></div>\r\n<div>Coleman Furniture delivers to customers within the continental United States as well as Hawaii and Alaska. International customers can make arrangements with a US-based freight forwarder, and we will ship to the selected freight forwarder free of charge.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">How long does it take to receive my furniture?</h4></div>\r\n<div>Transit time for in-stock items shipping via Fedex or UPS generally takes 2-4 business days, while transit time for in-stock items shipping with our White Glove delivery service takes 2 weeks. Please contact us to determine stock availability.</div>\r\n<br/>\r\n<div></span>For more information about our shipping and delivery process, please visit our  <a class=\"button-link-underline\" title=\"FAQ\" href=\"/faq\">FAQ Page.</a></div>",
+            "position": "8",
+            "open": false
+        },
+        "reviews": {
+            "brokenReviews": [],
+            "reviewsList": {
+                "items": [],
+                "pager": {
+                    "items": 0,
+                    "size": 0,
+                    "current": 0,
+                    "total": 0
+                }
+            },
+            "ratingFormValue": [
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 1,
+                    "ratingOptionId": 16
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 2,
+                    "ratingOptionId": 17
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 3,
+                    "ratingOptionId": 18
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 4,
+                    "ratingOptionId": 19
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 5,
+                    "ratingOptionId": 20
+                }
+            ]
+        },
+        "questionAnswers": []
+    },
+    "setIncludes": {
+        "title": "Set Includes",
+        "subTitle": " / SET DISCOUNT APPLIED",
+        "items": [
+            {
+                "productId": 930866,
+                "title": "Escape Artic Lay Flat LAF Power Reclining Chaise",
+                "sku": "CAT-761512182843231743-C",
+                "required": true,
+                "isIncluded": false,
+                "price": {
+                    "final": 1219,
+                    "regular": 1765,
+                    "sale": 1280
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": null,
+                "minimumQuantity": 1,
+                "defaultQuantity": 1,
+                "optionId": 354641,
+                "imageName": "/1/5/151_escape_arctic_laf_chaisey_cat2026.jpg",
+                "outOfStock": false,
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "LAF Power Reclining Chaise: 43\"W x 83\"D x 41\"H - 144lbs.",
+                        "Seat Depth: 45\"",
+                        "Seat Height: 20\"",
+                        "Arm Height: 29\"",
+                        "Seat Between Arms: 34.5\"",
+                        "Depth Fully Reclined: 78\"",
+                        "From Wall: 12-10\""
+                    ]
+                },
+                "itemShortName": null,
+                "configurables": [
+                    {
+                        "selectionTitle": "Sectional Configuration",
+                        "attributeId": 209,
+                        "options": [
+                            {
+                                "productId": 929835,
+                                "selectionId": 482376,
+                                "selectionName": "LAF Chaise",
+                                "title": "Escape Artic 83\" Lay Flat LAF Power Reclining Chaise with Power Lumbar and Heat Massage",
+                                "sku": "CAT-761512182843231743",
+                                "price": {
+                                    "final": 1219,
+                                    "regular": 1765,
+                                    "sale": 1280
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/escape-artic-83-lay-flat-laf-power-reclining-chaise-with-power-lumbar-and-heat-massage.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/929835",
+                                "imageUrl": null,
+                                "optionId": 2838,
+                                "imageName": "/1/5/151_escape_arctic_laf_chaisey_cat2026.jpg",
+                                "outOfStock": true,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "LAF Power Reclining Chaise: 43\"W x 83\"D x 41\"H - 144lbs.",
+                                        "Seat Depth: 45\"",
+                                        "Seat Height: 20\"",
+                                        "Arm Height: 29\"",
+                                        "Seat Between Arms: 34.5\"",
+                                        "Depth Fully Reclined: 78\"",
+                                        "From Wall: 12-10\""
+                                    ]
+                                },
+                                "itemShortName": "LAF Power Reclining Chaise"
+                            },
+                            {
+                                "productId": 929839,
+                                "selectionId": 482377,
+                                "selectionName": "LAF Recliner",
+                                "title": "Escape Artic LAF Power Recliner with Power Lumbar and Heat Massage",
+                                "sku": "CAT-761516182843231743",
+                                "price": {
+                                    "final": 956,
+                                    "regular": 1510,
+                                    "sale": 1102
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/escape-artic-laf-power-recliner-with-power-lumbar-and-heat-massage.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/929839",
+                                "imageUrl": null,
+                                "optionId": 2836,
+                                "imageName": "/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                                "outOfStock": true,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "LAF Power Recliner: 46\"W x 41\"D x 41\"H - 124lbs.",
+                                        "Seat Depth: 22\"",
+                                        "Seat Height: 20\"",
+                                        "Arm Height: 29\"",
+                                        "Seat Between Arms: 34.5\"",
+                                        "Depth Fully Reclined: 68\"",
+                                        "From Wall: 8-10\""
+                                    ]
+                                },
+                                "itemShortName": "LAF Power Recliner"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "productId": 930867,
+                "title": "Escape Artic Lay Flat RAF Power Reclining Chaise",
+                "sku": "CAT-761513182843231743-C",
+                "required": true,
+                "isIncluded": false,
+                "price": {
+                    "final": 1219,
+                    "regular": 1765,
+                    "sale": 1280
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": null,
+                "minimumQuantity": 1,
+                "defaultQuantity": 1,
+                "optionId": 354642,
+                "imageName": "/1/5/151_escape_arctic_raf_chaise_cat2026.jpg",
+                "outOfStock": false,
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "RAF Power Reclining Chaise: 43\"W x 83\"D x 41\"H - 144lbs.",
+                        "Seat Depth: 45\"",
+                        "Seat Height: 20\"",
+                        "Arm Height: 29\"",
+                        "Seat Between Arms: 34.5\"",
+                        "Depth Fully Reclined: 78\"",
+                        "From Wall: 12-11\""
+                    ]
+                },
+                "itemShortName": null,
+                "configurables": [
+                    {
+                        "selectionTitle": "Sectional Configuration",
+                        "attributeId": 209,
+                        "options": [
+                            {
+                                "productId": 929836,
+                                "selectionId": 482379,
+                                "selectionName": "RAF Chaise",
+                                "title": "Escape Artic 83\" Lay Flat RAF Power Reclining Chaise with Power Lumbar and Heat Massage",
+                                "sku": "CAT-761513182843231743",
+                                "price": {
+                                    "final": 1219,
+                                    "regular": 1765,
+                                    "sale": 1280
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/escape-artic-83-lay-flat-raf-power-reclining-chaise-with-power-lumbar-and-heat-massage.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/929836",
+                                "imageUrl": null,
+                                "optionId": 2837,
+                                "imageName": "/1/5/151_escape_arctic_raf_chaise_cat2026.jpg",
+                                "outOfStock": true,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "RAF Power Reclining Chaise: 43\"W x 83\"D x 41\"H - 144lbs.",
+                                        "Seat Depth: 45\"",
+                                        "Seat Height: 20\"",
+                                        "Arm Height: 29\"",
+                                        "Seat Between Arms: 34.5\"",
+                                        "Depth Fully Reclined: 78\"",
+                                        "From Wall: 12-11\""
+                                    ]
+                                },
+                                "itemShortName": "RAF Power Reclining Chaise"
+                            },
+                            {
+                                "productId": 929841,
+                                "selectionId": 482381,
+                                "selectionName": "RAF Recliner",
+                                "title": "Escape Artic RAF Power Recliner with Power Lumbar and Heat Massage",
+                                "sku": "CAT-761517182843231743",
+                                "price": {
+                                    "final": 956,
+                                    "regular": 1510,
+                                    "sale": 1102
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/escape-artic-raf-power-recliner-with-power-lumbar-and-heat-massage.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/929841",
+                                "imageUrl": null,
+                                "optionId": 2835,
+                                "imageName": "/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+                                "outOfStock": true,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "RAF Power Recliner: 46\"W x 41\"D x 41\"H - 124lbs.",
+                                        "Seat Depth: 22\"",
+                                        "Seat Height: 20\"",
+                                        "Arm Height: 29\"",
+                                        "Seat Between Arms: 34.5\"",
+                                        "Depth Fully Reclined: 68\"",
+                                        "From Wall: 8-11\""
+                                    ]
+                                },
+                                "itemShortName": "RAF Power Recliner"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "additionalItems": {
+        "title": "Save on these Additional Pieces",
+        "subTitle": "",
+        "items": [
+            {
+                "productId": 929837,
+                "title": "Escape Artic Armless Chair",
+                "sku": "CAT-1514182843",
+                "isPieceSet": false,
+                "price": {
+                    "final": 489,
+                    "regular": 983
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/929837",
+                "imageUrl": null,
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 354643,
+                "imageName": "/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                "outOfStock": true,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": [],
+                    "list": [
+                        "Armless Chair: 36\"W x 41\"D x 41\"H - 62lbs.",
+                        "Seat Depth: 22\"",
+                        "Seat Height: 20\"",
+                        "Seat Between Arms: 31\"",
+                        "From Wall: 8-10\""
+                    ]
+                },
+                "itemShortName": "Armless Chair",
+                "selectionId": 482382
+            },
+            {
+                "productId": 929840,
+                "title": "Escape Artic Lay Flat Armless Power Recliner",
+                "sku": "CAT-61515182843",
+                "isPieceSet": false,
+                "price": {
+                    "final": 567,
+                    "regular": 1090
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/929840",
+                "imageUrl": null,
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 354644,
+                "imageName": "/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+                "outOfStock": true,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": [],
+                    "list": [
+                        "Armless Power Recliner: 36\"W x 41\"D x 41\"H - 90lbs.",
+                        "Seat Depth: 23\"",
+                        "Seat Height: 20\"",
+                        "Seat Between Arms: 36\"",
+                        "Depth Fully Reclined: 66\"",
+                        "From Wall: 6-8\""
+                    ]
+                },
+                "itemShortName": "Armless Power Recliner",
+                "selectionId": 482383
+            },
+            {
+                "productId": 929838,
+                "title": "Escape Artic Console with USB Charging",
+                "sku": "CAT-1519182843",
+                "isPieceSet": false,
+                "price": {
+                    "final": 413,
+                    "regular": 876
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/929838",
+                "imageUrl": null,
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 354645,
+                "imageName": "/1/5/151_escape_arctic_console_cat2026.jpg",
+                "outOfStock": true,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": [],
+                    "list": [
+                        "Console: 14\"W x 41\"D x 41\"H - 45lbs.",
+                        "From Wall: 8\" - 10\""
+                    ]
+                },
+                "itemShortName": "Console",
+                "selectionId": 482384
+            },
+            {
+                "productId": 929842,
+                "title": "Escape Artic Wedge",
+                "sku": "CAT-1518182843231743",
+                "isPieceSet": false,
+                "price": {
+                    "final": 694,
+                    "regular": 1256
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/929842",
+                "imageUrl": null,
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 354646,
+                "imageName": "/1/5/151_escape_arctic_wedge_cat2026.jpg",
+                "outOfStock": true,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": [],
+                    "list": [
+                        "Wedge: 72\"W x 41\"D x 41\"H - 84lbs.",
+                        "Seat Depth: 24\"",
+                        "Seat Height: 20\"",
+                        "Seat Between Arms: 48\"",
+                        "From Wall: 8-10\""
+                    ]
+                },
+                "itemShortName": "Wedge",
+                "selectionId": 482385
+            }
+        ]
+    },
+    "configurables": [],
+    "configurablesJson": "",
+    "affirm": {
+        "promoId": null
+    },
+    "productLayouts": {
+        "showBuildYourOwn": true,
+        "selectedLayoutId": 929824,
+        "groupItems": [],
+        "simpleItems": [
+            {
+                "productId": 929824,
+                "sku": "CAT-761516182843231743-SEC11",
+                "itemShortName": "1-LAF Power Recliner, 1-Armless Chair, 1-RAF Power Reclining Chaise",
+                "outOfStock": true,
+                "name": "Escape Artic 3 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                "url": "https://colemanfurniture.com/escape-artic-3-piece-modular-power-reclining-sectional-with-heat-massage-and-usb-charging.htm",
+                "price": {
+                    "final": 2589,
+                    "regular": 3596,
+                    "sale": 2589
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/l/a/laf_recliner_armless_raf_chaise_9.svg",
+                "imageName": "/l/a/laf_recliner_armless_raf_chaise_9.svg",
+                "defaultImage": "/1/5/151_escape_arctic_sm_cu2464_cat2026.jpg",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Sectional: 120\"W x 83\"D x 41\"H - 330lbs.",
+                        "LAF Power Recliner: 46\"W x 41\"D x 41\"H - 124lbs.",
+                        "LAF Power Recliner Seat Depth: 22\"",
+                        "LAF Power Recliner Seat Height: 20\"",
+                        "LAF Power Recliner Arm Height: 29\"",
+                        "LAF Power Recliner Seat Between Arms: 34.5\"",
+                        "LAF Power Recliner Depth Fully Reclined: 68\"",
+                        "LAF Power Recliner From Wall: 8-10\"",
+                        "Armless Chair: 36\"W x 41\"D x 41\"H - 62lbs.",
+                        "Armless Chair Seat Depth: 22\"",
+                        "Armless Chair Seat Height: 20\"",
+                        "Armless Chair Seat Between Arms: 31\"",
+                        "Armless Chair From Wall: 8-10\"",
+                        "RAF Power Reclining Chaise: 43\"W x 83\"D x 41\"H - 144lbs.",
+                        "RAF Power Reclining Chaise Seat Depth: 45\"",
+                        "RAF Power Reclining Chaise Seat Height: 20\"",
+                        "RAF Power Reclining Chaise Arm Height: 29\"",
+                        "RAF Power Reclining Chaise Seat Between Arms: 34.5\"",
+                        "RAF Power Reclining Chaise Depth Fully Reclined: 78\"",
+                        "RAF Power Reclining Chaise From Wall: 12-11\""
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_sm_cu2464_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_sm_cu2464_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_sm_cu2464_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 3 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 3 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_sm_cu2464_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 3 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 3 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_laf_recliner_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 3 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 3 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 192,
+                        "title": "Power Headrest",
+                        "description": "Adjustable headrest angle using powered mechanism for personalized comfort positioning.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Headrest.svg",
+                        "altText": "Power Headrest"
+                    },
+                    {
+                        "id": 194,
+                        "title": "Power Lumbar",
+                        "description": "Motorized support targeting lower back area, enhancing ergonomic seating comfort.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Lumbar.svg",
+                        "altText": "Power Lumbar"
+                    },
+                    {
+                        "id": 195,
+                        "title": "Power Reclining",
+                        "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+                        "altText": "Power Reclining"
+                    },
+                    {
+                        "id": 212,
+                        "title": "USB Ports",
+                        "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+                        "altText": "USB Ports"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    },
+                    {
+                        "id": 276,
+                        "title": "Built-In Massage",
+                        "description": "Relieve tension and unwind with a soothing massage function built right into the seat.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Massage.svg",
+                        "altText": "Built-In Massage"
+                    }
+                ]
+            },
+            {
+                "productId": 929828,
+                "sku": "CAT-761512182843231743-SEC5",
+                "itemShortName": "1-LAF Power Reclining Chaise, 1-Armless Chair, 1-Armless Power Recliner, 1-Console, 1-RAF Power Recliner",
+                "outOfStock": true,
+                "name": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                "url": "https://colemanfurniture.com/escape-artic-5-piece-modular-power-reclining-sectional-with-heat-massage-and-usb-charging.htm",
+                "price": {
+                    "final": 3414,
+                    "regular": 4743,
+                    "sale": 3414
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/c/o/corner_chair_x_3_armless_chair_x_3_3_108.svg",
+                "imageName": "/c/o/corner_chair_x_3_armless_chair_x_3_3_108.svg",
+                "defaultImage": "/1/5/151_escape_arctic_mid_silo_cat2026.jpg",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Sectional: 170\"W x 83\"D x 41\"H - 465lbs.",
+                        "LAF Power Reclining Chaise: 43\"W x 83\"D x 41\"H - 144lbs.",
+                        "LAF Power Reclining Chaise Seat Depth: 45\"",
+                        "LAF Power Reclining Chaise Seat Height: 20\"",
+                        "LAF Power Reclining Chaise Arm Height: 29\"",
+                        "LAF Power Reclining Chaise Seat Between Arms: 34.5\"",
+                        "LAF Power Reclining Chaise Depth Fully Reclined: 78\"",
+                        "LAF Power Reclining Chaise From Wall: 12-10\"",
+                        "Armless Chair: 36\"W x 41\"D x 41\"H - 62lbs.",
+                        "Armless Chair Seat Depth: 22\"",
+                        "Armless Chair Seat Height: 20\"",
+                        "Armless Chair Seat Between Arms: 31\"",
+                        "Armless Chair From Wall: 8-10\"",
+                        "Armless Power Recliner: 36\"W x 41\"D x 41\"H - 90lbs.",
+                        "Armless Power Recliner Seat Depth: 23\"",
+                        "Armless Power Recliner Seat Height: 20\"",
+                        "Armless Power Recliner Seat Between Arms: 36\"",
+                        "Armless Power Recliner Depth Fully Reclined: 66\"",
+                        "Armless Power Recliner From Wall: 6-8\"",
+                        "Console: 14\"W x 41\"D x 41\"H - 45lbs.",
+                        "Console From Wall: 8\" - 10\"",
+                        "RAF Power Recliner: 46\"W x 41\"D x 41\"H - 124lbs.",
+                        "RAF Power Recliner Seat Depth: 22\"",
+                        "RAF Power Recliner Seat Height: 20\"",
+                        "RAF Power Recliner Arm Height: 29\"",
+                        "RAF Power Recliner Seat Between Arms: 34.5\"",
+                        "RAF Power Recliner Depth Fully Reclined: 68\"",
+                        "RAF Power Recliner From Wall: 8-11\""
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_mid_silo_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_mid_silo_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_mid_silo_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_mid_silo_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_mid_cu2462_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_mid_cu2462_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_mid_cu2462_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_mid_cu2462_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_wedge_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_wedge_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_wedge_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_wedge_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_armless-recliner_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_laf_recliner_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_raf_recliner_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_mid_cu2461_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_mid_cu2461_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_mid_cu2461_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 5 Piece Modular Power Reclining Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_mid_cu2461_cat2026.jpg"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 192,
+                        "title": "Power Headrest",
+                        "description": "Adjustable headrest angle using powered mechanism for personalized comfort positioning.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Headrest.svg",
+                        "altText": "Power Headrest"
+                    },
+                    {
+                        "id": 194,
+                        "title": "Power Lumbar",
+                        "description": "Motorized support targeting lower back area, enhancing ergonomic seating comfort.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Lumbar.svg",
+                        "altText": "Power Lumbar"
+                    },
+                    {
+                        "id": 195,
+                        "title": "Power Reclining",
+                        "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+                        "altText": "Power Reclining"
+                    },
+                    {
+                        "id": 206,
+                        "title": "Storage",
+                        "description": "Space-saving compartments for organized keeping of belongings or items.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Storage.svg",
+                        "altText": "Storage"
+                    },
+                    {
+                        "id": 212,
+                        "title": "USB Ports",
+                        "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+                        "altText": "USB Ports"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    },
+                    {
+                        "id": 276,
+                        "title": "Built-In Massage",
+                        "description": "Relieve tension and unwind with a soothing massage function built right into the seat.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Massage.svg",
+                        "altText": "Built-In Massage"
+                    }
+                ]
+            },
+            {
+                "productId": 929831,
+                "sku": "CAT-761516182843231743-SEC4",
+                "itemShortName": "1-LAF Power Recliner, 2-Armless Chair, 2-Armless Power Recliner, 1-Wedge, 1-RAF Power Reclining Chaise",
+                "outOfStock": true,
+                "name": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                "url": "https://colemanfurniture.com/escape-artic-7-piece-modular-power-reclining-raf-chaise-sectional-with-heat-massage-and-usb-charging.htm",
+                "price": {
+                    "final": 4744,
+                    "regular": 6590,
+                    "sale": 4744
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/l/a/laf_recliner_console_3_armless_chair_wedge_raf_corner_chaise.svg",
+                "imageName": "/l/a/laf_recliner_console_3_armless_chair_wedge_raf_corner_chaise.svg",
+                "defaultImage": "/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Sectional: 168\"W x 165\"D x 41\"H - 656lbs.",
+                        "LAF Power Recliner: 46\"W x 41\"D x 41\"H - 124lbs.",
+                        "LAF Power Recliner Seat Depth: 22\"",
+                        "LAF Power Recliner Seat Height: 20\"",
+                        "LAF Power Recliner Arm Height: 29\"",
+                        "LAF Power Recliner Seat Between Arms: 34.5\"",
+                        "LAF Power Recliner Depth Fully Reclined: 68\"",
+                        "LAF Power Recliner From Wall: 8-10\"",
+                        "Armless Chair: 36\"W x 41\"D x 41\"H - 62lbs.",
+                        "Armless Chair Seat Depth: 22\"",
+                        "Armless Chair Seat Height: 20\"",
+                        "Armless Chair Seat Between Arms: 31\"",
+                        "Armless Chair From Wall: 8-10\"",
+                        "Armless Power Recliner: 36\"W x 41\"D x 41\"H - 90lbs.",
+                        "Armless Power Recliner Seat Depth: 23\"",
+                        "Armless Power Recliner Seat Height: 20\"",
+                        "Armless Power Recliner Seat Between Arms: 36\"",
+                        "Armless Power Recliner Depth Fully Reclined: 66\"",
+                        "Armless Power Recliner From Wall: 6-8\"",
+                        "Wedge: 72\"W x 41\"D x 41\"H - 84lbs.",
+                        "Wedge Seat Depth: 24\"",
+                        "Wedge Seat Height: 20\"",
+                        "Wedge Seat Between Arms: 48\"",
+                        "Wedge From Wall: 8-10\"",
+                        "RAF Power Reclining Chaise: 43\"W x 83\"D x 41\"H - 144lbs.",
+                        "RAF Power Reclining Chaise Seat Depth: 45\"",
+                        "RAF Power Reclining Chaise Seat Height: 20\"",
+                        "RAF Power Reclining Chaise Arm Height: 29\"",
+                        "RAF Power Reclining Chaise Seat Between Arms: 34.5\"",
+                        "RAF Power Reclining Chaise Depth Fully Reclined: 78\"",
+                        "RAF Power Reclining Chaise From Wall: 12-11\""
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_sect1_frnta_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_lg_cu2458_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_lg_cu2458_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_lg_cu2458_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_lg_cu2458_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_armless-chair_silo_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_wedge_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_wedge_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_wedge_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_wedge_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_armless-recliner_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_armless-recliner_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_laf_recliner_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_laf_recliner_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_raf_recliner_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_raf_recliner_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_raf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_raf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_raf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_raf_chaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/1/5/151_escape_arctic_console_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/1/5/151_escape_arctic_console_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/1/5/151_escape_arctic_console_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "originalAlt": "Escape Artic 7 Piece Modular Power Reclining RAF Chaise Sectional with Heat Massage and USB charging",
+                        "imageName": "/1/5/151_escape_arctic_console_cat2026.jpg"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 192,
+                        "title": "Power Headrest",
+                        "description": "Adjustable headrest angle using powered mechanism for personalized comfort positioning.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Headrest.svg",
+                        "altText": "Power Headrest"
+                    },
+                    {
+                        "id": 194,
+                        "title": "Power Lumbar",
+                        "description": "Motorized support targeting lower back area, enhancing ergonomic seating comfort.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Lumbar.svg",
+                        "altText": "Power Lumbar"
+                    },
+                    {
+                        "id": 195,
+                        "title": "Power Reclining",
+                        "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+                        "altText": "Power Reclining"
+                    },
+                    {
+                        "id": 212,
+                        "title": "USB Ports",
+                        "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+                        "altText": "USB Ports"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    },
+                    {
+                        "id": 276,
+                        "title": "Built-In Massage",
+                        "description": "Relieve tension and unwind with a soothing massage function built right into the seat.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Massage.svg",
+                        "altText": "Built-In Massage"
+                    }
+                ]
+            }
+        ]
+    },
+    "associatedBundles": [],
+    "reducer": "ProductDetailReducer",
+    "container": "",
+    "component": "catalog/detail/containers/DetailPage"
+}

@@ -1,0 +1,2640 @@
+{
+    "productInfo": {
+        "ProductId": 800712,
+        "sku": "CAT-62617156146243038-HOST",
+        "url": "https://colemanfurniture.com/mcpherson-buff-lay-flat-power-reclining-sectional-bundle.htm",
+        "isCustomSet": false,
+        "colorCrush": null,
+        "route": "https://colemanfurniture.com/catalog/product/view/id/800712",
+        "hasTangiblee": false,
+        "arWidget": false,
+        "hasShippingEstimate": true,
+        "productAvailability": null,
+        "freeSampleAllowed": 0,
+        "hasFreeGuardianPlan": 0,
+        "visible": false,
+        "customSetMinimumQuantity": null,
+        "attributes": {
+            "taxClassId": [
+                {
+                    "label": 2
+                }
+            ],
+            "manufacturer": [
+                {
+                    "label": "Catnapper"
+                }
+            ],
+            "delivery": [
+                {
+                    "label": "Free White Glove"
+                }
+            ],
+            "onSale": [
+                {
+                    "label": "Holiday Sale"
+                }
+            ],
+            "status": [
+                {
+                    "label": 1
+                }
+            ],
+            "affirmProductMfpType": [
+                {
+                    "label": "0"
+                }
+            ],
+            "sofaType": [
+                {
+                    "label": "Power Reclining"
+                }
+            ],
+            "sofaSpecialFeatures": [
+                {
+                    "label": "Modular"
+                }
+            ],
+            "style": [
+                {
+                    "label": "Transitional"
+                }
+            ],
+            "ships": [
+                {
+                    "label": "White Glove"
+                }
+            ],
+            "marginTier": [
+                {
+                    "label": "A Tier"
+                }
+            ],
+            "color": [
+                {
+                    "label": "Beiges"
+                }
+            ],
+            "warrantyCovered": [
+                {
+                    "label": "Indoor (Regular Plan)"
+                }
+            ],
+            "outOfStockBackend": [
+                {
+                    "label": "In Stock"
+                }
+            ],
+            "specials": [
+                {
+                    "label": "Free White Glove Delivery"
+                }
+            ],
+            "clearance": [
+                {
+                    "label": "Sale"
+                }
+            ],
+            "visibility": [
+                {
+                    "label": 4
+                }
+            ]
+        },
+        "title": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+        "viewInSet": [],
+        "colorcode": null,
+        "coupon": null,
+        "ratings": {
+            "rating": 5,
+            "reviewCount": 1
+        },
+        "setIncludes": null,
+        "reward": {
+            "title": "Trusted by 1,000,000+ homes furnished",
+            "url": "https://colemanfurniture.com/rewards"
+        },
+        "shipping": "",
+        "delivery": {
+            "title": "Free White Glove",
+            "message": "<p class=\"fs-16\">Exclusively for Coleman Furniture customers, this item includes <b class=\"primary-font-bold\">Free Delivery &amp; In-Home Setup!</b> Your order will be delivered to the room of your choice and assembled at no extra cost.*\u2028 </p>\r\n<div class=\"shipping-charges\" style=\"margin-top: 12px;color: #5E5E5E;\">*Additional shipping charges apply to Hawaii or Alaska.</div>"
+        },
+        "type": "bundle",
+        "discontinued": false,
+        "priceLock": false,
+        "price": {
+            "regular": 2910,
+            "final": 1830,
+            "saleThrough": "Jul 10",
+            "discount": 37,
+            "nonProPrice": 1830
+        },
+        "manufacturer": {
+            "title": "Catnapper",
+            "id": 108,
+            "url": "https://colemanfurniture.com/catnapper.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/108"
+        },
+        "categories": [
+            {
+                "id": 17,
+                "title": "Sectional Couches"
+            },
+            {
+                "id": 17,
+                "title": "Sectional Couches"
+            },
+            {
+                "id": 10745,
+                "title": "Reclining Sectionals"
+            },
+            {
+                "id": 10745,
+                "title": "Reclining Sectionals"
+            },
+            {
+                "id": 12171,
+                "title": "Living Room Sale"
+            },
+            {
+                "id": 12171,
+                "title": "Living Room Sale"
+            },
+            {
+                "id": 13156,
+                "title": "Sale"
+            },
+            {
+                "id": 13156,
+                "title": "Sale"
+            },
+            {
+                "id": 13338,
+                "title": "Sofa & Sectionals Sale"
+            },
+            {
+                "id": 13338,
+                "title": "Sofa & Sectionals Sale"
+            },
+            {
+                "id": 13399,
+                "title": "Made in USA"
+            },
+            {
+                "id": 13399,
+                "title": "Made in USA"
+            }
+        ],
+        "label": [],
+        "simpleConfigurableProduct": [],
+        "wishList": 0,
+        "prop65": {
+            "enabled": false,
+            "material": ""
+        },
+        "priceMatchGuarantee": {
+            "enabled": false
+        },
+        "priceValidUntil": "2026-07-10",
+        "deliversIn": null,
+        "helpfulLinks": [],
+        "uploadDate": "2023-09-25T07:23:59+00:00",
+        "color": {
+            "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/swatch_pdp/48x48/db978388cfd007780066eaab38556cef/m/c/mcpherson_buff_1.webp",
+            "imageName": "/m/c/mcpherson_buff_1.webp",
+            "label": "Buff"
+        },
+        "pageDesign": null,
+        "professionalLabel": "",
+        "professionalCustomerLabel": []
+    },
+    "categoryTree": [
+        {
+            "title": "Sectional Couches"
+        },
+        {
+            "title": "Sectional Couches"
+        },
+        {
+            "title": "Reclining Sectionals"
+        },
+        {
+            "title": "Reclining Sectionals"
+        },
+        {
+            "title": "Living Room Sale"
+        },
+        {
+            "title": "Living Room Sale"
+        },
+        {
+            "title": "Sale"
+        },
+        {
+            "title": "Sale"
+        },
+        {
+            "title": "Sofa & Sectionals Sale"
+        },
+        {
+            "title": "Sofa & Sectionals Sale"
+        },
+        {
+            "title": "Made in USA"
+        },
+        {
+            "title": "Made in USA"
+        }
+    ],
+    "highlights": [
+        {
+            "id": 173,
+            "title": "Cup Holder",
+            "description": "Built-in compartment to securely hold beverage cups or containers.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Cup%20Holder.svg",
+            "altText": "Cup Holders"
+        },
+        {
+            "id": 189,
+            "title": "Modular",
+            "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+            "altText": "Modular"
+        },
+        {
+            "id": 195,
+            "title": "Power Reclining",
+            "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+            "altText": "Power Reclining"
+        },
+        {
+            "id": 206,
+            "title": "Storage",
+            "description": "Space-saving compartments for organized keeping of belongings or items.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Storage.svg",
+            "altText": "Storage"
+        },
+        {
+            "id": 208,
+            "title": "Throw Pillows Included",
+            "description": "Comes with decorative pillows, enhancing comfort and aesthetic appeal.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Throw_Pillows.svg",
+            "altText": "Throw Pillows Included"
+        },
+        {
+            "id": 212,
+            "title": "USB Ports",
+            "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+            "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+            "altText": "USB Ports"
+        },
+        {
+            "id": 269,
+            "title": "Made in USA",
+            "description": "Crafted with care and precision right here in the United States.",
+            "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+            "altText": "Made in USA"
+        },
+        {
+            "id": 278,
+            "title": "Lay-Flat Recline",
+            "description": "Reclines to a fully flat position, ideal for resting or napping in total comfort.",
+            "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Layflat.svg",
+            "altText": "Lay-Flat Recline"
+        }
+    ],
+    "aPlusContent": null,
+    "gallery": [
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp",
+            "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_6pc_sectional_lsf_console_diagram_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_6pc_sectional_lsf_console_diagram_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_6pc_sectional_lsf_console_diagram_jakcat20231.webp",
+            "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner (Dimension)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_6pc_sectional_lsf_console_diagram_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2292_lsf_console_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2292_lsf_console_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2292_lsf_console_jakcat20231.webp",
+            "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_cu2292_lsf_console_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect2_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect2_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect2_jakcat20231.webp",
+            "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner (Front)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_sect2_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect_jakcat20231.webp",
+            "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner (Side)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_sect_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_lafr_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_lafr_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_lafr_jakcat20231.webp",
+            "title": "LAF Power Recliner",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_lafr_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_stg_cnsl_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_stg_cnsl_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_stg_cnsl_jakcat20231.webp",
+            "title": "Storage Console",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_stg_cnsl_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_amr_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_amr_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_amr_jakcat20231.webp",
+            "title": "Armless Power Recliner",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_amr_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_wdg_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_wdg_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_wdg_jakcat20231.webp",
+            "title": "Wedge ",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_wdg_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_rafr_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_rafr_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_rafr_jakcat20231.webp",
+            "title": "RAF Power Recliner",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_rafr_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_storage_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_storage_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_storage_jakcat20231.webp",
+            "title": "Detail",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_storage_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2294a_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2294a_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2294a_jakcat20231.webp",
+            "title": "Detail",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/2/6/261_mcpherson_buff_cu2294a_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+            "title": "Recliner (Angle)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_frnt_rev_pwr_recl_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/6/2/626107_mcpherson_buff_frnt_rev_pwr_recl_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/6/2/626107_mcpherson_buff_frnt_rev_pwr_recl_jakcat20231.webp",
+            "title": "Recliner (Front)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/6/2/626107_mcpherson_buff_frnt_rev_pwr_recl_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_side_rev_pwr_recl_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/6/2/626107_mcpherson_buff_side_rev_pwr_recl_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/6/2/626107_mcpherson_buff_side_rev_pwr_recl_jakcat20231.webp",
+            "title": "Recliner (Side)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/6/2/626107_mcpherson_buff_side_rev_pwr_recl_jakcat20231.webp"
+        },
+        {
+            "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_back_rev_pwr_recl_jakcat20231.webp",
+            "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/6/2/626107_mcpherson_buff_back_rev_pwr_recl_jakcat20231.webp",
+            "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/6/2/626107_mcpherson_buff_back_rev_pwr_recl_jakcat20231.webp",
+            "title": "Recliner (Back)",
+            "originalHeight": 730,
+            "originalWidth": 730,
+            "thumbnailHeight": 70,
+            "thumbnailWidth": 70,
+            "thumbnailLoading": "lazy",
+            "thumbnailAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "originalAlt": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "imageName": "/6/2/626107_mcpherson_buff_back_rev_pwr_recl_jakcat20231.webp"
+        }
+    ],
+    "crossSell": {
+        "title": "Bundle & Save",
+        "subTitle": "Discount Applied",
+        "items": [
+            {
+                "productId": 709891,
+                "title": "McPherson Buff Glider Recliner",
+                "sku": "CAT-26106156146243038",
+                "type": "simple",
+                "price": {
+                    "final": 843,
+                    "regular": 1408
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": "https://colemanfurniture.com/mcpherson-buff-glider-recliner.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/709891",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/26107_mcpherson_buff_angl_jakcat20231.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 709891,
+                "imageName": "/2/6/26107_mcpherson_buff_angl_jakcat20231.webp",
+                "stockAvailability": "inStocked"
+            },
+            {
+                "productId": 709897,
+                "title": "McPherson Buff Console Storage Box with Power",
+                "sku": "CAT-2619156146",
+                "type": "simple",
+                "price": {
+                    "final": 408,
+                    "regular": 869
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_stg_cnsl_jakcat20231.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 709897,
+                "imageName": "/2/6/261_mcpherson_buff_stg_cnsl_jakcat20231.webp",
+                "stockAvailability": "inStocked"
+            },
+            {
+                "productId": 709918,
+                "title": "McPherson Buff Lay Flat Power Recliner",
+                "sku": "CAT-626107156146243038",
+                "type": "simple",
+                "price": {
+                    "final": 1006,
+                    "regular": 1559
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": "https://colemanfurniture.com/mcpherson-buff-lay-flat-power-recliner.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/709918",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 709918,
+                "imageName": "/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+                "stockAvailability": "inStocked"
+            },
+            {
+                "productId": 709919,
+                "title": "McPherson Buff Lay Flat Power Armless Recliner",
+                "sku": "CAT-62615156146",
+                "type": "simple",
+                "price": {
+                    "final": 628,
+                    "regular": 1175
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_amr_jakcat20231.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 709919,
+                "imageName": "/2/6/261_mcpherson_buff_amr_jakcat20231.webp",
+                "stockAvailability": "inStocked"
+            }
+        ]
+    },
+    "accordion": {
+        "productDetail": {
+            "position": "1",
+            "open": "true",
+            "descriptionInfo": "McPherson Buff Lay Flat Power Reclining Sectional by Bellini Modern Living",
+            "features": {
+                "items": [
+                    "Part of McPherson Collection from Catnapper",
+                    "Left-arm (LAF) and Right-arm (RAF) refer to the arm's position as viewed from the perspective of someone facing the piece",
+                    "Buff finish",
+                    "Fabric Content: 100% Polyester",
+                    "Individually wrapped pocketed coil seating encased in foam",
+                    "Cool gel infused memory foam seat topper",
+                    "Steel tech framing for long lasting frame strength",
+                    "Made in the USA",
+                    "Coordinating accent toss pillows",
+                    "Maximum Weight Capacity: 250lbs.",
+                    "Clean only with water-based shampoo or foam upholstery cleaner. Do not over wet. Do not use solvent. Do not saturate with liquid. Pile fabrics may require brushing to restore appearance. Cushion covers should not be removed and laundered."
+                ],
+                "tags": []
+            },
+            "similarProducts": {
+                "manufacturer": {
+                    "title": "Catnapper",
+                    "id": 108,
+                    "url": "https://colemanfurniture.com/catnapper.html",
+                    "route": "https://colemanfurniture.com/manufacturer/detail/108"
+                },
+                "category": {
+                    "name": "Sectional Couches",
+                    "url": "https://colemanfurniture.com/living/sectionals.htm",
+                    "route": "https://colemanfurniture.com/catalog/category/view/id/17"
+                },
+                "family": {
+                    "name": "McPherson",
+                    "description": null,
+                    "url": "https://colemanfurniture.com/mcpherson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32946"
+                }
+            },
+            "aboutCollection": {
+                "name": "McPherson",
+                "description": null,
+                "url": "https://colemanfurniture.com/mcpherson-catnapper.html",
+                "route": "https://colemanfurniture.com/family/view/id/32946"
+            }
+        },
+        "dimensions": {
+            "position": "2",
+            "open": false,
+            "title": "McPherson Buff Lay Flat Modular Power Reclining Sectional",
+            "image": {
+                "name": "no_selection",
+                "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+            },
+            "dimensionList": [
+                "Overall Sectional: 136\"W x 123\"D x 42\"H - 554.5lbs.",
+                "LAF Recliner: 37\"W x 42\"D x 42\"H - 114lbs.",
+                "Seating Area (Between Arms): 30\"",
+                "Seat Depth (From Back Cushion To Front Of Seat): 25\"",
+                "Seat Height (Floor To Top Of Seat): 20\"",
+                "Arm Height: 26\"",
+                "Height Of Back Cushion (From Seat To Top Of Back): 23\"",
+                "Console: 13\"W x 42\"D x 42\"H - 41.5lbs.",
+                "Seating Area (Between Arms): 12\"",
+                "Armless Recliner: 31\"W x 42\"D x 42\"H - 95lbs.",
+                "Seating Area (Between Arms): 31\"",
+                "\"",
+                "\""
+            ]
+        },
+        "specifications": {
+            "items": [
+                {
+                    "title": "Manufacturer",
+                    "value": "Catnapper"
+                },
+                {
+                    "title": "Style",
+                    "value": "Transitional"
+                },
+                {
+                    "title": "Sofa Type",
+                    "value": "Power Reclining"
+                },
+                {
+                    "title": "Color",
+                    "value": "Beiges"
+                }
+            ],
+            "position": "3",
+            "open": false
+        },
+        "manufacturer": {
+            "name": "Catnapper",
+            "url": "https://colemanfurniture.com/catnapper.html",
+            "route": "https://colemanfurniture.com/manufacturer/detail/108",
+            "rating": 3,
+            "description": "<p><span style=\"font-family: verdana, geneva; font-size: small;\">Just like their name suggests, these pieces will make you want to curl up with a blanket and relax. Catnapper by Jackson Furniture has some of the most comfortable and high quality living room seating options in the market. You'll find recliners that are ideal for watching your favorite team play, sofas and sectionals that are cozy for the whole family, and even reclining sofas that make great additions to a home theatre. These pieces are made of the highest quality materials, including leather and suede. With a variety of styles to choose from, you'll be able to find a traditionally cozy chair or a more modern take on comfort. Whatever your style, you'll find just what you need. Shipping is always free to the 48 contiguous United States! In-home delivery and setup are available on qualifying orders to enhance your shopping experience.</span></p>",
+            "logo": "https://d9dvmj2a7k2dc.cloudfront.net/manufacturers/files/h/e/header_catnapper.jpg",
+            "position": "6",
+            "open": false,
+            "collections": [
+                {
+                    "title": "Sedona",
+                    "url": "https://colemanfurniture.com/sedona-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17169"
+                },
+                {
+                    "title": "Reyes",
+                    "url": "https://colemanfurniture.com/reyes-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/17817"
+                },
+                {
+                    "title": "Westport",
+                    "url": "https://colemanfurniture.com/westport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32950"
+                },
+                {
+                    "title": "Royster",
+                    "url": "https://colemanfurniture.com/royster-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41870"
+                },
+                {
+                    "title": "Searsport",
+                    "url": "https://colemanfurniture.com/searsport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41998"
+                },
+                {
+                    "title": "Shaggy",
+                    "url": "https://colemanfurniture.com/shaggy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41999"
+                },
+                {
+                    "title": "Sydney",
+                    "url": "https://colemanfurniture.com/sydney-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42003"
+                },
+                {
+                    "title": "Paradise",
+                    "url": "https://colemanfurniture.com/paradise-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42400"
+                },
+                {
+                    "title": "Rockport",
+                    "url": "https://colemanfurniture.com/rockport-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42401"
+                },
+                {
+                    "title": "Atlas",
+                    "url": "https://colemanfurniture.com/atlas-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7807"
+                },
+                {
+                    "title": "Invincible",
+                    "url": "https://colemanfurniture.com/invincible-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7869"
+                },
+                {
+                    "title": "Omni",
+                    "url": "https://colemanfurniture.com/omni-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7899"
+                },
+                {
+                    "title": "Soother",
+                    "url": "https://colemanfurniture.com/soother-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/7949"
+                },
+                {
+                    "title": "Ferrington",
+                    "url": "https://colemanfurniture.com/ferrington-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/11546"
+                },
+                {
+                    "title": "Elliot",
+                    "url": "https://colemanfurniture.com/elliot-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/21871"
+                },
+                {
+                    "title": "Positano",
+                    "url": "https://colemanfurniture.com/positano-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/23193"
+                },
+                {
+                    "title": "Tosh",
+                    "url": "https://colemanfurniture.com/tosh-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/23195"
+                },
+                {
+                    "title": "Berman",
+                    "url": "https://colemanfurniture.com/berman-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25708"
+                },
+                {
+                    "title": "Brody",
+                    "url": "https://colemanfurniture.com/brody-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25710"
+                },
+                {
+                    "title": "Buckley",
+                    "url": "https://colemanfurniture.com/buckley-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25711"
+                },
+                {
+                    "title": "Burns",
+                    "url": "https://colemanfurniture.com/burns-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25713"
+                },
+                {
+                    "title": "Capri",
+                    "url": "https://colemanfurniture.com/capri-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25714"
+                },
+                {
+                    "title": "Chandler",
+                    "url": "https://colemanfurniture.com/chandler-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25715"
+                },
+                {
+                    "title": "Cloud",
+                    "url": "https://colemanfurniture.com/cloud-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25716"
+                },
+                {
+                    "title": "Cole",
+                    "url": "https://colemanfurniture.com/cole-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25717"
+                },
+                {
+                    "title": "Daly",
+                    "url": "https://colemanfurniture.com/daly-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25719"
+                },
+                {
+                    "title": "Duncan",
+                    "url": "https://colemanfurniture.com/duncan-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25720"
+                },
+                {
+                    "title": "Hoffner",
+                    "url": "https://colemanfurniture.com/hoffner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25723"
+                },
+                {
+                    "title": "Mayfield",
+                    "url": "https://colemanfurniture.com/mayfield-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25727"
+                },
+                {
+                    "title": "Nettles",
+                    "url": "https://colemanfurniture.com/nettles-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25729"
+                },
+                {
+                    "title": "Niles",
+                    "url": "https://colemanfurniture.com/niles-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25730"
+                },
+                {
+                    "title": "Oliver",
+                    "url": "https://colemanfurniture.com/oliver-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25732"
+                },
+                {
+                    "title": "Patriot",
+                    "url": "https://colemanfurniture.com/patriot-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25734"
+                },
+                {
+                    "title": "Pearson",
+                    "url": "https://colemanfurniture.com/pearson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25735"
+                },
+                {
+                    "title": "Pendleton",
+                    "url": "https://colemanfurniture.com/pendleton-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25736"
+                },
+                {
+                    "title": "Preston",
+                    "url": "https://colemanfurniture.com/preston-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25738"
+                },
+                {
+                    "title": "Ramsey",
+                    "url": "https://colemanfurniture.com/ramsey-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25739"
+                },
+                {
+                    "title": "Rialto",
+                    "url": "https://colemanfurniture.com/rialto-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25740"
+                },
+                {
+                    "title": "Stallworth",
+                    "url": "https://colemanfurniture.com/stallworth-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25743"
+                },
+                {
+                    "title": "Victor",
+                    "url": "https://colemanfurniture.com/victor-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25746"
+                },
+                {
+                    "title": "Warner",
+                    "url": "https://colemanfurniture.com/warner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25747"
+                },
+                {
+                    "title": "Winner",
+                    "url": "https://colemanfurniture.com/winner-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/25748"
+                },
+                {
+                    "title": "Ceretti",
+                    "url": "https://colemanfurniture.com/ceretti-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32939"
+                },
+                {
+                    "title": "Costa",
+                    "url": "https://colemanfurniture.com/costa-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32940"
+                },
+                {
+                    "title": "Elliott",
+                    "url": "https://colemanfurniture.com/elliott-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32941"
+                },
+                {
+                    "title": "Flynn",
+                    "url": "https://colemanfurniture.com/flynn-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32942"
+                },
+                {
+                    "title": "McPherson",
+                    "url": "https://colemanfurniture.com/mcpherson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32946"
+                },
+                {
+                    "title": "Torretta",
+                    "url": "https://colemanfurniture.com/torretta-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/32949"
+                },
+                {
+                    "title": "Recharger",
+                    "url": "https://colemanfurniture.com/recharger-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38896"
+                },
+                {
+                    "title": "Refresher",
+                    "url": "https://colemanfurniture.com/refresher-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38897"
+                },
+                {
+                    "title": "Sterling",
+                    "url": "https://colemanfurniture.com/sterling-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/38898"
+                },
+                {
+                    "title": "Como",
+                    "url": "https://colemanfurniture.com/como-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41338"
+                },
+                {
+                    "title": "Abraxas",
+                    "url": "https://colemanfurniture.com/abraxas-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41865"
+                },
+                {
+                    "title": "Ashland",
+                    "url": "https://colemanfurniture.com/ashland-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41866"
+                },
+                {
+                    "title": "Tyler",
+                    "url": "https://colemanfurniture.com/tyler-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41890"
+                },
+                {
+                    "title": "Hollins",
+                    "url": "https://colemanfurniture.com/hollins-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41904"
+                },
+                {
+                    "title": "Angelo",
+                    "url": "https://colemanfurniture.com/angelo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41966"
+                },
+                {
+                    "title": "Beckley",
+                    "url": "https://colemanfurniture.com/beckley-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41967"
+                },
+                {
+                    "title": "Bosa",
+                    "url": "https://colemanfurniture.com/bosa-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41968"
+                },
+                {
+                    "title": "Calvin",
+                    "url": "https://colemanfurniture.com/calvin-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41969"
+                },
+                {
+                    "title": "Cirrus",
+                    "url": "https://colemanfurniture.com/cirrus-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41970"
+                },
+                {
+                    "title": "Dawkins",
+                    "url": "https://colemanfurniture.com/dawkins-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41971"
+                },
+                {
+                    "title": "Dorian",
+                    "url": "https://colemanfurniture.com/dorian-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41972"
+                },
+                {
+                    "title": "Elsie",
+                    "url": "https://colemanfurniture.com/elsie-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41973"
+                },
+                {
+                    "title": "Felix",
+                    "url": "https://colemanfurniture.com/felix-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41974"
+                },
+                {
+                    "title": "Foxy",
+                    "url": "https://colemanfurniture.com/foxy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41975"
+                },
+                {
+                    "title": "Fredda",
+                    "url": "https://colemanfurniture.com/fredda-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41976"
+                },
+                {
+                    "title": "Gadson",
+                    "url": "https://colemanfurniture.com/gadson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41977"
+                },
+                {
+                    "title": "Harmony",
+                    "url": "https://colemanfurniture.com/harmony-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41978"
+                },
+                {
+                    "title": "Hayden",
+                    "url": "https://colemanfurniture.com/hayden-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41979"
+                },
+                {
+                    "title": "Hollifield",
+                    "url": "https://colemanfurniture.com/hollifield-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41980"
+                },
+                {
+                    "title": "Jet",
+                    "url": "https://colemanfurniture.com/jet-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41981"
+                },
+                {
+                    "title": "Justine",
+                    "url": "https://colemanfurniture.com/justine-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41982"
+                },
+                {
+                    "title": "Kellen",
+                    "url": "https://colemanfurniture.com/kellen-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41983"
+                },
+                {
+                    "title": "Kyle",
+                    "url": "https://colemanfurniture.com/kyle-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41984"
+                },
+                {
+                    "title": "Longevity",
+                    "url": "https://colemanfurniture.com/longevity-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41985"
+                },
+                {
+                    "title": "Machado",
+                    "url": "https://colemanfurniture.com/machado-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41986"
+                },
+                {
+                    "title": "Maddie",
+                    "url": "https://colemanfurniture.com/maddie-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41987"
+                },
+                {
+                    "title": "Majesty",
+                    "url": "https://colemanfurniture.com/majesty-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41988"
+                },
+                {
+                    "title": "Manfred",
+                    "url": "https://colemanfurniture.com/manfred-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41989"
+                },
+                {
+                    "title": "Maxwell",
+                    "url": "https://colemanfurniture.com/maxwell-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41990"
+                },
+                {
+                    "title": "Nico",
+                    "url": "https://colemanfurniture.com/nico-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41991"
+                },
+                {
+                    "title": "Nirvana",
+                    "url": "https://colemanfurniture.com/nirvana-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41992"
+                },
+                {
+                    "title": "Paxon",
+                    "url": "https://colemanfurniture.com/paxon-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41993"
+                },
+                {
+                    "title": "Pickett",
+                    "url": "https://colemanfurniture.com/pickett-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41994"
+                },
+                {
+                    "title": "Relaxer",
+                    "url": "https://colemanfurniture.com/relaxer-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41995"
+                },
+                {
+                    "title": "Reliever",
+                    "url": "https://colemanfurniture.com/reliever-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41996"
+                },
+                {
+                    "title": "Renaldo",
+                    "url": "https://colemanfurniture.com/renaldo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/41997"
+                },
+                {
+                    "title": "Simpson",
+                    "url": "https://colemanfurniture.com/simpson-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42001"
+                },
+                {
+                    "title": "Trifecta",
+                    "url": "https://colemanfurniture.com/trifecta-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42004"
+                },
+                {
+                    "title": "Unity",
+                    "url": "https://colemanfurniture.com/unity-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42005"
+                },
+                {
+                    "title": "Vito",
+                    "url": "https://colemanfurniture.com/vito-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42006"
+                },
+                {
+                    "title": "Zane",
+                    "url": "https://colemanfurniture.com/zane-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42007"
+                },
+                {
+                    "title": "Transformer II ",
+                    "url": "https://colemanfurniture.com/transformer-ii-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42195"
+                },
+                {
+                    "title": "Anders",
+                    "url": "https://colemanfurniture.com/anders-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42395"
+                },
+                {
+                    "title": "Belton",
+                    "url": "https://colemanfurniture.com/belton-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42396"
+                },
+                {
+                    "title": "Daydream",
+                    "url": "https://colemanfurniture.com/daydream-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42398"
+                },
+                {
+                    "title": "Madison",
+                    "url": "https://colemanfurniture.com/madison-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/42399"
+                },
+                {
+                    "title": "Cushy",
+                    "url": "https://colemanfurniture.com/cushy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/43552"
+                },
+                {
+                    "title": "Carmen",
+                    "url": "https://colemanfurniture.com/carmen-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/45534"
+                },
+                {
+                    "title": "Lynx",
+                    "url": "https://colemanfurniture.com/lynx-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/45535"
+                },
+                {
+                    "title": "Arezzo",
+                    "url": "https://colemanfurniture.com/arezzo-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47594"
+                },
+                {
+                    "title": "Chappy",
+                    "url": "https://colemanfurniture.com/chappy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47595"
+                },
+                {
+                    "title": "Dreamtime",
+                    "url": "https://colemanfurniture.com/dreamtime-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47596"
+                },
+                {
+                    "title": "Lenny",
+                    "url": "https://colemanfurniture.com/lenny-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47597"
+                },
+                {
+                    "title": "Micah",
+                    "url": "https://colemanfurniture.com/micah-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47598"
+                },
+                {
+                    "title": "Quinn",
+                    "url": "https://colemanfurniture.com/quinn-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47599"
+                },
+                {
+                    "title": "Regenerator",
+                    "url": "https://colemanfurniture.com/regenerator-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47600"
+                },
+                {
+                    "title": "Rendezvous",
+                    "url": "https://colemanfurniture.com/rendezvous-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47601"
+                },
+                {
+                    "title": "Snoozer",
+                    "url": "https://colemanfurniture.com/snoozer-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47602"
+                },
+                {
+                    "title": "Terrence",
+                    "url": "https://colemanfurniture.com/terrence-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/47603"
+                },
+                {
+                    "title": "Beacon",
+                    "url": "https://colemanfurniture.com/beacon-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50429"
+                },
+                {
+                    "title": "Escape",
+                    "url": "https://colemanfurniture.com/escape-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50430"
+                },
+                {
+                    "title": "Joya",
+                    "url": "https://colemanfurniture.com/joya-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50431"
+                },
+                {
+                    "title": "Lullaby",
+                    "url": "https://colemanfurniture.com/lullaby-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50432"
+                },
+                {
+                    "title": "Maldini",
+                    "url": "https://colemanfurniture.com/maldini-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50433"
+                },
+                {
+                    "title": "Malloy",
+                    "url": "https://colemanfurniture.com/malloy-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50434"
+                },
+                {
+                    "title": "Tramonti",
+                    "url": "https://colemanfurniture.com/tramonti-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50435"
+                },
+                {
+                    "title": "Tranquility",
+                    "url": "https://colemanfurniture.com/tranquility-catnapper.html",
+                    "route": "https://colemanfurniture.com/family/view/id/50436"
+                }
+            ]
+        },
+        "warranty": {
+            "content": "All Catnapper, Inc. products are warranted for the period of one year from the day of purchase. Catnapper, Inc. warrants all its products to be free from defects in material and workmanship for a term of one (1) year from the date of purchase by the original purchaser. This warranty is made SOLELY TO THE RETAILER and is NOT TRANSFERABLE under any circumstances. It is the retailer\u2019s responsibility to contact Catnapper, Inc. with a claim. We will not handle claims from consumers directly; all requests must go through the retailer who sold the merchandise to the consumer. We advise all retailers to retain invoices for a minimum of one (1) year for warranty purposes.\r\n\r\n<p style=\"margin:16px 0 8px\" class=\"font-16 font-600\">General Limitations</p>\r\n<ul>\r\n<li>\r\n1. This warranty is voided if the product is modified or altered in any way after shipment from Catnapper, Inc.\r\n</li>\r\n<li>\r\n2. This warranty is voided if any aftermarket protective treatments are applied to the product after the original factory packing has been opened\r\n</li>\r\n<li>\r\n3. Freight or handling damages are not considered defects under this warranty.\r\n</li>\r\n<li>\r\n4. This warranty applies under conditions of normal residential usage. It does not apply to defects or damage resulting from negligence, abuse, or misuse\u2014including, but not limited to, inadequate or improper maintenance, exposure to water, salt air, chemicals, accidents, or any use for which the product was not designed, or for commercial use (including rental, business, commercial, institutional or any non-residential use), nor does it cover ordinary wear-and-tear.\r\n</li>\r\n<li>\r\n5. Catnapper, Inc. reserve the right to determine the amount of factory, transportation, dealers and consumer responsibility.\r\n</li>\r\n<li>\r\n6. It will be necessary to have defective products inspected by a factory representative before replacement or allowance can be authorized. All service, replacements, etc. must be approved by our Customer Service Department.\r\n</li>\r\n<li>\r\n7. Catnapper, Inc. shall neither bear responsibility for the cost of return or any other cost which the consumer may incidentally incur in returning the merchandise to the dealer\r\n</li>\r\n</ul>\r\n<p>Warranty is void for the following conditions:</p>\r\n<p>1. Any product modification by dealer, consumer, or other parties not authorized by Catnapper, Inc., Inc. will void this warranty.</p>\r\n<p>2. Floor samples sold or products designated \u201cAS IS\u201d at the time of purchase are not covered by the warranty.</p>\r\n<p>3. This warranty covers furniture intended for residential use only, does not cover any industrial, commercial, institutional, or rental use.</p>\r\n<p>4. Dissatisfaction due to buyer\u2019s remorse.</p>\r\n<p>5. Normal wear and tear.</p>\r\n<p>6. Damages incurred during transportation or assembly or maintenance.</p>\r\n<p>7. Furniture that has been abused exposed to extreme temperatures or humidity or direct sunlight.</p>",
+            "position": "7",
+            "open": false
+        },
+        "shipping": {
+            "content": "<div ><h4 class=\"font-16 font-600\">How much does Coleman Furniture charge for delivery?</h4></div>\r\n<div>Delivery is always free within the continental United States. Speak to our friendly customer service team for deliveries outside this area.</span></div>\r\n<br /> \r\n<div><h4 class=\"font-16 font-600\">How would my furniture be delivered?</h4></div>\r\n<div>On each product\u2019s page it states whether the product qualifies for \u201cFree Delivery\u201d or \u201cFree Premium White Glove Delivery\u201d. \u201cFree Delivery\u201d means the product will be delivered to the entrance of your home or building, free of charge. \u201cFree Premium White Glove Delivery\u201d means not only will the product be delivered to your home free of charge, it will also be assembled in your room of choice at no additional cost.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">Where does Coleman Furniture deliver?</h4></div>\r\n<div>Coleman Furniture delivers to customers within the continental United States as well as Hawaii and Alaska. International customers can make arrangements with a US-based freight forwarder, and we will ship to the selected freight forwarder free of charge.</div>\r\n<br/>\r\n<div><h4 class=\"font-16 font-600\">How long does it take to receive my furniture?</h4></div>\r\n<div>Transit time for in-stock items shipping via Fedex or UPS generally takes 2-4 business days, while transit time for in-stock items shipping with our White Glove delivery service takes 2 weeks. Please contact us to determine stock availability.</div>\r\n<br/>\r\n<div></span>For more information about our shipping and delivery process, please visit our  <a class=\"button-link-underline\" title=\"FAQ\" href=\"/faq\">FAQ Page.</a></div>",
+            "position": "8",
+            "open": false
+        },
+        "reviews": {
+            "brokenReviews": [],
+            "reviewsList": {
+                "items": [],
+                "pager": {
+                    "items": 0,
+                    "size": 0,
+                    "current": 0,
+                    "total": 0
+                }
+            },
+            "ratingFormValue": [
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 1,
+                    "ratingOptionId": 16
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 2,
+                    "ratingOptionId": 17
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 3,
+                    "ratingOptionId": 18
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 4,
+                    "ratingOptionId": 19
+                },
+                {
+                    "ratingCode": "Overall Experience",
+                    "ratingId": 4,
+                    "ratingOptionValue": 5,
+                    "ratingOptionId": 20
+                }
+            ]
+        },
+        "questionAnswers": []
+    },
+    "setIncludes": {
+        "title": "Set Includes",
+        "subTitle": " / SET DISCOUNT APPLIED",
+        "items": [
+            {
+                "productId": 930868,
+                "title": "McPherson LAF Power Reclining Chaise",
+                "sku": "CAT-62612156146243038-C",
+                "required": true,
+                "isIncluded": false,
+                "price": {
+                    "final": 915,
+                    "regular": 1455,
+                    "sale": 1063
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg",
+                "minimumQuantity": 1,
+                "defaultQuantity": 1,
+                "optionId": 299676,
+                "imageName": "/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg",
+                "outOfStock": false,
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "LAF Power Reclining Chaise: 40\"W x 65\"D x 42\"H - 119lbs.",
+                        "Seat Depth: 45.5\"",
+                        "Seat Height: 20.5\"",
+                        "Arm Height: 25\"",
+                        "Seat Between Arms: 32\"",
+                        "From Wall: 8 - 10\""
+                    ]
+                },
+                "itemShortName": null,
+                "configurables": [
+                    {
+                        "selectionTitle": "Sectional Configuration",
+                        "attributeId": 209,
+                        "options": [
+                            {
+                                "productId": 929862,
+                                "selectionId": 482393,
+                                "selectionName": "LAF Power Chaise",
+                                "title": "McPherson Buff and Winter 65\" LAF Power Reclining Chaise with USB Charging",
+                                "sku": "CAT-62612156146243038",
+                                "price": {
+                                    "final": 915,
+                                    "regular": 1455,
+                                    "sale": 1063
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/mcpherson-buff-and-winter-65-laf-power-reclining-chaise-with-usb-charging.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/929862",
+                                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg",
+                                "optionId": 2890,
+                                "imageName": "/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg",
+                                "outOfStock": false,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "LAF Power Reclining Chaise: 40\"W x 65\"D x 42\"H - 119lbs.",
+                                        "Seat Depth: 45.5\"",
+                                        "Seat Height: 20.5\"",
+                                        "Arm Height: 25\"",
+                                        "Seat Between Arms: 32\"",
+                                        "From Wall: 8 - 10\""
+                                    ]
+                                },
+                                "itemShortName": "LAF Power Reclining Chaise"
+                            },
+                            {
+                                "productId": 709920,
+                                "selectionId": 482394,
+                                "selectionName": "LAF Power Recliner",
+                                "title": "McPherson Buff Lay Flat LAF Power Recliner",
+                                "sku": "CAT-62616156146243038",
+                                "price": {
+                                    "final": 819,
+                                    "regular": 1321,
+                                    "sale": 970
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/mcpherson-buff-lay-flat-laf-power-recliner.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/709920",
+                                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_lafr_jakcat20231.webp",
+                                "optionId": 2892,
+                                "imageName": "/2/6/261_mcpherson_buff_lafr_jakcat20231.webp",
+                                "outOfStock": false,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "LAF Recliner: 37\"W x 42\"D x 42\"H - 114lbs.",
+                                        "Seating Area (Between Arms): 30\"",
+                                        "Seat Depth (From Back Cushion To Front Of Seat): 25\"",
+                                        "Seat Height (Floor To Top Of Seat): 20\"",
+                                        "Arm Height: 26\"",
+                                        "Height Of Back Cushion (From Seat To Top Of Back): 23\""
+                                    ]
+                                },
+                                "itemShortName": "LAF Recliner"
+                            }
+                        ]
+                    }
+                ]
+            },
+            {
+                "productId": 930869,
+                "title": "McPherson RAF Power Reclining Chaise",
+                "sku": "CAT-62613156146243038-C",
+                "required": true,
+                "isIncluded": false,
+                "price": {
+                    "final": 915,
+                    "regular": 1455,
+                    "sale": 1063
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": null,
+                "imageUrl": null,
+                "minimumQuantity": 1,
+                "defaultQuantity": 1,
+                "optionId": 299681,
+                "imageName": "/2/6/261_mcpherson_buff_rsf_chaise_cat2026.jpg",
+                "outOfStock": false,
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "RAF Power Reclining Chaise: 40\"W x 65\"D x 42\"H - 119lbs.",
+                        "Seat Depth: 45.5\"",
+                        "Seat Height: 20.5\"",
+                        "Arm Height: 25\"",
+                        "Seat Between Arms: 32\"",
+                        "From Wall: 8 - 11\""
+                    ]
+                },
+                "itemShortName": null,
+                "configurables": [
+                    {
+                        "selectionTitle": "Sectional Configuration",
+                        "attributeId": 209,
+                        "options": [
+                            {
+                                "productId": 929863,
+                                "selectionId": 482396,
+                                "selectionName": "RAF Power Chaise",
+                                "title": "McPherson Buff and Winter 65\" RAF Power Reclining Chaise with USB Charging",
+                                "sku": "CAT-62613156146243038",
+                                "price": {
+                                    "final": 915,
+                                    "regular": 1455,
+                                    "sale": 1063
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/mcpherson-buff-and-winter-65-raf-power-reclining-chaise-with-usb-charging.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/929863",
+                                "imageUrl": null,
+                                "optionId": 2889,
+                                "imageName": "/2/6/261_mcpherson_buff_rsf_chaise_cat2026.jpg",
+                                "outOfStock": false,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "RAF Power Reclining Chaise: 40\"W x 65\"D x 42\"H - 119lbs.",
+                                        "Seat Depth: 45.5\"",
+                                        "Seat Height: 20.5\"",
+                                        "Arm Height: 25\"",
+                                        "Seat Between Arms: 32\"",
+                                        "From Wall: 8 - 11\""
+                                    ]
+                                },
+                                "itemShortName": "RAF Power Reclining Chaise"
+                            },
+                            {
+                                "productId": 709921,
+                                "selectionId": 482397,
+                                "selectionName": "RAF Power Recliner",
+                                "title": "McPherson Buff Lay Flat RAF Power Recliner",
+                                "sku": "CAT-62617156146243038",
+                                "price": {
+                                    "final": 819,
+                                    "regular": 1321,
+                                    "sale": 970
+                                },
+                                "priceLabel": {
+                                    "text": "July 4th Sale",
+                                    "color": "blue"
+                                },
+                                "url": "https://colemanfurniture.com/mcpherson-buff-lay-flat-raf-power-recliner.htm",
+                                "route": "https://colemanfurniture.com/catalog/product/view/id/709921",
+                                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/small_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_rafr_jakcat20231.webp",
+                                "optionId": 2891,
+                                "imageName": "/2/6/261_mcpherson_buff_rafr_jakcat20231.webp",
+                                "outOfStock": false,
+                                "minimumQuantity": 1,
+                                "defaultQuantity": 1,
+                                "dimension": {
+                                    "image": {
+                                        "name": "no_selection",
+                                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                                    },
+                                    "list": [
+                                        "RAF Recliner: 37\"W x 42\"D x 42\"H - 125lbs.",
+                                        "Seating Area (Between Arms): 30\"",
+                                        "Seat Depth (From Back Cushion To Front Of Seat): 25\"",
+                                        "Seat Height (Floor To Top Of Seat): 20\"",
+                                        "Arm Height: 26\"",
+                                        "Height Of Back Cushion (From Seat To Top Of Back): 23\""
+                                    ]
+                                },
+                                "itemShortName": "RAF Recliner"
+                            }
+                        ]
+                    }
+                ]
+            }
+        ]
+    },
+    "additionalItems": {
+        "title": "Save on these Additional Pieces",
+        "subTitle": "",
+        "items": [
+            {
+                "productId": 709919,
+                "title": "McPherson Buff Lay Flat Power Armless Recliner",
+                "sku": "CAT-62615156146",
+                "isPieceSet": false,
+                "price": {
+                    "final": 628,
+                    "regular": 1175
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/709919",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_amr_jakcat20231.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 299678,
+                "imageName": "/2/6/261_mcpherson_buff_amr_jakcat20231.webp",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Armless Recliner: 31\"W x 42\"D x 42\"H - 95lbs.",
+                        "Seating Area (Between Arms): 31\"",
+                        "Seat Depth (From Back Cushion To Front Of Seat): 25\"",
+                        "Seat Height (Floor To Top Of Seat): 20\"",
+                        "Height Of Back Cushion (From Seat To Top Of Back): 23\""
+                    ]
+                },
+                "itemShortName": "Armless Recliner",
+                "selectionId": 410902
+            },
+            {
+                "productId": 709896,
+                "title": "McPherson Buff Wedge",
+                "sku": "CAT-2618156146243038",
+                "isPieceSet": false,
+                "price": {
+                    "final": 622,
+                    "regular": 1166
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/709896",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_wdg_jakcat20231.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 299680,
+                "imageName": "/2/6/261_mcpherson_buff_wdg_jakcat20231.webp",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Wedge: 73\"W x 42\"D x 42\"H - 84lbs.",
+                        "Seating Area (Between Arms): 48\"",
+                        "Seat Depth (From Back Cushion To Front Of Seat): 24\"",
+                        "Seat Height (Floor To Top Of Seat): 20\"",
+                        "Height Of Back Cushion (From Seat To Top Of Back): 23\""
+                    ]
+                },
+                "itemShortName": "Wedge",
+                "selectionId": 410903
+            },
+            {
+                "productId": 709897,
+                "title": "McPherson Buff Console Storage Box with Power",
+                "sku": "CAT-2619156146",
+                "isPieceSet": false,
+                "price": {
+                    "final": 408,
+                    "regular": 869
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": null,
+                "route": "https://colemanfurniture.com/catalog/product/view/id/709897",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_stg_cnsl_jakcat20231.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 299677,
+                "imageName": "/2/6/261_mcpherson_buff_stg_cnsl_jakcat20231.webp",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Console: 13\"W x 42\"D x 42\"H - 41.5lbs.",
+                        "Seating Area (Between Arms): 12\""
+                    ]
+                },
+                "itemShortName": "Console",
+                "selectionId": 410901
+            },
+            {
+                "productId": 709918,
+                "title": "McPherson Buff Lay Flat Power Recliner",
+                "sku": "CAT-626107156146243038",
+                "isPieceSet": false,
+                "price": {
+                    "final": 1006,
+                    "regular": 1559
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": "https://colemanfurniture.com/mcpherson-buff-lay-flat-power-recliner.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/709918",
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/roll_over_image/286x280/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 354651,
+                "imageName": "/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Power Recliner: 35\"W x 42\"D x 42\"H - 145lbs.",
+                        "Seating Area (Between Arms): 23\"",
+                        "Seat Depth (From Back Cushion To Front Of Seat): 25\"",
+                        "Seat Height (Floor To Top Of Seat): 20\"",
+                        "Arm Height: 26\"",
+                        "Height Of Back Cushion (From Seat To Top Of Back): 23\""
+                    ]
+                },
+                "itemShortName": "Power Recliner",
+                "selectionId": 482390
+            },
+            {
+                "productId": 929867,
+                "title": "McPherson Buff and Winter Upholstered Square Cocktail Ottoman with Caster",
+                "sku": "CAT-26112243038",
+                "isPieceSet": false,
+                "price": {
+                    "final": 587,
+                    "regular": 1118
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "blue"
+                },
+                "url": "https://colemanfurniture.com/mcpherson-buff-and-winter-upholstered-square-cocktail-ottoman-with-caster.htm",
+                "route": "https://colemanfurniture.com/catalog/product/view/id/929867",
+                "imageUrl": null,
+                "minimumQuantity": 0,
+                "defaultQuantity": 0,
+                "optionId": 354652,
+                "imageName": "/2/6/26112243038_mcpherson_winter_angl_cat2026.jpg",
+                "outOfStock": false,
+                "stockAvailability": "inStocked",
+                "dimension": {
+                    "image": {
+                        "name": "no_selection",
+                        "url": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection"
+                    },
+                    "list": [
+                        "Ottoman: 40\"W x 40\"D x 17\"H - 45lbs."
+                    ]
+                },
+                "itemShortName": "Ottoman",
+                "selectionId": 482391
+            }
+        ]
+    },
+    "configurables": [],
+    "configurablesJson": "",
+    "affirm": {
+        "promoId": null
+    },
+    "productLayouts": {
+        "showBuildYourOwn": true,
+        "selectedLayoutId": 929856,
+        "groupItems": [],
+        "simpleItems": [
+            {
+                "productId": 929862,
+                "sku": "CAT-62612156146243038",
+                "itemShortName": "LAF Power Reclining Chaise",
+                "outOfStock": false,
+                "name": "McPherson Buff and Winter 65\" LAF Power Reclining Chaise with USB Charging",
+                "url": "https://colemanfurniture.com/mcpherson-buff-and-winter-65-laf-power-reclining-chaise-with-usb-charging.htm",
+                "price": {
+                    "final": 1063,
+                    "regular": 1455,
+                    "sale": 1063
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection",
+                "imageName": "no_selection",
+                "defaultImage": "/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "LAF Power Reclining Chaise: 40\"W x 65\"D x 42\"H - 119lbs.",
+                        "Seat Depth: 45.5\"",
+                        "Seat Height: 20.5\"",
+                        "Arm Height: 25\"",
+                        "Seat Between Arms: 32\"",
+                        "From Wall: 8 - 10\""
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 65\" LAF Power Reclining Chaise with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 65\" LAF Power Reclining Chaise with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_lsf_chaise_cat2026.jpg"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 194,
+                        "title": "Power Lumbar",
+                        "description": "Motorized support targeting lower back area, enhancing ergonomic seating comfort.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Lumbar.svg",
+                        "altText": "Power Lumbar"
+                    },
+                    {
+                        "id": 195,
+                        "title": "Power Reclining",
+                        "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+                        "altText": "Power Reclining"
+                    },
+                    {
+                        "id": 212,
+                        "title": "USB Ports",
+                        "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+                        "altText": "USB Ports"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            },
+            {
+                "productId": 929863,
+                "sku": "CAT-62613156146243038",
+                "itemShortName": "RAF Power Reclining Chaise",
+                "outOfStock": false,
+                "name": "McPherson Buff and Winter 65\" RAF Power Reclining Chaise with USB Charging",
+                "url": "https://colemanfurniture.com/mcpherson-buff-and-winter-65-raf-power-reclining-chaise-with-usb-charging.htm",
+                "price": {
+                    "final": 1063,
+                    "regular": 1455,
+                    "sale": 1063
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/productno_selection",
+                "imageName": "no_selection",
+                "defaultImage": "/2/6/261_mcpherson_buff_rsf_chaise_cat2026.jpg",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "RAF Power Reclining Chaise: 40\"W x 65\"D x 42\"H - 119lbs.",
+                        "Seat Depth: 45.5\"",
+                        "Seat Height: 20.5\"",
+                        "Arm Height: 25\"",
+                        "Seat Between Arms: 32\"",
+                        "From Wall: 8 - 11\""
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_rsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_rsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 65\" RAF Power Reclining Chaise with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 65\" RAF Power Reclining Chaise with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_rsf_chaise_cat2026.jpg"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 194,
+                        "title": "Power Lumbar",
+                        "description": "Motorized support targeting lower back area, enhancing ergonomic seating comfort.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Lumbar.svg",
+                        "altText": "Power Lumbar"
+                    },
+                    {
+                        "id": 195,
+                        "title": "Power Reclining",
+                        "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+                        "altText": "Power Reclining"
+                    },
+                    {
+                        "id": 212,
+                        "title": "USB Ports",
+                        "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+                        "altText": "USB Ports"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            },
+            {
+                "productId": 929856,
+                "sku": "CAT-62616156146243038-SEC11",
+                "itemShortName": "1-LAF Power Recliner, 1-Armless Chair, 1-RAF Power Reclining Chaise",
+                "outOfStock": false,
+                "name": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                "url": "https://colemanfurniture.com/mcpherson-buff-and-winter-3-piece-modular-power-reclining-raf-chaise-sectional-with-usb-charging.htm",
+                "price": {
+                    "final": 2030,
+                    "regular": 2820,
+                    "sale": 2030
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/l/a/laf_power_recliner_armless_chair_raf_corner_chaise_1_5.svg",
+                "imageName": "/l/a/laf_power_recliner_armless_chair_raf_corner_chaise_1_5.svg",
+                "defaultImage": "/2/6/261_mcpherson_buff_sect3_frnt_rsf_chaise_cat2026.jpg",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Sectional: 108\"W x 65\"D x 42\"H - 297lbs.",
+                        "LAF Power Recliner: 37\"W x 42\"D x 42\"H - 114lbs.",
+                        "LAF Power Recliner Seating Area Between Arms: 30\"",
+                        "LAF Power Recliner Seat Depth: 25\"",
+                        "LAF Power Recliner Seat Height: 20\"",
+                        "LAF Power Recliner Arm Height: 26\"",
+                        "LAF Power Recliner Height of Back Cushion: 23\"",
+                        "Armless Chair: 31\"W x 42\"D x 42\"H - 64lbs.",
+                        "Armless Chair Seating Area Between Arms: 31\"",
+                        "Armless Chair Seat Depth: 25\"",
+                        "Armless Chair Seat Height: 20\"",
+                        "Armless Chair Height of Back Cushion: 23\"",
+                        "RAF Power Reclining Chaise: 40\"W x 65\"D x 42\"H - 119lbs.",
+                        "RAF Power Reclining Chaise Seat Depth: 45.5\"",
+                        "RAF Power Reclining Chaise Seat Height: 20.5\"",
+                        "RAF Power Reclining Chaise Arm Height: 25\"",
+                        "RAF Power Reclining Chaise Seat Between Arms: 32\"",
+                        "RAF Power Reclining Chaise From Wall: 8 - 11\""
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_frnt_rsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_frnt_rsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_frnt_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_frnt_rsf_chaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_angl_rsfchaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_angl_rsfchaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_angl_rsfchaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_angl_rsfchaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_frnt1_rsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_frnt1_rsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_frnt1_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_frnt1_rsf_chaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_angl1_rsfchaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_angl1_rsfchaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_angl1_rsfchaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_angl1_rsfchaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_side3_rsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_side3_rsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_side3_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_side3_rsf_chaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_side4_rsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_side4_rsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_side4_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_side4_rsf_chaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_layflat_rsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_layflat_rsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_layflat_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_layflat_rsf_chaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_side1_rsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_side1_rsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_side1_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_side1_rsf_chaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_side_rsf_chaise_cat2026.jpg",
+                        "large": null,
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_side_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_side_rsf_chaise_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect3_back_rsf_chaise_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect3_back_rsf_chaise_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect3_back_rsf_chaise_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 3 Piece Modular Power Reclining RAF Chaise Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect3_back_rsf_chaise_cat2026.jpg"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 194,
+                        "title": "Power Lumbar",
+                        "description": "Motorized support targeting lower back area, enhancing ergonomic seating comfort.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Lumbar.svg",
+                        "altText": "Power Lumbar"
+                    },
+                    {
+                        "id": 195,
+                        "title": "Power Reclining",
+                        "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+                        "altText": "Power Reclining"
+                    },
+                    {
+                        "id": 212,
+                        "title": "USB Ports",
+                        "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+                        "altText": "USB Ports"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            },
+            {
+                "productId": 800158,
+                "sku": "CAT-62617156146243038-SEC",
+                "itemShortName": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner",
+                "outOfStock": false,
+                "name": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                "url": "https://colemanfurniture.com/mcpherson-buff-lay-flat-raf-power-reclining-sectional.htm",
+                "price": {
+                    "final": 3026,
+                    "regular": 4204,
+                    "sale": 3026
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/l/a/laf_power_recliner_console_armless_chair_wedge_armless_chair_raf_power_recliner.svg",
+                "imageName": "/l/a/laf_power_recliner_console_armless_chair_wedge_armless_chair_raf_power_recliner.svg",
+                "defaultImage": "/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Overall Sectional: 136\"W x 123\"D x 42\"H - 554.5lbs.",
+                        "LAF Recliner: 37\"W x 42\"D x 42\"H - 114lbs.",
+                        "Seating Area (Between Arms): 30\"",
+                        "Seat Depth (From Back Cushion To Front Of Seat): 25\"",
+                        "Seat Height (Floor To Top Of Seat): 20\"",
+                        "Arm Height: 26\"",
+                        "Height Of Back Cushion (From Seat To Top Of Back): 23\"",
+                        "Console: 13\"W x 42\"D x 42\"H - 41.5lbs.",
+                        "Seating Area (Between Arms): 12\"",
+                        "Armless Recliner: 31\"W x 42\"D x 42\"H - 95lbs.",
+                        "Seating Area (Between Arms): 31\"",
+                        "\"",
+                        "\""
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/2/6/261_mcpherson_buff_cu2293_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_6pc_sectional_lsf_console_diagram_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_6pc_sectional_lsf_console_diagram_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_6pc_sectional_lsf_console_diagram_jakcat20231.webp",
+                        "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner (Dimension)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/2/6/261_mcpherson_6pc_sectional_lsf_console_diagram_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2292_lsf_console_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2292_lsf_console_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2292_lsf_console_jakcat20231.webp",
+                        "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/2/6/261_mcpherson_buff_cu2292_lsf_console_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect2_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect2_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect2_jakcat20231.webp",
+                        "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner (Front)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/2/6/261_mcpherson_buff_sect2_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect_jakcat20231.webp",
+                        "title": "LAF Power Recliner, Storage Console, 2-Armless Power Recliner, Wedge & RAF Power Recliner (Side)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/2/6/261_mcpherson_buff_sect_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_storage_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_storage_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_storage_jakcat20231.webp",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/2/6/261_mcpherson_buff_storage_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2294a_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2294a_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2294a_jakcat20231.webp",
+                        "title": "Detail",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/2/6/261_mcpherson_buff_cu2294a_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp",
+                        "title": "Recliner (Angle)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/6/2/626107_mcpherson_buff_angl_pwr_recl_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_frnt_rev_pwr_recl_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/6/2/626107_mcpherson_buff_frnt_rev_pwr_recl_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/6/2/626107_mcpherson_buff_frnt_rev_pwr_recl_jakcat20231.webp",
+                        "title": "Recliner (Front)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/6/2/626107_mcpherson_buff_frnt_rev_pwr_recl_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_side_rev_pwr_recl_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/6/2/626107_mcpherson_buff_side_rev_pwr_recl_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/6/2/626107_mcpherson_buff_side_rev_pwr_recl_jakcat20231.webp",
+                        "title": "Recliner (Side)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/6/2/626107_mcpherson_buff_side_rev_pwr_recl_jakcat20231.webp"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/6/2/626107_mcpherson_buff_back_rev_pwr_recl_jakcat20231.webp",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/6/2/626107_mcpherson_buff_back_rev_pwr_recl_jakcat20231.webp",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/6/2/626107_mcpherson_buff_back_rev_pwr_recl_jakcat20231.webp",
+                        "title": "Recliner (Back)",
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "originalAlt": "McPherson Buff Lay Flat 6 Piece Power Reclining Sectional",
+                        "imageName": "/6/2/626107_mcpherson_buff_back_rev_pwr_recl_jakcat20231.webp"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 173,
+                        "title": "Cup Holder",
+                        "description": "Built-in compartment to securely hold beverage cups or containers.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Cup%20Holder.svg",
+                        "altText": "Cup Holders"
+                    },
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 195,
+                        "title": "Power Reclining",
+                        "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+                        "altText": "Power Reclining"
+                    },
+                    {
+                        "id": 206,
+                        "title": "Storage",
+                        "description": "Space-saving compartments for organized keeping of belongings or items.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Storage.svg",
+                        "altText": "Storage"
+                    },
+                    {
+                        "id": 208,
+                        "title": "Throw Pillows Included",
+                        "description": "Comes with decorative pillows, enhancing comfort and aesthetic appeal.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Throw_Pillows.svg",
+                        "altText": "Throw Pillows Included"
+                    },
+                    {
+                        "id": 212,
+                        "title": "USB Ports",
+                        "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+                        "altText": "USB Ports"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    },
+                    {
+                        "id": 278,
+                        "title": "Lay-Flat Recline",
+                        "description": "Reclines to a fully flat position, ideal for resting or napping in total comfort.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Layflat.svg",
+                        "altText": "Lay-Flat Recline"
+                    }
+                ]
+            },
+            {
+                "productId": 929861,
+                "sku": "CAT-2616156146243038-SEC1",
+                "itemShortName": "1-LAF Power Recliner, 2-Armless Chair, 1-Wedge, 1-Console, 1-RAF Power Reclining Chaise",
+                "outOfStock": false,
+                "name": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                "url": "https://colemanfurniture.com/mcpherson-buff-and-winter-6-piece-modular-power-reclining-sectional-with-usb-charging.htm",
+                "price": {
+                    "final": 3159,
+                    "regular": 4389,
+                    "sale": 3159
+                },
+                "priceLabel": {
+                    "text": "July 4th Sale",
+                    "color": "black"
+                },
+                "imageUrl": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/r/a/raf_chaise_console_armless_recliner_wedge_armless_chair_laf_power_recliner_1_1.svg",
+                "imageName": "/r/a/raf_chaise_console_armless_recliner_wedge_armless_chair_laf_power_recliner_1_1.svg",
+                "defaultImage": "/2/6/261_mcpherson_buff_sect_frntcopyrev6pcrsfchaise1recl_cat2026.jpg",
+                "dimension": {
+                    "image": null,
+                    "list": [
+                        "Sectional: 139\"W x 123\"D x 42\"H - 477lbs.",
+                        "LAF Recliner: 37\"W x 42\"D x 42\"H - 104lbs.",
+                        "LAF Recliner Seating Area Between Arms: 30\"",
+                        "LAF Recliner Seat Depth: 25\"",
+                        "LAF Recliner Seat Height: 20\"",
+                        "LAF Recliner Arm Height: 26\"",
+                        "LAF Recliner Height of Back Cushion: 23\"",
+                        "Armless Chair: 31\"W x 42\"D x 42\"H - 64lbs.",
+                        "Armless Chair Seating Area Between Arms: 31\"",
+                        "Armless Chair Seat Depth: 25\"",
+                        "Armless Chair Seat Height: 20\"",
+                        "Armless Chair Height of Back Cushion: 23\"",
+                        "Wedge: 73\"W x 42\"D x 42\"H - 84lbs.",
+                        "Wedge Seating Area Between Arms: 48\"",
+                        "Wedge Seat Depth: 24\"",
+                        "Wedge Seat Height: 20\"",
+                        "Wedge Height of Back Cushion: 23\"",
+                        "Console: 13\"W x 42\"D x 42\"H - 41.5lbs.",
+                        "Console Seating Area Between Arms: 12\"",
+                        "RAF Power Reclining Chaise: 40\"W x 65\"D x 42\"H - 119lbs.",
+                        "RAF Power Reclining Chaise Seat Depth: 45.5\"",
+                        "RAF Power Reclining Chaise Seat Height: 20.5\"",
+                        "RAF Power Reclining Chaise Arm Height: 25\"",
+                        "RAF Power Reclining Chaise Seat Between Arms: 32\"",
+                        "RAF Power Reclining Chaise From Wall: 8 - 11\""
+                    ]
+                },
+                "gallery": [
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect_frntcopyrev6pcrsfchaise1recl_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect_frntcopyrev6pcrsfchaise1recl_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect_frntcopyrev6pcrsfchaise1recl_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect_frntcopyrev6pcrsfchaise1recl_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2295_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2295_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2295_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_cu2295_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_sect_frnt1copyrev6pcrsfchaise1recl_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_sect_frnt1copyrev6pcrsfchaise1recl_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_sect_frnt1copyrev6pcrsfchaise1recl_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_sect_frnt1copyrev6pcrsfchaise1recl_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2294a_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2294a_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2294a_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_cu2294a_cat2026.jpg"
+                    },
+                    {
+                        "small": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/thumbnail/78x/9df78eab33525d08d6e5fb8d27136e95/2/6/261_mcpherson_buff_cu2294_cat2026.jpg",
+                        "large": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/cache/1/image/730x730/17f82f742ffe127f42dca9de82fb58b1/2/6/261_mcpherson_buff_cu2294_cat2026.jpg",
+                        "original": "https://d9dvmj2a7k2dc.cloudfront.net/catalog/product/2/6/261_mcpherson_buff_cu2294_cat2026.jpg",
+                        "title": null,
+                        "originalHeight": 730,
+                        "originalWidth": 730,
+                        "thumbnailHeight": 70,
+                        "thumbnailWidth": 70,
+                        "thumbnailLoading": "lazy",
+                        "thumbnailAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "originalAlt": "McPherson Buff and Winter 6 Piece Modular Power Reclining Sectional with USB Charging",
+                        "imageName": "/2/6/261_mcpherson_buff_cu2294_cat2026.jpg"
+                    }
+                ],
+                "highlights": [
+                    {
+                        "id": 189,
+                        "title": "Modular",
+                        "description": "Flexible and adaptable design with interchangeable components for customized arrangements.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Modular.svg",
+                        "altText": "Modular"
+                    },
+                    {
+                        "id": 194,
+                        "title": "Power Lumbar",
+                        "description": "Motorized support targeting lower back area, enhancing ergonomic seating comfort.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Lumbar.svg",
+                        "altText": "Power Lumbar"
+                    },
+                    {
+                        "id": 195,
+                        "title": "Power Reclining",
+                        "description": "Motorized mechanism enabling smooth adjustment to reclined seating positions effortlessly.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Power_Reclining.svg",
+                        "altText": "Power Reclining"
+                    },
+                    {
+                        "id": 206,
+                        "title": "Storage",
+                        "description": "Space-saving compartments for organized keeping of belongings or items.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/Storage.svg",
+                        "altText": "Storage"
+                    },
+                    {
+                        "id": 212,
+                        "title": "USB Ports",
+                        "description": "Built-in connectors for charging and data transfer with USB-enabled devices.",
+                        "iconPath": "https://d9dvmj2a7k2dc.cloudfront.net/highlights/USB%20Ports.svg",
+                        "altText": "USB Ports"
+                    },
+                    {
+                        "id": 269,
+                        "title": "Made in USA",
+                        "description": "Crafted with care and precision right here in the United States.",
+                        "iconPath": "https://rfg-media.s3.dualstack.us-west-1.amazonaws.com/highlights/Made_In_USA_Color_V2.svg",
+                        "altText": "Made in USA"
+                    }
+                ]
+            }
+        ]
+    },
+    "associatedBundles": [],
+    "reducer": "ProductDetailReducer",
+    "container": "",
+    "component": "catalog/detail/containers/DetailPage"
+}

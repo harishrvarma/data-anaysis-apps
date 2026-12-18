@@ -1,0 +1,399 @@
+"""Unit tests for ProductAttributeExtractor covering exact, multi-word, context, fuzzy, and edge cases."""
+
+from __future__ import annotations
+
+import json
+import pandas as pd
+import pytest
+
+from product_name_parser.attribute_analyser import analyze_attribute_csv, build_attribute_dictionary
+from product_name_parser.config import ExtractionConfig
+from product_name_parser.extractor import ProductAttributeExtractor
+
+
+@pytest.fixture()
+def sample_attr_df() -> pd.DataFrame:
+    rows = [
+        ("133", "4", "brand", "Brand", "ACME"),
+        ("133", "4", "brand", "Brand", "IKEA"),
+        ("224", "4", "collection_type", "Collection", "Estrella Collection"),
+        ("224", "4", "collection_type", "Collection", "Louis Philippe Iii Collection"),
+        ("224", "4", "collection_type", "Collection", "Nordic Collection"),
+        ("224", "4", "collection_type", "Collection", "Youth Collection"),
+        ("217", "4", "ptype", "PType", "Chest"),
+        ("217", "4", "ptype", "PType", "Dresser"),
+        ("217", "4", "ptype", "PType", "Table"),
+        ("217", "4", "ptype", "PType", "Mirror"),
+        ("218", "4", "bed_type", "Bed Type", "Panel Bed"),
+        ("217", "4", "ptype", "PType", "Panel Bed"),
+        ("221", "4", "color", "Color", "White"),
+        ("221", "4", "color", "Color", "Black"),
+        ("221", "4", "color", "Color", "Cherry Oak"),
+        ("221", "4", "color", "Color", "Oil Rubbed Bronze"),
+        ("221", "4", "color", "Color", "Gold"),
+        ("221", "4", "color", "Color", "Metal"),
+        ("221", "4", "color", "Color", "Mirror"),
+        ("390", "4", "color_gen", "Color", "White"),
+        ("390", "4", "color_gen", "Color", "Black"),
+        ("390", "4", "color_gen", "Color", "Gold"),
+        ("220", "4", "material_type", "Material", "Metal"),
+        ("220", "4", "material_type", "Material", "Glass"),
+        ("220", "4", "material_type", "Material", "Mirror"),
+        ("240", "4", "bed_size_measure", "Bed Size", "Queen"),
+        ("276", "4", "mattress_size", "Mattress Size", "Queen"),
+        ("282", "4", "pillow_size", "Pillow Size", "Queen"),
+        ("468", "4", "number_of_drawers", "Number Of Drawers", "Two Drawers"),
+        ("453", "4", "size", "Size", '32"'),
+        ("219", "4", "style", "Style", "Modern"),
+    ]
+    return pd.DataFrame(rows, columns=["attribute_id", "entity_type_id", "attribute_code", "frontend_label", "option"])
+
+
+@pytest.fixture()
+def extractor(sample_attr_df: pd.DataFrame) -> ProductAttributeExtractor:
+    cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=90.0)
+    analysis = analyze_attribute_csv(sample_attr_df, cfg)
+    attr_dict = build_attribute_dictionary(sample_attr_df, analysis, cfg)
+    return ProductAttributeExtractor(attr_dict, cfg)
+
+
+def test_exact_and_multiword_and_unmatched(extractor: ProductAttributeExtractor) -> None:
+    res = extractor.extract("ACME Estrella Youth Chest in White", ref_brand="ACME", ref_category="Chests")
+    assert res.extracted_brand == "ACME"
+    assert res.extracted_collection == "Estrella, Youth"
+    assert res.attributes_dict["PType"] == "Chest"
+    assert res.attributes_dict["Color"] == "White"
+    assert res.unmatched_words == []
+    assert res.format_signature == "Brand > Collection > PType > Color"
+    parsed = json.loads(res.extracted_json)
+    assert parsed["Brand"] == "ACME"
+    assert parsed["Collection"] == "Estrella, Youth"
+
+
+def test_casing_and_multiword_collection_and_color(extractor: ProductAttributeExtractor) -> None:
+    res = extractor.extract("  acme  louis philippe iii  Dresser  in  Cherry Oak  ", ref_brand="ACME", ref_category="Dressers")
+    assert res.attributes_dict["Brand"] == "acme"
+    assert res.attributes_dict["Collection"] == "louis philippe iii"
+    assert res.attributes_dict["PType"] == "Dresser"
+    assert res.attributes_dict["Color"] == "Cherry Oak"
+    assert res.extraction_status == "Complete"
+
+
+def test_punctuation_and_html_entities_and_slashes(extractor: ProductAttributeExtractor) -> None:
+    res = extractor.extract("IKEA Nordic 32&quot; Oil-Rubbed Bronze Table in White/Gold", ref_brand="IKEA", ref_category="Tables")
+    assert res.attributes_dict["Size"] == '32"'
+    assert "Oil-Rubbed Bronze" in res.attributes_dict["Color"]
+    assert "White" in res.attributes_dict["Color"]
+    assert "Gold" in res.attributes_dict["Color"]
+    assert res.attributes_dict["PType"] == "Table"
+
+
+def test_duplicate_attribute_context_disambiguation(extractor: ProductAttributeExtractor) -> None:
+    # Queen under Beds -> Bed Size
+    res_bed = extractor.extract("ACME Estrella Queen Panel Bed in White", ref_brand="ACME", ref_category="Beds")
+    assert res_bed.attributes_dict["Bed Size"] == "Queen"
+    assert "Mattress Size" not in res_bed.attributes_dict
+
+    # Queen under Mattresses -> Mattress Size
+    res_mat = extractor.extract("ACME Estrella Queen in White", ref_brand="ACME", ref_category="Mattresses")
+    assert res_mat.attributes_dict["Mattress Size"] == "Queen"
+
+    # Mirror under Dresser Mirrors -> PType (not Material/Color)
+    res_mir = extractor.extract("ACME Estrella Mirror in Black", ref_brand="ACME", ref_category="Dresser Mirrors")
+    assert res_mir.attributes_dict["PType"] == "Mirror"
+
+
+def test_material_vs_color_disambiguation(extractor: ProductAttributeExtractor) -> None:
+    res = extractor.extract("Nordic Black Metal and Glass Table", ref_brand="IKEA", ref_category="Tables")
+    assert res.attributes_dict["Color"] == "Black"
+    assert res.attributes_dict["Material"] == "Metal, Glass"
+    assert res.attributes_dict["PType"] == "Table"
+
+
+def test_fuzzy_two_drawer_match(extractor: ProductAttributeExtractor) -> None:
+    res = extractor.extract("ACME Estrella Two Drawer Chest in Chery Oak", ref_brand="ACME", ref_category="Chests")
+    assert res.attributes_dict["Number Of Drawers"] == "Two Drawer"
+    assert res.attributes_dict["Color"] == "Chery Oak"
+    assert any(m.match_type == "Fuzzy" and m.canonical_option == "Cherry Oak" for m in res.matches)
+
+
+def test_missing_brand_category_and_empty_name(extractor: ProductAttributeExtractor) -> None:
+    res_missing = extractor.extract("Nordic Table in Black", ref_brand=None, ref_category=None)
+    assert res_missing.extracted_brand == ""
+    assert res_missing.format_signature == "Collection > PType > Color"
+
+    res_empty = extractor.extract("", ref_brand="ACME", ref_category="Beds")
+    assert res_empty.extraction_status == "Empty Name"
+    assert res_empty.review_required is True
+
+
+def test_compound_ptype_slash_and_color_fuzzy_guard() -> None:
+    rows = [
+        ("224", "4", "collection_type", "Collection", "Mandura Collection"),
+        ("224", "4", "collection_type", "Collection", "Cerelia Collection"),
+        ("217", "4", "ptype", "PType", "Nightstand"),
+        ("217", "4", "ptype", "PType", "Pendant Lighting"),
+        ("217", "4", "ptype", "PType", "Area Rugs"),
+        ("219", "4", "style", "Style", "Indoor/Outdoor"),
+        ("221", "4", "color", "Color", "Cherry"),
+        ("221", "4", "color", "Color", "Night"),
+        ("221", "4", "color", "Color", "Sand"),
+        ("221", "4", "color", "Color", "Dovetail"),
+    ]
+    df = pd.DataFrame(rows, columns=["attribute_id", "entity_type_id", "attribute_code", "frontend_label", "option"])
+    cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=80.0)
+    analysis = analyze_attribute_csv(df, cfg)
+    attr_dict = build_attribute_dictionary(df, analysis, cfg)
+    ext = ProductAttributeExtractor(attr_dict, cfg)
+
+    # Space-collapsed compound "Night Stand" -> PType instead of Color "Night" + fuzzy "Sand"
+    r1 = ext.extract("Mandura Night Stand In Cherry", ref_brand="ACME", ref_category="Nightstands")
+    assert r1.attributes_dict["PType"] == "Night Stand"
+    assert r1.attributes_dict["Color"] == "Cherry"
+
+    # "Indoor and Outdoor" -> Style "Indoor/Outdoor"
+    r2 = ext.extract("Cerelia Indoor and Outdoor Area Rug", ref_brand="Nourison", ref_category="Rugs")
+    assert r2.attributes_dict["Style"] == "Indoor and Outdoor"
+    assert r2.attributes_dict["PType"] == "Area Rug"
+
+    # "Details" must NOT fuzzy-match "Dovetail" at 80%
+    r3 = ext.extract("Mandura Night Stand with Details in Cherry", ref_brand="ACME", ref_category="Nightstands")
+    assert r3.attributes_dict["Color"] == "Cherry"
+    assert "Details" in r3.unmatched_words
+
+    # "Pendant Light" -> PType (from "Pendant Lighting")
+    r4 = ext.extract("Mandura Pendant Light in Cherry", ref_brand="Modway", ref_category="Chandeliers")
+    assert r4.attributes_dict["PType"] == "Pendant Light"
+
+
+def test_rug_zero_inch_rectangle_shape_light_count_and_trailing_collection_guard() -> None:
+    rows = [
+        ("224", "4", "collection_type", "Collection", "Kona Grove Collection"),
+        ("224", "4", "collection_type", "Collection", "Venture Collection"),
+        ("224", "4", "collection_type", "Collection", "Push Collection"),
+        ("224", "4", "collection_type", "Collection", "Lift Collection"),
+        ("224", "4", "collection_type", "Collection", "Skye Collection"),
+        ("435", "4", "rug_size", "Rug Size", "2'6\" x 12'"),
+        ("135", "4", "table_top_shape", "Table Top Shape", "Rectangular"),
+        ("217", "4", "ptype", "PType", "Coffee Table"),
+        ("217", "4", "ptype", "PType", "Umbrella"),
+        ("217", "4", "ptype", "PType", "Pendant"),
+        ("221", "4", "color", "Color", "Rectangle"),
+        ("221", "4", "color", "Color", "Dark Brown"),
+        ("221", "4", "color", "Color", "Light"),
+        ("453", "4", "size", "Size", "9'"),
+    ]
+    df = pd.DataFrame(rows, columns=["attribute_id", "entity_type_id", "attribute_code", "frontend_label", "option"])
+    cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=80.0)
+    analysis = analyze_attribute_csv(df, cfg)
+    attr_dict = build_attribute_dictionary(df, analysis, cfg)
+    ext = ProductAttributeExtractor(attr_dict, cfg)
+
+    # 1. -0" in Rug Size
+    r1 = ext.extract("Skye 2'-6\" x 12'-0\"", ref_brand="Loloi Rugs", ref_category="Rugs")
+    assert r1.attributes_dict["Rug Size"] == "2'-6\" x 12'-0\""
+
+    # 2. "Rectangle" in Coffee Table -> Table Top Shape, not Color
+    r2 = ext.extract("Kona Grove Rectangle Coffee Table In Dark Brown", ref_brand="Jofran", ref_category="Coffee Tables")
+    assert r2.attributes_dict["Table Top Shape"] == "Rectangle"
+    assert r2.attributes_dict["Color"] == "Dark Brown"
+
+    # 3. "4 Light Pendant" -> Light must NOT match Color
+    r3 = ext.extract("Kona Grove 4 Light Pendant", ref_brand="Elegant", ref_category="Pendants")
+    assert "Color" not in r3.attributes_dict
+
+    # 4. Trailing Push/Lift after Size/PType must NOT become secondary Collection
+    r4 = ext.extract("Venture 9' Umbrella Push Lift", ref_brand="Cal", ref_category="Outdoor Accessories")
+    assert r4.attributes_dict["Collection"] == "Venture"
+
+
+def test_single_key_per_value_and_no_derived_collection_hijack() -> None:
+    """One word/value may never be assigned to two keys, while one key can hold multiple values."""
+    from product_name_parser.pipeline import compute_other_attributes_map, run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("224", "4", "collection_type", "Collection", "Storage Collection"),
+            ("224", "4", "collection_type", "Collection", "Estrella Collection"),
+            ("221", "4", "color", "Color", "Sandy Beach"),
+            ("221", "4", "color", "Color", "Cream White"),
+            ("221", "4", "color", "Color", "Hide"),
+            ("220", "4", "material_type", "Material", "Hide"),
+            ("240", "4", "bed_size_measure", "Bed Size", "Eastern King"),
+            ("218", "4", "bed_type", "Bed Type", "Sleigh Bed"),
+            ("134", "4", "table_base_style", "Table Base Style", "Storage"),
+        ],
+        columns=["attribute_id", "entity_type_id", "attribute_code", "frontend_label", "option"],
+    )
+    approved_df = pd.DataFrame(
+        [
+            ("17", "Bedroom/Beds", "224", "Collection", 95.68),
+            ("17", "Bedroom/Beds", "221", "Color", 99.92),
+            ("17", "Bedroom/Beds", "240", "Bed Size", 99.50),
+            ("17", "Bedroom/Beds", "218", "Bed Type", 99.94),
+            ("17", "Bedroom/Beds", "220", "Material", 99.82),
+        ],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "1",
+                "CATEGORY ID": "17",
+                "PRODUCT CATEGORY": "Beds",
+                "PRODUCT CATEGORY PATH": "Bedroom/Beds",
+                "BRAND": "Coaster",
+                "WEB ID": "qb1170979",
+                "PRODUCT NAME": "Sandy Beach Eastern King Storage Sleigh Bed Cream White",
+            },
+            {
+                "PRODUCT ID": "2",
+                "CATEGORY ID": "17",
+                "PRODUCT CATEGORY": "Beds",
+                "PRODUCT CATEGORY PATH": "Bedroom/Beds",
+                "BRAND": "Coaster",
+                "WEB ID": "qb_dup",
+                "PRODUCT NAME": "Hide Sleigh Bed Hide",
+            },
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=False),
+    )
+
+    # Multiple values for one key allowed (Sandy Beach, Cream White -> Color),
+    # while "Storage" is assigned ONLY once (to Table Base Style, NOT also Collection).
+    d0 = json.loads(res.all_products_df.iloc[0]["Data"])
+    o0 = json.loads(res.all_products_df.iloc[0]["other_attributes"])
+    assert d0["Color"] == "Sandy Beach, Cream White"
+    assert "Collection" not in d0
+    assert o0 == {"Table Base Style": "Storage"}
+
+    # Duplicate occurrences of "Hide" must NOT be assigned to two keys in Data
+    d1 = res.extraction_results[1].attributes_dict
+    hide_keys = [k for k, v in d1.items() if "hide" in [x.strip().lower() for x in v.split(",")]]
+    assert len(hide_keys) == 1
+
+    # Even if a derived scoped match exists, compute_other_attributes_map must never reuse its span or value
+    r_sc = res.extraction_results[0]
+    from product_name_parser.extractor import ExtractedMatch
+    fake_scoped = res.extraction_results[0]
+    fake_scoped.matches.append(
+        ExtractedMatch(
+            attribute_name="Collection",
+            attribute_code="collection_type",
+            extracted_value="Storage",
+            canonical_option="Storage",
+            start_char=25,
+            end_char=32,
+            start_tok=3,
+            end_tok=4,
+            match_type="Exact",
+            confidence=100.0,
+            attribute_id="224",
+            is_derived_alias=True,
+        )
+    )
+    fake_global = res.extraction_results[0]
+    r_glob_only = ProductAttributeExtractor(
+        build_attribute_dictionary(attr_df, analyze_attribute_csv(attr_df, ExtractionConfig(enable_fuzzy=False)), ExtractionConfig(enable_fuzzy=False)),
+        ExtractionConfig(enable_fuzzy=False),
+    ).extract("Sandy Beach Eastern King Storage Sleigh Bed Cream White", ref_category="Beds")
+    assert compute_other_attributes_map(fake_scoped, r_glob_only, {"224", "221", "240", "218"}) == {}
+
+
+def test_synonyms_column_matching_and_option_priority() -> None:
+    attr_df = pd.DataFrame(
+        [
+            {
+                "ATTRIBUTE_ID": "240",
+                "ATTRIBUTE_CODE": "bed_size_measure",
+                "FRONTEND_LABEL": "Bed Size",
+                "OPTION": "California King",
+                "SYNONYMS": "Cal King, Cal. King, Cal-King",
+            },
+            {
+                "ATTRIBUTE_ID": "240",
+                "ATTRIBUTE_CODE": "bed_size_measure",
+                "FRONTEND_LABEL": "Bed Size",
+                "OPTION": "Eastern King",
+                "SYNONYMS": "Est. King, Est King, East King",
+            },
+            {
+                "ATTRIBUTE_ID": "218",
+                "ATTRIBUTE_CODE": "bed_type",
+                "FRONTEND_LABEL": "Bed Type",
+                "OPTION": "Sleigh Bed",
+                "SYNONYMS": "Sleigh",
+            },
+            {
+                "ATTRIBUTE_ID": "220",
+                "ATTRIBUTE_CODE": "material_type",
+                "FRONTEND_LABEL": "Material",
+                "OPTION": "Upholstered",
+                "SYNONYMS": "",
+            },
+            {
+                "ATTRIBUTE_ID": "502",
+                "ATTRIBUTE_CODE": "chair_design",
+                "FRONTEND_LABEL": "Chair Design",
+                "OPTION": "Upholstered Back",
+                "SYNONYMS": "Upholstered",
+            },
+            {
+                "ATTRIBUTE_ID": "224",
+                "ATTRIBUTE_CODE": "collection_type",
+                "FRONTEND_LABEL": "Collection",
+                "OPTION": "Storage Collection",
+                "SYNONYMS": "Storage",
+            },
+            {
+                "ATTRIBUTE_ID": "400",
+                "ATTRIBUTE_CODE": "table_base_style",
+                "FRONTEND_LABEL": "Table Base Style",
+                "OPTION": "Storage",
+                "SYNONYMS": "",
+            },
+            {
+                "ATTRIBUTE_ID": "501",
+                "ATTRIBUTE_CODE": "bed_options",
+                "FRONTEND_LABEL": "Bed Options",
+                "OPTION": "Cal King",
+                "SYNONYMS": None,
+            },
+        ]
+    )
+
+    cfg = ExtractionConfig(enable_fuzzy=False)
+    analysis = analyze_attribute_csv(attr_df, cfg)
+    assert analysis.schema.synonym_col == "SYNONYMS"
+    attr_dict = build_attribute_dictionary(attr_df, analysis=analysis, config=cfg)
+    extractor = ProductAttributeExtractor(attr_dict, cfg)
+
+    # 1. Comma-separated multi-word SYNONYMS match when OPTION does not match; primary OPTION beats SYNONYM on ties
+    res_unscoped = extractor.extract("Upholstered Est. King Sleigh Bed")
+    assert res_unscoped.attributes_dict["Material"] == "Upholstered"
+    assert "Chair Design" not in res_unscoped.attributes_dict
+    assert res_unscoped.attributes_dict["Bed Size"] == "Est King"
+    assert res_unscoped.attributes_dict["Bed Type"] == "Sleigh Bed"
+
+    # 2. Single-word SYNONYM ("Sleigh") matches Bed Type when "Sleigh Bed" doesn't match; Storage Collection stays guarded
+    res_syn = extractor.extract(
+        "Cal-King Sleigh Storage",
+        allowed_attr_ids={"240", "218", "224", "501"},
+        attr_priority_pcts={"240": 99.98, "218": 99.94, "224": 95.68, "501": 0.03},
+    )
+    assert res_syn.attributes_dict["Bed Size"] == "Cal-King"
+    assert res_syn.attributes_dict["Bed Type"] == "Sleigh"
+    assert "Bed Options" not in res_syn.attributes_dict
+    assert "Collection" not in res_syn.attributes_dict

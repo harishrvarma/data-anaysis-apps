@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>1SB &amp; Wayfair Category Attribute Mapping</title>
+  <link rel="stylesheet" href="/static/css/styles.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Bar -->
+    <header class="topbar">
+      <div class="topbar-brand">
+        <div class="brand-badge">1SB ↔ WF</div>
+        <div>
+          <h1 class="topbar-title">Category Attribute Mapping</h1>
+          <p class="topbar-subtitle">Align 1SB &amp; Wayfair attributes, map pairs, reject unused attributes, and save decisions</p>
+        </div>
+      </div>
+
+      <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary" id="syncBtn" title="Sync updated CSV/XLSX input files to JSON">Sync Inputs</button>
+        <button type="button" class="btn btn-secondary" id="resetBtn" disabled>Reset</button>
+        <a class="btn btn-secondary" id="exportBtn" href="/api/export-excel">Export Excel</a>
+      </div>
+    </header>
+
+    <!-- Utility / Legend Strip -->
+    <section class="toolbar">
+      <div class="toolbar-left">
+        <div class="pt-filter-group">
+          <span class="search-label">1SB Pattern Type:</span>
+          <div class="combo-wrapper pt-combo" id="ptCombo">
+            <button type="button" class="combo-trigger pt-trigger" id="ptTrigger" aria-expanded="false">
+              <span class="combo-trigger-text" id="ptTriggerText">All Pattern Types</span>
+              <span class="combo-chevron">▾</span>
+            </button>
+            <div class="combo-dropdown pt-dropdown hidden" id="ptDropdown">
+              <div class="wf-multi-actions">
+                <button type="button" class="wf-multi-link" id="ptSelectAllBtn">Select All</button>
+                <button type="button" class="wf-multi-link" id="ptOptionOnlyBtn">Option Only</button>
+                <button type="button" class="wf-apply-btn" id="ptApplyBtn">Apply</button>
+              </div>
+              <ul class="combo-list" id="ptOptionList" role="listbox" aria-multiselectable="true"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="pt-filter-group">
+          <span class="search-label">1SB Category Link Attribute:</span>
+          <div class="combo-wrapper link-attr-combo" id="linkAttrCombo">
+            <button type="button" class="combo-trigger link-attr-trigger" id="linkAttrTrigger" aria-expanded="false">
+              <span class="combo-trigger-text" id="linkAttrTriggerText">All</span>
+              <span class="combo-chevron">▾</span>
+            </button>
+            <div class="combo-dropdown link-attr-dropdown hidden" id="linkAttrDropdown">
+              <ul class="combo-list" id="linkAttrOptionList" role="listbox"></ul>
+            </div>
+          </div>
+        </div>
+        <div class="pt-filter-group">
+          <span class="search-label">Layer Navigation Attributes:</span>
+          <div class="combo-wrapper layer-nav-combo" id="layerNavCombo">
+            <button type="button" class="combo-trigger layer-nav-trigger" id="layerNavTrigger" aria-expanded="false">
+              <span class="combo-trigger-text" id="layerNavTriggerText">All</span>
+              <span class="combo-chevron">▾</span>
+            </button>
+            <div class="combo-dropdown layer-nav-dropdown hidden" id="layerNavDropdown">
+              <ul class="combo-list" id="layerNavOptionList" role="listbox"></ul>
+            </div>
+          </div>
+        </div>
+        <span class="saved-meta" id="savedMeta"></span>
+      </div>
+      <div class="legend">
+        <span class="legend-item"><span class="swatch swatch-normal"></span>Pending</span>
+        <span class="legend-item"><span class="swatch swatch-mapped"></span>Mapped (Full)</span>
+        <span class="legend-item"><span class="swatch swatch-partial"></span>Partial Map</span>
+        <span class="legend-item"><span class="swatch swatch-rejected"></span>Rejected</span>
+      </div>
+    </section>
+
+    <!-- 3-Part Split Layout: Left (20%), Center (60%), Right (20%) -->
+    <div class="split-layout">
+      <!-- LEFT PANEL (20%) -->
+      <aside class="panel left-panel" aria-label="1SB Categories Overview">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <span class="panel-title">1SB Categories</span>
+            <span class="col-count" id="leftCatCountBadge">0</span>
+          </div>
+          <input
+            type="text"
+            id="leftCatSearchInput"
+            class="panel-search-input"
+            placeholder="Filter 1SB categories..."
+            autocomplete="off"
+          />
+        </div>
+        <div class="left-panel-body" id="leftCategoryList">
+          <div class="panel-empty">Loading categories...</div>
+        </div>
+      </aside>
+
+      <!-- CENTER PANEL (60%) -->
+      <main class="panel center-panel workspace">
+        <div class="center-search-bar">
+          <div class="find-box">
+            <input
+              type="text"
+              id="attrFilterInput"
+              class="search-input find-input"
+              placeholder="Search 1SB or Wayfair attributes (comma-separated)..."
+              aria-label="Search 1SB or Wayfair attributes (comma-separated)"
+              autocomplete="off"
+            />
+            <button
+              type="button"
+              id="clearFilterBtn"
+              class="find-clear-btn hidden"
+              title="Clear search"
+              aria-label="Clear search"
+            >×</button>
+          </div>
+          <div class="status-filter-group">
+            <span class="search-label">Status:</span>
+            <div class="combo-wrapper status-combo" id="statusCombo">
+              <button type="button" class="combo-trigger status-trigger" id="statusTrigger" aria-expanded="false">
+                <span class="combo-trigger-text" id="statusTriggerText">All</span>
+                <span class="combo-chevron">▾</span>
+              </button>
+              <div class="combo-dropdown status-dropdown hidden" id="statusDropdown">
+                <div class="wf-multi-actions">
+                  <button type="button" class="wf-multi-link" id="statusClearBtn">Clear (All)</button>
+                </div>
+                <ul class="combo-list" id="statusOptionList" role="listbox" aria-multiselectable="true"></ul>
+              </div>
+            </div>
+          </div>
+          <div class="segmented-control-group" title="Switch grid layout and link behavior between Default (keep positions) and Mapped Pair (group side-by-side)">
+            <span class="search-label">Display:</span>
+            <div class="segmented-control" id="displayFormatToggle" role="group" aria-label="Display">
+              <button type="button" class="seg-btn active" data-value="default" aria-pressed="true">Default</button>
+              <button type="button" class="seg-btn" data-value="mapped_pair" aria-pressed="false">Mapped Pair</button>
+            </div>
+          </div>
+          <div class="segmented-control-group" title="When Yes, rejecting or clearing a rejection applies across all categories">
+            <span class="search-label">Reject Globally:</span>
+            <div class="segmented-control" id="rejectGlobalToggle" role="group" aria-label="Reject Globally">
+              <button type="button" class="seg-btn active" data-value="yes" aria-pressed="true">Yes</button>
+              <button type="button" class="seg-btn" data-value="no" aria-pressed="false">No</button>
+            </div>
+          </div>
+          <div class="center-bar-right">
+            <button type="button" class="btn btn-secondary compare-btn" id="compareSelectedBtn" disabled title="Select 1 1SB attribute and Wayfair attribute(s) to compare options">
+              Compare
+            </button>
+            <button type="button" class="btn btn-primary link-btn" id="linkSelectedBtn" disabled title="Select 1 1SB attribute and 1+ unmapped Wayfair attributes to link">
+              Link
+            </button>
+          </div>
+        </div>
+
+        <div class="grid-header" id="gridHeader">
+          <!-- Column 1: 1SB -->
+          <div class="col-header col-1sb">
+            <div class="col-title-row">
+              <span class="col-title">1SB</span>
+              <div class="col-stats" id="sbCountStats" aria-live="polite">
+                <span class="col-stat col-stat-total" id="sbTotalCount">Total: 0</span>
+                <span class="col-stat col-stat-mapped" id="sbMappedCount">Mapped: 0</span>
+                <span class="col-stat col-stat-rejected" id="sbRejectedCount">Rejected: 0</span>
+                <span class="col-stat col-stat-pending" id="sbPendingCount">Pending: 0</span>
+              </div>
+            </div>
+            <div class="combo-wrapper" id="sbCombo">
+              <button type="button" class="combo-trigger" id="sbTrigger" aria-expanded="false">
+                <span class="combo-trigger-text" id="sbTriggerText">Select 1SB category...</span>
+                <span class="combo-chevron">▾</span>
+              </button>
+              <div class="combo-dropdown hidden" id="sbDropdown">
+                <input
+                  type="search"
+                  class="combo-search"
+                  id="sbSearchInput"
+                  placeholder="Search 1SB category..."
+                  autocomplete="off"
+                />
+                <ul class="combo-list" id="sbOptionList" role="listbox"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 2: Wayfair (Multi-select) -->
+          <div class="col-header col-wf">
+            <div class="col-title-row">
+              <div class="col-title-left">
+                <span class="col-title">Wayfair</span>
+                <a class="wf-ext-link hidden" id="wfExtLink" target="_blank" rel="noopener noreferrer">Open URL ↗</a>
+              </div>
+              <div class="col-stats" id="wfCountStats" aria-live="polite">
+                <span class="col-stat col-stat-total" id="wfTotalCount">Total: 0</span>
+                <span class="col-stat col-stat-mapped" id="wfMappedCount">Mapped: 0</span>
+                <span class="col-stat col-stat-rejected" id="wfRejectedCount">Rejected: 0</span>
+                <span class="col-stat col-stat-pending" id="wfPendingCount">Pending: 0</span>
+              </div>
+            </div>
+            <div class="combo-wrapper" id="wfCombo">
+              <button type="button" class="combo-trigger" id="wfTrigger" aria-expanded="false" disabled>
+                <span class="combo-trigger-text" id="wfTriggerText">Select mapped Wayfair categories...</span>
+                <span class="combo-chevron">▾</span>
+              </button>
+              <div class="combo-dropdown hidden" id="wfDropdown">
+                <input
+                  type="search"
+                  class="combo-search"
+                  id="wfSearchInput"
+                  placeholder="Search Wayfair categories..."
+                  autocomplete="off"
+                />
+                <div class="wf-multi-actions">
+                  <button type="button" class="wf-multi-link" id="wfSelectAllBtn">Select All</button>
+                  <button type="button" class="wf-multi-link" id="wfClearAllBtn">Clear</button>
+                  <button type="button" class="wf-apply-btn" id="wfApplyBtn">Apply</button>
+                </div>
+                <ul class="combo-list" id="wfOptionList" role="listbox" aria-multiselectable="true"></ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Column 3: Actions -->
+          <div class="col-header col-actions">
+            <div class="col-title-row">
+              <span class="col-title">Actions</span>
+            </div>
+            <div class="actions-subheaders">
+              <span class="action-subhead">Clear</span>
+            </div>
+          </div>
+        </div>
+
+        <div class="grid-body" id="gridBody">
+          <div class="empty-state" id="emptyState">
+            Select a 1SB category from the left panel or dropdown to load 1SB and mapped Wayfair attributes.
+          </div>
+        </div>
+      </main>
+
+      <!-- RIGHT PANEL (20%) -->
+      <aside class="panel right-panel" aria-label="Attribute Options">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <span class="panel-title" id="rightPanelTitle">Attribute Options</span>
+            <button type="button" class="right-close-btn hidden" id="rightClearBtn" title="Close options view" aria-label="Close options view">×</button>
+          </div>
+          <div class="right-subtitle" id="rightSubtitle">No attribute selected</div>
+        </div>
+        <div class="right-panel-body" id="rightOptionsBody">
+          <div class="panel-empty">
+            Click an option count badge (e.g. <strong>12 opts</strong>) on any 1SB or Wayfair attribute to inspect its options here.
+          </div>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <!-- Option Comparison Modal -->
+  <div class="modal-backdrop hidden" id="compareModal" role="dialog" aria-modal="true" aria-labelledby="compareModalTitle">
+    <div class="modal-card compare-modal-card">
+      <div class="compare-modal-header">
+        <div class="compare-modal-headings">
+          <h2 class="modal-title compare-modal-title" id="compareModalTitle">Compare Attribute Options</h2>
+          <div class="compare-modal-subtitle" id="compareModalSubtitle"></div>
+        </div>
+        <button type="button" class="right-close-btn compare-close-btn" id="compareCloseBtn" title="Close comparison popup" aria-label="Close comparison popup">×</button>
+      </div>
+
+      <div class="compare-filters-bar">
+        <div class="find-box compare-find-box">
+          <input
+            type="text"
+            id="compareSearchInput"
+            class="search-input find-input"
+            placeholder="Dynamic search across all 1SB options..."
+            aria-label="Dynamic search across all 1SB options"
+            autocomplete="off"
+          />
+          <button
+            type="button"
+            id="compareClearSearchBtn"
+            class="find-clear-btn hidden"
+            title="Clear search"
+            aria-label="Clear search"
+          >×</button>
+        </div>
+
+        <div class="pt-filter-group">
+          <span class="search-label">Wayfair Attributes:</span>
+          <div class="combo-wrapper compare-wf-combo" id="compareWfCombo">
+            <button type="button" class="combo-trigger compare-wf-trigger" id="compareWfTrigger" aria-expanded="false">
+              <span class="combo-trigger-text" id="compareWfTriggerText">All</span>
+              <span class="combo-chevron">▾</span>
+            </button>
+            <div class="combo-dropdown compare-wf-dropdown hidden" id="compareWfDropdown">
+              <div class="wf-multi-actions">
+                <button type="button" class="wf-multi-link" id="compareWfSelectAllBtn">Select All</button>
+                <button type="button" class="wf-multi-link" id="compareWfClearBtn">Clear</button>
+              </div>
+              <ul class="combo-list" id="compareWfOptionList" role="listbox" aria-multiselectable="true"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="pt-filter-group">
+          <span class="search-label">Match Exists:</span>
+          <div class="combo-wrapper compare-match-combo" id="compareMatchCombo">
+            <button type="button" class="combo-trigger compare-match-trigger" id="compareMatchTrigger" aria-expanded="false">
+              <span class="combo-trigger-text" id="compareMatchTriggerText">All</span>
+              <span class="combo-chevron">▾</span>
+            </button>
+            <div class="combo-dropdown compare-match-dropdown hidden" id="compareMatchDropdown">
+              <ul class="combo-list" id="compareMatchOptionList" role="listbox"></ul>
+            </div>
+          </div>
+        </div>
+
+        <div class="compare-actions-right">
+          <span class="compare-count-meta" id="compareCountMeta"></span>
+          <button type="button" class="btn btn-primary" id="compareExportBtn">Export Excel</button>
+        </div>
+      </div>
+
+      <div class="compare-table-wrap" id="compareTableWrap">
+        <table class="compare-table" id="compareTable">
+          <thead id="compareTableHead"></thead>
+          <tbody id="compareTableBody"></tbody>
+        </table>
+        <div class="empty-state hidden" id="compareEmptyState"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Custom Confirmation Modal (no native confirm/alert) -->
+  <div class="modal-backdrop hidden" id="confirmModal" role="dialog" aria-modal="true" aria-labelledby="modalTitle">
+    <div class="modal-card">
+      <h2 class="modal-title" id="modalTitle">Confirm Action</h2>
+      <p class="modal-message" id="modalMessage"></p>
+      <div class="modal-actions">
+        <button type="button" class="btn btn-secondary" id="modalCancelBtn">Cancel</button>
+        <button type="button" class="btn btn-danger" id="modalConfirmBtn">Proceed</button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast Container -->
+  <div class="toast-container" id="toastContainer" aria-live="polite"></div>
+
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

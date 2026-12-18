@@ -1,0 +1,98 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Attribute Extraction</title>
+  <link rel="stylesheet" href="/static/css/styles.css?v=8" />
+</head>
+<body>
+  <div class="app-shell">
+    <header class="topbar">
+      <div>
+        <h1>Attribute Extraction</h1>
+        <p>Select attributes, choose a JSON file, pick brands, then execute and export.</p>
+      </div>
+      <div class="status-chip" id="statusChip">Ready</div>
+    </header>
+
+    <div class="alert hidden" id="alertBox" role="status"></div>
+
+    <div class="split-layout">
+      <aside class="panel left-panel" aria-label="Attribute selection">
+        <div class="panel-header">
+          <div class="panel-title-row">
+            <span class="panel-title">Attributes</span>
+            <span class="count-badge" id="attrCountBadge">0</span>
+          </div>
+          <label class="field-label" for="optionFileSelect">Attribute option list</label>
+          <select id="optionFileSelect" class="select"></select>
+          <input
+            type="text"
+            id="attrSearchInput"
+            class="search-input"
+            placeholder="Filter attributes..."
+            autocomplete="off"
+          />
+          <div class="link-row">
+            <button type="button" class="text-btn" id="attrSelectAllBtn">Select All</button>
+            <button type="button" class="text-btn" id="attrSelectNoneBtn">Select None</button>
+            <span class="muted" id="attrSelectedMeta">0 selected</span>
+          </div>
+        </div>
+        <div class="panel-body" id="attributeList">
+          <div class="empty">Loading attributes...</div>
+        </div>
+      </aside>
+
+      <main class="panel right-panel">
+        <div class="action-bar">
+          <div class="action-group grow">
+            <label class="field-label" for="jsonFileSelect">JSON file</label>
+            <select id="jsonFileSelect" class="select"></select>
+          </div>
+          <div class="action-group">
+            <label class="field-label">&nbsp;</label>
+            <div class="btn-row">
+              <button type="button" class="btn btn-secondary" id="uploadBtn">Upload</button>
+              <input type="file" id="uploadInput" accept=".json,application/json" hidden />
+              <button type="button" class="btn btn-danger" id="removeBtn" disabled>Remove</button>
+              <button type="button" class="btn btn-secondary" id="exportBtn" disabled>Export</button>
+              <button type="button" class="btn btn-primary" id="executeBtn" disabled>Execute</button>
+            </div>
+          </div>
+        </div>
+
+        <section class="block brand-block">
+          <div class="block-header">
+            <div>
+              <h2>Brand-wise items</h2>
+              <p class="muted" id="brandSummary">Select a JSON file to list brands and item counts.</p>
+            </div>
+            <div class="link-row">
+              <button type="button" class="text-btn" id="brandSelectAllBtn" disabled>Select All</button>
+              <button type="button" class="text-btn" id="brandSelectNoneBtn" disabled>Select None</button>
+            </div>
+          </div>
+          <div class="table-wrap" id="brandTableWrap">
+            <div class="empty">No JSON file selected.</div>
+          </div>
+        </section>
+
+        <section class="block result-block">
+          <div class="block-header">
+            <div>
+              <h2>Extraction results</h2>
+              <p class="muted" id="resultSummary">Run Execute to generate results for the selected file, attributes, and brands.</p>
+            </div>
+          </div>
+          <div class="table-wrap result-wrap" id="resultTableWrap">
+            <div class="empty">No extraction results yet.</div>
+          </div>
+        </section>
+      </main>
+    </div>
+  </div>
+  <script src="/static/js/app.js?v=8"></script>
+</body>
+</html>

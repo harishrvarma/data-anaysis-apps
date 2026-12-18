@@ -1,0 +1,992 @@
+"""Attribute extraction engine with exact, multi-word, context-aware, and RapidFuzz matching."""
+
+from __future__ import annotations
+
+import html
+import json
+import logging
+import re
+from dataclasses import dataclass, field
+from typing import Any, Dict, List, Optional, Set, Tuple
+
+from rapidfuzz import fuzz, process
+
+from .attribute_analyser import AttributeCandidate, AttributeDictionary, normalize_phrase
+from .config import ExtractionConfig
+
+logger = logging.getLogger(__name__)
+
+_SPECIFIC_TYPE_CODES: Set[str] = {
+    "bed_type",
+    "chair_type",
+    "living_room_chair_type",
+    "desk_type",
+    "clock_type",
+    "mattress_type",
+}
+_GENERIC_TYPE_CODES: Set[str] = {"ptype", "type_group"}
+
+_TOKEN_RE = re.compile(r"\S+")
+_EDGE_PUNCT_LEFT_RE = re.compile(r"^[(\[{,;:\"']+(?=[A-Za-z0-9])")
+_EDGE_PUNCT_RIGHT_RE = re.compile(r"[)\]},;:]+$")
+_TRAILING_DOT_RE = re.compile(r"\.+$")
+_PURE_PUNCT_RE = re.compile(r"^[\W_]+$")
+_PURE_NUM_RE = re.compile(r"^\d+(?:\.\d+)?$")
+_SKU_TOKEN_RE = re.compile(r"^(?=.*[a-z])(?=.*\d)[a-z0-9-]+$")
+
+
+@dataclass
+class Token:
+    """Single word/chunk extracted from a product name with character offsets."""
+
+    raw: str
+    clean: str
+    norm: str
+    start: int
+    end: int
+    is_stopword: bool
+
+
+@dataclass
+class ExtractedMatch:
+    """An attribute matched at a specific left-to-right token position."""
+
+    attribute_name: str
+    attribute_code: str
+    extracted_value: str
+    canonical_option: str
+    start_char: int
+    end_char: int
+    start_tok: int
+    end_tok: int
+    match_type: str  # "Exact", "Exact (Normalized)", "Reference", "Fuzzy"
+    confidence: float
+    is_ambiguous: bool = False
+    competing_attributes: List[str] = field(default_factory=list)
+    attribute_id: str = ""
+    is_derived_alias: bool = False
+
+
+@dataclass
+class ExtractionResult:
+    """Full structured extraction output for a single product row."""
+
+    original_name: str
+    ref_brand: str
+    ref_category: str
+    extracted_brand: str
+    extracted_collection: str
+    extracted_category: str
+    matches: List[ExtractedMatch]
+    attributes_dict: Dict[str, str]
+    extracted_json: str
+    unmatched_words: List[str]
+    extraction_status: str  # "Complete", "Partial", "Needs Review", "Empty Name", "Error"
+    confidence_score: float
+    review_required: bool
+    review_reasons: List[str]
+    format_signature: str
+    format_sequence: List[Tuple[str, str]]
+
+
+def tokenize_product_name(text: str, stopwords: Set[str]) -> List[Token]:
+    """Tokenize product name preserving dimension markers, abbreviations, and offsets."""
+    tokens: List[Token] = []
+    for m in _TOKEN_RE.finditer(text):
+        raw = m.group(0)
+        start, end = m.start(), m.end()
+
+        # Trim surrounding brackets/commas/semicolons while preserving inch/foot quotes after digits (e.g. 7'3", 32")
+        clean = _EDGE_PUNCT_RIGHT_RE.sub("", raw)
+        clean = re.sub(r"^[(\[{,;:\"']+", "", clean)
+        if clean.endswith(('"', "'")) and len(clean) >= 2 and not clean[-2].isdigit():
+            clean = clean.rstrip("\"'")
+        if clean.endswith("-") and len(clean) >= 2:
+            clean = clean.rstrip("-")
+        if clean.endswith(".") and clean.count(".") == 1 and len(clean) > 2:
+            clean = _TRAILING_DOT_RE.sub("", clean)
+        clean = clean.strip()
+
+        if not clean or _PURE_PUNCT_RE.match(clean):
+            continue
+
+        norm = normalize_phrase(clean, hyphen_to_space=False)
+        is_sw = norm in stopwords
+        tokens.append(
+            Token(
+                raw=raw,
+                clean=clean,
+                norm=norm,
+                start=start,
+                end=end,
+                is_stopword=is_sw,
+            )
+        )
+    return tokens
+
+
+def _split_slash_tokens(tokens: List[Token], stopwords: Set[str]) -> List[Token]:
+    """Expand slash-delimited tokens (e.g. White/Gold) when needed for fallback matching."""
+    expanded: List[Token] = []
+    for tok in tokens:
+        if "/" in tok.clean and len(tok.clean) > 1:
+            parts = [p.strip() for p in tok.clean.split("/") if p.strip()]
+            if len(parts) > 1:
+                offset = tok.start
+                for part in parts:
+                    norm = normalize_phrase(part, hyphen_to_space=False)
+                    expanded.append(
+                        Token(
+                            raw=part,
+                            clean=part,
+                            norm=norm,
+                            start=offset,
+                            end=offset + len(part),
+                            is_stopword=norm in stopwords,
+                        )
+                    )
+                    offset += len(part) + 1
+                continue
+        expanded.append(tok)
+    return expanded
+
+
+class ProductAttributeExtractor:
+    """High-speed, context-aware attribute extractor using pre-built AttributeDictionary."""
+
+    def __init__(self, attr_dict: AttributeDictionary, config: Optional[ExtractionConfig] = None) -> None:
+        self.attr_dict = attr_dict
+        self.config = config or ExtractionConfig()
+        # Memoize fuzzy matches solely by normalized span for 10x faster batch processing
+        self._fuzzy_cache: Dict[str, Optional[Tuple[str, float]]] = {}
+        self._product_cache: Dict[Tuple[str, str, str, str], ExtractionResult] = {}
+        self._brand_attr_ids: Set[str] = {
+            c.attribute_id
+            for cands in attr_dict.exact_lookup.values()
+            for c in cands
+            if c.attribute_code == "brand" and c.attribute_id
+        }
+        # Phrases that have a direct non-derived option outside collection_type globally
+        # so derived suffix-stripped Collection aliases (e.g. "Storage" from "Storage Collection",
+        # "Tufted" from "Tufted Collection") do not steal descriptive attribute words when scoped.
+        self._direct_non_collection_norms: Set[str] = {
+            norm
+            for lookup in (attr_dict.exact_lookup, attr_dict.hyphen_lookup)
+            for norm, cands in lookup.items()
+            if any((not c.is_derived_alias) and c.attribute_code != "collection_type" for c in cands)
+        }
+
+    def _category_boost(self, code: str, ref_cat_lower: str) -> float:
+        """Compute category-informed contextual score adjustment."""
+        if not ref_cat_lower:
+            return 0.0
+
+        boost = 0.0
+        if any(k in ref_cat_lower for k in ("bed", "headboard", "nightstand", "dresser", "chest", "bedroom")):
+            if code in {"bed_size_measure", "bed_size", "bed_type"}:
+                boost += 35.0
+            elif code in {"mattress_size", "pillow_size"}:
+                boost -= 25.0
+        if "mattress" in ref_cat_lower:
+            if code.startswith("mattress_"):
+                boost += 35.0
+            elif code in {"bed_size_measure", "bed_size", "pillow_size"}:
+                boost -= 20.0
+        if "pillow" in ref_cat_lower:
+            if code in {"pillow_size", "pillow_fill"}:
+                boost += 35.0
+            elif code in {"bed_size_measure", "bed_size", "mattress_size"}:
+                boost -= 20.0
+        if "rug" in ref_cat_lower:
+            if code in {"rug_size", "color"}:
+                boost += 30.0
+            elif code == "material_type":
+                boost -= 15.0
+        if any(k in ref_cat_lower for k in ("chair", "stool", "recliner")):
+            if code in {"chair_type", "living_room_chair_type", "chair_design", "back_style", "arm_style", "seat_material", "seat_height", "seat_plushness", "reclining_mechanism"}:
+                boost += 25.0
+        if "table" in ref_cat_lower or "desk" in ref_cat_lower:
+            if code in {"table_top_shape", "table_base_style", "table_height"}:
+                boost += 35.0
+        if "desk" in ref_cat_lower and code == "desk_type":
+            boost += 25.0
+        if "clock" in ref_cat_lower and code == "clock_type":
+            boost += 25.0
+        if any(k in ref_cat_lower for k in ("sofa", "sectional", "loveseat", "couch", "bench", "ottoman")):
+            if code in {"upholstery_material", "product_design", "orientation", "seating_capacity"}:
+                boost += 20.0
+        return boost
+
+    @staticmethod
+    def _attr_pct(c: AttributeCandidate, attr_priority_pcts: Optional[Dict[str, float]]) -> float:
+        """Return category ATTRIBUTE ITEM % priority score for candidate (high to low)."""
+        if not attr_priority_pcts:
+            return 0.0
+        return float(attr_priority_pcts.get(c.attribute_id, -1.0))
+
+    @classmethod
+    def _effective_cat_pct(
+        cls,
+        c: AttributeCandidate,
+        pool: List[AttributeCandidate],
+        attr_priority_pcts: Optional[Dict[str, float]],
+    ) -> float:
+        """
+        Return ATTRIBUTE ITEM % priority, giving category-specific types (Bed Type, Chair Type, etc.)
+        precedence over generic PType / Type Group when their percentages are virtually tied (<= 2.0%).
+        """
+        pct = cls._attr_pct(c, attr_priority_pcts)
+        if not attr_priority_pcts:
+            return pct
+        if c.attribute_code in _SPECIFIC_TYPE_CODES:
+            gen_pcts = [cls._attr_pct(g, attr_priority_pcts) for g in pool if g.attribute_code in _GENERIC_TYPE_CODES]
+            if gen_pcts:
+                max_gen = max(gen_pcts)
+                if max_gen >= 0 and abs(max_gen - pct) <= 2.0:
+                    return max(pct, max_gen) + 0.01
+        elif c.attribute_code == "ptype":
+            tg_pcts = [cls._attr_pct(g, attr_priority_pcts) for g in pool if g.attribute_code == "type_group"]
+            if tg_pcts:
+                max_tg = max(tg_pcts)
+                if max_tg >= 0 and abs(max_tg - pct) <= 1.0:
+                    return max(pct, max_tg) + 0.005
+        return pct
+
+    def _collapse_equivalent_candidates(
+        self,
+        candidates: List[AttributeCandidate],
+        attr_priority_pcts: Optional[Dict[str, float]] = None,
+    ) -> List[AttributeCandidate]:
+        """Collapse candidates belonging to the same semantic group or identical label."""
+        if len(candidates) <= 1:
+            return candidates
+
+        # Deduplicate identical attribute_name first (keep highest ATTRIBUTE ITEM %, OPTION over SYNONYM, then static priority)
+        by_label: Dict[str, AttributeCandidate] = {}
+        for c in candidates:
+            prev = by_label.get(c.attribute_name)
+            key_c = (self._attr_pct(c, attr_priority_pcts), not c.is_synonym, c.priority, not c.is_derived_alias)
+            if prev is None or key_c > (self._attr_pct(prev, attr_priority_pcts), not prev.is_synonym, prev.priority, not prev.is_derived_alias):
+                by_label[c.attribute_name] = c
+        reduced = list(by_label.values())
+
+        # Collapse configured equivalent attribute_code pairs (e.g., ptype vs type_group)
+        for eq_group in self.attr_dict.equivalent_code_groups:
+            members = [c for c in reduced if c.attribute_code in eq_group]
+            if len(members) > 1:
+                best = max(
+                    members,
+                    key=lambda c: (self._effective_cat_pct(c, members, attr_priority_pcts), not c.is_synonym, c.priority, not c.is_derived_alias),
+                )
+                reduced = [c for c in reduced if c.attribute_code not in eq_group] + [best]
+
+        return reduced
+
+    def _disambiguate(
+        self,
+        candidates: List[AttributeCandidate],
+        ref_brand_lower: str,
+        ref_cat_lower: str,
+        in_clause_active: bool,
+        has_later_in_color: bool,
+        has_adjacent_material: bool,
+        collection_already_found: bool,
+        span_norm: str,
+        attr_priority_pcts: Optional[Dict[str, float]] = None,
+    ) -> Tuple[AttributeCandidate, bool, List[str]]:
+        """Score competing candidate attributes prioritizing ATTRIBUTE ITEM % high-to-low, then context."""
+        # Prefer direct matches over derived aliases (e.g. stripped " Collection" suffix)
+        direct = [c for c in candidates if not c.is_derived_alias]
+        pool = direct if direct else candidates
+        pool = self._collapse_equivalent_candidates(pool, attr_priority_pcts=attr_priority_pcts)
+
+        if len(pool) == 1:
+            return pool[0], False, []
+
+        scored: List[Tuple[float, float, AttributeCandidate]] = []
+        for c in pool:
+            cat_pct = self._effective_cat_pct(c, pool, attr_priority_pcts)
+            score = float(c.priority) + (15.0 if not c.is_synonym else 0.0)
+
+            # Reference brand exact boost
+            if ref_brand_lower and c.attribute_code == "brand" and span_norm == ref_brand_lower:
+                score += 60.0
+
+            # Reference category context
+            score += self._category_boost(c.attribute_code, ref_cat_lower)
+
+            # Direct alignment between candidate value and XLSX reference category (e.g. "Mirror" in "Dresser Mirrors")
+            if ref_cat_lower and c.attribute_code in {"ptype", "bed_type", "chair_type", "desk_type", "clock_type", "type_group"}:
+                opt_l = c.canonical_option.lower()
+                if opt_l in ref_cat_lower or f"{opt_l}s" in ref_cat_lower:
+                    score += 45.0
+
+            # Clause context: after "in" -> Color / Wood Tone / Material
+            if in_clause_active:
+                if c.attribute_code in {"color", "color_gen", "wood_tone"}:
+                    score += 35.0
+                elif c.attribute_code in {"material_type", "upholstery_material"}:
+                    score += 15.0
+                elif c.attribute_code == "collection_type":
+                    score -= 40.0
+            else:
+                # Outside "in <Color>", true material words (Metal, Glass, Wood, Velvet, Fabric)
+                # that aren't core generic colors should prefer Material over noisy Color entries.
+                is_core_mat_not_gen_color = (
+                    span_norm in self.attr_dict.material_norms
+                    and span_norm not in self.attr_dict.generic_color_norms
+                )
+                if is_core_mat_not_gen_color:
+                    if c.attribute_code in {"material_type", "upholstery_material", "frame_material", "seat_material", "material_group"}:
+                        score += 22.0
+                    elif c.attribute_code == "color":
+                        score -= 15.0
+
+                # Before "in <Color>", tokens like Velvet/Leather before Bed/Sofa are Material rather than Color
+                if has_later_in_color and c.attribute_code in {"material_type", "upholstery_material", "material_group"}:
+                    score += 22.0
+                elif has_later_in_color and c.attribute_code in {"color", "color_gen"}:
+                    score -= 12.0
+
+                # If an adjacent Material exists (e.g. "Granite Upholstered Fabric"), Granite is Color
+                if has_adjacent_material and c.attribute_code in {"color", "color_gen"}:
+                    score += 18.0
+
+            if collection_already_found and c.attribute_code == "collection_type":
+                score -= 50.0
+
+            scored.append((cat_pct, score, c))
+
+        scored.sort(key=lambda item: (item[0], item[1]), reverse=True)
+        top_pct, top_score, top_cand = scored[0]
+        second_pct, second_score, second_cand = scored[1]
+
+        # Check if ambiguity remains unresolved (tied in ATTRIBUTE ITEM % and close context scores)
+        is_ambiguous = False
+        competing: List[str] = []
+        same_pct_tier = abs(top_pct - second_pct) <= 1e-6
+        if top_cand.attribute_name != second_cand.attribute_name and same_pct_tier and (top_score - second_score) <= 10.0:
+            if self.config.ambiguous_handling in {"context_else_review", "flag_all"}:
+                is_ambiguous = True
+                competing = [c.attribute_name for p, s, c in scored if abs(top_pct - p) <= 1e-6 and (top_score - s) <= 10.0]
+        elif self.config.ambiguous_handling == "flag_all":
+            is_ambiguous = True
+            competing = [c.attribute_name for _, _, c in scored]
+
+        return top_cand, is_ambiguous, competing
+
+    def _fuzzy_lookup(
+        self,
+        norm_span: str,
+        ref_cat_lower: str,
+        allowed_attr_ids: Optional[Set[str]] = None,
+        attr_priority_pcts: Optional[Dict[str, float]] = None,
+    ) -> Optional[Tuple[AttributeCandidate, float]]:
+        """Run length-windowed RapidFuzz matching against dictionary options with span-level memoization."""
+        if len(norm_span) < 4 or _PURE_NUM_RE.match(norm_span):
+            return None
+        # Skip alphanumeric SKU/model tokens (e.g. D9002DC-BL, EEI-3454-LBU, MRE22828) unless multi-word phrase
+        if " " not in norm_span and _SKU_TOKEN_RE.match(norm_span):
+            return None
+
+        # Use stricter threshold for very short words (4-5 chars) to prevent noisy 1-char false hits
+        effective_cutoff = max(self.config.fuzzy_threshold, 88.0) if len(norm_span) <= 5 else self.config.fuzzy_threshold
+
+        def _pick_valid_candidate(matched_norm: str, score: float) -> Optional[Tuple[AttributeCandidate, float]]:
+            cands = self.attr_dict.fuzzy_norm_to_candidates.get(matched_norm, [])
+            if allowed_attr_ids is not None:
+                cands = [c for c in cands if c.attribute_id in allowed_attr_ids]
+            # Color has 12k+ noisy options: require >=93% to prevent false hits like Stand->Sand or Details->Dovetail
+            valid = [c for c in cands if c.attribute_code != "color" or score >= 93.0]
+            if not valid:
+                return None
+            best = max(
+                valid,
+                key=lambda c: (
+                    self._effective_cat_pct(c, valid, attr_priority_pcts),
+                    not c.is_synonym,
+                    c.priority + self._category_boost(c.attribute_code, ref_cat_lower),
+                ),
+            )
+            return best, score
+
+        if norm_span in self._fuzzy_cache:
+            cached = self._fuzzy_cache[norm_span]
+            if cached is None or cached[1] < effective_cutoff:
+                return None
+            return _pick_valid_candidate(cached[0], cached[1])
+
+        target_len = len(norm_span)
+        choices: List[str] = []
+        len_pad = 2 if target_len <= 8 else 3
+        for ln in range(max(4, target_len - len_pad), target_len + len_pad + 1):
+            choices.extend(self.attr_dict.fuzzy_choices_by_len.get(ln, ()))
+
+        if not choices:
+            self._fuzzy_cache[norm_span] = None
+            return None
+
+        res = process.extractOne(
+            norm_span,
+            choices,
+            scorer=fuzz.QRatio,
+            score_cutoff=effective_cutoff,
+        )
+        if res is None:
+            self._fuzzy_cache[norm_span] = None
+            return None
+
+        matched_norm, score, _ = res
+        self._fuzzy_cache[norm_span] = (matched_norm, float(score))
+        return _pick_valid_candidate(matched_norm, float(score))
+
+    def _find_exact_candidates(
+        self,
+        raw_span: str,
+        ref_brand: str,
+        ref_brand_lower: str,
+        allowed_attr_ids: Optional[Set[str]] = None,
+    ) -> Tuple[List[AttributeCandidate], str]:
+        """Lookup exact or punctuation-normalized candidates for an n-gram span."""
+
+        def _filter(cands: Optional[List[AttributeCandidate]]) -> List[AttributeCandidate]:
+            if not cands:
+                return []
+            if allowed_attr_ids is None:
+                return list(cands)
+            return [c for c in cands if c.attribute_id in allowed_attr_ids]
+
+        norm = normalize_phrase(raw_span, hyphen_to_space=False)
+        cands = _filter(self.attr_dict.exact_lookup.get(norm))
+        if cands:
+            return cands, "Exact"
+
+        h_norm = normalize_phrase(raw_span, hyphen_to_space=True)
+        if h_norm != norm:
+            cands = _filter(self.attr_dict.exact_lookup.get(h_norm)) or _filter(self.attr_dict.hyphen_lookup.get(h_norm))
+            if cands:
+                return cands, "Exact (Normalized)"
+
+        cands = _filter(self.attr_dict.hyphen_lookup.get(norm))
+        if cands:
+            return cands, "Exact (Normalized)"
+
+        # Space-collapsed compound product type lookup (e.g. "Night Stand" -> "Nightstand")
+        if " " in norm:
+            collapsed = norm.replace(" ", "")
+            c_cands = _filter(self.attr_dict.collapsed_lookup.get(collapsed))
+            if c_cands:
+                return c_cands, "Exact (Normalized)"
+
+        # If brand exists in XLSX reference but wasn't in CSV brand list, or matches leading prefix (e.g. "Loloi", "Global Furniture")
+        brand_allowed = allowed_attr_ids is None or not self._brand_attr_ids or bool(self._brand_attr_ids & allowed_attr_ids)
+        if ref_brand_lower and brand_allowed:
+            brand_aid = next(iter(self._brand_attr_ids), "")
+            if norm == ref_brand_lower:
+                return [
+                    AttributeCandidate(
+                        attribute_name="Brand",
+                        attribute_code="brand",
+                        canonical_option=ref_brand,
+                        attribute_id=brand_aid,
+                        is_derived_alias=False,
+                        priority=100,
+                    )
+                ], "Reference"
+            brand_words = ref_brand_lower.split()
+            brand_prefixes = {brand_words[0]}
+            if len(brand_words) >= 3:
+                brand_prefixes.add(" ".join(brand_words[:2]))
+            if norm in brand_prefixes and len(norm) >= 4 and norm not in self.attr_dict.exact_lookup:
+                return [
+                    AttributeCandidate(
+                        attribute_name="Brand",
+                        attribute_code="brand",
+                        canonical_option=ref_brand,
+                        attribute_id=brand_aid,
+                        is_derived_alias=False,
+                        priority=95,
+                    )
+                ], "Reference"
+
+        return [], ""
+
+    def extract(
+        self,
+        product_name: Any,
+        ref_brand: Any = "",
+        ref_category: Any = "",
+        allowed_attr_ids: Optional[Set[str]] = None,
+        attr_priority_pcts: Optional[Dict[str, float]] = None,
+        scope_key: str = "",
+    ) -> ExtractionResult:
+        """Extract structured attributes and ordered format signature from a single product name."""
+        raw_name = "" if product_name is None else str(product_name)
+        if raw_name.lower() == "nan":
+            raw_name = ""
+        brand_str = "" if ref_brand is None or str(ref_brand).lower() == "nan" else str(ref_brand).strip()
+        cat_str = "" if ref_category is None or str(ref_category).lower() == "nan" else str(ref_category).strip()
+
+        pct_sig: Any = scope_key or (tuple(sorted(attr_priority_pcts.items())) if attr_priority_pcts else "")
+        cache_key = (raw_name, brand_str, cat_str, pct_sig)
+        if cache_key in self._product_cache:
+            return self._product_cache[cache_key]
+
+        if not raw_name.strip():
+            empty_res = ExtractionResult(
+                original_name=raw_name,
+                ref_brand=brand_str,
+                ref_category=cat_str,
+                extracted_brand=brand_str,
+                extracted_collection="",
+                extracted_category=cat_str,
+                matches=[],
+                attributes_dict={"Brand": brand_str} if (brand_str and self.config.include_ref_brand_in_json) else {},
+                extracted_json=json.dumps({"Brand": brand_str} if (brand_str and self.config.include_ref_brand_in_json) else {}, ensure_ascii=False),
+                unmatched_words=[],
+                extraction_status="Empty Name",
+                confidence_score=0.0,
+                review_required=True,
+                review_reasons=["Empty product name"],
+                format_signature="(Empty)",
+                format_sequence=[],
+            )
+            self._product_cache[cache_key] = empty_res
+            return empty_res
+
+        unescaped = html.unescape(raw_name)
+        tokens = tokenize_product_name(unescaped, self.config.stopwords)
+        if not tokens:
+            res = self.extract("", brand_str, cat_str)
+            self._product_cache[cache_key] = res
+            return res
+
+        ref_brand_lower = normalize_phrase(brand_str) if brand_str else ""
+        ref_cat_lower = cat_str.lower()
+
+        # Pass 1: Longest-valid-phrase greedy matching across n-grams
+        n_tok = len(tokens)
+        max_n = min(n_tok, self.attr_dict.max_ngram_tokens)
+        claimed = [False] * n_tok
+        raw_spans: List[Tuple[int, int, str, List[AttributeCandidate], str, float]] = []
+
+        # Track whether a prepositional "in <something>" appears near the end for context disambiguation
+        in_positions = [idx for idx, t in enumerate(tokens) if t.norm == "in"]
+        first_in_idx = in_positions[0] if in_positions else n_tok
+
+        for span_len in range(max_n, 0, -1):
+            # Before dropping to 1-word exact matches, check if an unclaimed 2-word phrase
+            # is a near-exact (>=94%) fuzzy match to a multi-word option (e.g., "Two Drawer" -> "Two Drawers").
+            if span_len == 1 and self.config.enable_fuzzy and n_tok >= 2:
+                i2 = 0
+                while i2 <= n_tok - 2:
+                    j2 = i2 + 2
+                    if not any(claimed[i2:j2]) and not tokens[i2].is_stopword and not tokens[j2 - 1].is_stopword:
+                        # Only override 1-word matches when at least one side isn't already a strong Brand/PType/Color exact hit
+                        # or when a single sub-token would otherwise break a multi-word modifier (like "Two Drawer")
+                        span2_clean = " ".join(t.clean for t in tokens[i2:j2])
+                        span2_norm = normalize_phrase(span2_clean, hyphen_to_space=True)
+                        # Bridge 2 tokens via fuzzy when one token lacks a direct match OR when 2-word fuzzy matches a structured PType/Style/Drawers at >=88%
+                        t1_exact, _ = self._find_exact_candidates(tokens[i2].clean, brand_str, ref_brand_lower, allowed_attr_ids)
+                        t2_exact, _ = self._find_exact_candidates(tokens[j2 - 1].clean, brand_str, ref_brand_lower, allowed_attr_ids)
+                        has_direct_t1 = any(not c.is_derived_alias for c in t1_exact)
+                        has_direct_t2 = any(not c.is_derived_alias for c in t2_exact)
+                        f_res2 = self._fuzzy_lookup(span2_norm, ref_cat_lower, allowed_attr_ids, attr_priority_pcts)
+                        if f_res2 is not None:
+                            cand2, f_score2 = f_res2
+                            is_struct_multi = (
+                                " " in cand2.canonical_option
+                                and cand2.attribute_code in {"ptype", "bed_type", "chair_type", "desk_type", "clock_type", "number_of_drawers", "piece_set", "style", "product_design"}
+                                and f_score2 >= max(88.0, self.config.fuzzy_threshold)
+                            )
+                            if (not has_direct_t1 or not has_direct_t2) and f_score2 >= max(94.0, self.config.fuzzy_threshold) and " " in cand2.canonical_option:
+                                for k in range(i2, j2):
+                                    claimed[k] = True
+                                raw_spans.append((i2, j2, span2_clean, [cand2], "Fuzzy", f_score2))
+                                i2 = j2
+                                continue
+                            if is_struct_multi and not (has_direct_t1 and t1_exact[0].attribute_code in {"ptype", "brand"}):
+                                for k in range(i2, j2):
+                                    claimed[k] = True
+                                raw_spans.append((i2, j2, span2_clean, [cand2], "Fuzzy", f_score2))
+                                i2 = j2
+                                continue
+                    i2 += 1
+
+            level_hits: List[Tuple[float, int, int, str, List[AttributeCandidate], str]] = []
+            i = 0
+            while i <= n_tok - span_len:
+                j = i + span_len
+                if any(claimed[i:j]):
+                    i += 1
+                    continue
+
+                # Avoid single-token stopword matches (except inside multi-word phrases like "Gold and Black")
+                if span_len == 1 and tokens[i].is_stopword:
+                    i += 1
+                    continue
+
+                # Avoid matching multi-word phrases that start or end on a stopword
+                if span_len > 1 and (tokens[i].is_stopword or tokens[j - 1].is_stopword):
+                    i += 1
+                    continue
+
+                # Trim punctuation on outer edges consistently with token cleans
+                span_clean = " ".join(t.clean for t in tokens[i:j])
+                cands, m_type = self._find_exact_candidates(span_clean, brand_str, ref_brand_lower, allowed_attr_ids)
+
+                if cands:
+                    # Filter derived collection aliases when invalid context (after "in"/"with", numeric-only,
+                    # or when the stripped phrase already exists globally as a direct non-Collection attribute)
+                    in_prep_tail = any(tokens[k].norm in {"in", "with"} for k in range(max(0, i - 1), i))
+                    if all(c.is_derived_alias for c in cands):
+                        if i > first_in_idx or in_prep_tail:
+                            i += 1
+                            continue
+                        if span_len == 1 and _PURE_NUM_RE.match(tokens[i].norm):
+                            i += 1
+                            continue
+                        span_norm_chk = normalize_phrase(span_clean, hyphen_to_space=False)
+                        span_hnorm_chk = normalize_phrase(span_clean, hyphen_to_space=True)
+                        if (
+                            span_norm_chk in self._direct_non_collection_norms
+                            or span_hnorm_chk in self._direct_non_collection_norms
+                        ):
+                            i += 1
+                            continue
+
+                    # Prevent "<N> Light" (e.g. "4 Light Pendant", "6 Light Chandelier") from matching Color="Light"
+                    if span_len == 1 and tokens[i].norm in {"light", "lights"} and i > 0 and _PURE_NUM_RE.match(tokens[i - 1].norm):
+                        cands = [c for c in cands if c.attribute_code not in {"color", "color_gen"}]
+                        if not cands:
+                            i += 1
+                            continue
+
+                    if attr_priority_pcts:
+                        # Compute highest ATTRIBUTE ITEM % among non-derived candidates (or all if only derived)
+                        direct_cands = [c for c in cands if not c.is_derived_alias] or cands
+                        best_pct = max(self._attr_pct(c, attr_priority_pcts) for c in direct_cands)
+                        level_hits.append((best_pct, i, j, span_clean, cands, m_type))
+                        i += 1
+                    else:
+                        for k in range(i, j):
+                            claimed[k] = True
+                        raw_spans.append((i, j, span_clean, cands, m_type, 100.0))
+                        i = j
+                else:
+                    i += 1
+
+            if level_hits:
+                # Claim spans in high-to-low ATTRIBUTE ITEM % priority order (ties resolved left-to-right)
+                level_hits.sort(key=lambda h: (-h[0], h[1]))
+                for _pct, hi, hj, h_clean, h_cands, h_mtype in level_hits:
+                    if any(claimed[hi:hj]):
+                        continue
+                    for k in range(hi, hj):
+                        claimed[k] = True
+                    raw_spans.append((hi, hj, h_clean, h_cands, h_mtype, 100.0))
+
+        # Pass 1B: Slash-splitting fallback on unclaimed single tokens containing '/' (e.g. White/Gold)
+        slash_matches: List[Tuple[int, int, str, List[AttributeCandidate], str, float, int, int]] = []
+        extra_unmatched_from_slash: List[Tuple[int, str]] = []
+        for idx, tok in enumerate(tokens):
+            if claimed[idx] or "/" not in tok.clean:
+                continue
+            sub_toks = _split_slash_tokens([tok], self.config.stopwords)
+            if len(sub_toks) <= 1:
+                continue
+            claimed[idx] = True
+            for sub in sub_toks:
+                if sub.is_stopword:
+                    continue
+                cands, m_type = self._find_exact_candidates(sub.clean, brand_str, ref_brand_lower, allowed_attr_ids)
+                if cands:
+                    slash_matches.append((idx, idx + 1, sub.clean, cands, m_type, 100.0, sub.start, sub.end))
+                else:
+                    # Try fuzzy on sub-token if enabled
+                    f_res = self._fuzzy_lookup(sub.norm, ref_cat_lower, allowed_attr_ids, attr_priority_pcts) if self.config.enable_fuzzy else None
+                    if f_res is not None:
+                        cand, f_score = f_res
+                        slash_matches.append((idx, idx + 1, sub.clean, [cand], "Fuzzy", f_score, sub.start, sub.end))
+                    else:
+                        extra_unmatched_from_slash.append((sub.start, sub.clean))
+
+        # Pass 2: Optional RapidFuzz fuzzy matching on remaining unclaimed non-stopword tokens
+        if self.config.enable_fuzzy:
+            # Try 2-word unclaimed pairs first (e.g. "Two Drawer" -> "Two Drawers", "Area Rug" -> "Area Rugs")
+            for span_len in (2, 1):
+                i = 0
+                while i <= n_tok - span_len:
+                    j = i + span_len
+                    if any(claimed[i:j]):
+                        i += 1
+                        continue
+                    if tokens[i].is_stopword or tokens[j - 1].is_stopword:
+                        i += 1
+                        continue
+                    if span_len == 1 and tokens[i].norm in {"light", "lights"} and i > 0 and _PURE_NUM_RE.match(tokens[i - 1].norm):
+                        i += 1
+                        continue
+                    span_clean = " ".join(t.clean for t in tokens[i:j])
+                    span_norm = normalize_phrase(span_clean, hyphen_to_space=True)
+                    f_res = self._fuzzy_lookup(span_norm, ref_cat_lower, allowed_attr_ids, attr_priority_pcts)
+                    if f_res is not None:
+                        cand, f_score = f_res
+                        for k in range(i, j):
+                            claimed[k] = True
+                        raw_spans.append((i, j, span_clean, [cand], "Fuzzy", f_score))
+                        i = j
+                    else:
+                        i += 1
+
+        # Sort all matched spans strictly left-to-right by character position
+        all_items: List[Tuple[int, int, int, int, str, List[AttributeCandidate], str, float]] = []
+        for i, j, s_clean, cands, m_type, conf in raw_spans:
+            all_items.append((tokens[i].start, tokens[j - 1].end, i, j, s_clean, cands, m_type, conf))
+        for i, j, s_clean, cands, m_type, conf, s_char, e_char in slash_matches:
+            all_items.append((s_char, e_char, i, j, s_clean, cands, m_type, conf))
+        all_items.sort(key=lambda x: (x[0], x[1]))
+
+        # Contextual metadata across spans for disambiguation
+        has_later_in_color = any(
+            item[2] > first_in_idx
+            and any(c.attribute_code in {"color", "color_gen"} for c in item[5])
+            for item in all_items
+        )
+
+        # Pass 3: Disambiguate each span left-to-right
+        matches: List[ExtractedMatch] = []
+        collections_matched = 0
+        past_collection_zone = False
+        review_reasons: List[str] = []
+
+        _post_coll_codes = {
+            "ptype",
+            "type_group",
+            "bed_type",
+            "chair_type",
+            "living_room_chair_type",
+            "desk_type",
+            "clock_type",
+            "size",
+            "rug_size",
+            "bed_size_measure",
+            "bed_size",
+            "piece_set",
+            "number_of_drawers",
+            "material_type",
+            "upholstery_material",
+            "frame_material",
+            "material_group",
+            "table_top_shape",
+            "color",
+            "color_gen",
+            "product_design",
+        }
+
+        for item_idx, (s_char, e_char, i, j, s_clean, cands, m_type, conf) in enumerate(all_items):
+            # Enforce collection limit AND disallow derived Collection aliases once descriptive/product attributes have started
+            if collections_matched >= self.config.max_collections_per_product or (collections_matched > 0 and past_collection_zone):
+                non_derived_coll = [c for c in cands if not (c.is_derived_alias and c.attribute_code == "collection_type")]
+                if not non_derived_coll:
+                    for k in range(i, j):
+                        claimed[k] = False
+                    continue
+                cands = non_derived_coll
+
+            in_clause_active = i > first_in_idx
+            # Check if adjacent matched span is strongly Material
+            has_adj_mat = False
+            for adj_offset in (-1, 1):
+                adj_i = item_idx + adj_offset
+                if 0 <= adj_i < len(all_items):
+                    adj_cands = all_items[adj_i][5]
+                    if any(c.attribute_code in {"material_type", "upholstery_material"} and not c.is_derived_alias for c in adj_cands):
+                        has_adj_mat = True
+
+            chosen, is_ambig, competing = self._disambiguate(
+                candidates=cands,
+                ref_brand_lower=ref_brand_lower,
+                ref_cat_lower=ref_cat_lower,
+                in_clause_active=in_clause_active,
+                has_later_in_color=has_later_in_color,
+                has_adjacent_material=has_adj_mat,
+                collection_already_found=collections_matched > 0,
+                span_norm=normalize_phrase(s_clean),
+                attr_priority_pcts=attr_priority_pcts,
+            )
+
+            if chosen.attribute_code == "collection_type" or chosen.attribute_name.lower() == "collection":
+                collections_matched += 1
+            elif chosen.attribute_code in _post_coll_codes:
+                past_collection_zone = True
+
+            if is_ambig:
+                review_reasons.append(f"Ambiguous '{s_clean}' ({' vs '.join(competing)})")
+            if m_type == "Fuzzy":
+                if conf < self.config.review_confidence_threshold:
+                    review_reasons.append(f"Low fuzzy confidence '{s_clean}' -> '{chosen.canonical_option}' ({conf:.1f}%)")
+
+            matches.append(
+                ExtractedMatch(
+                    attribute_name=chosen.attribute_name,
+                    attribute_code=chosen.attribute_code,
+                    extracted_value=s_clean,
+                    canonical_option=chosen.canonical_option,
+                    start_char=s_char,
+                    end_char=e_char,
+                    start_tok=i,
+                    end_tok=j,
+                    match_type=m_type,
+                    confidence=conf,
+                    is_ambiguous=is_ambig,
+                    competing_attributes=competing,
+                    attribute_id=chosen.attribute_id,
+                    is_derived_alias=chosen.is_derived_alias,
+                )
+            )
+
+        # Enforce one normalized value -> one attribute key (multiple distinct values per key are allowed)
+        val_best: Dict[str, Tuple[Tuple[int, float, int], str]] = {}
+        for m in matches:
+            v_norm = normalize_phrase(m.extracted_value, hyphen_to_space=False)
+            if not v_norm:
+                continue
+            rank = (
+                0 if m.is_derived_alias else 1,
+                round(m.confidence, 4),
+                self.config.attribute_priority.get(m.attribute_code, 50),
+            )
+            prev = val_best.get(v_norm)
+            if prev is None or rank > prev[0]:
+                val_best[v_norm] = (rank, m.attribute_name)
+
+        deduped_matches: List[ExtractedMatch] = []
+        for m in matches:
+            v_norm = normalize_phrase(m.extracted_value, hyphen_to_space=False)
+            if v_norm and val_best.get(v_norm, (None, m.attribute_name))[1] != m.attribute_name:
+                continue
+            deduped_matches.append(m)
+        matches = deduped_matches
+
+        # Collect unmatched non-stopword words (grouping contiguous unmatched spans)
+        unmatched_words: List[str] = []
+        idx = 0
+        while idx < n_tok:
+            if not claimed[idx] and not tokens[idx].is_stopword:
+                start_idx = idx
+                while idx < n_tok and not claimed[idx] and not tokens[idx].is_stopword:
+                    idx += 1
+                phrase = " ".join(tokens[k].clean for k in range(start_idx, idx))
+                unmatched_words.append(phrase)
+            else:
+                idx += 1
+        for _, sub_u in extra_unmatched_from_slash:
+            unmatched_words.append(sub_u)
+
+        if unmatched_words:
+            review_reasons.append(f"Unmatched: {', '.join(unmatched_words)}")
+
+        # Build left-to-right format sequence
+        format_sequence: List[Tuple[str, str]] = []
+        for m in matches:
+            if (
+                self.config.collapse_consecutive_same_attr
+                and format_sequence
+                and format_sequence[-1][0] == m.attribute_name
+            ):
+                prev_attr, prev_val = format_sequence[-1]
+                format_sequence[-1] = (prev_attr, f"{prev_val}, {m.extracted_value}")
+            else:
+                format_sequence.append((m.attribute_name, m.extracted_value))
+
+        format_signature = " > ".join(attr for attr, _ in format_sequence) if format_sequence else "(Unmatched)"
+
+        # Build structured attributes dict for JSON (preserving insertion order, joining multi-occurrences cleanly)
+        attr_values_map: Dict[str, List[str]] = {}
+        seen_vals_per_attr: Dict[str, Set[str]] = {}
+        assigned_norm_vals: Set[str] = set()
+        for m in matches:
+            v_norm = normalize_phrase(m.extracted_value, hyphen_to_space=False)
+            vals = attr_values_map.setdefault(m.attribute_name, [])
+            seen_set = seen_vals_per_attr.setdefault(m.attribute_name, set())
+            if v_norm not in seen_set:
+                seen_set.add(v_norm)
+                vals.append(m.extracted_value)
+            if v_norm:
+                assigned_norm_vals.add(v_norm)
+
+        attributes_dict: Dict[str, str] = {k: ", ".join(v) for k, v in attr_values_map.items()}
+        if (
+            brand_str
+            and "Brand" not in attributes_dict
+            and self.config.include_ref_brand_in_json
+            and normalize_phrase(brand_str, hyphen_to_space=False) not in assigned_norm_vals
+        ):
+            # Place Brand cleanly while preserving extracted attributes
+            attributes_dict = {"Brand": brand_str, **attributes_dict}
+
+        extracted_brand = attr_values_map.get("Brand", [brand_str])[0] if ("Brand" in attr_values_map or brand_str) else ""
+        extracted_collection = ", ".join(attr_values_map.get("Collection", []))
+        # Extracted Category prefers matched product type from name, else XLSX category
+        extracted_category = ""
+        for cat_attr in ("PType", "Bed Type", "Chair Type", "Chair Type (Livingroom)", "Desk Type", "Clock Type", "Type Group"):
+            if cat_attr in attr_values_map:
+                extracted_category = ", ".join(attr_values_map[cat_attr])
+                break
+        if not extracted_category:
+            extracted_category = cat_str
+
+        # Calculate overall Confidence Score (0-100)
+        non_sw_total = sum(1 for t in tokens if not t.is_stopword)
+        if non_sw_total == 0 or not matches:
+            confidence_score = 0.0
+        else:
+            matched_tok_weights: List[float] = []
+            for m in matches:
+                span_tok_count = max(1, m.end_tok - m.start_tok)
+                penalty = 10.0 if m.is_ambiguous else 0.0
+                matched_tok_weights.extend([max(0.0, m.confidence - penalty)] * span_tok_count)
+            explained_count = min(non_sw_total, len(matched_tok_weights))
+            avg_match_conf = sum(matched_tok_weights) / max(1, len(matched_tok_weights))
+            coverage = explained_count / non_sw_total
+            confidence_score = round(avg_match_conf * (0.4 + 0.6 * coverage), 2)
+
+        has_ambiguity = any(m.is_ambiguous for m in matches)
+        has_low_fuzzy = any(m.match_type == "Fuzzy" and m.confidence < self.config.review_confidence_threshold for m in matches)
+
+        if not matches:
+            extraction_status = "Needs Review"
+            review_required = True
+        elif has_ambiguity or has_low_fuzzy:
+            extraction_status = "Needs Review"
+            review_required = True
+        elif unmatched_words:
+            extraction_status = "Partial"
+            review_required = confidence_score < self.config.review_confidence_threshold
+        else:
+            extraction_status = "Complete"
+            review_required = False
+
+        extracted_json = json.dumps(attributes_dict, ensure_ascii=False)
+
+        result = ExtractionResult(
+            original_name=raw_name,
+            ref_brand=brand_str,
+            ref_category=cat_str,
+            extracted_brand=extracted_brand,
+            extracted_collection=extracted_collection,
+            extracted_category=extracted_category,
+            matches=matches,
+            attributes_dict=attributes_dict,
+            extracted_json=extracted_json,
+            unmatched_words=unmatched_words,
+            extraction_status=extraction_status,
+            confidence_score=confidence_score,
+            review_required=review_required,
+            review_reasons=review_reasons,
+            format_signature=format_signature,
+            format_sequence=format_sequence,
+        )
+        self._product_cache[cache_key] = result
+        return result

@@ -1,0 +1,2014 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Explorer - Product Name Attribute System</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261217g" />
+</head>
+
+<body class="explorer-body">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-badge">1SB Explorer</span>
+      <div>
+        <h1>Product Name Format &amp; Attribute Explorer</h1>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="globalSummaryPills" style="display:flex;gap:6px;align-items:center;"></span>
+      <button id="btnGlobalReset" class="btn" title="Reset all filters to global view"
+        style="padding:5px 10px;font-size:12px;">&#10005; Reset All</button>
+      <nav class="nav-links">
+        <a href="/">Upload &amp; Outputs</a>
+        <a href="/explorer" class="active">Data Explorer</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="explorer-workspace">
+    <!-- PANEL 1: CATEGORIES -->
+    <section class="panel-card" aria-label="Categories Panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="panel-title-text">Category</span>
+        </div>
+        <div class="panel-head-right">
+          <label class="cat-multi-switch" title="When on, you can select multiple categories at a time">
+            <input type="checkbox" id="catMultiToggle" />
+            <span class="cat-switch-track" aria-hidden="true"><span class="cat-switch-thumb"></span></span>
+            <span class="cat-switch-lbl">Multi</span>
+          </label>
+          <span id="catCountPill" class="pill pill-slate" title="Total categories displayed">0</span>
+          <button type="button" class="icon-reset-btn" id="btnResetCategories"
+            title="Clear category selection &amp; search" disabled>&#10005;</button>
+        </div>
+      </div>
+      <div class="panel-search-bar">
+        <div class="search-input-wrap">
+          <input type="text" id="catSearchInput" placeholder="Search category..." autocomplete="off" />
+          <button type="button" class="search-clear-btn" id="btnClearCatSearch" aria-label="Clear category search"
+            title="Clear category search">&times;</button>
+        </div>
+      </div>
+      <div class="panel-scroll" id="catListBody">
+        <div class="empty-state">Loading categories...</div>
+      </div>
+    </section>
+
+    <!-- PANEL 2: ATTRIBUTES (NARROWER) & FORMATS (WIDER, FULL TEXT) -->
+    <section class="panel-card" aria-label="Attributes and Formats Panel">
+      <div class="dual-panel-body">
+        <!-- LEFT SUB-COLUMN: ATTRIBUTES -->
+        <div class="sub-col">
+          <div class="panel-head">
+            <div class="panel-head-left" style="gap:6px;">
+              <span class="panel-title-text">Attributes</span>
+              <div class="attr-search-toggle" role="group" aria-label="Attributes search mode">
+                <button type="button" id="btnAttrModeName" class="attr-mode-btn active" data-attr-mode="attr"
+                  title="Search by attribute name">Attr</button>
+                <button type="button" id="btnAttrModeOption" class="attr-mode-btn" data-attr-mode="option"
+                  title="Search attributes by their option values">Option</button>
+              </div>
+            </div>
+            <div class="panel-head-right">
+              <span id="attrCountPill" class="pill pill-blue" title="Attributes available in current scope">0</span>
+              <button type="button" class="icon-reset-btn" id="btnResetAttrs"
+                title="Clear attribute selection &amp; search" disabled>&#10005;</button>
+            </div>
+          </div>
+          <div class="panel-search-bar">
+            <div class="search-input-wrap">
+              <input type="text" id="attrSearchInput" placeholder="Search attribute..." autocomplete="off" />
+              <button type="button" class="search-clear-btn" id="btnClearAttrSearch"
+                aria-label="Clear attribute search" title="Clear attribute search">&times;</button>
+            </div>
+          </div>
+          <div class="panel-scroll" id="attrListBody">
+            <div class="empty-state">Loading attributes...</div>
+          </div>
+        </div>
+
+        <!-- RIGHT SUB-COLUMN: FORMATS -->
+        <div class="sub-col">
+          <div class="panel-head fmt-head-wrap">
+            <div class="panel-head-left" style="gap:4px;">
+              <button type="button" id="fmtSortBtn" class="panel-title-btn"
+                title="Click to sort formats by number of attributes (Asc → Desc → Default)">
+                <span>Formats</span>
+                <span id="fmtSortIcon" class="sort-indicator" aria-hidden="true">&#8693;</span>
+              </button>
+              <div class="op-dd-wrap" id="fmtModeDdWrap">
+                <button type="button" id="fmtModeDdBtn" class="op-select-btn mode-select-btn"
+                  title="Show only approved formats from products" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="fmtModeDdLabel">Present</span>
+                  <span class="caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="op-dd-menu" id="fmtModeDdMenu" role="listbox" aria-label="Format scope mode">
+                  <button type="button" class="op-dd-item active" data-fmt-mode="present"
+                    title="Show only approved formats (F###) from products">Present</button>
+                  <button type="button" class="op-dd-item" data-fmt-mode="contains_missing"
+                    title="Show Missing Format (MF###) for products with unapproved attributes, and Approved Format (F###) otherwise">All</button>
+                  <button type="button" class="op-dd-item not-op" data-fmt-mode="missing"
+                    title="Show only Missing Formats (MF###) and only products with unapproved attributes">Missing</button>
+                  <div class="op-dd-hint" id="fmtModeDdHint">Show only approved formats (F###) from products</div>
+                </div>
+              </div>
+              <div class="op-dd-wrap" id="opDdWrap">
+                <button type="button" id="opDdBtn" class="op-select-btn"
+                  title="Show formats that contain all selected attributes" aria-haspopup="listbox"
+                  aria-expanded="false">
+                  <span id="opDdLabel">Contains (AND)</span>
+                  <span class="caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="op-dd-menu" id="opDdMenu" role="listbox" aria-label="Attribute filter operator">
+                  <button type="button" class="op-dd-item active" data-op="AND"
+                    title="Show formats that contain all selected attributes">Contains (AND)</button>
+                  <button type="button" class="op-dd-item" data-op="OR"
+                    title="Show formats that contain at least one selected attribute">Contains (OR)</button>
+                  <button type="button" class="op-dd-item" data-op="EXACT"
+                    title="Show formats with the exact same attributes selected">EXACT</button>
+                  <button type="button" class="op-dd-item not-op" data-op="NOT AND"
+                    title="Filter out formats where the selected combination exists">Not Contains (AND)</button>
+                  <button type="button" class="op-dd-item not-op" data-op="NOT OR"
+                    title="Filter out formats where at least one selected attribute is present">Not Contains
+                    (OR)</button>
+                  <div class="op-dd-hint" id="opDdHint">Show formats that contain all selected attributes</div>
+                </div>
+              </div>
+            </div>
+            <div class="panel-head-right">
+              <span id="fmtCountPill" class="pill pill-green"
+                title="Formats matching current category and attribute filters">0 formats</span>
+              <button type="button" class="icon-reset-btn" id="btnResetFormats" title="Clear format selection"
+                disabled>&#10005;</button>
+            </div>
+          </div>
+          <div class="panel-scroll" id="fmtListBody">
+            <div class="empty-state">Loading formats...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PANEL 3: PRODUCTS (DEFAULT LIMIT 50 + SHOW MORE + CLICKABLE KEY-VALUE DROPDOWN) -->
+    <section class="panel-card" aria-label="Products Panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="panel-title-text">Products</span>
+          <span id="prodCountPill" class="pill pill-amber" title="Filtered / Total products">0</span>
+        </div>
+        <div class="panel-head-right">
+          <label class="cat-multi-switch missing-switch"
+            title="Show only products with attributes Filtered Out By Category Mapping (Off: show all)">
+            <input type="checkbox" id="btnMissingToggle" />
+            <span class="cat-switch-track" aria-hidden="true"><span class="cat-switch-thumb"></span></span>
+            <span class="cat-switch-lbl">Missing</span>
+          </label>
+          <button type="button" id="btnExportProducts" class="prod-export-btn"
+            title="Export all currently filtered products to XLSX">&#8595; Export</button>
+          <button type="button" class="icon-reset-btn" id="btnResetProducts"
+            title="Clear product search &amp; format filter" disabled>&#10005;</button>
+        </div>
+      </div>
+      <div class="product-search-bar">
+        <div class="search-input-wrap">
+          <input type="text" id="prodSearchInput" placeholder="Search WebID or Product Name..." autocomplete="off" />
+          <button type="button" class="search-clear-btn" id="btnClearProdSearch" aria-label="Clear product search"
+            title="Clear product search">&times;</button>
+        </div>
+      </div>
+      <div class="panel-scroll" id="prodListBody">
+        <div class="empty-state">Loading products...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const state = {
+      selectedCategories: new Set(),
+      selectedAttrs: new Set(),
+      selectedFormats: new Set(),
+      op: "AND",
+      fmtMode: "present", // "present" | "contains_missing" | "missing"
+      fmtSort: "default", // "default" | "asc" | "desc"
+      onlyMissing: false,
+      catSearch: "",
+      catMultiSelect: false,
+      attrSearch: "",
+      attrSearchMode: "attr", // "attr" | "option"
+      q: "",
+      limit: 50,
+      expandedAttr: null,
+      attrOptionSearch: "",
+      attrOptionLimit: 200,
+      expandedOptSyns: new Set(),
+      editingOptSyn: null, // { opt, mode: "add" | "edit", draft }
+      attrOptionSearchResult: { q: "", loading: false, errorMsg: "", sourceMissing: false, counts: {}, matches: {}, synonyms: {} },
+      prodFilterState: null, // { key, product, stage: 1 | 2 }
+      expandedProductKey: null,
+      lastData: null,
+    };
+
+    const productDetailCache = new Map();
+    const attrOptionsCache = new Map();
+    let fetchSeq = 0;
+    let searchDebounce = null;
+    let optSearchSeq = 0;
+    let optSearchDebounce = null;
+    let isExportingProducts = false;
+
+    // Prevent drag-selecting or double-clicking text from accidentally triggering row/card clicks
+    let pointerDownPos = null;
+    let pointerDragged = false;
+    document.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      pointerDragged = false;
+    }, true);
+    document.addEventListener("mousemove", (e) => {
+      if (!pointerDownPos || pointerDragged) return;
+      if (Math.abs(e.clientX - pointerDownPos.x) > 4 || Math.abs(e.clientY - pointerDownPos.y) > 4) {
+        pointerDragged = true;
+      }
+    }, true);
+    document.addEventListener("mouseup", () => {
+      pointerDownPos = null;
+    }, true);
+
+    function shouldIgnoreClickForSelection() {
+      if (pointerDragged) {
+        pointerDragged = false;
+        return true;
+      }
+      const sel = window.getSelection ? window.getSelection() : null;
+      return Boolean(sel && !sel.isCollapsed && sel.toString().trim().length > 0);
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function formatPct(num, den) {
+      const n = Number(num || 0);
+      const d = Number(den || 0);
+      if (!d || d <= 0) return "0%";
+      const pct = (n / d) * 100;
+      return `${Number(pct.toFixed(2))}%`;
+    }
+
+    function parseDataJson(raw) {
+      if (!raw || typeof raw !== "string") return {};
+      try {
+        const parsed = JSON.parse(raw);
+        return parsed && typeof parsed === "object" && !Array.isArray(parsed) ? parsed : {};
+      } catch (_e) {
+        return {};
+      }
+    }
+
+    function buildQueryParams() {
+      const params = new URLSearchParams();
+      for (const c of state.selectedCategories) params.append("category", c);
+      for (const a of state.selectedAttrs) params.append("attr", a);
+      for (const f of state.selectedFormats) params.append("format_id", f);
+      params.set("op", state.op);
+      params.set("fmt_mode", state.fmtMode);
+      if (state.onlyMissing) params.set("missing", "1");
+      if (state.q.trim()) params.set("q", state.q.trim());
+      params.set("limit", String(state.limit));
+      return params.toString();
+    }
+
+    function resetDownstreamFiltersOnCategoryChange() {
+      state.selectedAttrs.clear();
+      state.selectedFormats.clear();
+      state.attrSearch = "";
+      state.expandedAttr = null;
+      state.attrOptionSearch = "";
+      state.attrOptionSearchResult = { q: "", loading: false, errorMsg: "", sourceMissing: false, counts: {}, matches: {} };
+      state.q = "";
+      state.prodFilterState = null;
+      state.limit = 50;
+      document.getElementById("attrSearchInput").value = "";
+      document.getElementById("prodSearchInput").value = "";
+    }
+
+    async function loadExplorerView() {
+      const seq = ++fetchSeq;
+      try {
+        const res = await fetch("/api/explorer-view?" + buildQueryParams());
+        const data = await res.json();
+        if (seq !== fetchSeq) return;
+
+        if (!data.ready) {
+          const msg = '<div class="empty-state">No processed output found yet. Please run extraction on the Upload page first.</div>';
+          document.getElementById("catListBody").innerHTML = msg;
+          document.getElementById("attrListBody").innerHTML = msg;
+          document.getElementById("fmtListBody").innerHTML = msg;
+          document.getElementById("prodListBody").innerHTML = msg;
+          return;
+        }
+
+        state.lastData = data;
+        renderAll(data);
+      } catch (err) {
+        if (seq !== fetchSeq) return;
+        console.error("Failed to fetch explorer view:", err);
+      }
+    }
+
+    function renderAll(data) {
+      renderTopSummary(data);
+      renderCategories(data);
+      renderAttributes(data);
+      renderFormats(data);
+      renderProducts(data);
+      updateResetButtons();
+      syncAllSearchClearButtons();
+    }
+
+    function renderTopSummary(data) {
+      const el = document.getElementById("globalSummaryPills");
+      el.innerHTML = `
+        <span class="pill pill-amber" title="Products matching current filters vs total products">${fmtNum(data.filtered_total_products)} / ${fmtNum(data.global_total_products)} products</span>
+      `;
+    }
+
+    function renderCategories(data) {
+      const container = document.getElementById("catListBody");
+      const prevScroll = container.scrollTop;
+      const allCats = data.categories || [];
+      const qCat = state.catSearch.trim().toLowerCase();
+      const cats = qCat
+        ? allCats.filter((c) => {
+            const cName = String(c.Category || "").toLowerCase();
+            const cPath = String(c["Category Path"] || "").toLowerCase();
+            return cPath.includes(qCat) || cName.includes(qCat);
+          })
+        : allCats;
+
+      document.getElementById("catCountPill").textContent = qCat
+        ? `${cats.length}/${allCats.length}`
+        : `${allCats.length}`;
+
+      if (!cats.length) {
+        container.innerHTML = '<div class="empty-state">No matching categories found.</div>';
+        return;
+      }
+
+      // Color sequence aligned with columns: Blue (Attributes), Green (Formats), Yellow (Products)
+      container.innerHTML = cats.map((c) => {
+        const isSel = state.selectedCategories.has(c.Category);
+        const catPath = String(c["Category Path"] || c.Category || "");
+        const itemsVal = Number(c["Items"] || 0);
+        const attrsVal = Number(c["Total Attributes"] || 0);
+        const fmtsVal = Number(c["Total Formats"] || 0);
+        return `
+          <div class="item-card ${isSel ? "selected" : ""}" data-cat="${esc(c.Category)}" title="${esc(catPath)}: ${fmtNum(attrsVal)} attributes, ${fmtNum(fmtsVal)} formats, ${fmtNum(itemsVal)} products">
+            <span class="item-title">${esc(catPath)}</span>
+            <span class="item-pills">
+              <span class="pill pill-blue" title="Attributes Count: ${fmtNum(attrsVal)} unique attributes">${attrsVal}</span>
+              <span class="pill pill-green" title="Formats Count: ${fmtNum(fmtsVal)} unique formats">${fmtsVal}</span>
+              <span class="pill pill-amber" title="Products Count: ${fmtNum(itemsVal)} products">${itemsVal}</span>
+            </span>
+          </div>
+        `;
+      }).join("");
+      container.scrollTop = prevScroll;
+
+      container.querySelectorAll(".item-card[data-cat]").forEach((card) => {
+        card.addEventListener("click", () => {
+          if (shouldIgnoreClickForSelection()) return;
+          const cat = card.getAttribute("data-cat");
+          if (state.catMultiSelect) {
+            if (state.selectedCategories.has(cat)) {
+              state.selectedCategories.delete(cat);
+            } else {
+              state.selectedCategories.add(cat);
+            }
+          } else {
+            if (state.selectedCategories.has(cat) && state.selectedCategories.size === 1) {
+              state.selectedCategories.clear();
+            } else {
+              state.selectedCategories = new Set([cat]);
+            }
+          }
+          resetDownstreamFiltersOnCategoryChange();
+          loadExplorerView();
+        });
+      });
+    }
+
+    function getActiveOptionModeQuery() {
+      return state.attrSearchMode === "option" ? state.attrSearch.trim().toLowerCase() : "";
+    }
+
+    function syncAttrSearchMode() {
+      const btnAttr = document.getElementById("btnAttrModeName");
+      const btnOpt = document.getElementById("btnAttrModeOption");
+      const input = document.getElementById("attrSearchInput");
+      const isOpt = state.attrSearchMode === "option";
+      if (btnAttr) btnAttr.classList.toggle("active", !isOpt);
+      if (btnOpt) btnOpt.classList.toggle("active", isOpt);
+      if (input) {
+        input.placeholder = isOpt ? "Search option value..." : "Search attribute...";
+      }
+    }
+
+    async function runAttrOptionSearch(rawQuery) {
+      const q = String(rawQuery || "").trim();
+      const seq = ++optSearchSeq;
+      if (!q) {
+        state.attrOptionSearchResult = { q: "", loading: false, errorMsg: "", sourceMissing: false, counts: {}, matches: {}, synonyms: {} };
+        if (state.lastData) {
+          renderAttributes(state.lastData);
+          updateResetButtons();
+        }
+        return;
+      }
+
+      state.attrOptionSearchResult = { q, loading: true, errorMsg: "", sourceMissing: false, counts: {}, matches: {}, synonyms: {} };
+      if (state.lastData) {
+        renderAttributes(state.lastData);
+        updateResetButtons();
+      }
+
+      try {
+        const res = await fetch("/api/attribute-option-search?q=" + encodeURIComponent(q));
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const d = await res.json();
+        if (seq !== optSearchSeq) return;
+        if (state.attrSearchMode !== "option" || state.attrSearch.trim() !== q) return;
+        const counts = (d && d.counts) || {};
+        state.attrOptionSearchResult = {
+          q,
+          loading: false,
+          errorMsg: "",
+          sourceMissing: Boolean(d && d.source_missing),
+          counts,
+          matches: (d && d.matches) || {},
+          synonyms: (d && d.synonyms) || {},
+        };
+        if (state.expandedAttr && !(counts[String(state.expandedAttr).toLowerCase()] > 0)) {
+          state.expandedAttr = null;
+          state.expandedOptSyns.clear();
+        }
+      } catch (err) {
+        if (seq !== optSearchSeq) return;
+        state.attrOptionSearchResult = {
+          q,
+          loading: false,
+          errorMsg: `Unable to search options (${err && err.message ? err.message : "request failed"}).`,
+          sourceMissing: false,
+          counts: {},
+          matches: {},
+          synonyms: {},
+        };
+      }
+      if (state.lastData) {
+        renderAttributes(state.lastData);
+        updateResetButtons();
+      }
+    }
+
+    function optionMatchesQuery(opt, synonymsMap, queryLow) {
+      if (!queryLow) return true;
+      if (String(opt).toLowerCase().includes(queryLow)) return true;
+      const syns = synonymsMap && Array.isArray(synonymsMap[opt]) ? synonymsMap[opt] : null;
+      return Boolean(syns && syns.some((s) => String(s).toLowerCase().includes(queryLow)));
+    }
+
+    function getFilteredAttrOptions(attrName) {
+      const key = String(attrName || "").toLowerCase();
+      const optModeQuery = getActiveOptionModeQuery();
+      const innerQuery = state.attrOptionSearch.trim().toLowerCase();
+      const entry = attrOptionsCache.get(key);
+      const preRes = state.attrOptionSearchResult;
+      const preSynMap = (preRes && preRes.synonyms && preRes.synonyms[key]) || {};
+
+      if (entry && entry.loading) {
+        // While full list loads for >200 matches, show pre-fetched matching slice if available
+        if (optModeQuery && preRes.q.toLowerCase() === optModeQuery && Array.isArray(preRes.matches[key])) {
+          const base = preRes.matches[key];
+          const filtered = innerQuery ? base.filter((o) => optionMatchesQuery(o, preSynMap, innerQuery)) : base;
+          return { loading: false, options: base, synonyms: preSynMap, filtered, sourceMissing: false, errorMsg: "" };
+        }
+        return { loading: true, options: [], synonyms: {}, filtered: [], sourceMissing: false, errorMsg: "" };
+      }
+      if (entry && entry.errorMsg) return { loading: false, options: [], synonyms: {}, filtered: [], sourceMissing: false, errorMsg: entry.errorMsg };
+      if (entry && entry.sourceMissing) return { loading: false, options: [], synonyms: {}, filtered: [], sourceMissing: true, errorMsg: "" };
+
+      let baseOptions = null;
+      let synonymsMap = {};
+      if (entry) {
+        baseOptions = entry.options;
+        synonymsMap = entry.synonyms || {};
+      } else if (optModeQuery && preRes.q.toLowerCase() === optModeQuery) {
+        const pre = preRes.matches[key];
+        const cnt = Number(preRes.counts[key] || 0);
+        if (Array.isArray(pre) && cnt <= pre.length) {
+          baseOptions = pre;
+          synonymsMap = preSynMap;
+        }
+      }
+      if (!baseOptions) return { loading: true, options: [], synonyms: {}, filtered: [], sourceMissing: false, errorMsg: "" };
+
+      const filtered = baseOptions.filter((o) => {
+        if (optModeQuery && !optionMatchesQuery(o, synonymsMap, optModeQuery)) return false;
+        if (innerQuery && !optionMatchesQuery(o, synonymsMap, innerQuery)) return false;
+        return true;
+      });
+      return { loading: false, options: baseOptions, synonyms: synonymsMap, filtered, sourceMissing: false, errorMsg: "" };
+    }
+
+    async function ensureAttrOptionsLoaded(attrName) {
+      const key = String(attrName || "").toLowerCase();
+      if (!key) return;
+      const optModeQuery = getActiveOptionModeQuery();
+      if (optModeQuery && state.attrOptionSearchResult.q.toLowerCase() === optModeQuery) {
+        const pre = state.attrOptionSearchResult.matches[key];
+        const cnt = Number(state.attrOptionSearchResult.counts[key] || 0);
+        if (Array.isArray(pre) && cnt <= pre.length) {
+          return;
+        }
+      }
+      const existing = attrOptionsCache.get(key);
+      if (existing && !existing.loading && !existing.errorMsg) return;
+      if (existing && existing.loading) return;
+
+      attrOptionsCache.set(key, { loading: true, options: [], synonyms: {}, sourceMissing: false, errorMsg: "" });
+      if (state.lastData && state.expandedAttr === attrName) {
+        renderAttributes(state.lastData);
+      }
+      try {
+        const res = await fetch("/api/attribute-options?attr=" + encodeURIComponent(attrName));
+        if (!res.ok) {
+          throw new Error(`HTTP ${res.status}`);
+        }
+        const d = await res.json();
+        attrOptionsCache.set(key, {
+          loading: false,
+          options: Array.isArray(d && d.options) ? d.options : [],
+          synonyms: (d && d.synonyms && typeof d.synonyms === "object") ? d.synonyms : {},
+          sourceMissing: Boolean(d && d.source_missing),
+          errorMsg: "",
+        });
+      } catch (err) {
+        attrOptionsCache.set(key, {
+          loading: false,
+          options: [],
+          synonyms: {},
+          sourceMissing: false,
+          errorMsg: `Unable to load options (${err && err.message ? err.message : "request failed"}). Restart server if recently updated.`,
+        });
+      }
+      if (state.lastData && state.expandedAttr === attrName) {
+        renderAttributes(state.lastData);
+      }
+    }
+
+    const OPT_INFO_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+    const OPT_PLUS_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>';
+
+    function renderAttrOptSynBoxHtml(opt, syns) {
+      const hasSyn = syns.length > 0;
+      const editing = state.editingOptSyn && state.editingOptSyn.opt === opt ? state.editingOptSyn : null;
+      const chipsHtml = syns.map((s) => `
+        <span class="attr-opt-syn-chip">
+          <span>${esc(s)}</span>
+          <button type="button" class="attr-opt-syn-del" data-opt-syn-del="${esc(s)}" title="Remove synonym '${esc(s)}'" aria-label="Remove synonym ${esc(s)}">&times;</button>
+        </span>
+      `).join("");
+
+      const headerHtml = hasSyn ? `
+        <div class="attr-opt-syn-head">
+          <span class="attr-opt-syn-lbl">Synonyms:</span>
+          <span class="attr-opt-syn-actions">
+            <button type="button" class="attr-syn-action-btn ${editing && editing.mode === "add" ? "active" : ""}" data-syn-action="add" title="Add more synonyms">+ Add</button>
+            <button type="button" class="attr-syn-action-btn ${editing && editing.mode === "edit" ? "active" : ""}" data-syn-action="edit" title="Edit synonyms list">Edit</button>
+          </span>
+        </div>
+      ` : "";
+
+      const showChips = hasSyn && (!editing || editing.mode === "add");
+      const formHtml = editing ? `
+        <div class="attr-opt-syn-form">
+          <input type="text" class="attr-opt-syn-input" value="${esc(editing.draft || "")}" placeholder="${editing.mode === "edit" ? "Comma-separated synonyms (clear to remove all)" : "Add synonym(s), comma-separated..."}" autocomplete="off" />
+          <button type="button" class="attr-syn-save-btn">Save</button>
+          <button type="button" class="attr-syn-cancel-btn">Cancel</button>
+        </div>
+      ` : "";
+
+      return `
+        <div class="attr-opt-syn-box">
+          ${headerHtml}
+          ${showChips ? `<div class="attr-opt-syn-chips">${chipsHtml}</div>` : ""}
+          ${formHtml}
+        </div>
+      `;
+    }
+
+    function renderSingleAttrOptItemHtml(opt, synonymsMap) {
+      const syns = synonymsMap && Array.isArray(synonymsMap[opt]) ? synonymsMap[opt] : [];
+      const hasSyn = syns.length > 0;
+      const isEditingThis = Boolean(state.editingOptSyn && state.editingOptSyn.opt === opt);
+      const isOpen = hasSyn ? (state.expandedOptSyns.has(opt) || isEditingThis) : isEditingThis;
+      const synText = syns.join(", ");
+
+      const rowTitle = hasSyn ? `${opt} — Synonyms: ${synText}` : opt;
+      const actionBtn = hasSyn
+        ? `<button type="button" class="attr-opt-info-btn ${isOpen ? "active" : ""}" data-opt-toggle="${esc(opt)}" title="Synonyms: ${esc(synText)}" aria-label="View or edit synonyms for ${esc(opt)}" aria-expanded="${isOpen ? "true" : "false"}">${OPT_INFO_SVG}</button>`
+        : `<button type="button" class="attr-opt-add-btn ${isOpen ? "active" : ""}" data-opt-add="${esc(opt)}" title="Add synonyms for ${esc(opt)}" aria-label="Add synonyms for ${esc(opt)}" aria-expanded="${isOpen ? "true" : "false"}">${OPT_PLUS_SVG}</button>`;
+
+      return `
+        <div class="attr-opt-item ${isOpen ? "syn-open" : ""}" data-opt-item="${esc(opt)}">
+          <div class="attr-opt-row ${hasSyn ? "has-syn" : ""}" title="${esc(rowTitle)}">
+            <span class="attr-opt-text">${esc(opt)}</span>
+            ${actionBtn}
+          </div>
+          ${isOpen ? renderAttrOptSynBoxHtml(opt, syns) : ""}
+        </div>
+      `;
+    }
+
+    function renderAttrOptionsRowsHtml(filtered, synonymsMap, startIdx, endIdx) {
+      if (!filtered.length) {
+        return '<div class="kv-empty">No matching options found.</div>';
+      }
+      return filtered
+        .slice(startIdx, endIdx)
+        .map((opt) => renderSingleAttrOptItemHtml(opt, synonymsMap))
+        .join("");
+    }
+
+    function renderAttrOptionsDrawerHtml(attrName) {
+      const info = getFilteredAttrOptions(attrName);
+      if (info.loading) {
+        return `<div class="attr-options-drawer"><div class="kv-empty">Loading options from attribute-option.xlsx...</div></div>`;
+      }
+      if (info.errorMsg) {
+        return `<div class="attr-options-drawer"><div class="kv-empty">${esc(info.errorMsg)}</div></div>`;
+      }
+      if (info.sourceMissing) {
+        return `<div class="attr-options-drawer"><div class="kv-empty">attribute-option.xlsx not found. Place it in product_name_parser/data/ or upload it on the Upload page.</div></div>`;
+      }
+      if (!info.options.length) {
+        return `<div class="attr-options-drawer"><div class="kv-empty">No options found for "${esc(attrName)}" in attribute-option.xlsx.</div></div>`;
+      }
+      const optModeQuery = getActiveOptionModeQuery();
+      const filterPlaceholder = optModeQuery ? "Refine related options..." : "Filter options...";
+      const rowsHtml = renderAttrOptionsRowsHtml(info.filtered, info.synonyms, 0, state.attrOptionLimit);
+      return `
+        <div class="attr-options-drawer" data-attr-drawer="${esc(attrName)}">
+          <div class="attr-options-head">
+            <div class="search-input-wrap">
+              <input type="text" class="attr-opt-filter" id="attrOptFilterInput" placeholder="${filterPlaceholder}" value="${esc(state.attrOptionSearch)}" autocomplete="off" />
+              <button type="button" class="search-clear-btn ${state.attrOptionSearch ? "visible" : ""}" id="btnClearAttrOptFilter" aria-label="Clear options filter" title="Clear options filter">&times;</button>
+            </div>
+            <span class="pill pill-blue" id="attrOptCountPill" title="Matching options count">${fmtNum(info.filtered.length)}</span>
+          </div>
+          <div class="attr-options-scroll" id="attrOptionsScroll">
+            ${rowsHtml}
+          </div>
+        </div>
+      `;
+    }
+
+    function syncSearchClearBtn(inputEl, btnEl) {
+      if (!inputEl || !btnEl) return;
+      btnEl.classList.toggle("visible", String(inputEl.value || "").length > 0);
+    }
+
+    function syncAllSearchClearButtons() {
+      syncSearchClearBtn(document.getElementById("catSearchInput"), document.getElementById("btnClearCatSearch"));
+      syncSearchClearBtn(document.getElementById("attrSearchInput"), document.getElementById("btnClearAttrSearch"));
+      syncSearchClearBtn(document.getElementById("prodSearchInput"), document.getElementById("btnClearProdSearch"));
+      syncSearchClearBtn(document.getElementById("attrOptFilterInput"), document.getElementById("btnClearAttrOptFilter"));
+    }
+
+    function bindAttrOptionsDrawerEvents(attrName) {
+      const drawer = document.querySelector(".attr-options-drawer");
+      if (!drawer) return;
+      drawer.addEventListener("click", (e) => e.stopPropagation());
+
+      const filterInput = document.getElementById("attrOptFilterInput");
+      const clearBtn = document.getElementById("btnClearAttrOptFilter");
+      const scrollBox = document.getElementById("attrOptionsScroll");
+      const countPill = document.getElementById("attrOptCountPill");
+
+      const applyOptFilterVal = (val) => {
+        state.attrOptionSearch = val;
+        state.attrOptionLimit = 200;
+        syncSearchClearBtn(filterInput, clearBtn);
+        const info = getFilteredAttrOptions(attrName);
+        if (countPill) countPill.textContent = fmtNum(info.filtered.length);
+        if (scrollBox) {
+          scrollBox.innerHTML = renderAttrOptionsRowsHtml(info.filtered, info.synonyms, 0, state.attrOptionLimit);
+          scrollBox.scrollTop = 0;
+        }
+      };
+
+      if (filterInput && scrollBox) {
+        syncSearchClearBtn(filterInput, clearBtn);
+        filterInput.addEventListener("input", (e) => {
+          applyOptFilterVal(e.target.value);
+        });
+      }
+      if (clearBtn && filterInput) {
+        clearBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          filterInput.value = "";
+          applyOptFilterVal("");
+          filterInput.focus();
+        });
+      }
+
+      function syncCachedOptionSynonyms(targetAttr, opt, newSyns) {
+        const key = String(targetAttr || "").toLowerCase();
+        const applyToMap = (synMap) => {
+          if (!synMap || typeof synMap !== "object") return;
+          if (newSyns.length) synMap[opt] = newSyns;
+          else delete synMap[opt];
+        };
+        const entry = attrOptionsCache.get(key);
+        if (entry) applyToMap(entry.synonyms);
+        const preRes = state.attrOptionSearchResult;
+        if (preRes && preRes.synonyms && preRes.synonyms[key]) {
+          applyToMap(preRes.synonyms[key]);
+        }
+      }
+
+      function refreshOptItemDom(itemEl, opt, focusInput) {
+        if (!itemEl || !itemEl.parentNode) return;
+        const info = getFilteredAttrOptions(attrName);
+        const temp = document.createElement("div");
+        temp.innerHTML = renderSingleAttrOptItemHtml(opt, info.synonyms).trim();
+        const nextEl = temp.firstElementChild;
+        if (!nextEl) return;
+        itemEl.replaceWith(nextEl);
+        if (focusInput) {
+          const inp = nextEl.querySelector(".attr-opt-syn-input");
+          if (inp) {
+            inp.focus();
+            inp.setSelectionRange(inp.value.length, inp.value.length);
+          }
+        }
+      }
+
+      async function saveOptionSynonyms(itemEl, opt, mode, synValue, triggerBtn) {
+        if (itemEl.dataset.busy === "1") return;
+        itemEl.dataset.busy = "1";
+        const saveBtn = itemEl.querySelector(".attr-syn-save-btn");
+        const inputEl = itemEl.querySelector(".attr-opt-syn-input");
+        if (triggerBtn) {
+          triggerBtn.disabled = true;
+          triggerBtn.setAttribute("aria-busy", "true");
+        }
+        if (saveBtn) {
+          saveBtn.disabled = true;
+          saveBtn.textContent = "Saving...";
+        }
+        if (inputEl) inputEl.disabled = true;
+        try {
+          const res = await fetch("/api/attribute-option-synonyms", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ attr: attrName, option: opt, mode, synonyms: synValue }),
+          });
+          const d = await res.json();
+          if (!res.ok || !d.ok) {
+            throw new Error((d && d.error) || `HTTP ${res.status}`);
+          }
+          const updatedSyns = Array.isArray(d.synonyms) ? d.synonyms : [];
+          syncCachedOptionSynonyms(attrName, opt, updatedSyns);
+          if (updatedSyns.length) state.expandedOptSyns.add(opt);
+          else state.expandedOptSyns.delete(opt);
+          state.editingOptSyn = null;
+          delete itemEl.dataset.busy;
+          refreshOptItemDom(itemEl, opt, false);
+        } catch (err) {
+          delete itemEl.dataset.busy;
+          if (triggerBtn) {
+            triggerBtn.disabled = false;
+            triggerBtn.removeAttribute("aria-busy");
+          }
+          if (saveBtn) {
+            saveBtn.disabled = false;
+            saveBtn.textContent = "Save";
+          }
+          if (inputEl) inputEl.disabled = false;
+          const synBox = itemEl.querySelector(".attr-opt-syn-box");
+          if (synBox) {
+            let errEl = synBox.querySelector(".attr-opt-syn-err");
+            if (!errEl) {
+              errEl = document.createElement("div");
+              errEl.className = "attr-opt-syn-err";
+              synBox.appendChild(errEl);
+            }
+            errEl.textContent = err && err.message ? err.message : "Failed to save synonyms.";
+          }
+        }
+      }
+
+      if (scrollBox) {
+        scrollBox.addEventListener("click", (e) => {
+          const item = e.target.closest(".attr-opt-item[data-opt-item]");
+          if (!item) return;
+          if (item.dataset.busy === "1") return;
+          const opt = item.getAttribute("data-opt-item");
+          if (!opt) return;
+
+          const info = getFilteredAttrOptions(attrName);
+          const syns = info.synonyms && Array.isArray(info.synonyms[opt]) ? info.synonyms[opt] : [];
+
+          // 1. Remove individual synonym chip
+          const delBtn = e.target.closest(".attr-opt-syn-del[data-opt-syn-del]");
+          if (delBtn) {
+            e.stopPropagation();
+            if (delBtn.disabled) return;
+            const synToRemove = delBtn.getAttribute("data-opt-syn-del");
+            if (synToRemove) saveOptionSynonyms(item, opt, "remove", synToRemove, delBtn);
+            return;
+          }
+
+          // 2. Save button inside inline form
+          if (e.target.closest(".attr-syn-save-btn")) {
+            e.stopPropagation();
+            const inp = item.querySelector(".attr-opt-syn-input");
+            const mode = (state.editingOptSyn && state.editingOptSyn.mode) || "add";
+            const val = inp ? inp.value : "";
+            if (mode === "add" && !val.trim()) return;
+            saveOptionSynonyms(item, opt, mode, val);
+            return;
+          }
+
+          // 3. Cancel button inside inline form
+          if (e.target.closest(".attr-syn-cancel-btn")) {
+            e.stopPropagation();
+            state.editingOptSyn = null;
+            refreshOptItemDom(item, opt, false);
+            return;
+          }
+
+          // 4. "+ Add" or "Edit" action inside existing synonym box
+          const actionBtn = e.target.closest(".attr-syn-action-btn[data-syn-action]");
+          if (actionBtn) {
+            e.stopPropagation();
+            const action = actionBtn.getAttribute("data-syn-action");
+            if (state.editingOptSyn && state.editingOptSyn.opt === opt && state.editingOptSyn.mode === action) {
+              state.editingOptSyn = null;
+              refreshOptItemDom(item, opt, false);
+            } else {
+              state.expandedOptSyns.add(opt);
+              state.editingOptSyn = {
+                opt,
+                mode: action === "edit" ? "edit" : "add",
+                draft: action === "edit" ? syns.join(", ") : "",
+              };
+              refreshOptItemDom(item, opt, true);
+            }
+            return;
+          }
+
+          // 5. Plus icon when option has no synonyms -> open inline add input
+          const addBtn = e.target.closest(".attr-opt-add-btn[data-opt-add]");
+          if (addBtn) {
+            e.stopPropagation();
+            if (state.editingOptSyn && state.editingOptSyn.opt === opt) {
+              state.editingOptSyn = null;
+              refreshOptItemDom(item, opt, false);
+            } else {
+              state.editingOptSyn = { opt, mode: "add", draft: "" };
+              refreshOptItemDom(item, opt, true);
+            }
+            return;
+          }
+
+          // 6. Info icon or clicking option row with synonyms -> toggle synonym viewer
+          const toggleBtn = e.target.closest(".attr-opt-info-btn[data-opt-toggle]");
+          const synRow = toggleBtn ? null : e.target.closest(".attr-opt-row.has-syn");
+          if (toggleBtn || synRow) {
+            if (!toggleBtn && shouldIgnoreClickForSelection()) return;
+            e.stopPropagation();
+            if (!syns.length) return;
+            const willOpen = !state.expandedOptSyns.has(opt);
+            if (willOpen) {
+              state.expandedOptSyns.add(opt);
+            } else {
+              state.expandedOptSyns.delete(opt);
+              if (state.editingOptSyn && state.editingOptSyn.opt === opt) {
+                state.editingOptSyn = null;
+              }
+            }
+            refreshOptItemDom(item, opt, false);
+          }
+        });
+
+        scrollBox.addEventListener("keydown", (e) => {
+          const inp = e.target.closest(".attr-opt-syn-input");
+          if (!inp) return;
+          const item = inp.closest(".attr-opt-item[data-opt-item]");
+          if (!item) return;
+          const opt = item.getAttribute("data-opt-item");
+          if (!opt) return;
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const mode = (state.editingOptSyn && state.editingOptSyn.mode) || "add";
+            if (mode === "add" && !inp.value.trim()) return;
+            saveOptionSynonyms(item, opt, mode, inp.value);
+          } else if (e.key === "Escape") {
+            e.preventDefault();
+            state.editingOptSyn = null;
+            refreshOptItemDom(item, opt, false);
+          }
+        });
+
+        scrollBox.addEventListener("scroll", () => {
+          if (scrollBox.scrollTop + scrollBox.clientHeight < scrollBox.scrollHeight - 40) return;
+          const info = getFilteredAttrOptions(attrName);
+          if (state.attrOptionLimit >= info.filtered.length) return;
+          const prevLimit = state.attrOptionLimit;
+          state.attrOptionLimit += 200;
+          scrollBox.insertAdjacentHTML(
+            "beforeend",
+            renderAttrOptionsRowsHtml(info.filtered, info.synonyms, prevLimit, state.attrOptionLimit)
+          );
+        });
+      }
+    }
+
+    function renderAttributes(data) {
+      const container = document.getElementById("attrListBody");
+      const prevScroll = container.scrollTop;
+      const allAttrs = data.attributes || [];
+      const qAttr = state.attrSearch.trim().toLowerCase();
+      const isOptionSearch = state.attrSearchMode === "option" && Boolean(qAttr);
+      const optRes = state.attrOptionSearchResult;
+
+      const pill = document.getElementById("attrCountPill");
+      pill.textContent = state.selectedAttrs.size > 0
+        ? `${state.selectedAttrs.size}/${allAttrs.length}`
+        : `${allAttrs.length}`;
+      pill.title = `${allAttrs.length} unique attributes in current scope`;
+
+      if (isOptionSearch) {
+        if (optRes.loading || optRes.q.toLowerCase() !== qAttr) {
+          container.innerHTML = `<div class="empty-state">Searching options for "${esc(state.attrSearch.trim())}"...</div>`;
+          return;
+        }
+        if (optRes.errorMsg) {
+          container.innerHTML = `<div class="empty-state">${esc(optRes.errorMsg)}</div>`;
+          return;
+        }
+        if (optRes.sourceMissing) {
+          container.innerHTML = '<div class="empty-state">attribute-option.xlsx not found.</div>';
+          return;
+        }
+      }
+
+      const attrs = !qAttr
+        ? allAttrs
+        : isOptionSearch
+          ? allAttrs.filter((a) => Number((optRes.counts || {})[String(a.name || "").toLowerCase()] || 0) > 0)
+          : allAttrs.filter((a) => String(a.name || "").toLowerCase().includes(qAttr));
+
+      if (!attrs.length) {
+        container.innerHTML = isOptionSearch
+          ? `<div class="empty-state">No attributes have options matching "${esc(state.attrSearch.trim())}".</div>`
+          : '<div class="empty-state">No matching attributes found.</div>';
+        return;
+      }
+
+      const infoSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+
+      container.innerHTML = attrs.map((a) => {
+        const isSel = state.selectedAttrs.has(a.name);
+        const isOpen = state.expandedAttr === a.name;
+        const isUnapp = Boolean(a.is_unapproved);
+        const pctStr = formatPct(a.format_count, a.total_formats);
+        const pillHover = `${fmtNum(a.format_count)} / ${fmtNum(a.total_formats)} formats (${pctStr})`;
+        const rowHover = `${a.name}${isUnapp ? " (Unapproved / Missing)" : ""}: ${pillHover} • ${fmtNum(a.product_count)} products`;
+        const cardCls = [
+          "item-card",
+          isUnapp ? "unapproved-attr" : "",
+          isSel ? (isUnapp ? "selected-red" : "selected-blue") : "",
+          isOpen ? "drawer-open" : "",
+        ].filter(Boolean).join(" ");
+        const pillCls = isUnapp ? "pill pill-red" : "pill pill-green";
+        return `
+          <div class="attr-item-wrap">
+            <div class="${cardCls}" data-attr="${esc(a.name)}" data-unapproved="${isUnapp ? "1" : "0"}" title="${esc(rowHover)}">
+              <span class="item-title">${esc(a.name)}</span>
+              <span class="item-pills">
+                <span class="${pillCls}" title="${esc(pillHover)}">${esc(pctStr)}</span>
+                <button type="button" class="attr-info-btn ${isOpen ? "active" : ""}" data-info-attr="${esc(a.name)}" title="View options for ${esc(a.name)}" aria-label="View options for ${esc(a.name)}" aria-expanded="${isOpen ? "true" : "false"}">${infoSvg}</button>
+              </span>
+            </div>
+            ${isOpen ? renderAttrOptionsDrawerHtml(a.name) : ""}
+          </div>
+        `;
+      }).join("");
+      container.scrollTop = prevScroll;
+
+      container.querySelectorAll(".item-card[data-attr]").forEach((card) => {
+        card.addEventListener("click", () => {
+          if (shouldIgnoreClickForSelection()) return;
+          const attrName = card.getAttribute("data-attr");
+          const isUnapp = card.getAttribute("data-unapproved") === "1";
+          const wasSel = state.selectedAttrs.has(attrName);
+          let added = false;
+          if (wasSel) {
+            state.selectedAttrs.delete(attrName);
+            if (isOptionSearch && state.expandedAttr === attrName) {
+              state.expandedAttr = null;
+            }
+          } else {
+            state.selectedAttrs.add(attrName);
+            added = true;
+            if (isOptionSearch) {
+              state.expandedAttr = attrName;
+              state.attrOptionSearch = "";
+              state.attrOptionLimit = 200;
+              state.expandedOptSyns.clear();
+              state.editingOptSyn = null;
+              ensureAttrOptionsLoaded(attrName);
+            }
+          }
+          if (added && isUnapp && state.fmtMode === "present") {
+            state.fmtMode = "contains_missing";
+            syncFmtModeButtons("contains_missing");
+          }
+          state.selectedFormats.clear();
+          state.prodFilterState = null;
+          state.limit = 50;
+          loadExplorerView();
+        });
+      });
+
+      container.querySelectorAll(".attr-info-btn[data-info-attr]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const attrName = btn.getAttribute("data-info-attr");
+          if (state.expandedAttr === attrName) {
+            state.expandedAttr = null;
+            state.expandedOptSyns.clear();
+            state.editingOptSyn = null;
+            renderAttributes(state.lastData);
+            return;
+          }
+          state.expandedAttr = attrName;
+          state.attrOptionSearch = "";
+          state.attrOptionLimit = 200;
+          state.expandedOptSyns.clear();
+          state.editingOptSyn = null;
+          renderAttributes(state.lastData);
+          ensureAttrOptionsLoaded(attrName);
+        });
+      });
+
+      if (state.expandedAttr) {
+        bindAttrOptionsDrawerEvents(state.expandedAttr);
+      }
+    }
+
+    function getFormatAttrCount(f) {
+      const raw = String(f.attributes || "").trim();
+      if (!raw) return 0;
+      return raw.split(",").map((s) => s.trim()).filter(Boolean).length;
+    }
+
+    function updateFormatSortHeader() {
+      const btn = document.getElementById("fmtSortBtn");
+      const icon = document.getElementById("fmtSortIcon");
+      btn.classList.toggle("sort-active", state.fmtSort !== "default");
+      if (state.fmtSort === "asc") {
+        icon.innerHTML = "&#9650;";
+        btn.title = "Sorted by attribute count: Ascending (low to high). Click for Descending.";
+      } else if (state.fmtSort === "desc") {
+        icon.innerHTML = "&#9660;";
+        btn.title = "Sorted by attribute count: Descending (high to low). Click for Default (high % to low).";
+      } else {
+        icon.innerHTML = "&#8693;";
+        btn.title = "Default order (high % to low). Click to sort by number of attributes (Asc → Desc → Default).";
+      }
+    }
+
+    function renderFormats(data) {
+      const container = document.getElementById("fmtListBody");
+      const prevScroll = container.scrollTop;
+      const rawFmts = data.formats || [];
+      let fmts = rawFmts;
+      if (state.fmtSort === "asc" || state.fmtSort === "desc") {
+        const dir = state.fmtSort === "asc" ? 1 : -1;
+        fmts = [...rawFmts].sort((a, b) => {
+          const diff = getFormatAttrCount(a) - getFormatAttrCount(b);
+          if (diff !== 0) return diff * dir;
+          const cntDiff = Number(b.count || 0) - Number(a.count || 0);
+          if (cntDiff !== 0) return cntDiff;
+          return String(a.attributes || "").localeCompare(String(b.attributes || ""));
+        });
+      }
+      updateFormatSortHeader();
+
+      const totalScopeFormats = Number(data.total_scope_formats || fmts.length);
+      const pill = document.getElementById("fmtCountPill");
+
+      if (state.selectedAttrs.size > 0 && fmts.length !== totalScopeFormats) {
+        pill.textContent = `${fmtNum(fmts.length)} / ${fmtNum(totalScopeFormats)} formats`;
+      } else {
+        pill.textContent = `${fmtNum(fmts.length)} formats`;
+      }
+      pill.title = `Showing ${fmtNum(fmts.length)} of ${fmtNum(totalScopeFormats)} formats in scope`;
+
+      if (!fmts.length) {
+        container.innerHTML = '<div class="empty-state">No formats match the selected attributes (' + esc(state.op) + ').</div>';
+        return;
+      }
+
+      container.innerHTML = fmts.map((f) => {
+        const isSel = state.selectedFormats.has(f.format_id);
+        const fullText = f.attributes || "(No attributes)";
+        const isMissingFmt = f.format_type === "Missing";
+        const unappSet = new Set(
+          Array.isArray(f.unapproved_attributes)
+            ? f.unapproved_attributes.map((x) => String(x).trim().toLowerCase()).filter(Boolean)
+            : []
+        );
+        let titleHtml = esc(fullText);
+        if (isMissingFmt && unappSet.size > 0 && f.attributes) {
+          const parts = String(f.attributes).split(",").map((s) => s.trim()).filter(Boolean);
+          titleHtml = parts
+            .map((part) => (
+              unappSet.has(part.toLowerCase())
+                ? `<span class="fmt-attr-red">${esc(part)}</span>`
+                : esc(part)
+            ))
+            .join(", ");
+        }
+        const pctStr = formatPct(f.count, f.total);
+        const pillHover = `${fmtNum(f.count)} / ${fmtNum(f.total)} products (${pctStr})`;
+        const typeLabel = isMissingFmt ? "Missing Format" : "Approved Format";
+        const rowHover = `${typeLabel} ${f.format_id}: ${pillHover}\n${fullText}`;
+        return `
+          <div class="item-card fmt-card ${isSel ? "selected-green" : ""}" data-fmt="${esc(f.format_id)}" title="${esc(rowHover)}">
+            <span class="fmt-item-title">${titleHtml}</span>
+            <span class="item-pills">
+              <span class="pill pill-amber" title="${esc(pillHover)}">${esc(pctStr)}</span>
+            </span>
+          </div>
+        `;
+      }).join("");
+      container.scrollTop = prevScroll;
+
+      container.querySelectorAll(".item-card[data-fmt]").forEach((card) => {
+        card.addEventListener("click", () => {
+          if (shouldIgnoreClickForSelection()) return;
+          const fid = card.getAttribute("data-fmt");
+          if (state.selectedFormats.has(fid)) {
+            state.selectedFormats.delete(fid);
+          } else {
+            state.selectedFormats.add(fid);
+          }
+          state.prodFilterState = null;
+          state.limit = 50;
+          loadExplorerView();
+        });
+      });
+    }
+
+    function getProdDetailKey(p) {
+      return `${p.WebID || ""}::${p.Category || ""}::${p["Product Name"] || ""}`;
+    }
+
+    function getProductFilterMeta(p) {
+      const approvedAttrs = Object.keys(parseDataJson(p.Data));
+      const approvedLower = new Set(approvedAttrs.map((a) => a.toLowerCase()));
+      let otherObj = {};
+      if (p.other_attributes !== undefined) {
+        otherObj = parseDataJson(p.other_attributes);
+      } else {
+        const detailState = productDetailCache.get(getProdDetailKey(p));
+        if (detailState && detailState.filteredOut) {
+          otherObj = detailState.filteredOut;
+        }
+      }
+      const unapprovedAttrs = Object.keys(otherObj).filter(
+        (k) => k && !approvedLower.has(k.toLowerCase())
+      );
+      const hasUnapproved = unapprovedAttrs.length > 0;
+      const key = getProdDetailKey(p);
+      const isCurrent = Boolean(state.prodFilterState && state.prodFilterState.key === key);
+      const stage = isCurrent ? state.prodFilterState.stage : 0;
+
+      let action = "apply_approved";
+      let labelHtml = "Filter";
+      let btnClass = "prod-filter-btn";
+      let title = "Filter by this product's category & approved attributes (EXACT)";
+      if (stage === 1 && hasUnapproved) {
+        action = "apply_with_missing";
+        labelHtml = 'Filter (+<span class="prod-filter-red-dot" aria-hidden="true"></span>)';
+        btnClass = "prod-filter-btn active";
+        title = "Click again to also include Filtered Out By Category Mapping attributes";
+      } else if (stage >= 1) {
+        action = "reset";
+        labelHtml = "Reset";
+        btnClass = "prod-filter-btn reset";
+        title = "Reset product filter back to default";
+      }
+
+      return {
+        key,
+        category: String(p.Category || "").trim(),
+        approvedAttrs,
+        unapprovedAttrs,
+        hasUnapproved,
+        action,
+        labelHtml,
+        btnClass,
+        title,
+      };
+    }
+
+    function handleProductFilterAction(p) {
+      const info = getProductFilterMeta(p);
+      if (info.action === "reset") {
+        state.prodFilterState = { key: info.key, product: p, stage: 0 };
+        state.expandedProductKey = info.key;
+        state.selectedCategories.clear();
+        state.selectedAttrs.clear();
+        state.selectedFormats.clear();
+        state.catSearch = "";
+        state.attrSearch = "";
+        state.q = "";
+        state.op = "AND";
+        state.fmtMode = "present";
+        state.onlyMissing = false;
+        state.limit = 50;
+        document.getElementById("catSearchInput").value = "";
+        document.getElementById("attrSearchInput").value = "";
+        document.getElementById("prodSearchInput").value = "";
+        syncMissingToggle();
+        syncFmtModeButtons("present");
+        syncOpButtons("AND");
+        loadExplorerView();
+        return;
+      }
+
+      state.selectedCategories = info.category ? new Set([info.category]) : new Set();
+      state.selectedFormats.clear();
+      state.catSearch = "";
+      state.attrSearch = "";
+      state.q = "";
+      state.onlyMissing = false;
+      state.limit = 50;
+      document.getElementById("catSearchInput").value = "";
+      document.getElementById("attrSearchInput").value = "";
+      document.getElementById("prodSearchInput").value = "";
+      syncMissingToggle();
+
+      state.op = "EXACT";
+      syncOpButtons("EXACT");
+
+      if (info.action === "apply_with_missing") {
+        state.selectedAttrs = new Set([...info.approvedAttrs, ...info.unapprovedAttrs]);
+        state.fmtMode = "contains_missing";
+        syncFmtModeButtons("contains_missing");
+        state.prodFilterState = { key: info.key, product: p, stage: 2 };
+        state.expandedProductKey = info.key;
+      } else {
+        state.selectedAttrs = new Set(info.approvedAttrs);
+        state.fmtMode = "present";
+        syncFmtModeButtons("present");
+        state.prodFilterState = { key: info.key, product: p, stage: 1 };
+        state.expandedProductKey = info.key;
+      }
+      loadExplorerView();
+    }
+
+    async function ensureProductDetail(p) {
+      if (p.other_attributes !== undefined) {
+        return;
+      }
+      const cacheKey = getProdDetailKey(p);
+      if (productDetailCache.has(cacheKey)) {
+        return;
+      }
+      productDetailCache.set(cacheKey, { loading: true, filteredOut: {} });
+      try {
+        const params = new URLSearchParams({
+          web_id: p.WebID || "",
+          product_name: p["Product Name"] || "",
+          category: p.Category || "",
+          brand: p.Brand || "",
+        });
+        const res = await fetch("/api/product-detail?" + params.toString());
+        const d = await res.json();
+        productDetailCache.set(cacheKey, {
+          loading: false,
+          filteredOut: (d && d.filtered_out) || {},
+        });
+      } catch (_err) {
+        productDetailCache.set(cacheKey, { loading: false, filteredOut: {} });
+      }
+      if (state.lastData && state.expandedProductKey === cacheKey) {
+        renderProducts(state.lastData);
+      }
+    }
+
+    function renderProductDrawerHtml(p) {
+      const parsed = parseDataJson(p.Data);
+      const entries = Object.entries(parsed);
+      const filterMeta = getProductFilterMeta(p);
+      const filterBtnHtml = `<button type="button" class="${filterMeta.btnClass}" data-prod-filter-btn="1" title="${esc(filterMeta.title)}">${filterMeta.labelHtml}</button>`;
+      const metaBadges = [
+        p.Category ? `<span class="pill pill-slate">Category: ${esc(p.Category)}</span>` : "",
+        p.Brand ? `<span class="pill pill-slate">Brand: ${esc(p.Brand)}</span>` : "",
+        filterBtnHtml,
+      ].filter(Boolean).join("");
+
+      const kvHtml = entries.length > 0
+        ? `<div class="kv-grid">${entries.map(([k, v]) => `
+            <span class="kv-key">${esc(k)}</span>
+            <span class="kv-val">${esc(v)}</span>
+          `).join("")}</div>`
+        : `<div class="kv-empty">No attribute values extracted in Data JSON.</div>`;
+
+      let filteredOutHtml = "";
+      if (p.other_attributes !== undefined) {
+        const otherObj = parseDataJson(p.other_attributes);
+        const fEntries = Object.entries(otherObj);
+        if (fEntries.length > 0) {
+          filteredOutHtml = `
+            <div class="kv-filtered-section" title="Present in product name &amp; attribute-option, but filtered out by 1sb-category_attributes mapping">
+              <div class="kv-filtered-title">Filtered Out By Category Mapping</div>
+              <div class="kv-grid">${fEntries.map(([k, v]) => `
+                <span class="kv-key-red">${esc(k)}</span>
+                <span class="kv-val-red">${esc(v)}</span>
+              `).join("")}</div>
+            </div>
+          `;
+        }
+      } else {
+        const detailState = productDetailCache.get(getProdDetailKey(p));
+        if (detailState && detailState.loading) {
+          filteredOutHtml = `<div class="kv-filtered-section"><div class="kv-empty">Checking category-filtered options...</div></div>`;
+        } else if (detailState && detailState.filteredOut && Object.keys(detailState.filteredOut).length > 0) {
+          const fEntries = Object.entries(detailState.filteredOut);
+          filteredOutHtml = `
+            <div class="kv-filtered-section" title="Present in product name &amp; attribute-option, but filtered out by 1sb-category_attributes mapping">
+              <div class="kv-filtered-title">Filtered Out By Category Mapping</div>
+              <div class="kv-grid">${fEntries.map(([k, v]) => `
+                <span class="kv-key-red">${esc(k)}</span>
+                <span class="kv-val-red">${esc(v)}</span>
+              `).join("")}</div>
+            </div>
+          `;
+        }
+      }
+
+      return `
+        <div class="product-detail-drawer">
+          ${metaBadges ? `<div class="product-detail-meta">${metaBadges}</div>` : ""}
+          ${kvHtml}
+          ${filteredOutHtml}
+        </div>
+      `;
+    }
+
+    function renderWebIdBadgeHtml(p) {
+      const widText = esc(p.WebID || "-");
+      const rawUrl = String(p["Product URL"] || "").trim();
+      if (/^https?:\/\//i.test(rawUrl)) {
+        return `<a class="webid-pill webid-link" href="${esc(rawUrl)}" target="_blank" rel="noopener noreferrer" title="Open product URL (${esc(rawUrl)})">${widText}</a>`;
+      }
+      return `<span class="webid-pill webid-muted" title="WebID">${widText}</span>`;
+    }
+
+    function renderProducts(data) {
+      const container = document.getElementById("prodListBody");
+      const prevScroll = container.scrollTop;
+      const prods = data.products || [];
+      const showing = Number(data.showing_products || prods.length);
+      const filteredTotal = Number(data.filtered_total_products || 0);
+      const scopeTotal = Number(data.scope_total_products || 0);
+
+      let activeProdIdx = null;
+      if (state.prodFilterState && !state.expandedProductKey) {
+        state.expandedProductKey = state.prodFilterState.key;
+      }
+      if (state.expandedProductKey) {
+        const matchIdx = prods.findIndex((item) => getProdDetailKey(item) === state.expandedProductKey);
+        if (matchIdx !== -1) {
+          activeProdIdx = matchIdx;
+          ensureProductDetail(prods[matchIdx]);
+        } else if (!state.prodFilterState || state.prodFilterState.key !== state.expandedProductKey) {
+          state.expandedProductKey = null;
+        }
+      }
+
+      const pill = document.getElementById("prodCountPill");
+      if (filteredTotal !== scopeTotal) {
+        pill.textContent = `${fmtNum(filteredTotal)} / ${fmtNum(scopeTotal)}`;
+        pill.title = `Showing ${fmtNum(showing)} of ${fmtNum(filteredTotal)} filtered products (Scope total: ${fmtNum(scopeTotal)})`;
+      } else {
+        pill.textContent = `${fmtNum(filteredTotal)}`;
+        pill.title = `Showing ${fmtNum(showing)} of ${fmtNum(filteredTotal)} products`;
+      }
+
+      const pinnedProduct = (
+        state.prodFilterState && !prods.some((item) => getProdDetailKey(item) === state.prodFilterState.key)
+      ) ? state.prodFilterState.product : null;
+
+      const exportBtn = document.getElementById("btnExportProducts");
+      if (exportBtn && !isExportingProducts) {
+        exportBtn.disabled = filteredTotal === 0;
+      }
+
+      if (!prods.length && !pinnedProduct) {
+        container.innerHTML = '<div class="empty-state">No products match the current filters.</div>';
+        return;
+      }
+
+      let html = "";
+      if (pinnedProduct) {
+        html += `
+          <div class="product-item-wrap pinned-filter-source" data-pinned-prod="1">
+            <div class="product-row active" title="Active filter product">
+              ${renderWebIdBadgeHtml(pinnedProduct)}
+              <span class="product-name-text">${esc(pinnedProduct["Product Name"] || "")}</span>
+              <span class="product-chevron">&#9662;</span>
+            </div>
+            ${renderProductDrawerHtml(pinnedProduct)}
+          </div>
+        `;
+      }
+
+      html += prods.map((p, idx) => {
+        const isOpen = activeProdIdx === idx;
+        return `
+          <div class="product-item-wrap" data-prod-idx="${idx}">
+            <div class="product-row ${isOpen ? "active" : ""}" title="Click to view extracted attribute data">
+              ${renderWebIdBadgeHtml(p)}
+              <span class="product-name-text">${esc(p["Product Name"] || "")}</span>
+              <span class="product-chevron">${isOpen ? "&#9662;" : "&#9656;"}</span>
+            </div>
+            ${isOpen ? renderProductDrawerHtml(p) : ""}
+          </div>
+        `;
+      }).join("");
+
+      if (showing < filteredTotal) {
+        const remaining = filteredTotal - showing;
+        const nextAdd = Math.min(50, remaining);
+        html += `
+          <div class="show-more-wrap">
+            <button type="button" class="show-more-btn" id="btnShowMore">
+              Show More (+${nextAdd}) &middot; ${fmtNum(remaining)} remaining
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      container.scrollTop = prevScroll;
+
+      container.querySelectorAll(".webid-link").forEach((linkEl) => {
+        linkEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+        });
+      });
+
+      container.querySelectorAll(".product-item-wrap[data-prod-idx]").forEach((wrap) => {
+        const row = wrap.querySelector(".product-row");
+        row.addEventListener("click", () => {
+          if (shouldIgnoreClickForSelection()) return;
+          const idx = Number(wrap.getAttribute("data-prod-idx"));
+          const prod = prods[idx];
+          const prodKey = prod ? getProdDetailKey(prod) : null;
+          const opening = Boolean(prodKey && state.expandedProductKey !== prodKey);
+          state.expandedProductKey = opening ? prodKey : null;
+          if (!opening && state.prodFilterState && prodKey && state.prodFilterState.key === prodKey) {
+            state.prodFilterState = null;
+          }
+          if (state.lastData) {
+            if (opening && prod) {
+              ensureProductDetail(prod);
+            }
+            renderProducts(state.lastData);
+            updateResetButtons();
+          }
+        });
+        const filterBtn = wrap.querySelector('[data-prod-filter-btn="1"]');
+        if (filterBtn) {
+          filterBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(wrap.getAttribute("data-prod-idx"));
+            if (prods[idx]) handleProductFilterAction(prods[idx]);
+          });
+        }
+      });
+
+      const pinnedWrap = container.querySelector('.product-item-wrap[data-pinned-prod="1"]');
+      if (pinnedWrap && pinnedProduct) {
+        const pinnedRow = pinnedWrap.querySelector(".product-row");
+        if (pinnedRow) {
+          pinnedRow.addEventListener("click", () => {
+            if (shouldIgnoreClickForSelection()) return;
+            state.prodFilterState = null;
+            state.expandedProductKey = null;
+            if (state.lastData) {
+              renderProducts(state.lastData);
+              updateResetButtons();
+            }
+          });
+        }
+        const filterBtn = pinnedWrap.querySelector('[data-prod-filter-btn="1"]');
+        if (filterBtn) {
+          filterBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            handleProductFilterAction(pinnedProduct);
+          });
+        }
+      }
+
+      const showMoreBtn = document.getElementById("btnShowMore");
+      if (showMoreBtn) {
+        showMoreBtn.addEventListener("click", () => {
+          state.limit += 50;
+          loadExplorerView();
+        });
+      }
+    }
+
+    function updateResetButtons() {
+      document.getElementById("btnResetCategories").disabled =
+        state.selectedCategories.size === 0 && !state.catSearch.trim();
+      document.getElementById("btnResetAttrs").disabled =
+        state.selectedAttrs.size === 0 && !state.attrSearch.trim();
+      document.getElementById("btnResetFormats").disabled =
+        state.selectedFormats.size === 0;
+      document.getElementById("btnResetProducts").disabled =
+        !state.q.trim() && state.selectedFormats.size === 0 && !state.expandedProductKey && !state.onlyMissing && !state.prodFilterState;
+      syncAllSearchClearButtons();
+    }
+
+    const FMT_MODE_META = {
+      "present": { label: "Present", desc: "Show only approved formats (F###) from products" },
+      "contains_missing": { label: "All", desc: "Show Missing Format (MF###) if product has unapproved attributes, else Approved Format (F###)" },
+      "missing": { label: "Missing", desc: "Show only Missing Formats (MF###) and only products with unapproved attributes" },
+    };
+
+    function syncFmtModeButtons(modeVal) {
+      const meta = FMT_MODE_META[modeVal] || FMT_MODE_META["present"];
+      const btn = document.getElementById("fmtModeDdBtn");
+      const lbl = document.getElementById("fmtModeDdLabel");
+      const hint = document.getElementById("fmtModeDdHint");
+      if (lbl) lbl.textContent = meta.label;
+      if (btn) {
+        btn.title = meta.desc;
+        btn.classList.toggle("not-op", modeVal === "missing");
+      }
+      if (hint) hint.textContent = meta.desc;
+      document.querySelectorAll(".op-dd-item[data-fmt-mode]").forEach((item) => {
+        item.classList.toggle("active", item.getAttribute("data-fmt-mode") === modeVal);
+      });
+    }
+
+    function setFmtMode(newMode) {
+      if (state.fmtMode === newMode) return;
+      state.fmtMode = newMode;
+      syncFmtModeButtons(newMode);
+      state.selectedFormats.clear();
+      state.prodFilterState = null;
+      state.limit = 50;
+      loadExplorerView();
+    }
+
+    const OP_META = {
+      "AND": { label: "Contains (AND)", desc: "Show formats that contain all selected attributes" },
+      "OR": { label: "Contains (OR)", desc: "Show formats that contain at least one selected attribute" },
+      "EXACT": { label: "EXACT", desc: "Show formats with the exact same attributes selected" },
+      "NOT AND": { label: "Not Contains (AND)", desc: "Filter out formats where the selected combination exists" },
+      "NOT OR": { label: "Not Contains (OR)", desc: "Filter out formats where at least one selected attribute is present" },
+    };
+
+    function syncMissingToggle() {
+      const el = document.getElementById("btnMissingToggle");
+      if (!el) return;
+      el.checked = Boolean(state.onlyMissing);
+    }
+
+    function syncOpButtons(opVal) {
+      const meta = OP_META[opVal] || OP_META["AND"];
+      const btn = document.getElementById("opDdBtn");
+      const lbl = document.getElementById("opDdLabel");
+      const hint = document.getElementById("opDdHint");
+      if (lbl) lbl.textContent = meta.label;
+      if (btn) {
+        btn.title = meta.desc;
+        btn.classList.toggle("not-op", String(opVal || "").startsWith("NOT "));
+      }
+      if (hint) hint.textContent = meta.desc;
+      document.querySelectorAll(".op-dd-item[data-op]").forEach((item) => {
+        item.classList.toggle("active", item.getAttribute("data-op") === opVal);
+      });
+    }
+
+    function setOp(newOp) {
+      if (state.op === newOp) return;
+      state.op = newOp;
+      syncOpButtons(newOp);
+      state.selectedFormats.clear();
+      state.prodFilterState = null;
+      state.limit = 50;
+      loadExplorerView();
+    }
+
+    // Category Search Box (client-side live filtering)
+    const catSearchInput = document.getElementById("catSearchInput");
+    const btnClearCatSearch = document.getElementById("btnClearCatSearch");
+    catSearchInput.addEventListener("input", (e) => {
+      state.catSearch = e.target.value;
+      syncSearchClearBtn(catSearchInput, btnClearCatSearch);
+      if (state.lastData) {
+        renderCategories(state.lastData);
+        updateResetButtons();
+      }
+    });
+    if (btnClearCatSearch) {
+      btnClearCatSearch.addEventListener("click", () => {
+        catSearchInput.value = "";
+        state.catSearch = "";
+        syncSearchClearBtn(catSearchInput, btnClearCatSearch);
+        if (state.lastData) {
+          renderCategories(state.lastData);
+          updateResetButtons();
+        }
+        catSearchInput.focus();
+      });
+    }
+
+    // Attribute Search Mode Toggle (Attr name vs Option value)
+    [document.getElementById("btnAttrModeName"), document.getElementById("btnAttrModeOption")].forEach((btn) => {
+      if (!btn) return;
+      btn.addEventListener("click", () => {
+        const nextMode = btn.getAttribute("data-attr-mode") === "option" ? "option" : "attr";
+        if (state.attrSearchMode === nextMode) return;
+        state.attrSearchMode = nextMode;
+        state.attrOptionSearch = "";
+        state.attrOptionLimit = 200;
+        syncAttrSearchMode();
+        if (nextMode === "option") {
+          clearTimeout(optSearchDebounce);
+          runAttrOptionSearch(state.attrSearch);
+        } else if (state.lastData) {
+          renderAttributes(state.lastData);
+          updateResetButtons();
+        }
+      });
+    });
+
+    // Attribute Search Box (client-side attr name filter OR option value search)
+    const attrSearchInput = document.getElementById("attrSearchInput");
+    const btnClearAttrSearch = document.getElementById("btnClearAttrSearch");
+    function handleAttrSearchChange(val) {
+      state.attrSearch = val;
+      state.attrOptionSearch = "";
+      state.attrOptionLimit = 200;
+      syncSearchClearBtn(attrSearchInput, btnClearAttrSearch);
+      if (state.attrSearchMode === "option") {
+        clearTimeout(optSearchDebounce);
+        if (!state.attrSearch.trim()) {
+          runAttrOptionSearch("");
+        } else {
+          optSearchDebounce = setTimeout(() => {
+            runAttrOptionSearch(state.attrSearch);
+          }, 180);
+          updateResetButtons();
+        }
+      } else if (state.lastData) {
+        renderAttributes(state.lastData);
+        updateResetButtons();
+      }
+    }
+    attrSearchInput.addEventListener("input", (e) => {
+      handleAttrSearchChange(e.target.value);
+    });
+    if (btnClearAttrSearch) {
+      btnClearAttrSearch.addEventListener("click", () => {
+        attrSearchInput.value = "";
+        handleAttrSearchChange("");
+        attrSearchInput.focus();
+      });
+    }
+
+    // Cross reset buttons
+    document.getElementById("btnResetCategories").addEventListener("click", () => {
+      const hadSelectedCat = state.selectedCategories.size > 0;
+      state.selectedCategories.clear();
+      state.catSearch = "";
+      document.getElementById("catSearchInput").value = "";
+      if (hadSelectedCat) {
+        resetDownstreamFiltersOnCategoryChange();
+        loadExplorerView();
+      } else if (state.lastData) {
+        renderCategories(state.lastData);
+        updateResetButtons();
+      }
+    });
+
+    document.getElementById("btnResetAttrs").addEventListener("click", () => {
+      const hadSelectedAttrs = state.selectedAttrs.size > 0;
+      state.selectedAttrs.clear();
+      state.attrSearch = "";
+      state.expandedAttr = null;
+      state.attrOptionSearch = "";
+      state.attrOptionSearchResult = { q: "", loading: false, errorMsg: "", sourceMissing: false, counts: {}, matches: {} };
+      attrSearchInput.value = "";
+      if (hadSelectedAttrs) {
+        state.selectedFormats.clear();
+        state.prodFilterState = null;
+        state.limit = 50;
+        loadExplorerView();
+      } else if (state.lastData) {
+        renderAttributes(state.lastData);
+        updateResetButtons();
+      }
+    });
+
+    document.getElementById("btnResetFormats").addEventListener("click", () => {
+      state.selectedFormats.clear();
+      state.prodFilterState = null;
+      state.limit = 50;
+      loadExplorerView();
+    });
+
+    document.getElementById("btnResetProducts").addEventListener("click", () => {
+      const hadFilter = Boolean(state.q.trim()) || state.selectedFormats.size > 0 || state.onlyMissing || Boolean(state.prodFilterState);
+      state.q = "";
+      state.onlyMissing = false;
+      state.prodFilterState = null;
+      syncMissingToggle();
+      document.getElementById("prodSearchInput").value = "";
+      state.selectedFormats.clear();
+      state.limit = 50;
+      if (hadFilter) {
+        loadExplorerView();
+      } else {
+        state.expandedProductKey = null;
+        if (state.lastData) {
+          renderProducts(state.lastData);
+          updateResetButtons();
+        }
+      }
+    });
+
+    const missingToggle = document.getElementById("btnMissingToggle");
+    if (missingToggle) {
+      missingToggle.addEventListener("change", () => {
+        state.onlyMissing = Boolean(missingToggle.checked);
+        state.prodFilterState = null;
+        state.limit = 50;
+        loadExplorerView();
+      });
+    }
+
+    const catMultiToggle = document.getElementById("catMultiToggle");
+    if (catMultiToggle) {
+      catMultiToggle.addEventListener("change", () => {
+        state.catMultiSelect = Boolean(catMultiToggle.checked);
+        if (!state.catMultiSelect && state.selectedCategories.size > 1) {
+          const first = Array.from(state.selectedCategories)[0];
+          state.selectedCategories = first ? new Set([first]) : new Set();
+          resetDownstreamFiltersOnCategoryChange();
+          loadExplorerView();
+        }
+      });
+    }
+
+    const btnExportProducts = document.getElementById("btnExportProducts");
+    if (btnExportProducts) {
+      btnExportProducts.addEventListener("click", async () => {
+        if (isExportingProducts) return;
+        isExportingProducts = true;
+        const origHtml = btnExportProducts.innerHTML;
+        btnExportProducts.disabled = true;
+        btnExportProducts.textContent = "Exporting...";
+        try {
+          const params = new URLSearchParams(buildQueryParams());
+          params.delete("limit");
+          const res = await fetch("/api/export-products?" + params.toString());
+          if (!res.ok) throw new Error(`HTTP ${res.status}`);
+          const disp = res.headers.get("Content-Disposition") || "";
+          const m = disp.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+          const fname = m && m[1] ? decodeURIComponent(m[1].trim()) : "filtered_products.xlsx";
+          const blob = await res.blob();
+          const url = URL.createObjectURL(blob);
+          const a = document.createElement("a");
+          a.href = url;
+          a.download = fname;
+          document.body.appendChild(a);
+          a.click();
+          a.remove();
+          URL.revokeObjectURL(url);
+        } catch (err) {
+          console.error("Export failed:", err);
+          alert("Unable to export products XLSX. Please try again.");
+        } finally {
+          isExportingProducts = false;
+          btnExportProducts.innerHTML = origHtml;
+          const totalNow = Number((state.lastData && state.lastData.filtered_total_products) || 0);
+          btnExportProducts.disabled = totalNow === 0;
+        }
+      });
+    }
+
+    document.getElementById("btnGlobalReset").addEventListener("click", () => {
+      state.selectedCategories.clear();
+      state.catSearch = "";
+      state.catMultiSelect = false;
+      if (catMultiToggle) catMultiToggle.checked = false;
+      document.getElementById("catSearchInput").value = "";
+      state.op = "AND";
+      state.fmtMode = "present";
+      state.fmtSort = "default";
+      state.onlyMissing = false;
+      state.prodFilterState = null;
+      state.expandedProductKey = null;
+      state.expandedAttr = null;
+      state.attrOptionSearch = "";
+      state.attrSearchMode = "attr";
+      state.attrOptionSearchResult = { q: "", loading: false, errorMsg: "", sourceMissing: false, counts: {}, matches: {} };
+      syncAttrSearchMode();
+      syncMissingToggle();
+      syncFmtModeButtons("present");
+      syncOpButtons("AND");
+      resetDownstreamFiltersOnCategoryChange();
+      loadExplorerView();
+    });
+
+    // Formats header sort cycle: default -> asc -> desc -> default
+    document.getElementById("fmtSortBtn").addEventListener("click", () => {
+      if (state.fmtSort === "default") {
+        state.fmtSort = "asc";
+      } else if (state.fmtSort === "asc") {
+        state.fmtSort = "desc";
+      } else {
+        state.fmtSort = "default";
+      }
+      if (state.lastData) {
+        renderFormats(state.lastData);
+      } else {
+        updateFormatSortHeader();
+      }
+    });
+
+    // Format mode dropdown (Present / All / Missing)
+    (function initFmtModeDropdown() {
+      const wrap = document.getElementById("fmtModeDdWrap");
+      const btn = document.getElementById("fmtModeDdBtn");
+      const menu = document.getElementById("fmtModeDdMenu");
+      const hint = document.getElementById("fmtModeDdHint");
+      if (!wrap || !btn || !menu) return;
+
+      function closeMenu() {
+        menu.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const opMenu = document.getElementById("opDdMenu");
+        const opBtn = document.getElementById("opDdBtn");
+        if (opMenu) opMenu.classList.remove("open");
+        if (opBtn) opBtn.classList.remove("open");
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        btn.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        if (willOpen && hint) {
+          hint.textContent = (FMT_MODE_META[state.fmtMode] || FMT_MODE_META["present"]).desc;
+        }
+      });
+
+      menu.querySelectorAll(".op-dd-item[data-fmt-mode]").forEach((item) => {
+        const modeKey = item.getAttribute("data-fmt-mode");
+        const desc = (FMT_MODE_META[modeKey] && FMT_MODE_META[modeKey].desc) || item.getAttribute("title") || "";
+        item.addEventListener("mouseenter", () => {
+          if (hint) hint.textContent = desc;
+        });
+        item.addEventListener("focus", () => {
+          if (hint) hint.textContent = desc;
+        });
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closeMenu();
+          setFmtMode(modeKey);
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+    })();
+
+    // 5-option operator dropdown with hover usage hints (default: Contains (AND))
+    (function initOpDropdown() {
+      const wrap = document.getElementById("opDdWrap");
+      const btn = document.getElementById("opDdBtn");
+      const menu = document.getElementById("opDdMenu");
+      const hint = document.getElementById("opDdHint");
+      if (!wrap || !btn || !menu) return;
+
+      function closeMenu() {
+        menu.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const modeMenu = document.getElementById("fmtModeDdMenu");
+        const modeBtn = document.getElementById("fmtModeDdBtn");
+        if (modeMenu) modeMenu.classList.remove("open");
+        if (modeBtn) modeBtn.classList.remove("open");
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        btn.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        if (willOpen && hint) {
+          hint.textContent = (OP_META[state.op] || OP_META["AND"]).desc;
+        }
+      });
+
+      menu.querySelectorAll(".op-dd-item[data-op]").forEach((item) => {
+        const opKey = item.getAttribute("data-op");
+        const desc = (OP_META[opKey] && OP_META[opKey].desc) || item.getAttribute("title") || "";
+        item.addEventListener("mouseenter", () => {
+          if (hint) hint.textContent = desc;
+        });
+        item.addEventListener("focus", () => {
+          if (hint) hint.textContent = desc;
+        });
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          closeMenu();
+          setOp(opKey);
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+    })();
+
+    // Product search
+    const prodSearchInput = document.getElementById("prodSearchInput");
+    const btnClearProdSearch = document.getElementById("btnClearProdSearch");
+    prodSearchInput.addEventListener("input", (e) => {
+      state.q = e.target.value;
+      state.prodFilterState = null;
+      state.limit = 50;
+      syncSearchClearBtn(prodSearchInput, btnClearProdSearch);
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        loadExplorerView();
+      }, 220);
+    });
+    if (btnClearProdSearch) {
+      btnClearProdSearch.addEventListener("click", () => {
+        prodSearchInput.value = "";
+        state.q = "";
+        state.prodFilterState = null;
+        state.limit = 50;
+        clearTimeout(searchDebounce);
+        syncSearchClearBtn(prodSearchInput, btnClearProdSearch);
+        loadExplorerView();
+        prodSearchInput.focus();
+      });
+    }
+
+    // Initial unfiltered global load
+    loadExplorerView();
+  </script>
+</body>
+
+</html>

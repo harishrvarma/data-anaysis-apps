@@ -1,0 +1,102 @@
+field,aliases,exclude,type,description
+Adjustable,,,boolean,"Boolean Yes/No flag indicating if height, tilt, angle, or position can be adjusted."
+Arm,,,string,"Categorical string indicating arm style or presence (e.g., Track Arm, Recessed Arm)."
+Arm Height,,,string,Numeric physical measurement for armrest height from floor/seat.
+Arm Material,,,string,"Text string indicating material composition of armrests (e.g., Wood, Metal, Leather)."
+Arm Width,,,string,Numeric physical measurement for armrest width.
+Assembly Required,,,boolean,Boolean Yes/No flag indicating whether product requires customer assembly.
+Audio Assistant Support,,,boolean,"Boolean Yes/No flag indicating smart assistant integration (Alexa, Google Assistant)."
+Back Height,,,string,Numeric physical measurement for backrest height.
+Back Support,,,boolean,Boolean Yes/No flag indicating ergonomic lumbar or back support feature.
+Back Width,,,string,Numeric physical measurement for backrest width.
+Base Depth,,,string,Numeric physical measurement for base footprint depth.
+Base Height,,,string,Numeric physical measurement for base stand or leg height.
+Base Material,,,string,"Text string describing structural base material (e.g., Metal, Solid Wood, Acrylic)."
+Base Width,,,string,Numeric physical measurement for base footprint width.
+Bed Size,,,string,"Categorical size classification string (e.g., King, Queen, Full, Twin)."
+Bed Type,,,string,"Categorical bed design type (e.g., Platform, Panel, Sleigh, Murphy, Daybed)."
+Box Spring Required,,,boolean,Boolean Yes/No flag indicating whether box spring foundation is needed.
+Canopy Included,,,boolean,Boolean Yes/No flag indicating whether canopy frame/fabric is included.
+Chair Type,,,string,"Categorical chair classification (e.g., Executive, Accent, Dining, Recliner, Ergonomic)."
+Color,,,string,"Primary visual color attribute string (e.g., Oak, Navy Blue, Espresso, Matte Black)."
+Comfort Level,,,string,"Categorical firmness rating (e.g., Plush, Medium, Firm, Extra Firm)."
+Connectivity,,,string,"Text or boolean description of electronic connectivity (e.g., Bluetooth, Wi-Fi, USB-C)."
+Cover Included,,,boolean,Boolean Yes/No flag indicating whether slipcover or pillow cover is included.
+Cushion Included,,,boolean,Boolean Yes/No flag indicating whether seat or back cushions are included.
+Cushion Thickness,,,string,Numeric physical measurement for cushion depth/thickness.
+Depth,,"CTN,CARTON,BOX,SHIPPING,PACK,CONTAINER,CASE,PALLET,SKID",string,Numeric product physical depth dimension. Excludes carton/box dimensions.
+Design,,,string,"Stylistic design pattern classification (e.g., Mid-Century Modern, Industrial, Rustic)."
+Desk Type,,,string,"Categorical desk classification (e.g., Executive, Writing, Standing, L-Shaped)."
+Dimensions,,,string,Overall product size specification string (LxWxH).
+Drawer Depth,,,string,Numeric physical measurement for internal drawer depth.
+Drawer Height,,,string,Numeric physical measurement for internal drawer height.
+Drawer Width,,,string,Numeric physical measurement for internal drawer width.
+Fill Material,,,string,"Text string describing interior filling (e.g., Foam, Down, Polyester, Pocket Coils)."
+Finish,,,string,"Text string describing surface finish (e.g., Walnut Finish, Brass Plated, High Gloss)."
+Foldable,,,boolean,Boolean Yes/No flag indicating if item folds for space-saving storage.
+Footrest,,,boolean,Boolean Yes/No flag indicating presence of built-in footrest or ottoman.
+Footrest Height,,,string,Numeric physical measurement for footrest elevation.
+Foundation Included,,,boolean,Boolean Yes/No flag indicating if mattress foundation/box spring is included.
+Foundation Type,,,string,"Categorical foundation design type (e.g., Slat System, Bunkie Board, Platform)."
+Frame Material,,,string,"Text string describing core structural frame material (e.g., Solid Pine, Steel)."
+Handle Material,,,string,"Text string describing hardware/pull handle material (e.g., Brushed Nickel, Brass)."
+Headboard Height,,,string,Numeric physical measurement for headboard height.
+Headboard Type,,,string,"Categorical headboard design type (e.g., Tufted, Panel, Slat, Storage, Bookcase)."
+Headrest,,,boolean,Boolean Yes/No flag indicating presence of dedicated headrest support.
+Height,,"CTN,CARTON,BOX,SHIPPING,PACK,CONTAINER,CASE,PALLET,SKID",string,Numeric overall product physical height dimension. Excludes carton/box height.
+Included Accessories,,,string,"Text list of packaged accessories (e.g., Hardware Kit, Toss Pillows, Remote)."
+Joint,,,string,"Structural woodworking joint construction type (e.g., Dovetail, Mortise and Tenon)."
+Material,,,string,"General primary material composition string (e.g., Velvet, Genuine Leather, Engineered Wood)."
+Mattress Included,,,boolean,Boolean Yes/No flag indicating whether mattress is included in purchase.
+Mattress Size,,,string,"Categorical mattress dimension standard (e.g., Queen, King, Twin XL)."
+Mattress Thickness,,,string,Numeric physical measurement for mattress height/thickness.
+Mattress Type,,,string,"Categorical mattress technology type (e.g., Memory Foam, Hybrid, Innerspring, Latex)."
+Mirror Height,,,string,Numeric physical measurement for mirror height.
+Mirror Included,,,boolean,Boolean Yes/No flag indicating whether mirror is included with dresser/vanity.
+Mirror Type,,,string,"Categorical mirror design type (e.g., Beveled, Frameless, LED Lighted, Arch)."
+Mirror Width,,,string,Numeric physical measurement for mirror width.
+Motion,,,boolean,"Boolean Yes/No flag indicating motorized recline, massage, or power movement."
+Mounting,,,string,"Installation mounting method (e.g., Wall Mounted, Freestanding, Ceiling Mount)."
+Number Of Chairs,,,string,Numeric count specifying quantity of chairs included in set.
+Number Of Doors,,,string,Numeric count specifying number of cabinet/wardrobe doors.
+Number Of Drawers,,,string,Numeric count specifying number of storage drawers.
+Number Of Panels,,,string,Numeric count specifying number of screen or headboard panels.
+Number Of Seats,,,string,"Numeric count specifying seating capacity (e.g., 3-Seater, 6-Person)."
+Number of Pieces,,,string,"Numeric count specifying total components in set (e.g., 5-Piece Dining Set)."
+Number of Shelves,,,string,Numeric count specifying number of storage/display shelves.
+Number of Tiers,,,string,Numeric count specifying number of vertical levels/tiers.
+Orientation,,,string,"Categorical orientation specification (e.g., Left Hand Facing, Right Hand Facing, Reversible)."
+Pile Height,,,string,Numeric physical measurement for rug pile thickness.
+Power,,,boolean,"Boolean Yes/No flag indicating integrated electrical outlets, USB ports, or power supply."
+Product Type,,,string,"General merchandise product category string (e.g., Sofa, Coffee Table, Nightstand)."
+Rail Height,,,string,Numeric physical measurement for bed side rail height.
+Recliner,,,boolean,Boolean Yes/No flag indicating reclining capability.
+Resistance,,,string,"Fitness/exercise equipment resistance specification (e.g., Magnetic, Hydraulic)."
+Reversible,,,boolean,"Boolean Yes/No flag indicating reversible design (e.g., cushions, desk side)."
+Rug Size,,,string,"Categorical rug dimension standard (e.g., 5x8, 8x10, 9x12 Runner)."
+Seat Depth,,,string,Numeric physical measurement for seating surface depth.
+Seat Height,,,string,Numeric physical measurement for seating surface height from floor.
+Seat Material,,,string,Text string describing seating surface upholstery/material.
+Seat Width,,,string,Numeric physical measurement for seating surface width.
+Shape,,,string,"Geometric shape classification (e.g., Rectangular, Round, Oval, L-Shaped, Square)."
+Sofa Design,,,string,"Categorical sofa style classification (e.g., Chesterfield, Sectional, Lawson, Tuxedo)."
+Storage,,,boolean,Boolean Yes/No flag indicating integrated storage compartments or drawers.
+Storage Depth,,,string,Numeric physical measurement for interior storage compartment depth.
+Storage Height,,,string,Numeric physical measurement for interior storage compartment height.
+Style,,,string,"Aesthetic style classification (e.g., Modern, Traditional, Farmhouse, Industrial, Glam)."
+Table Base Style,,,string,"Categorical table leg/base structure (e.g., Trestle, Pedestal, 4-Leg, Cross Leg)."
+Table Top Height,,,string,Numeric physical measurement for dining/coffee table top surface height.
+Top Material,,,string,"Text string describing table/cabinet top surface material (e.g., Marble, Glass, Wood)."
+Tufted,,,boolean,Boolean Yes/No flag indicating button or channel tufting design.
+Upholstery,,,string,Text string describing exterior fabric/leather upholstery classification.
+Wall Mounted,,,boolean,Boolean Yes/No flag indicating wall mounting hardware/capability.
+Weight,,"CTN,CARTON,BOX,SHIPPING,PACK,CONTAINER,CASE,PALLET,SKID",string,Numeric product physical net weight. Excludes carton/shipping gross weight.
+Width,,"CTN,CARTON,BOX,SHIPPING,PACK,CONTAINER,CASE,PALLET,SKID",string,Numeric product physical width dimension. Excludes carton/box width.
+With Bench,,,boolean,Boolean Yes/No flag indicating inclusion of matching bench.
+With Bookcase,,,boolean,Boolean Yes/No flag indicating inclusion of integrated bookcase.
+With Casters,,,boolean,Boolean Yes/No flag indicating inclusion of mobile wheel casters.
+With Fireplace,,,boolean,Boolean Yes/No flag indicating inclusion of electric fireplace unit.
+With Slats,,,boolean,Boolean Yes/No flag indicating inclusion of mattress support slat roll.
+With Trundle,,,boolean,Boolean Yes/No flag indicating inclusion of pull-out trundle bed.
+Wood,,,boolean,Boolean Yes/No flag indicating solid real wood composition vs synthetic/metal.
+country of manufacture,,,string,"Country/region string specifying manufacturing origin (e.g., USA, Vietnam, China)."

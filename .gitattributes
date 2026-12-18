@@ -1,0 +1,23 @@
+* text=auto eol=lf
+
+# Binary files - prevent line-ending conversion
+*.xlsx binary
+*.xls binary
+*.xlsm binary
+*.xlsb binary
+*.docx binary
+*.doc binary
+*.zip binary
+*.gz binary
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.gif binary
+*.webp binary
+*.ico binary
+*.pdf binary
+*.mp3 binary
+*.wav binary
+*.pkl binary
+*.joblib binary
+*.pyc binary

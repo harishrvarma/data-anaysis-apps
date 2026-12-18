@@ -1,0 +1,84 @@
+# Dataset configurations
+dataset_path: "dataset"
+train_path: "dataset/train"
+validation_path: "dataset/valid"
+test_path: "dataset/test"
+output_path: "output"
+model_path: "model"
+
+# Training hyperparameters
+epochs: 100
+batch_size: 16
+learning_rate: 0.01
+image_size: 640
+device: "cpu" # Set to '0' or 'cuda' for GPU execution, 'cpu' for CPU
+
+# Detection hyperparameters
+confidence_threshold: 0.25
+iou_threshold: 0.45
+
+# OCR configurations
+ocr_languages:
+  - "en"
+
+# Furniture module classes definition
+classes:
+  # Recliners
+  - "LAF Recliner"
+  - "RAF Recliner"
+  - "Armless Recliner"
+  - "Recliner Chair"
+  - "Power Recliner"
+  - "Manual Recliner"
+  
+  # Sofas
+  - "LAF Sofa"
+  - "RAF Sofa"
+  - "Sofa"
+  - "Armless Sofa"
+  - "Reclining Sofa"
+  
+  # Loveseats
+  - "Loveseat"
+  - "LAF Loveseat"
+  - "RAF Loveseat"
+  - "Armless Loveseat"
+  - "Reclining Loveseat"
+  
+  # Chaises
+  - "LAF Chaise"
+  - "RAF Chaise"
+  - "Corner Chaise"
+  - "Bumper Chaise"
+  - "LAF Bumper"
+  - "RAF Bumper"
+  
+  # Corner Units
+  - "Corner Unit"
+  - "Corner Wedge"
+  - "Curved Corner"
+  - "Wedge"
+  
+  # Chairs
+  - "Chair"
+  - "Accent Chair"
+  - "Arm Chair"
+  - "Armless Chair"
+  - "Swivel Chair"
+  - "Lounge Chair"
+  - "Club Chair"
+  
+  # Ottomans
+  - "Ottoman"
+  - "Storage Ottoman"
+  - "Cocktail Ottoman"
+  
+  # Consoles
+  - "Console"
+  - "Storage Console"
+  - "Cup Holder Console"
+  - "Wedge Console"
+  
+  # Accessories
+  - "End Unit"
+  - "Table Unit"

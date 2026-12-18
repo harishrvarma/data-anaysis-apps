@@ -1,0 +1,11 @@
+.env
+other/*
+*.csv
+path/
+google-shopping/
+*.png
+/venv/*
+# *.json
+__pycache__/
+*.DS_Store
+.vscode/

@@ -1,0 +1,410 @@
+index,brand,collection,sku,upc,name,color,power_option,used_in_set,used_collection
+1,Catnapper,Burbank,CAT-2812180649264249,UPC-720368879567,LSF Chaise,Chocolate,,Yes,Yes
+2,Catnapper,Burbank,CAT-2813180649264249,UPC-720368879581,RSF Chaise,Chocolate,,Yes,Yes
+3,Catnapper,Burbank,CAT-2814180649264049,UPC-720368879604,Armless Chair,Chocolate,,Yes,Yes
+4,Catnapper,Burbank,CAT-2815180649264049,UPC-720368880198,Lay Flat Armless Recliner,Chocolate,Manual,No,Yes
+5,Catnapper,Burbank,CAT-2816180649264249,UPC-720368879628,Lay Flat LSF Recliner,Chocolate,Manual,Yes,Yes
+6,Catnapper,Burbank,CAT-2817180649264249,UPC-720368879642,Lay Flat RSF Recliner,Chocolate,Manual,Yes,Yes
+7,Catnapper,Burbank,CAT-2818180649264059,UPC-720368879734,Wedge,Chocolate,,Yes,Yes
+8,Catnapper,Burbank,CAT-2819180649,UPC-720368879680,Console Storage Box,Chocolate,,Yes,Yes
+9,Catnapper,Burbank,CAT-62816180649264249,UPC-720368879703,Power Lay Flat LSF Recliner,Chocolate,Power,Yes,Yes
+10,Catnapper,Burbank,CAT-62817180649264249,UPC-720368879727,Power Lay Flat RSF Recliner,Chocolate,Power,Yes,Yes
+11,Catnapper,Burbank,CAT-28102180649264049,UPC-720368880334,Rocker Recliner,Chocolate,Manual,No,Yes
+12,Catnapper,Burbank,CAT-628107180649264049,UPC-720368880358,Power Lay Flat Recliner,Chocolate,Power,No,Yes
+13,Catnapper,Burbank,CAT-2812180658264228,UPC-720368879550,LSF Chaise,Smoke,,Yes,Yes
+14,Catnapper,Burbank,CAT-2813180658264228,UPC-720368879574,RSF Chaise,Smoke,,Yes,Yes
+15,Catnapper,Burbank,CAT-2814180658264048,UPC-720368879598,Armless Chair,Smoke,,Yes,Yes
+16,Catnapper,Burbank,CAT-2815180658264048,UPC-720368880181,Lay Flat Armless Recliner,Smoke,Manual,No,Yes
+17,Catnapper,Burbank,CAT-2816180658264228,UPC-720368879611,Lay Flat LSF Recliner,Smoke,Manual,Yes,Yes
+18,Catnapper,Burbank,CAT-2817180658264228,UPC-720368879635,Lay Flat RSF Recliner,Smoke,Manual,Yes,Yes
+19,Catnapper,Burbank,CAT-2818180658264048,UPC-720368879659,Wedge,Smoke,,Yes,Yes
+20,Catnapper,Burbank,CAT-2819180658,UPC-720368879673,Console Storage Box,Smoke,,Yes,Yes
+21,Catnapper,Burbank,CAT-62816180658264228,UPC-720368879697,Power Lay Flat LSF Recliner,Smoke,Power,Yes,Yes
+22,Catnapper,Burbank,CAT-62817180658264228,UPC-720368879710,Power Lay Flat RSF Recliner,Smoke,Power,Yes,Yes
+23,Catnapper,Burbank,CAT-28102180658264048,UPC-720368880327,Rocker Recliner,Smoke,Manual,No,Yes
+24,Catnapper,Burbank,CAT-628107180658264048,UPC-720368880341,Power Lay Flat Recliner,Smoke,Power,No,Yes
+25,Catnapper,Elliott,CAT-225621519215248,UPC-720368878348,Lay Flat Reclining Left Side Facing Section with Console,Chocolate,Manual,Yes,Yes
+26,Catnapper,Elliott,CAT-225721519215248,UPC-720368878362,Lay Flat Reclining Right Side Facing Section,Chocolate,Manual,Yes,Yes
+27,Catnapper,Elliott,CAT-6225621519215248,UPC-720368878508,Power Lay Flat Reclining Left Side Facing Loveseat with Console,Chocolate,Power,No,Yes
+28,Catnapper,Elliott,CAT-6225721519215248,UPC-720368878522,Power Lay Flat Reclining Right Side Facing Section,Chocolate,Power,No,Yes
+29,Catnapper,Elliott,CAT-2250621519,UPC-720368879062,Glider Recliner,Chocolate,Manual,No,Yes
+30,Catnapper,Elliott,CAT-2256215138215238,UPC-720368878331,Lay Flat Reclining Left Side Facing Section with Console,Pewter,Manual,Yes,Yes
+31,Catnapper,Elliott,CAT-2257215138215238,UPC-720368878355,Lay Flat Reclining Right Side Facing Section,Pewter,Manual,Yes,Yes
+32,Catnapper,Elliott,CAT-62256215138215238,UPC-720368878492,Power Lay Flat Reclining Left Side Facing Loveseat with Console,Pewter,Power,No,Yes
+33,Catnapper,Elliott,CAT-62257215138215238,UPC-720368878515,Power Lay Flat Reclining Right Side Facing Section,Pewter,Power,No,Yes
+34,Catnapper,Elliott,CAT-22506215138,UPC-720368879055,Glider Recliner,Pewter,Manual,No,Yes
+35,Catnapper,McPherson,CAT-2614156146,UPC-720368884783,Armless Chair,Buff,,Yes,Yes
+36,Catnapper,McPherson,CAT-2615156146,UPC-720368884790,Lay Flat Armless Recliner,Buff,Manual,No,Yes
+37,Catnapper,McPherson,CAT-2616156146243038,UPC-720368884806,Lay Flat LSF Recliner,Buff,Manual,Yes,Yes
+38,Catnapper,McPherson,CAT-2617156146243038,UPC-720368884813,Lay Flat RSF Recliner,Buff,Manual,Yes,Yes
+39,Catnapper,McPherson,CAT-2618156146243038,UPC-720368884820,Wedge,Buff,,Yes,Yes
+40,Catnapper,McPherson,CAT-2619156146,UPC-720368884837,Console Storage Box w/Power,Buff,,Yes,Yes
+41,Catnapper,McPherson,CAT-62612156146243038,UPC-720368942698,Power LSF Reclining Chaise,Buff,Power,Yes,Yes
+42,Catnapper,McPherson,CAT-62613156146243038,UPC-720368942681,Power RSF Reclining Chaise,Buff,Power,Yes,Yes
+43,Catnapper,McPherson,CAT-62615156146,UPC-720368884851,Power Lay Flat Armless Recliner,Buff,Power,No,Yes
+44,Catnapper,McPherson,CAT-62616156146243038,UPC-720368884868,Power Lay Flat LSF Recliner,Buff,Power,Yes,Yes
+45,Catnapper,McPherson,CAT-62617156146243038,UPC-720368884875,Power Lay Flat RSF Recliner,Buff,Power,Yes,Yes
+46,Catnapper,McPherson,CAT-26106156146243038,UPC-720368884844,Glider Recliner,Buff,Manual,No,Yes
+47,Catnapper,McPherson,CAT-626107156146243038,UPC-720368884882,Power Lay Flat Recliner,Buff,Power,No,Yes
+48,Catnapper,Rockport,CAT-1504162938,UPC-720368943077,Armless Chair,Gray,,Yes,Yes
+49,Catnapper,Rockport,CAT-1505162938,UPC-720368943060,Armless Recliner,Gray,Manual,No,Yes
+50,Catnapper,Rockport,CAT-1506162938229238,UPC-720368943107,LSF Recliner,Gray,Manual,Yes,Yes
+51,Catnapper,Rockport,CAT-1507162938229238,UPC-720368943121,RSF Recliner,Gray,Manual,Yes,Yes
+52,Catnapper,Rockport,CAT-1508162938229238,UPC-720368943145,Wedge,Gray,,Yes,Yes
+53,Catnapper,Rockport,CAT-1509162938,UPC-720368943152,Console Storage Box,Gray,,Yes,Yes
+54,Catnapper,Rockport,CAT-61502162938229238,UPC-720368943039,Power LSF Reclining Chaise,Gray,Power,Yes,Yes
+55,Catnapper,Rockport,CAT-61503162938229238,UPC-720368943053,Power RSF Reclining Chaise,Gray,Power,Yes,Yes
+56,Catnapper,Rockport,CAT-61505162938,UPC-720368943169,Power Armless Recliner,Gray,Power,No,Yes
+57,Catnapper,Rockport,CAT-61506162938229238,UPC-720368943114,Power LSF Recliner,Gray,Power,Yes,Yes
+58,Catnapper,Rockport,CAT-61507162938229238,UPC-720368943138,Power RSF Recliner,Gray,Power,Yes,Yes
+59,Catnapper,Shane,CAT-1356179278279278,UPC-720368941783,Reclining LSF Section,Gray,Manual,Yes,Yes
+60,Catnapper,Shane,CAT-1357179278279278,UPC-720368941790,Reclining RSF Section,Gray,Manual,Yes,Yes
+61,Catnapper,Ashland,CAT-3591193416231748,UPC-720368944647,Lay Flat Reclining Sofa,Buff,Manual,Yes,Yes
+62,Catnapper,Ashland,CAT-3598193416231748,UPC-720368944654,Wedge,Buff,,Yes,Yes
+63,Catnapper,Ashland,CAT-3599193416231748,UPC-720368944661,Lay Flat Reclining Console Loveseat,Buff,Manual,Yes,Yes
+64,Catnapper,Ashland,CAT-35907193416231748,UPC-720368944678,Lay Flat Recliner,Buff,Manual,No,Yes
+65,Catnapper,Ashland,CAT-63591193416231748,UPC-720368944685,Power Lay Flat Reclining Sofa,Buff,Power,No,Yes
+66,Catnapper,Ashland,CAT-63599193416231748,UPC-720368944692,Power Lay Flat Reclining Console Loveseat,Buff,Power,No,Yes
+67,Catnapper,Ashland,CAT-635907193416231748,UPC-720368944708,Power Lay Flat Recliner,Buff,Power,No,Yes
+68,Catnapper,Ashland,CAT-3591193488231708,UPC-720368944722,Lay Flat Reclining Sofa,Granite,Manual,Yes,Yes
+69,Catnapper,Ashland,CAT-3598193488231708,UPC-720368944739,Wedge,Granite,,Yes,Yes
+70,Catnapper,Ashland,CAT-3599193488231708,UPC-720368944746,Lay Flat Reclining Console Loveseat,Granite,Manual,Yes,Yes
+71,Catnapper,Ashland,CAT-35907193488231708,UPC-720368944777,Lay Flat Recliner,Granite,Manual,No,Yes
+72,Catnapper,Ashland,CAT-63591193488231708,UPC-720368944753,Power Lay Flat Reclining Sofa,Granite,Power,No,Yes
+73,Catnapper,Ashland,CAT-63599193488231708,UPC-720368944760,Power Lay Flat Reclining Console Loveseat,Granite,Power,No,Yes
+74,Catnapper,Ashland,CAT-635907193488231708,UPC-720368944784,Power Lay Flat Recliner,Granite,Power,No,Yes
+75,Catnapper,Como,CAT-4362128309308309,UPC-720368945071,Leather Match LSF Chaise,Chocolate,,Yes,Yes
+76,Catnapper,Como,CAT-4363128309308309,UPC-720368945064,Leather Match RSF Chaise,Chocolate,,Yes,Yes
+77,Catnapper,Como,CAT-4364128309308309,UPC-720368945057,Leather Match Armless Chair,Chocolate,,Yes,Yes
+78,Catnapper,Como,CAT-4365128309308309,UPC-720368945033,Leather Match Lay-Flat Armless Recliner,Chocolate,Manual,No,Yes
+79,Catnapper,Como,CAT-4366128309308309,UPC-720368945026,Leather Match LSF Lay-Flat Recliner,Chocolate,Manual,Yes,Yes
+80,Catnapper,Como,CAT-4367128309308309,UPC-720368945088,Leather Match RSF Lay-Flat Recliner,Chocolate,Manual,Yes,Yes
+81,Catnapper,Como,CAT-4368128309308309,UPC-720368945040,Leather Match Wedge,Chocolate,,Yes,Yes
+82,Catnapper,Como,CAT-4369128309308309,UPC-720368945095,Leather Match Console Storage Box,Chocolate,,Yes,Yes
+83,Catnapper,Como,CAT-64365128309308309,UPC-720369000000,Leather Match Power Armless Lay-Flat Recliner,Chocolate,Power,No,Yes
+84,Catnapper,Como,CAT-64366128309308309,UPC-720368945101,Leather Match Power Lay-Flat LSF Recliner,Chocolate,Power,Yes,Yes
+85,Catnapper,Como,CAT-64367128309308309,UPC-720368945118,Leather Match Power Lay-Flat RSF Recliner,Chocolate,Power,Yes,Yes
+86,Catnapper,Como,CAT-4362128328308328,UPC-720368945187,Leather Match LSF Chaise,Steel,,Yes,Yes
+87,Catnapper,Como,CAT-4363128328308328,UPC-720368945194,Leather Match RSF Chaise,Steel,,Yes,Yes
+88,Catnapper,Como,CAT-4364128328308328,UPC-720368945163,Leather Match Armless Chair,Steel,,Yes,Yes
+89,Catnapper,Como,CAT-4365128328308328,UPC-720368945149,Leather Match Armless Lay-Flat Recliner,Steel,Manual,No,Yes
+90,Catnapper,Como,CAT-4366128328308328,UPC-720368945200,Leather Match LSF Lay-Flat Recliner,Steel,Manual,Yes,Yes
+91,Catnapper,Como,CAT-4367128328308328,UPC-720368945217,Leather Match RSF Lay-Flat Recliner,Steel,Manual,Yes,Yes
+92,Catnapper,Como,CAT-4368128328308328,UPC-720368945156,Leather Match Wedge,Steel,,Yes,Yes
+93,Catnapper,Como,CAT-4369128328308328,UPC-720368945132,Leather Match Console Storage Box,Steel,,Yes,Yes
+94,Catnapper,Como,CAT-64365128328308328,UPC-720369000000,Leather Match Power Lay-Flat Armless Recliner,Steel,Power,No,Yes
+95,Catnapper,Como,CAT-64366128328308328,UPC-720368945125,Leather Match Power LSF Lay-Flat Recliner,Steel,Power,Yes,Yes
+96,Catnapper,Como,CAT-64367128328308328,UPC-720368945170,Leather Match Power RSF Lay-Flat Recliner,Steel,Power,Yes,Yes
+97,Catnapper,Stratus,CAT-63106183818,UPC-720368949079,POWER LSF Recl/POWER Armless Recliner,Cement,Power,Yes,Yes
+98,Catnapper,Stratus,CAT-3108183818,UPC-720368949086,Corner,Cement,,Yes,Yes
+99,Catnapper,Stratus,CAT-63107183818,UPC-720368949093,POWER RSF Recl/Armless Chair,Cement,Power,Yes,Yes
+100,Catnapper,Stratus,CAT-31028183818,UPC-720369000000,Castered Ottoman,Cement,,Yes,Yes
+101,Catnapper,Sydney,CAT-206418575600,UPC-720368944791,Armless Chair,Nature,,No,Yes
+102,Catnapper,Sydney,CAT-206518575600,UPC-720368944821,Armless Recliner,Nature,,No,Yes
+103,Catnapper,Sydney,CAT-2068185756210956,UPC-720368944838,Wedge,Nature,,Yes,Yes
+104,Catnapper,Sydney,CAT-206918575600,UPC-720368944845,Console Storage Box w/USB/Power,Nature,,Yes,Yes
+105,Catnapper,Sydney,CAT-62062185756210956,UPC-720368944852,Power LSF Reclining Chaise,Nature,Power,No,Yes
+106,Catnapper,Sydney,CAT-62063185756210956,UPC-720368944869,Power RSF Reclining Chaise,Nature,Power,Yes,Yes
+107,Catnapper,Sydney,CAT-2066185756210956,UPC-720368944876,LSF Recliner,Nature,Manual,No,Yes
+108,Catnapper,Sydney,CAT-2067185756210956,UPC-720368944883,RSF Recliner,Nature,Manual,No,Yes
+109,Catnapper,Sydney,CAT-62066185756210956,UPC-720368944906,Power LSF Recliner,Nature,Power,Yes,Yes
+110,Catnapper,Sydney,CAT-6206518575600,UPC-720368944913,Power Armless Recliner,Nature,Power,Yes,Yes
+111,Catnapper,Sydney,CAT-62067185756210956,UPC-720368944920,Power RSF Recliner,Nature,Power,Yes,Yes
+112,Jackson,Everest,JAK-43776223349233729,upc-720368816432,LSF Section,Chocolate,,Yes,Yes
+113,Jackson,Everest,JAK-43777223349233729,upc-720368816449,RSF Section,Chocolate,,Yes,Yes
+114,Jackson,Everest,JAK-43774623349233729,upc-720368816425,LSF Loveseat,Chocolate,,No,Yes
+115,Jackson,Everest,JAK-43774223349233729,upc-720368816418,RSF Loveseat,Chocolate,,Yes,Yes
+116,Jackson,Everest,JAK-43777523349233729,upc-720368816456,LSF Chaise,Chocolate,,No,Yes
+117,Jackson,Everest,JAK-43777623349233729,upc-720368816463,RSF Chaise,Chocolate,,No,Yes
+118,Jackson,Everest,JAK-43779223349233729,upc-720368857244,LSF PIANO WEDGE,Chocolate,,No,Yes
+119,Jackson,Everest,JAK-43779623349233729,upc-720368857275,RSF PIANO WEDGE,Chocolate,,No,Yes
+120,Jackson,Everest,JAK-43773023349,upc-720368816401,Armless Sofa,Chocolate,,No,Yes
+121,Jackson,Everest,JAK-43772923349,upc-720368816395,Armless Loveseat,Chocolate,,No,Yes
+122,Jackson,Everest,JAK-43773123349,upc-720368846323,Armless Chair,Chocolate,,Yes,Yes
+123,Jackson,Everest,JAK-43775923349233729,upc-720368846385,Corner,Chocolate,,No,Yes
+124,Jackson,Everest,JAK-43771223349,upc-720368865232,"40"" Cocktail Ottoman",Chocolate,,Yes,Yes
+125,Jackson,Everest,JAK-43772823349,upc-720368816388,"51"" Cocktail Ottoman",Chocolate,,No,Yes
+126,Jackson,Everest,JAK-43778423349,upc-720368874869,Console Storage Box w/Cupholders,Chocolate,,No,Yes
+127,Jackson,Denali,JAK-4378621283930839,upc-720368868998,Leather Match LSF Section,Chocolate,,Yes,Yes
+128,Jackson,Denali,JAK-4378721283930839,upc-720368869018,Leather Match RSF Section,Chocolate,,Yes,Yes
+129,Jackson,Denali,JAK-4378461283930839,upc-720368868950,Leather Match LSF Loveseat,Chocolate,,Yes,Yes
+130,Jackson,Denali,JAK-4378421283930839,upc-720368868936,Leather Match RSF Loveseat,Chocolate,,Yes,Yes
+131,Jackson,Denali,JAK-4378751283930839,upc-720368869032,Leather Match LSF Chaise,Chocolate,,Yes,Yes
+132,Jackson,Denali,JAK-4378761283930839,upc-720368869056,Leather Match RSF Chaise,Chocolate,,Yes,Yes
+133,Jackson,Denali,JAK-4378301283930839,upc-720368868912,Leather Match Armless Sofa,Chocolate,,No,Yes
+134,Jackson,Denali,JAK-4378291283930839,upc-720368870830,Leather Match Armless Loveseat,Chocolate,,No,Yes
+135,Jackson,Denali,JAK-4378311283930839,upc-720368870854,Leather Match Armless Chair,Chocolate,,Yes,Yes
+136,Jackson,Denali,JAK-4378591283930839,upc-720368868974,Leather Match Corner,Chocolate,,No,Yes
+137,Jackson,Denali,JAK-4378121283930839,upc-720368870816,"40"" Leather Match Cocktail Ottoman",Chocolate,,Yes,Yes
+138,Jackson,Denali,JAK-4378281283930839,upc-720368868899,"51"" Leather Match Cocktail Ottoman",Chocolate,,Yes,Yes
+139,Jackson,Denali,JAK-437862128328308328,upc-720368868981,Leather Match LSF Section,Steel,,Yes,Yes
+140,Jackson,Denali,JAK-437872128328308328,upc-720368869001,Leather Match RSF Section,Steel,,Yes,Yes
+141,Jackson,Denali,JAK-437846128328308328,upc-720368868943,Leather Match LSF Loveseat,Steel,,Yes,Yes
+142,Jackson,Denali,JAK-437842128328308328,upc-720368868929,Leather Match RSF Loveseat,Steel,,Yes,Yes
+143,Jackson,Denali,JAK-437875128328308328,upc-720368869025,Leather Match LSF Chaise,Steel,,Yes,Yes
+144,Jackson,Denali,JAK-437876128328308328,upc-720368869049,Leather Match RSF Chaise,Steel,,Yes,Yes
+145,Jackson,Denali,JAK-437830128328308328,upc-720368868905,Leather Match Armless Sofa,Steel,,No,Yes
+146,Jackson,Denali,JAK-437829128328308328,upc-720368870847,Leather Match Armless Loveseat,Steel,,No,Yes
+147,Jackson,Denali,JAK-437831128328308328,upc-720368870861,Leather Match Armless Chair,Steel,,Yes,Yes
+148,Jackson,Denali,JAK-437859128328308328,upc-720368868967,Leather Match Corner,Steel,,No,Yes
+149,Jackson,Denali,JAK-437812128328308328,upc-720368870823,"40"" Leather Match Cocktail Ottoman",Steel,,Yes,Yes
+150,Jackson,Denali,JAK-437828128328308328,upc-720368868882,"51"" Leather Match Cocktail Ottoman",Steel,,Yes,Yes
+151,Jackson,Glacier,JAK-247762172428242128,upc-720368945583,LSF Section,Shark,,Yes,Yes
+152,Jackson,Glacier,JAK-24773017242800,upc-720368945590,Armless Sofa,Shark,,No,Yes
+153,Jackson,Glacier,JAK-247776172428242128,upc-720368945606,RSF Chaise,Shark,,Yes,Yes
+154,Jackson,Glacier,JAK-24772817242800,upc-720368945613,Cocktail Ottoman,Shark,,No,Yes
+155,Jackson,Glacier,JAK-247772172428242128,upc-720368945620,RSF Section,Shark,,Yes,Yes
+156,Jackson,Glacier,JAK-247746172428242128,upc-720368945637,LSF Loveseat,Shark,,No,Yes
+157,Jackson,Glacier,JAK-247742172428242128,upc-720368945644,RSF Loveseat,Shark,,Yes,Yes
+158,Jackson,Glacier,JAK-247775172428242128,upc-720368945651,LSF Chaise,Shark,,Yes,Yes
+159,Jackson,Glacier,JAK-24772917242800,upc-720368945668,Armless Loveseat,Shark,,No,Yes
+160,Jackson,Glacier,JAK-24773117242800,upc-720368945675,Armless Chair,Shark,,Yes,Yes
+161,Jackson,Glacier,JAK-24771217242800,upc-720368945682,"Cocktail Ottoman (40"")",Shark,,No,Yes
+162,Jackson,Glacier,JAK-247759172428242128,upc-720368945699,Corner,Shark,,No,Yes
+163,Jackson,Kimpton,JAK-221536193028155341,upc-720369000000,LSF Chair,Greystone,,Yes,Yes
+164,Jackson,Kimpton,JAK-221537193028155341,upc-720369000000,RSF Chair,Greystone,,Yes,Yes
+165,Jackson,Kimpton,JAK-221531193028,upc-720369000000,Armless Chair,Greystone,,Yes,Yes
+166,Jackson,Kimpton,JAK-221559193028155341,upc-720369000000,Corner,Greystone,,Yes,Yes
+167,Jackson,Kimpton,JAK-221512193028,upc-720369000000,Cocktail Ottoman,Greystone,,Yes,Yes
+168,Jackson,Canyon,JAK-404763148438148338,upc-720369000000,LSF Sofa,Platinum/Grey,,Yes,Yes
+169,Jackson,Canyon,JAK-404773148438148338,upc-720369000000,RSF Sofa,Platinum/Grey,,Yes,Yes
+170,Jackson,Canyon,JAK-404775148438148338,upc-720369000000,LSF Chaise,Platinum/Grey,,Yes,Yes
+171,Jackson,Canyon,JAK-404776148438148338,upc-720369000000,RSF Chaise,Platinum/Grey,,Yes,Yes
+172,Jackson,Canyon,JAK-404730148438148338,upc-720369000000,Armless Sofa,Platinum/Grey,,No,Yes
+173,Jackson,Canyon,JAK-404731148438148338,upc-720369000000,Armless Chair,Platinum/Grey,,Yes,Yes
+174,Jackson,Canyon,JAK-404759148438148338,upc-720369000000,Corner,Platinum/Grey,,Yes,Yes
+175,Jackson,Canyon,JAK-404728148638,upc-720369000000,Cocktail Ottoman,Platinum/Grey,,Yes,Yes
+176,Jackson,Canyon,JAK-404763186329148329,upc-720369000000,LSF Sofa,Umber/Fawn,,Yes,Yes
+177,Jackson,Canyon,JAK-404773186329148329,upc-720369000000,RSF Sofa,Umber/Fawn,,Yes,Yes
+178,Jackson,Canyon,JAK-404775186329148329,upc-720369000000,LSF Chaise,Umber/Fawn,,Yes,Yes
+179,Jackson,Canyon,JAK-404776186329148329,upc-720369000000,RSF Chaise,Umber/Fawn,,Yes,Yes
+180,Jackson,Canyon,JAK-404730186329148329,upc-720369000000,Armless Sofa,Umber/Fawn,,No,Yes
+181,Jackson,Canyon,JAK-404731186329148329,upc-720369000000,Armless Chair,Umber/Fawn,,Yes,Yes
+182,Jackson,Canyon,JAK-404759186329148329,upc-720369000000,Corner,Umber/Fawn,,Yes,Yes
+183,Jackson,Canyon,JAK-404728148629,upc-720369000000,Cocktail Ottoman,Umber/Fawn,,Yes,Yes
+184,Jackson,Siena,JAK-321536128609308609,upc-720369000000,LSF Chair,Chocolate,,Yes,Yes
+185,Jackson,Siena,JAK-321537128609308609,upc-720369000000,RSF Chair,Chocolate,,Yes,Yes
+186,Jackson,Siena,JAK-321531128609308609,upc-720369000000,Armless Chair,Chocolate,,Yes,Yes
+187,Jackson,Siena,JAK-321559128609308609,upc-720369000000,Corner,Chocolate,,Yes,Yes
+188,Jackson,Siena,JAK-321584128609308609,upc-720369000000,Console Storage Box,Chocolate,,Yes,Yes
+189,Jackson,Siena,JAK-321512128609308609,upc-720369000000,Cocktail Ottoman,Chocolate,,Yes,Yes
+190,Jackson,Carlsbad,JAK-330162141019141119,upc-720368882895,LSF Section,Carob,,Yes,Yes
+191,Jackson,Carlsbad,JAK-330172141019141119,upc-720368882918,RSF Section,Carob,,No,Yes
+192,Jackson,Carlsbad,JAK-330146141019141119,upc-720368882857,LSF Loveseat,Carob,,No,Yes
+193,Jackson,Carlsbad,JAK-330142141019141119,upc-720368882833,RSF Loveseat,Carob,,Yes,Yes
+194,Jackson,Carlsbad,JAK-330175141019141119,upc-720368882932,LSF Chaise,Carob,,Yes,Yes
+195,Jackson,Carlsbad,JAK-330176141019141119,upc-720368882956,RSF Chaise,Carob,,Yes,Yes
+196,Jackson,Carlsbad,JAK-330130141019,upc-720368882796,Armless Sofa,Carob,,Yes,Yes
+197,Jackson,Carlsbad,JAK-330131141019,upc-720368882819,Armless Chair,Carob,,No,Yes
+198,Jackson,Carlsbad,JAK-330159141019,upc-720368883823,Corner,Carob,,No,Yes
+199,Jackson,Carlsbad,JAK-330112141019141119,upc-720368883762,"Cocktail Ottoman (35"")",Carob,,Yes,Yes
+200,Jackson,Carlsbad,JAK-330128141019141119,upc-720368883786,Cocktail Ottoman,Carob,,Yes,Yes
+201,Jackson,Carlsbad,JAK-330162141068141168,upc-720368882901,LSF Section,Charcoal,,Yes,Yes
+202,Jackson,Carlsbad,JAK-330172141068141168,upc-720368882925,RSF Section,Charcoal,,No,Yes
+203,Jackson,Carlsbad,JAK-330146141068141168,upc-720368882864,LSF Loveseat,Charcoal,,No,Yes
+204,Jackson,Carlsbad,JAK-330142141068141168,upc-720368882840,RSF Loveseat,Charcoal,,Yes,Yes
+205,Jackson,Carlsbad,JAK-330175141068141168,upc-720368882949,LSF Chaise,Charcoal,,Yes,Yes
+206,Jackson,Carlsbad,JAK-330176141068141168,upc-720368882963,RSF Chaise,Charcoal,,Yes,Yes
+207,Jackson,Carlsbad,JAK-330130141068,upc-720368882802,Armless Sofa,Charcoal,,Yes,Yes
+208,Jackson,Carlsbad,JAK-330131141068,upc-720368882826,Armless Chair,Charcoal,,No,Yes
+209,Jackson,Carlsbad,JAK-330159141068,upc-720368883830,Corner,Charcoal,,No,Yes
+210,Jackson,Carlsbad,JAK-330112141068141168,upc-720368883779,"Cocktail Ottoman (35"")",Charcoal,,Yes,Yes
+211,Jackson,Carlsbad,JAK-330128141068141168,upc-720368883793,Cocktail Ottoman,Charcoal,,Yes,Yes
+212,Jackson,Mammoth,JAK-437662180658264048,upc-720368876306,LSF Section,Smoke,,Yes,Yes
+213,Jackson,Mammoth,JAK-437672180658264048,upc-720368876320,RSF Section,Smoke,,Yes,Yes
+214,Jackson,Mammoth,JAK-437646180658264048,upc-720368876269,LSF Loveseat,Smoke,,Yes,Yes
+215,Jackson,Mammoth,JAK-437642180658264048,upc-720368876245,RSF Loveseat,Smoke,,Yes,Yes
+216,Jackson,Mammoth,JAK-437675180658264048,upc-720368876344,LSF Chaise,Smoke,,Yes,Yes
+217,Jackson,Mammoth,JAK-437676180658264048,upc-720368876368,RSF Chaise,Smoke,,Yes,Yes
+218,Jackson,Mammoth,JAK-437692180658264048,upc-720368876405,LSF Piano Wedge,Smoke,,No,Yes
+219,Jackson,Mammoth,JAK-437696180658264048,upc-720368876429,RSF Piano Wedge,Smoke,,No,Yes
+220,Jackson,Mammoth,JAK-437630180658,upc-720368876207,Armless Sofa,Smoke,,No,Yes
+221,Jackson,Mammoth,JAK-437629180658,upc-720368876184,Armless Loveseat,Smoke,,No,Yes
+222,Jackson,Mammoth,JAK-437631180658,upc-720368876221,Armless Chair,Smoke,,Yes,Yes
+223,Jackson,Mammoth,JAK-437659180658264048,upc-720368876283,Corner,Smoke,,Yes,Yes
+224,Jackson,Mammoth,JAK-437612180658,upc-720368876146,"40"" Cocktail Ottoman",Smoke,,Yes,Yes
+225,Jackson,Mammoth,JAK-437628180658,upc-720368876160,"51"" Cocktail Ottoman",Smoke,,Yes,Yes
+226,Jackson,Mammoth,JAK-437684180658,upc-720368876382,Storage Console Box w/Cupholders,Smoke,,No,Yes
+227,Jackson,Mammoth,JAK-437662180649264059,upc-720368876313,LSF Section,Chocolate,,Yes,Yes
+228,Jackson,Mammoth,JAK-437672180649264059,upc-720368876337,RSF Section,Chocolate,,Yes,Yes
+229,Jackson,Mammoth,JAK-437646180649264059,upc-720368876276,LSF Loveseat,Chocolate,,Yes,Yes
+230,Jackson,Mammoth,JAK-437642180649264059,upc-720368876252,RSF Loveseat,Chocolate,,Yes,Yes
+231,Jackson,Mammoth,JAK-437675180649264059,upc-720369000000,LSF Chaise,Chocolate,,Yes,Yes
+232,Jackson,Mammoth,JAK-437676180649264059,upc-720368876375,RSF Chaise,Chocolate,,Yes,Yes
+233,Jackson,Mammoth,JAK-437692180649264059,upc-720368876412,LSF Piano Wedge,Chocolate,,No,Yes
+234,Jackson,Mammoth,JAK-437696180649264059,upc-720368876436,RSF Piano Wedge,Chocolate,,No,Yes
+235,Jackson,Mammoth,JAK-437630180649,upc-720368876214,Armless Sofa,Chocolate,,No,Yes
+236,Jackson,Mammoth,JAK-437629180649,upc-720368876191,Armless Loveseat,Chocolate,,No,Yes
+237,Jackson,Mammoth,JAK-437631180649,upc-720368876238,Armless Chair,Chocolate,,Yes,Yes
+238,Jackson,Mammoth,JAK-437659180649264059,upc-720368876290,Corner,Chocolate,,Yes,Yes
+239,Jackson,Mammoth,JAK-437612180649,upc-720368876153,"40"" Cocktail Ottoman",Chocolate,,Yes,Yes
+240,Jackson,Mammoth,JAK-437628180649,upc-720368876177,"51"" Cocktail Ottoman",Chocolate,,Yes,Yes
+241,Jackson,Mammoth,JAK-437684180649,upc-720368876399,Storage Console Box w/Cupholders,Chocolate,,No,Yes
+242,Jackson,Denali,JAK-4378621283930839,upc-720368868998,Leather Match LSF Section,Chocolate,,Yes,Yes
+243,Jackson,Denali,JAK-4378721283930839,upc-720368869018,Leather Match RSF Section,Chocolate,,Yes,Yes
+244,Jackson,Denali,JAK-4378461283930839,upc-720368868950,Leather Match LSF Loveseat,Chocolate,,Yes,Yes
+245,Jackson,Denali,JAK-4378421283930839,upc-720368868936,Leather Match RSF Loveseat,Chocolate,,Yes,Yes
+246,Jackson,Denali,JAK-4378751283930839,upc-720368869032,Leather Match LSF Chaise,Chocolate,,Yes,Yes
+247,Jackson,Denali,JAK-4378761283930839,upc-720368869056,Leather Match RSF Chaise,Chocolate,,Yes,Yes
+248,Jackson,Denali,JAK-4378301283930839,upc-720368868912,Leather Match Armless Sofa,Chocolate,,No,Yes
+249,Jackson,Denali,JAK-4378291283930839,upc-720368870830,Leather Match Armless Loveseat,Chocolate,,No,Yes
+250,Jackson,Denali,JAK-4378311283930839,upc-720368870854,Leather Match Armless Chair,Chocolate,,Yes,Yes
+251,Jackson,Denali,JAK-4378591283930839,upc-720368868974,Leather Match Corner,Chocolate,,No,Yes
+252,Jackson,Denali,JAK-4378121283930839,upc-720368870816,"40"" Leather Match Cocktail Ottoman",Chocolate,,Yes,Yes
+253,Jackson,Denali,JAK-4378281283930839,upc-720368868899,"51"" Leather Match Cocktail Ottoman",Chocolate,,Yes,Yes
+254,Jackson,Denali,JAK-437862128328308328,upc-720368868981,Leather Match LSF Section,Steel,,Yes,Yes
+255,Jackson,Denali,JAK-437872128328308328,upc-720368869001,Leather Match RSF Section,Steel,,Yes,Yes
+256,Jackson,Denali,JAK-437846128328308328,upc-720368868943,Leather Match LSF Loveseat,Steel,,Yes,Yes
+257,Jackson,Denali,JAK-437842128328308328,upc-720368868929,Leather Match RSF Loveseat,Steel,,Yes,Yes
+258,Jackson,Denali,JAK-437875128328308328,upc-720368869025,Leather Match LSF Chaise,Steel,,Yes,Yes
+259,Jackson,Denali,JAK-437876128328308328,upc-720368869049,Leather Match RSF Chaise,Steel,,Yes,Yes
+260,Jackson,Denali,JAK-437830128328308328,upc-720368868905,Leather Match Armless Sofa,Steel,,No,Yes
+261,Jackson,Denali,JAK-437829128328308328,upc-720368870847,Leather Match Armless Loveseat,Steel,,No,Yes
+262,Jackson,Denali,JAK-437831128328308328,upc-720368870861,Leather Match Armless Chair,Steel,,Yes,Yes
+263,Jackson,Denali,JAK-437859128328308328,upc-720368868967,Leather Match Corner,Steel,,No,Yes
+264,Jackson,Denali,JAK-437812128328308328,upc-720368870823,"40"" Leather Match Cocktail Ottoman",Steel,,Yes,Yes
+265,Jackson,Denali,JAK-437828128328308328,upc-720368868882,"51"" Leather Match Cocktail Ottoman",Steel,,Yes,Yes
+266,Jackson,Posh,JAK-444531172911,upc-720368878010,Armless Chair,Porcelain,,Yes,Yes
+267,Jackson,Posh,JAK-444559172911,upc-720368878034,Corner,Porcelain,,Yes,Yes
+268,Jackson,Posh,JAK-444588172911,upc-720368879178,Console Storage Box with Cupholders,Porcelain,,Yes,Yes
+269,Jackson,Posh,JAK-444528172911,upc-720368877990,Cocktail Ottoman,Porcelain,,Yes,Yes
+270,Jackson,Posh,JAK-444531172926,upc-720368878027,Armless Chair,Dove,,Yes,Yes
+271,Jackson,Posh,JAK-444559172926,upc-720368878041,Corner,Dove,,Yes,Yes
+272,Jackson,Posh,JAK-444588172926,upc-720368879185,Console Storage Box with Cupholders,Dove,,Yes,Yes
+273,Jackson,Posh,JAK-444528172926,upc-720368878003,Cocktail Ottoman,Dove,,Yes,Yes
+274,Jackson,Middleton,JAK-447862160538233056,upc-720369000000,LSF Section,Cement,,Yes,Yes
+275,Jackson,Middleton,JAK-447872160538233056,upc-720368881522,RSF Section,Cement,,Yes,Yes
+276,Jackson,Middleton,JAK-447846160538233056,upc-720368881492,LSF Loveseat,Cement,,Yes,Yes
+277,Jackson,Middleton,JAK-447842160538233056,upc-720369000000,RSF Loveseat,Cement,,No,Yes
+278,Jackson,Middleton,JAK-447875160538233056,upc-720368881539,LSF Chaise,Cement,,Yes,Yes
+279,Jackson,Middleton,JAK-447876160538233056,upc-720368881546,RSF Chaise,Cement,,Yes,Yes
+280,Jackson,Middleton,JAK-44783016053827158,upc-720368881478,Armless Sofa,Cement,,Yes,Yes
+281,Jackson,Middleton,JAK-447859160538233056,upc-720368881508,Corner,Cement,,No,Yes
+282,Jackson,Middleton,JAK-447828160538,upc-720368881461,Cocktail Ottoman,Cement,,No,Yes
+283,Jackson,Ava,JAK-449863179636287024,upc-720368871721,LAF Sofa,Cashew,,Yes,Yes
+284,Jackson,Ava,JAK-449873179636287024,upc-720368871745,RAF Sofa,Cashew,,Yes,Yes
+285,Jackson,Ava,JAK-449859179636287024,upc-720368871707,Corner,Cashew,,Yes,Yes
+286,Jackson,Ava,JAK-449828179636,upc-720368871684,Cocktail Ottoman,Cashew,,Yes,Yes
+287,Jackson,Ava,JAK-449893179636287024,upc-720368871769,LAF Sofa with USB Charging Port,Cashew,,No,Yes
+288,Jackson,Ava,JAK-449894179636287024,upc-720368871783,RAF Sofa with USB Charging Port,Cashew,,No,Yes
+289,Jackson,Ava,JAK-449863179648287048,upc-720368871738,LAF Sofa,Pepper,,Yes,Yes
+290,Jackson,Ava,JAK-449873179648287048,upc-720368871752,RAF Sofa,Pepper,,Yes,Yes
+291,Jackson,Ava,JAK-449859179648287048,upc-720368871714,Corner,Pepper,,Yes,Yes
+292,Jackson,Ava,JAK-449828179648,upc-720368871691,Cocktail Ottoman,Pepper,,Yes,Yes
+293,Jackson,Ava,JAK-449893179648287048,upc-720368871776,LAF Sofa with USB Charging Port,Pepper,,No,Yes
+294,Jackson,Ava,JAK-449894179648287048,upc-720368871790,RAF Sofa with USB Charging Port,Pepper,,No,Yes
+295,Jackson,Crawford,JAK-547362156158253458,upc-720368943800,LSF Section,Metal/Charcoal,,Yes,Yes
+296,Jackson,Crawford,JAK-547372156158253458,upc-720368943787,RSF Section,Metal/Charcoal,,Yes,Yes
+297,Jackson,Crawford,JAK-547346156158253458,upc-720368943855,LSF Loveseat,Metal/Charcoal,,Yes,Yes
+298,Jackson,Crawford,JAK-547342156158253458,upc-720368943770,RSF Loveseat,Metal/Charcoal,,Yes,Yes
+299,Jackson,Crawford,JAK-547375156158253458,upc-720368943794,LSF Chaise,Metal/Charcoal,,Yes,Yes
+300,Jackson,Crawford,JAK-547376156158253458,upc-720368943848,RSF Chaise,Metal/Charcoal,,Yes,Yes
+301,Jackson,Crawford,JAK-547330156158272008,upc-720368945408,Armless Sofa,Metal/Charcoal,,Yes,Yes
+302,Jackson,Crawford,JAK-547359156158253458,upc-720368943879,Corner,Metal/Charcoal,,No,Yes
+303,Jackson,Crawford,JAK-547328156158,upc-720368943862,Cocktail Ottoman,Metal/Charcoal,,Yes,Yes
+304,Jackson,Glacier,JAK-247762172428242128,upc-720368945583,LSF Section,Shark,,Yes,Yes
+305,Jackson,Glacier,JAK-247772172428242128,upc-720368945620,RSF Section,Shark,,Yes,Yes
+306,Jackson,Glacier,JAK-247746172428242128,upc-720368945637,LSF Loveseat,Shark,,No,Yes
+307,Jackson,Glacier,JAK-247742172428242128,upc-720368945644,RSF Loveseat,Shark,,Yes,Yes
+308,Jackson,Glacier,JAK-247775172428242128,upc-720368945651,LSF Chaise,Shark,,Yes,Yes
+309,Jackson,Glacier,JAK-247776172428242128,upc-720368945606,RSF Chaise,Shark,,Yes,Yes
+310,Jackson,Glacier,JAK-247730000000,upc-720368945590,Armless Sofa,Shark,,No,Yes
+311,Jackson,Glacier,JAK-24772917242800,upc-720368945668,Armless Loveseat,Shark,,No,Yes
+312,Jackson,Glacier,JAK-24773117242800,upc-720368945675,Armless Chair,Shark,,Yes,Yes
+313,Jackson,Glacier,JAK-247759172428242128,upc-720368945699,Corner,Shark,,No,Yes
+314,Jackson,Glacier,JAK-24771217242800,upc-720368945682,"40"" Cocktail Ottoman",Shark,,No,Yes
+315,Jackson,Glacier,JAK-247728172428,upc-720368945613,"47"" Cocktail Ottoman",Shark,,Yes,Yes
+316,Jackson,Royce,JAK-404362117619127619,upc-720368945224,LSF Section,Taupe,,Yes,Yes
+317,Jackson,Royce,JAK-404372117619127619,upc-720368945231,RSF Section,Taupe,,Yes,Yes
+318,Jackson,Royce,JAK-404346117619127619,upc-720368945248,LSF Loveseat,Taupe,,Yes,Yes
+319,Jackson,Royce,JAK-404342117619127619,upc-720368945255,RSF Loveseat,Taupe,,Yes,Yes
+320,Jackson,Royce,JAK-404375117619127619,upc-720368945262,LSF Chaise,Taupe,,Yes,Yes
+321,Jackson,Royce,JAK-404376117619127619,upc-720368945279,RSF Chaise,Taupe,,Yes,Yes
+322,Jackson,Royce,JAK-404330117619127619,upc-720368945286,Armless Sofa,Taupe,,No,Yes
+323,Jackson,Royce,JAK-404329117619127619,upc-720368945293,Armless Loveseat,Taupe,,No,Yes
+324,Jackson,Royce,JAK-404331117619127619,upc-720368945309,Armless Chair,Taupe,,Yes,Yes
+325,Jackson,Royce,JAK-404359117619127619,upc-720368945316,Corner,Taupe,,No,Yes
+326,Jackson,Royce,JAK-404312117619127619,upc-720368945323,"Cocktail Ottoman 40""",Taupe,,Yes,Yes
+327,Jackson,Royce,JAK-404328117619127619,upc-720368945330,"45"" Cocktail Ottoman",Taupe,,Yes,Yes
+328,Jackson,Galaxy,JAK-248062186409211048,upc-720368946931,LSF Section,Chocolate,,Yes,Yes
+329,Jackson,Galaxy,JAK-248072186409211048,upc-720368946924,RSF Section,Chocolate,,Yes,Yes
+330,Jackson,Galaxy,JAK-248046186409211048,upc-720368946948,LSF Loveseat,Chocolate,,No,Yes
+331,Jackson,Galaxy,JAK-248042186409211048,upc-720368946955,RSF Loveseat,Chocolate,,Yes,Yes
+332,Jackson,Galaxy,JAK-248075186409211048,upc-720368946962,LSF Chaise,Chocolate,,Yes,Yes
+333,Jackson,Galaxy,JAK-248076186409211048,upc-720368947037,RSF Chaise,Chocolate,,Yes,Yes
+334,Jackson,Galaxy,JAK-248030186409,upc-720368946979,Armless Sofa,Chocolate,,No,Yes
+335,Jackson,Galaxy,JAK-248031186409,upc-720368946986,Armless Chair,Chocolate,,Yes,Yes
+336,Jackson,Galaxy,JAK-248059186409211048,upc-720368946993,Corner,Chocolate,,No,Yes
+337,Jackson,Galaxy,JAK-248012211048,upc-720368947006,"40"" Cocktail Ottoman",Chocolate,,Yes,Yes
+338,Jackson,Galaxy,JAK-248028211048,upc-720368947013,"45"" Cocktail Ottoman",Chocolate,,No,Yes
+339,Jackson,Harper,JAK-134562183811,upc-720368946696,LSF Section,Oyster,,Yes,Yes
+340,Jackson,Harper,JAK-134572183811,upc-720368946702,RSF Section,Oyster,,Yes,Yes
+341,Jackson,Harper,JAK-134546183811,upc-720368946719,LSF Loveseat,Oyster,,No,Yes
+342,Jackson,Harper,JAK-134542183811,upc-720368946726,RSF Loveseat,Oyster,,Yes,Yes
+343,Jackson,Harper,JAK-134575183811,upc-720368946733,LSF Chaise,Oyster,,Yes,Yes
+344,Jackson,Harper,JAK-134576183811,upc-720368946740,RSF Chaise,Oyster,,Yes,Yes
+345,Jackson,Harper,JAK-134530183811,upc-720368946757,Armless Sofa,Oyster,,Yes,Yes
+346,Jackson,Harper,JAK-134559183811,upc-720368946764,Corner,Oyster,,No,Yes
+347,Jackson,Harper,JAK-134528183811,upc-720368946788,"47"" Square Cocktail Ottoman",Oyster,,Yes,Yes
+348,Jackson,Ciampino,JAK-144562127312307312,upc-720368946818,LSF Section,Ice,,Yes,Yes
+349,Jackson,Ciampino,JAK-144572127312307312,upc-720368946801,RSF Section,Ice,,Yes,Yes
+350,Jackson,Ciampino,JAK-144546127312307312,upc-720368946825,LSF Loveseat,Ice,,Yes,Yes
+351,Jackson,Ciampino,JAK-144542127312307312,upc-720368946832,RSF Loveseat,Ice,,Yes,Yes
+352,Jackson,Ciampino,JAK-144575127312307312,upc-720368946849,LSF Chaise,Ice,,Yes,Yes
+353,Jackson,Ciampino,JAK-144576127312307312,upc-720368946856,RSF Chaise,Ice,,Yes,Yes
+354,Jackson,Ciampino,JAK-144530127312307312,upc-720368946863,Armless Sofa,Ice,,Yes,Yes
+355,Jackson,Ciampino,JAK-144559127312307312,upc-720368946870,Corner,Ice,,Yes,Yes
+356,Jackson,Ciampino,JAK-144512127312307312,upc-720368946887,"40"" Square Cocktail Ottoman",Ice,,No,Yes
+357,Jackson,Ciampino,JAK-144528127312307312,upc-720368946894,"47"" Square Cocktail Ottoman",Ice,,Yes,Yes
+358,Jackson,Polaris,JAK-247062172421211033,upc-720368946559,Left Side Facing Section,Sugar,,Yes,Yes
+359,Jackson,Polaris,JAK-247072172421211033,upc-720368946498,Right Side Facing Section,Sugar,,Yes,Yes
+360,Jackson,Polaris,JAK-247046172421211033,upc-720368946504,Left Side Facing Loveseat,Sugar,,Yes,Yes
+361,Jackson,Polaris,JAK-247042172421211033,upc-720368946511,Right Side Facing Loveseat,Sugar,,Yes,Yes
+362,Jackson,Polaris,JAK-247075172421211033,upc-720368946528,Left Side Facing Chaise,Sugar,,Yes,Yes
+363,Jackson,Polaris,JAK-247076172421211033,upc-720368946535,Right Side Facing Chaise,Sugar,,Yes,Yes
+364,Jackson,Polaris,JAK-247030172421,upc-720368946542,Armless Sofa,Sugar,,Yes,Yes
+365,Jackson,Polaris,JAK-247012211033,upc-720368946580,"40"" Cocktail Ottoman",Sailor,,Yes,Yes
+366,Jackson,Polaris,JAK-247028211033,upc-720368946597,"45"" Cocktail Ottoman",Sailor,,No,Yes
+367,Jackson,Bucktown,JAK-230663176026255501,upc-720368947648,LSF Sofa,Parchment,,Yes,Yes
+368,Jackson,Bucktown,JAK-230673176026255501,upc-720368947655,RSF Sofa,Parchment,,Yes,Yes
+369,Jackson,Bucktown,JAK-230675176026255501,upc-720368947716,LSF Chaise,Parchment,,No,Yes
+370,Jackson,Bucktown,JAK-230676176026255501,upc-720368947723,RSF Chaise,Parchment,,No,Yes
+371,Jackson,Bucktown,JAK-230659176026255501,upc-720368947624,Corner,Parchment,,Yes,Yes
+372,Jackson,Bucktown,JAK-230601176026255501,upc-720368949253,Chair,Parchment,,No,Yes
+373,Jackson,Bucktown,JAK-230610176026,upc-720368949260,Ottoman,Parchment,,No,Yes
+374,Jackson,Bucktown,JAK-230628176026,upc-720368947617,Cocktail Ottoman,Parchment,,No,Yes
+375,Jackson,Logan,JAK-330362184718199818,upc-720368948119,LSF Section,Moonstruck,,Yes,Yes
+376,Jackson,Logan,JAK-330372184718199818,upc-720368948126,RSF Section,Moonstruck,,Yes,Yes
+377,Jackson,Logan,JAK-330346184718199818,upc-720368948133,LSF Loveseat,Moonstruck,,Yes,Yes
+378,Jackson,Logan,JAK-330342184718199818,upc-720368948140,RSF Loveseat,Moonstruck,,Yes,Yes
+379,Jackson,Logan,JAK-330375184718199818,upc-720368948157,LSF Chaise,Moonstruck,,Yes,Yes
+380,Jackson,Logan,JAK-330376184718199818,upc-720368948164,RSF Chaise,Moonstruck,,Yes,Yes
+381,Jackson,Logan,JAK-330330184718199818,upc-720368948171,Armless Sofa,Moonstruck,,Yes,Yes
+382,Jackson,Logan,JAK-330331184718199818,upc-720368948188,Armless Chair,Moonstruck,,No,Yes
+383,Jackson,Logan,JAK-330359184718199818,upc-720368948195,Corner,Moonstruck,,Yes,Yes
+384,Jackson,Logan,JAK-330312292618,upc-720368948218,"41"" Square Cocktail Ottoman",Moonstruck,,No,Yes
+385,Jackson,Logan,JAK-330328292618,upc-720368948201,"46"" Square Cocktail Ottoman",Moonstruck,,Yes,Yes
+386,Jackson,Arlo,JAK-404563170328265128,upc-720368947471,LSF Sofa,Oyster,,Yes,Yes
+387,Jackson,Arlo,JAK-404573170328265128,upc-720368947488,RSF Sofa,Oyster,,Yes,Yes
+388,Jackson,Arlo,JAK-404575170328265128,upc-720368947495,LSF Chaise,Oyster,,Yes,Yes
+389,Jackson,Arlo,JAK-404576170328265128,upc-720368947501,RSF Chaise,Oyster,,Yes,Yes
+390,Jackson,Arlo,JAK-404528170328,upc-720368947518,Cocktail Ottoman,Oyster,,Yes,Yes
+391,Jackson,Arlo,JAK-404563170358265158,upc-720368948249,LSF Sofa,Arctic,,Yes,Yes
+392,Jackson,Arlo,JAK-404573170358265158,upc-720368948232,RSF Sofa,Arctic,,Yes,Yes
+393,Jackson,Arlo,JAK-404575170358265158,upc-720368948256,LSF Chaise,Arctic,,Yes,Yes
+394,Jackson,Arlo,JAK-404576170358265158,upc-720368948263,RSF Chaise,Arctic,,Yes,Yes
+395,Jackson,Arlo,JAK-404528170358,upc-720368948270,Cocktail Ottoman,Arctic,,Yes,Yes
+396,Jackson,Comfrey,JAK-304575199809,upc-,LSF Chaise,Chocolate,,Yes,Yes
+397,Jackson,Comfrey,JAK-304576199809,upc-,RSF Chaise,Chocolate,,Yes,Yes
+398,Jackson,Comfrey,JAK-304509199818,upc-,Chaise,Moonstruck,,No,Yes
+399,Jackson,Comfrey,JAK-304509199816,upc-,Chaise,Parchment,,No,Yes
+400,Jackson,Trevor,JAK-240536194911255748,upc-720368947990,LSF Cuddler,Chalk,,Yes,Yes
+401,Jackson,Trevor,JAK-240537194911255748,upc-720368948003,RSF Cuddler,Chalk,,Yes,Yes
+402,Jackson,Trevor,JAK-240501194911255748,upc-720368948010,Chair 1/2,Chalk,,No,Yes
+403,Jackson,Trevor,JAK-240510194911,upc-720368948027,Ottoman,Chalk,,No,Yes
+404,Jackson,Trevor,JAK-240577194911,upc-720368948034,Storage Ottoman,Chalk,,No,Yes
+405,Jackson,Trevor,JAK-240536194918255718,upc-720368948058,LSF Cuddler,Nickel,,Yes,Yes
+406,Jackson,Trevor,JAK-240537194918255718,upc-720368948065,RSF Cuddler,Nickel,,Yes,Yes
+407,Jackson,Trevor,JAK-240501194918255718,upc-720368948072,Chair 1/2,Nickel,,No,Yes
+408,Jackson,Trevor,JAK-240510194918,upc-720368948089,Ottoman,Nickel,,No,Yes
+409,Jackson,Trevor,JAK-240577194918,upc-720368948096,Storage Ottoman,Nickel,,No,Yes

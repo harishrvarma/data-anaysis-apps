@@ -19,6 +19,7 @@
       </div>
 
       <div class="topbar-actions">
+        <button type="button" class="btn btn-secondary" id="automapBtn" title="Automatically link 1SB and Wayfair attributes with matching names across linked categories">Automap</button>
         <button type="button" class="btn btn-secondary" id="syncBtn" title="Sync updated CSV/XLSX input files to JSON">Sync Inputs</button>
         <button type="button" class="btn btn-secondary" id="resetBtn" disabled>Reset</button>
         <a class="btn btn-secondary" id="exportBtn" href="/api/export-excel">Export Excel</a>
@@ -109,7 +110,7 @@
               type="text"
               id="attrFilterInput"
               class="search-input find-input"
-              placeholder="Search 1SB or Wayfair attributes (comma-separated)..."
+              placeholder="Search 1SB or Wayfair..."
               aria-label="Search 1SB or Wayfair attributes (comma-separated)"
               autocomplete="off"
             />
@@ -143,11 +144,20 @@
               <button type="button" class="seg-btn" data-value="mapped_pair" aria-pressed="false">Mapped Pair</button>
             </div>
           </div>
-          <div class="segmented-control-group" title="When Yes, rejecting or clearing a rejection applies across all categories">
-            <span class="search-label">Reject Globally:</span>
-            <div class="segmented-control" id="rejectGlobalToggle" role="group" aria-label="Reject Globally">
-              <button type="button" class="seg-btn active" data-value="yes" aria-pressed="true">Yes</button>
-              <button type="button" class="seg-btn" data-value="no" aria-pressed="false">No</button>
+          <div class="status-filter-group" title="Choose which actions (Map, Unmap/Clear, Reject) apply globally across all categories">
+            <span class="search-label">Global Action:</span>
+            <div class="combo-wrapper global-action-combo" id="globalActionCombo">
+              <button type="button" class="combo-trigger global-action-trigger" id="globalActionTrigger" aria-expanded="false">
+                <span class="combo-trigger-text" id="globalActionTriggerText">Reject</span>
+                <span class="combo-chevron">▾</span>
+              </button>
+              <div class="combo-dropdown global-action-dropdown hidden" id="globalActionDropdown">
+                <div class="wf-multi-actions">
+                  <button type="button" class="wf-multi-link" id="globalActionSelectAllBtn">Select All</button>
+                  <button type="button" class="wf-multi-link" id="globalActionClearBtn">Clear</button>
+                </div>
+                <ul class="combo-list" id="globalActionOptionList" role="listbox" aria-multiselectable="true"></ul>
+              </div>
             </div>
           </div>
           <div class="center-bar-right">

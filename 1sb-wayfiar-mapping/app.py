@@ -45,6 +45,7 @@ BASE_DIR = Path(__file__).resolve().parent
 load_dotenv(BASE_DIR / ".env")
 
 MAX_ROWS = 4000
+ALL_CATEGORIES_ID = "__all__"
 COMPARE_DISPLAY_LIMIT = max(1, int((os.getenv("COMPARE_DISPLAY_LIMIT") or "50").strip() or "50"))
 
 logging.basicConfig(level=logging.INFO, format="%(asctime)s [%(levelname)s] %(message)s")
@@ -116,7 +117,22 @@ def _get_mapped_wf_entries(
     cat_map: dict[str, Any],
     wf_data: dict[str, Any],
 ) -> list[dict[str, Any]]:
-    """Return mapped Wayfair category entries for a 1SB category ID that have Wayfair attributes."""
+    """Return mapped Wayfair category entries for a 1SB category ID (or all linked categories for __all__)."""
+    if sb_cat_id == ALL_CATEGORIES_ID:
+        seen_wf: set[str] = set()
+        entries: list[dict[str, Any]] = []
+        for cid in cat_map:
+            for wf in cat_map[cid].get("wayfair_categories", []):
+                wf_cat_id = str(wf.get("category_id", ""))
+                if not wf_cat_id or wf_cat_id in seen_wf:
+                    continue
+                wf_info = wf_data.get(wf_cat_id)
+                if wf_info and wf_info.get("attributes"):
+                    seen_wf.add(wf_cat_id)
+                    entries.append(wf)
+        entries.sort(key=lambda w: wf_data[str(w["category_id"])]["category_name"].lower())
+        return entries
+
     map_info = cat_map.get(sb_cat_id, {})
     valid = []
     for wf in map_info.get("wayfair_categories", []):
@@ -133,7 +149,9 @@ def _resolve_sb_category_id(
     sb_data: dict[str, Any],
     cat_map: dict[str, Any],
 ) -> str | None:
-    """Resolve 1SB category ID directly or via legacy category path."""
+    """Resolve 1SB category ID (including __all__) directly or via category path."""
+    if raw_id == ALL_CATEGORIES_ID or (raw_name and raw_name.strip().lower() == "all categories"):
+        return ALL_CATEGORIES_ID
     if raw_id and raw_id in cat_map and raw_id in sb_data:
         return raw_id
     if raw_name:
@@ -141,6 +159,59 @@ def _resolve_sb_category_id(
             if info.get("category_path") == raw_name and cid in sb_data:
                 return cid
     return None
+
+
+def _build_all_categories_sb_info(
+    sb_data: dict[str, Any],
+    cat_map: dict[str, Any],
+    wf_data: dict[str, Any],
+) -> dict[str, Any]:
+    """Aggregate deduplicated 1SB attributes across all mapped 1SB categories."""
+    ordered_ids: list[str] = []
+    agg_attrs: dict[str, dict[str, Any]] = {}
+    total_items = 0
+
+    sorted_sb_ids = sorted(
+        cat_map.keys(),
+        key=lambda cid: str(cat_map[cid].get("category_path", "")).lower(),
+    )
+    for sb_cat_id in sorted_sb_ids:
+        sb_info = sb_data.get(sb_cat_id)
+        if not sb_info or not sb_info.get("attributes"):
+            continue
+        if not _get_mapped_wf_entries(sb_cat_id, cat_map, wf_data):
+            continue
+        total_items += int(sb_info.get("item_count") or 0)
+        for a in sb_info["attributes"]:
+            aid = str(a["id"])
+            if aid not in agg_attrs:
+                ordered_ids.append(aid)
+                agg_attrs[aid] = {
+                    "id": a["id"],
+                    "attribute_id": a.get("attribute_id", a["id"]),
+                    "name": a["name"],
+                    "attribute_code": a.get("attribute_code", ""),
+                    "pattern_type": a.get("pattern_type", "Option"),
+                    "input_type": a.get("input_type", ""),
+                    "layer_navigation": a.get("layer_navigation", ""),
+                    "category_attribute_mapped": "Yes" if a.get("category_attribute_mapped") == "Yes" else "No",
+                    "item_count": int(a.get("item_count") or 0),
+                    "item_pct": float(a.get("item_pct") or 0.0),
+                    "options_count": int(a.get("options_count") or 0),
+                }
+            else:
+                cur = agg_attrs[aid]
+                if a.get("category_attribute_mapped") == "Yes":
+                    cur["category_attribute_mapped"] = "Yes"
+                cur["item_count"] += int(a.get("item_count") or 0)
+                cur["item_pct"] = max(cur["item_pct"], float(a.get("item_pct") or 0.0))
+
+    return {
+        "category_id": ALL_CATEGORIES_ID,
+        "category": "All Categories",
+        "item_count": total_items,
+        "attributes": [agg_attrs[aid] for aid in ordered_ids],
+    }
 
 
 def _collect_pattern_types(sb_data: dict[str, Any]) -> list[str]:
@@ -261,6 +332,28 @@ def get_categories() -> tuple[Response, int] | Response:
     if ln_err:
         return jsonify({"error": ln_err}), 400
 
+    def _format_sb_attrs_summary(
+        attrs_list: list[dict[str, Any]],
+        mapped_counts: dict[str, int],
+        max_wf_count: int,
+    ) -> list[dict[str, Any]]:
+        return [
+            {
+                "id": a["id"],
+                "attribute_id": a.get("attribute_id", a["id"]),
+                "name": a["name"],
+                "attribute_code": a.get("attribute_code", ""),
+                "pattern_type": a.get("pattern_type", "Option"),
+                "input_type": a.get("input_type", ""),
+                "layer_navigation": a.get("layer_navigation", ""),
+                "category_attribute_mapped": a.get("category_attribute_mapped", ""),
+                "item_pct": a.get("item_pct", 0),
+                "options_count": a.get("options_count", 0),
+                "mapped_count": min(mapped_counts.get(a["id"], 0), max_wf_count),
+            }
+            for a in attrs_list
+        ]
+
     saved_mappings = decisions.get("mappings", {})
     sorted_sb_ids = sorted(
         cat_map.keys(),
@@ -268,6 +361,9 @@ def get_categories() -> tuple[Response, int] | Response:
     )
 
     result = []
+    all_wf_map: dict[str, dict[str, Any]] = {}
+    all_attr_mapped_wf_ids: dict[str, set[str]] = {}
+
     for sb_cat_id in sorted_sb_ids:
         sb_info = sb_data.get(sb_cat_id)
         if not sb_info or not sb_info.get("attributes"):
@@ -299,37 +395,26 @@ def get_categories() -> tuple[Response, int] | Response:
                 }
                 for attr_id in mapped_in_wf:
                     attr_mapped_counts[attr_id] = attr_mapped_counts.get(attr_id, 0) + 1
+                    all_attr_mapped_wf_ids.setdefault(attr_id, set()).add(wf_cat_id)
 
             wf_attr_count = len(wf_info["attributes"])
-            wf_list.append(
-                {
-                    "category_id": wf_cat_id,
-                    "name": wf_info["category_name"],
-                    "url": wf.get("url") or wf_info.get("category_url", ""),
-                    "duplicate": bool(wf.get("duplicate", False)),
-                    "attribute_count": wf_attr_count,
-                    "has_saved": saved_entry is not None,
-                    "summary": saved_entry.get("summary") if saved_entry else None,
-                    "updated_at": saved_entry.get("updated_at") if saved_entry else None,
-                }
-            )
-
-        sb_attributes = [
-            {
-                "id": a["id"],
-                "attribute_id": a.get("attribute_id", a["id"]),
-                "name": a["name"],
-                "attribute_code": a.get("attribute_code", ""),
-                "pattern_type": a.get("pattern_type", "Option"),
-                "input_type": a.get("input_type", ""),
-                "layer_navigation": a.get("layer_navigation", ""),
-                "category_attribute_mapped": a.get("category_attribute_mapped", ""),
-                "item_pct": a.get("item_pct", 0),
-                "options_count": a.get("options_count", 0),
-                "mapped_count": min(attr_mapped_counts.get(a["id"], 0), len(wf_list)),
+            wf_item = {
+                "category_id": wf_cat_id,
+                "name": wf_info["category_name"],
+                "url": wf.get("url") or wf_info.get("category_url", ""),
+                "duplicate": bool(wf.get("duplicate", False)),
+                "attribute_count": wf_attr_count,
+                "has_saved": saved_entry is not None,
+                "summary": saved_entry.get("summary") if saved_entry else None,
+                "updated_at": saved_entry.get("updated_at") if saved_entry else None,
             }
-            for a in filtered_sb_attrs
-        ]
+            wf_list.append(wf_item)
+            if wf_cat_id not in all_wf_map:
+                all_wf_map[wf_cat_id] = dict(wf_item)
+            elif wf_item["has_saved"]:
+                all_wf_map[wf_cat_id]["has_saved"] = True
+
+        sb_attributes = _format_sb_attrs_summary(filtered_sb_attrs, attr_mapped_counts, len(wf_list))
 
         result.append(
             {
@@ -343,9 +428,28 @@ def get_categories() -> tuple[Response, int] | Response:
             }
         )
 
+    all_sb_info = _build_all_categories_sb_info(sb_data, cat_map, wf_data)
+    all_filtered_sb_attrs = [
+        a for a in all_sb_info["attributes"]
+        if _sb_attr_matches_global_filters(a, active_pt_set, link_filter, layer_nav_filter)
+    ]
+    all_wf_list = sorted(all_wf_map.values(), key=lambda w: w["name"].lower())
+    all_mapped_counts = {aid: len(wf_set) for aid, wf_set in all_attr_mapped_wf_ids.items()}
+    all_categories_entry = {
+        "category_id": ALL_CATEGORIES_ID,
+        "category": "All Categories",
+        "is_all": True,
+        "room_name": "",
+        "item_count": all_sb_info["item_count"],
+        "attribute_count": len(all_filtered_sb_attrs),
+        "attributes": _format_sb_attrs_summary(all_filtered_sb_attrs, all_mapped_counts, len(all_wf_list)),
+        "wayfair_categories": all_wf_list,
+    }
+
     return jsonify(
         {
             "categories": result,
+            "all_categories": all_categories_entry,
             "pattern_types": available_pts,
             "selected_pattern_types": active_pts,
             "selected_category_attribute_mapped": link_filter or "",
@@ -876,6 +980,225 @@ def _build_combined_rows(
     return rows, True, latest_update
 
 
+def _get_owner_pairs_for_wf_ids(
+    dedup_wf_ids: list[str],
+    sb_data: dict[str, Any],
+    wf_data: dict[str, Any],
+    cat_map: dict[str, Any],
+) -> tuple[list[tuple[str, str]], dict[str, list[tuple[str, str]]]]:
+    """Return (all_owner_pairs, wf_cat_to_sb_pairs) across selected Wayfair category IDs."""
+    dedup_set = set(dedup_wf_ids)
+    wf_cat_to_pairs: dict[str, list[tuple[str, str]]] = {}
+    all_pairs: list[tuple[str, str]] = []
+    seen_pairs: set[tuple[str, str]] = set()
+
+    for sb_cat_id in sorted(cat_map.keys()):
+        sb_info = sb_data.get(sb_cat_id)
+        if not sb_info or not sb_info.get("attributes"):
+            continue
+        for wf in cat_map[sb_cat_id].get("wayfair_categories", []):
+            wf_cat_id = str(wf.get("category_id", ""))
+            if wf_cat_id not in dedup_set or wf_cat_id not in wf_data:
+                continue
+            pair = (sb_cat_id, wf_cat_id)
+            if pair not in seen_pairs:
+                seen_pairs.add(pair)
+                all_pairs.append(pair)
+                wf_cat_to_pairs.setdefault(wf_cat_id, []).append(pair)
+
+    return all_pairs, wf_cat_to_pairs
+
+
+def _build_all_categories_rows(
+    dedup_wf_ids: list[str],
+    sb_attrs: list[dict[str, Any]],
+    wf_attr_ids: list[str],
+    wf_meta: dict[str, Any],
+    sb_data: dict[str, Any],
+    wf_data: dict[str, Any],
+    cat_map: dict[str, Any],
+    decisions: dict[str, Any],
+    display_format: str = "default",
+) -> tuple[list[dict[str, Any]], bool, str | None]:
+    """Assemble deduplicated rows across All Categories (all 1SB attributes and selected mapped Wayfair categories)."""
+    global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
+    saved_mappings = decisions.get("mappings", {})
+    sb_id_to_name = {a["id"]: a["name"] for a in sb_attrs}
+    sb_ids = [a["id"] for a in sb_attrs]
+    sb_id_set = set(sb_ids)
+
+    all_pairs, wf_cat_to_pairs = _get_owner_pairs_for_wf_ids(dedup_wf_ids, sb_data, wf_data, cat_map)
+    if not all_pairs:
+        return _build_default_rows(sb_attrs, wf_attr_ids, wf_meta, global_sb_ids, global_wf_ids), False, None
+
+    pair_sb_map: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
+    pair_wf_map: dict[tuple[str, str], dict[str, dict[str, Any]]] = {}
+    saved_dates: list[str] = []
+
+    for pair in all_pairs:
+        saved = saved_mappings.get(_pair_key(pair[0], pair[1]))
+        if not saved:
+            continue
+        if isinstance(saved.get("updated_at"), str):
+            saved_dates.append(saved["updated_at"])
+        pair_sb_map[pair] = {
+            str(r["id"]): r for r in saved.get("1sb_attributes", []) if isinstance(r, dict) and r.get("id") is not None
+        }
+        pair_wf_map[pair] = {
+            str(r["id"]): r for r in saved.get("wayfair_attributes", []) if isinstance(r, dict) and r.get("id") is not None
+        }
+
+    wf_mapped_target: dict[str, str] = {}
+    wf_rejected_set: set[str] = set()
+    wf_avg_pos: dict[str, float] = {}
+
+    for idx_w, w_id in enumerate(wf_attr_ids):
+        owner_wf_cats = wf_meta[w_id]["source_category_ids"]
+        owner_pairs: list[tuple[str, str]] = []
+        for wc in owner_wf_cats:
+            owner_pairs.extend(wf_cat_to_pairs.get(wc, ()))
+
+        positions: list[float] = []
+        mapped_targets: list[str | None] = []
+        all_rejected = bool(owner_pairs)
+
+        for pair in owner_pairs:
+            w_rec = pair_wf_map.get(pair, {}).get(w_id)
+            if w_rec:
+                positions.append(float(w_rec.get("position", idx_w)))
+                st = w_rec.get("status", "normal")
+                if st == "mapped" and w_rec.get("mapped_to_id"):
+                    mapped_targets.append(str(w_rec["mapped_to_id"]))
+                else:
+                    mapped_targets.append(None)
+                if st != "rejected":
+                    all_rejected = False
+            else:
+                mapped_targets.append(None)
+                if w_id not in global_wf_ids:
+                    all_rejected = False
+
+        wf_avg_pos[w_id] = (sum(positions) / len(positions)) if positions else float(idx_w)
+        if owner_pairs and len(mapped_targets) == len(owner_pairs) and all(t is not None for t in mapped_targets):
+            uniq_t = set(mapped_targets)
+            if len(uniq_t) == 1:
+                t_sb = next(iter(uniq_t))
+                if t_sb in sb_id_set:
+                    wf_mapped_target[w_id] = t_sb
+                    continue
+        if all_rejected:
+            wf_rejected_set.add(w_id)
+
+    used_sb = set(wf_mapped_target.values())
+    sb_rejected_set: set[str] = set()
+    sb_avg_pos: dict[str, float] = {}
+
+    for idx_s, s_id in enumerate(sb_ids):
+        positions_s: list[float] = []
+        all_rej_s = bool(all_pairs)
+        for pair in all_pairs:
+            s_rec = pair_sb_map.get(pair, {}).get(s_id)
+            if s_rec:
+                positions_s.append(float(s_rec.get("position", idx_s)))
+                if s_rec.get("status") != "rejected":
+                    all_rej_s = False
+            else:
+                if s_id not in global_sb_ids:
+                    all_rej_s = False
+        sb_avg_pos[s_id] = (sum(positions_s) / len(positions_s)) if positions_s else float(idx_s)
+        if s_id not in used_sb and all_rej_s:
+            sb_rejected_set.add(s_id)
+
+    if display_format == "default":
+        sb_ordered = []
+        for idx_s, s_id in enumerate(sb_ids):
+            st = "mapped" if s_id in used_sb else ("rejected" if s_id in sb_rejected_set else "normal")
+            sb_ordered.append((s_id, st, sb_avg_pos[s_id], idx_s))
+
+        wf_ordered = []
+        for idx_w, w_id in enumerate(wf_attr_ids):
+            if w_id in wf_mapped_target:
+                st = "mapped"
+                tid: str | None = wf_mapped_target[w_id]
+            elif w_id in wf_rejected_set:
+                st = "rejected"
+                tid = None
+            else:
+                st = "normal"
+                tid = None
+            wf_ordered.append((w_id, st, tid, wf_avg_pos[w_id], idx_w))
+
+        sb_ordered.sort(key=lambda t: (t[2], t[3]))
+        wf_ordered.sort(key=lambda t: (t[3], t[4]))
+
+        rows_def: list[dict[str, Any]] = []
+        for i in range(max(len(sb_ordered), len(wf_ordered))):
+            s_cell = (
+                {"id": sb_ordered[i][0], "attribute": sb_id_to_name[sb_ordered[i][0]], "status": sb_ordered[i][1]}
+                if i < len(sb_ordered) else None
+            )
+            if i < len(wf_ordered):
+                w_id, w_st, w_tid, _, _ = wf_ordered[i]
+                w_cell: dict[str, Any] | None = {"id": w_id, "attribute": wf_meta[w_id]["name"], "status": w_st}
+                if w_st == "mapped" and w_tid:
+                    w_cell["mapped_to_id"] = w_tid
+                    w_cell["mapped_to"] = sb_id_to_name[w_tid]
+            else:
+                w_cell = None
+            rows_def.append(
+                {"position": i, "1sb": s_cell, "wayfair": w_cell, "is_mapped": False, "mapped_1sb_id": None, "mapped_1sb": None}
+            )
+        rows_def = compact_unmapped_columns(rows_def)
+        has_any_saved = bool(saved_dates) or bool(global_sb_ids) or bool(global_wf_ids)
+        latest_update = max(saved_dates) if saved_dates else (decisions.get("updated_at") if has_any_saved else None)
+        return rows_def, has_any_saved, latest_update
+
+    # display_format == "mapped_pair"
+    sb_to_wf: dict[str, list[str]] = {}
+    for w_id, s_id in wf_mapped_target.items():
+        sb_to_wf.setdefault(s_id, []).append(w_id)
+
+    confirmed_groups: list[tuple[str, list[str], float]] = []
+    for s_id, w_list in sb_to_wf.items():
+        sorted_w = sorted(w_list, key=lambda wid: wf_avg_pos.get(wid, 0.0))
+        confirmed_groups.append((s_id, sorted_w, wf_avg_pos.get(sorted_w[0], 0.0)))
+    confirmed_groups.sort(key=lambda t: t[2])
+
+    normal_sb = sorted([(s_id, sb_avg_pos[s_id]) for s_id in sb_ids if s_id not in used_sb and s_id not in sb_rejected_set], key=lambda t: t[1])
+    rejected_sb = sorted([(s_id, sb_avg_pos[s_id]) for s_id in sb_ids if s_id not in used_sb and s_id in sb_rejected_set], key=lambda t: t[1])
+    normal_wf = sorted([(w_id, wf_avg_pos[w_id]) for w_id in wf_attr_ids if w_id not in wf_mapped_target and w_id not in wf_rejected_set], key=lambda t: t[1])
+    rejected_wf = sorted([(w_id, wf_avg_pos[w_id]) for w_id in wf_attr_ids if w_id not in wf_mapped_target and w_id in wf_rejected_set], key=lambda t: t[1])
+
+    rows: list[dict[str, Any]] = []
+    for s_id, w_list, _ in confirmed_groups:
+        s_name = sb_id_to_name[s_id]
+        for idx_in_grp, w_id in enumerate(w_list):
+            rows.append(
+                {
+                    "position": len(rows),
+                    "1sb": {"id": s_id, "attribute": s_name, "status": "mapped"} if idx_in_grp == 0 else None,
+                    "wayfair": {"id": w_id, "attribute": wf_meta[w_id]["name"], "status": "mapped"},
+                    "is_mapped": True,
+                    "mapped_1sb_id": s_id,
+                    "mapped_1sb": s_name,
+                }
+            )
+    for i in range(max(len(normal_sb), len(normal_wf))):
+        s_c = {"id": normal_sb[i][0], "attribute": sb_id_to_name[normal_sb[i][0]], "status": "normal"} if i < len(normal_sb) else None
+        w_c = {"id": normal_wf[i][0], "attribute": wf_meta[normal_wf[i][0]]["name"], "status": "normal"} if i < len(normal_wf) else None
+        rows.append({"position": len(rows), "1sb": s_c, "wayfair": w_c, "is_mapped": False, "mapped_1sb_id": None, "mapped_1sb": None})
+
+    for s_id, _ in rejected_sb:
+        rows.append({"position": len(rows), "1sb": {"id": s_id, "attribute": sb_id_to_name[s_id], "status": "rejected"}, "wayfair": None, "is_mapped": False, "mapped_1sb_id": None, "mapped_1sb": None})
+    for w_id, _ in rejected_wf:
+        rows.append({"position": len(rows), "1sb": None, "wayfair": {"id": w_id, "attribute": wf_meta[w_id]["name"], "status": "rejected"}, "is_mapped": False, "mapped_1sb_id": None, "mapped_1sb": None})
+
+    rows = compact_unmapped_columns(rows)
+    has_any_saved = bool(saved_dates) or bool(global_sb_ids) or bool(global_wf_ids)
+    latest_update = max(saved_dates) if saved_dates else (decisions.get("updated_at") if has_any_saved else None)
+    return rows, has_any_saved, latest_update
+
+
 @app.route("/api/mapping-data", methods=["GET"])
 def get_mapping_data() -> tuple[Response, int] | Response:
     """Return ID-keyed attributes and row layout for a 1SB category ID and selected Wayfair category IDs."""
@@ -891,10 +1214,16 @@ def get_mapping_data() -> tuple[Response, int] | Response:
         sb_data, wf_data, cat_map, decisions, _ = _load_datasets(auto_sync=True)
 
     sb_cat_id = _resolve_sb_category_id(raw_sb_id, raw_sb_name, sb_data, cat_map)
-    if not sb_cat_id or not sb_data[sb_cat_id].get("attributes"):
+    if not sb_cat_id:
         return jsonify({"error": "Unknown or unmapped 1SB category."}), 404
 
-    sb_info = sb_data[sb_cat_id]
+    sb_info = (
+        _build_all_categories_sb_info(sb_data, cat_map, wf_data)
+        if sb_cat_id == ALL_CATEGORIES_ID
+        else sb_data.get(sb_cat_id)
+    )
+    if not sb_info or not sb_info.get("attributes"):
+        return jsonify({"error": "Unknown or unmapped 1SB category."}), 404
     available_pts = _collect_pattern_types(sb_data)
     active_pts, pt_err = _resolve_pattern_types(request.args.get("pattern_types"), available_pts)
     if pt_err or active_pts is None:
@@ -949,7 +1278,20 @@ def get_mapping_data() -> tuple[Response, int] | Response:
 
     global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
 
-    if len(dedup_wf_ids) == 1:
+    if sb_cat_id == ALL_CATEGORIES_ID:
+        wf_url = ""
+        rows, is_saved, updated_at = _build_all_categories_rows(
+            dedup_wf_ids,
+            sb_attrs,
+            wf_attr_ids,
+            wf_meta,
+            sb_data,
+            wf_data,
+            cat_map,
+            decisions,
+            display_format=display_format,
+        )
+    elif len(dedup_wf_ids) == 1:
         wf_cat_id = dedup_wf_ids[0]
         wf_url = wf_data[wf_cat_id].get("category_url", "")
         saved_entry = decisions.get("mappings", {}).get(_pair_key(sb_cat_id, wf_cat_id))
@@ -1026,7 +1368,14 @@ def _validate_save_payload(
     raw_layer_nav_filter = payload.get("layer_navigation")
 
     sb_cat_id = _resolve_sb_category_id(raw_sb_id, raw_sb_name, sb_data, cat_map)
-    if not sb_cat_id or not sb_data[sb_cat_id].get("attributes"):
+    if not sb_cat_id:
+        return None, None, None, None, None, None, "Unknown or unmapped 1SB category."
+    sb_info_for_val = (
+        _build_all_categories_sb_info(sb_data, cat_map, wf_data)
+        if sb_cat_id == ALL_CATEGORIES_ID
+        else sb_data.get(sb_cat_id)
+    )
+    if not sb_info_for_val or not sb_info_for_val.get("attributes"):
         return None, None, None, None, None, None, "Unknown or unmapped 1SB category."
 
     mapped_wf_entries = _get_mapped_wf_entries(sb_cat_id, cat_map, wf_data)
@@ -1073,7 +1422,7 @@ def _validate_save_payload(
         return None, None, None, None, None, None, ln_err
 
     sb_filtered = [
-        a for a in sb_data[sb_cat_id]["attributes"]
+        a for a in sb_info_for_val["attributes"]
         if _sb_attr_matches_global_filters(a, active_pt_set, link_filter, layer_nav_filter)
     ]
     sb_id_to_name = {a["id"]: a["name"] for a in sb_filtered}
@@ -1290,6 +1639,188 @@ def _project_rows_for_wayfair_category(
     return compact_unmapped_columns(projected)
 
 
+def _extract_state_maps_from_rows(
+    rows: list[dict[str, Any]],
+) -> tuple[dict[str, str], dict[str, str], dict[str, str | None]]:
+    """Extract per-attribute status and target 1SB ID maps from row list."""
+    sb_status: dict[str, str] = {}
+    wf_status: dict[str, str] = {}
+    wf_target: dict[str, str | None] = {}
+    for r in rows:
+        sc = r.get("1sb")
+        if isinstance(sc, dict) and sc.get("id") is not None:
+            sb_status[str(sc["id"])] = str(sc.get("status", "normal"))
+        wc = r.get("wayfair")
+        if isinstance(wc, dict) and wc.get("id") is not None:
+            wid = str(wc["id"])
+            st = str(wc.get("status", "normal"))
+            wf_status[wid] = st
+            if st == "mapped":
+                tid = r.get("mapped_1sb_id") if r.get("is_mapped") else wc.get("mapped_to_id")
+                wf_target[wid] = str(tid) if tid is not None else None
+            else:
+                wf_target[wid] = None
+    return sb_status, wf_status, wf_target
+
+
+def _save_all_categories_diff(
+    sb_data: dict[str, Any],
+    wf_data: dict[str, Any],
+    cat_map: dict[str, Any],
+    decisions: dict[str, Any],
+    selected_wf_ids: list[str],
+    cleaned_rows: list[dict[str, Any]],
+    active_pt_set: set[str],
+    link_filter: str | None,
+    layer_nav_filter: str | None,
+    now_iso: str,
+) -> None:
+    """Apply only changed statuses/mappings from All Categories view onto selected (1SB, Wayfair) pairs."""
+    all_sb_info = _build_all_categories_sb_info(sb_data, cat_map, wf_data)
+    filtered_sb_attrs = [
+        a for a in all_sb_info["attributes"]
+        if _sb_attr_matches_global_filters(a, active_pt_set, link_filter, layer_nav_filter)
+    ]
+    wf_attr_ids, wf_meta = _combine_wayfair_metadata(selected_wf_ids, wf_data)
+
+    base_rows, _, _ = _build_all_categories_rows(
+        selected_wf_ids,
+        filtered_sb_attrs,
+        wf_attr_ids,
+        wf_meta,
+        sb_data,
+        wf_data,
+        cat_map,
+        decisions,
+        display_format="default",
+    )
+    base_sb, base_wf, base_wf_target = _extract_state_maps_from_rows(base_rows)
+    new_sb, new_wf, new_wf_target = _extract_state_maps_from_rows(cleaned_rows)
+
+    newly_mapped_wf = {
+        wid: new_wf_target[wid]
+        for wid, st in new_wf.items()
+        if st == "mapped" and new_wf_target.get(wid) and (base_wf.get(wid) != "mapped" or base_wf_target.get(wid) != new_wf_target.get(wid))
+    }
+    newly_unmapped_wf = {wid for wid, st in new_wf.items() if st == "normal" and base_wf.get(wid) == "mapped"}
+    newly_rejected_wf = {wid for wid, st in new_wf.items() if st == "rejected" and base_wf.get(wid) != "rejected"}
+    newly_unrejected_wf = {wid for wid, st in new_wf.items() if st == "normal" and base_wf.get(wid) == "rejected"}
+
+    newly_unmapped_sb = {sid for sid, st in new_sb.items() if st == "normal" and base_sb.get(sid) == "mapped"}
+    newly_rejected_sb = {sid for sid, st in new_sb.items() if st == "rejected" and base_sb.get(sid) != "rejected"}
+    newly_unrejected_sb = {sid for sid, st in new_sb.items() if st == "normal" and base_sb.get(sid) == "rejected"}
+
+    if not any((
+        newly_mapped_wf, newly_unmapped_wf, newly_rejected_wf, newly_unrejected_wf,
+        newly_unmapped_sb, newly_rejected_sb, newly_unrejected_sb,
+    )):
+        return
+
+    global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
+    mappings = decisions.setdefault("mappings", {})
+    sb_name_lookup = {a["id"]: a["name"] for a in all_sb_info["attributes"]}
+    all_pairs, _ = _get_owner_pairs_for_wf_ids(selected_wf_ids, sb_data, wf_data, cat_map)
+    has_sb_diff = bool(newly_unmapped_sb or newly_rejected_sb or newly_unrejected_sb)
+    wf_touch_ids = set(newly_mapped_wf) | newly_unmapped_wf | newly_rejected_wf | newly_unrejected_wf
+
+    for sc, wc in all_pairs:
+        sb_info = sb_data[sc]
+        wf_info = wf_data[wc]
+        wf_attrs = wf_info["attributes"]
+        wf_id_set = {str(w["id"]) for w in wf_attrs}
+        if not has_sb_diff and not (wf_id_set & wf_touch_ids):
+            continue
+
+        pair_key = _pair_key(sc, wc)
+        saved_entry = mappings.get(pair_key)
+        work_rows, use_paired = _open_pair_work_rows(
+            saved_entry,
+            sb_info["attributes"],
+            wf_attrs,
+            wc,
+            wf_data,
+            global_sb_ids,
+            global_wf_ids,
+        )
+
+        sb_cells = {
+            str(r["1sb"]["id"]): r["1sb"]
+            for r in work_rows
+            if isinstance(r.get("1sb"), dict) and r["1sb"].get("id") is not None
+        }
+        changed = False
+
+        for r in work_rows:
+            wc_cell = r.get("wayfair")
+            if not isinstance(wc_cell, dict) or wc_cell.get("id") is None:
+                continue
+            wid = str(wc_cell["id"])
+            if wid in newly_mapped_wf and wc_cell.get("status") != "rejected":
+                tid = newly_mapped_wf[wid]
+                if tid and tid in sb_cells and sb_cells[tid].get("status") != "rejected":
+                    if wc_cell.get("status") != "mapped" or str(wc_cell.get("mapped_to_id") or "") != tid:
+                        wc_cell["status"] = "mapped"
+                        wc_cell["mapped_to_id"] = tid
+                        wc_cell["mapped_to"] = sb_name_lookup.get(tid, sb_cells[tid]["attribute"])
+                        sb_cells[tid]["status"] = "mapped"
+                        changed = True
+            elif wid in newly_unmapped_wf and wc_cell.get("status") == "mapped":
+                wc_cell["status"] = "normal"
+                wc_cell.pop("mapped_to_id", None)
+                wc_cell.pop("mapped_to", None)
+                changed = True
+            elif wid in newly_rejected_wf and wc_cell.get("status") == "normal":
+                wc_cell["status"] = "rejected"
+                changed = True
+            elif wid in newly_unrejected_wf and wc_cell.get("status") == "rejected":
+                wc_cell["status"] = "normal"
+                changed = True
+
+            if wc_cell.get("status") == "mapped" and str(wc_cell.get("mapped_to_id") or "") in newly_unmapped_sb:
+                wc_cell["status"] = "normal"
+                wc_cell.pop("mapped_to_id", None)
+                wc_cell.pop("mapped_to", None)
+                changed = True
+
+        for sid in newly_rejected_sb:
+            if sid in sb_cells and sb_cells[sid].get("status") == "normal":
+                sb_cells[sid]["status"] = "rejected"
+                changed = True
+        for sid in newly_unrejected_sb:
+            if sid in sb_cells and sb_cells[sid].get("status") == "rejected":
+                sb_cells[sid]["status"] = "normal"
+                changed = True
+
+        still_mapped_sb = {
+            str(r["wayfair"].get("mapped_to_id") or "")
+            for r in work_rows
+            if isinstance(r.get("wayfair"), dict) and r["wayfair"].get("status") == "mapped"
+        }
+        for sid, s_cell in sb_cells.items():
+            if s_cell.get("status") == "mapped" and sid not in still_mapped_sb:
+                s_cell["status"] = "normal"
+                changed = True
+
+        if not changed:
+            continue
+
+        final_rows = (
+            _format_single_rows_for_display(work_rows, "mapped_pair")
+            if use_paired
+            else compact_unmapped_columns(work_rows)
+        )
+        wf_url = str((saved_entry or {}).get("wayfair_category_url") or wf_info.get("category_url", "") or "")
+        mappings[pair_key] = build_saved_record(
+            sb_category_id=sc,
+            sb_category=sb_info["category"],
+            wf_category_id=wc,
+            wf_category=wf_info["category_name"],
+            rows=final_rows,
+            wf_category_url=wf_url,
+            updated_at=now_iso,
+        )
+
+
 @app.route("/api/mapping-data", methods=["POST"])
 def save_mapping_data() -> tuple[Response, int] | Response:
     """Persist validated ID-based mapping, rejection, and ordering decisions."""
@@ -1305,6 +1836,32 @@ def save_mapping_data() -> tuple[Response, int] | Response:
 
         link_filter, layer_nav_filter = extra_filters if isinstance(extra_filters, tuple) else (None, None)
         now_iso = datetime.now(timezone.utc).isoformat()
+
+        if sb_cat_id == ALL_CATEGORIES_ID:
+            _save_all_categories_diff(
+                sb_data,
+                wf_data,
+                cat_map,
+                decisions,
+                selected_wf_ids,
+                cleaned_rows,
+                active_pt_set,
+                link_filter,
+                layer_nav_filter,
+                now_iso,
+            )
+            decisions["version"] = 2
+            decisions["updated_at"] = now_iso
+            atomic_write_json(DECISIONS_JSON_PATH, decisions)
+            return jsonify(
+                {
+                    "success": True,
+                    "updated_at": now_iso,
+                    "rows": cleaned_rows,
+                    "saved_category_ids": selected_wf_ids,
+                }
+            )
+
         sb_info = sb_data[sb_cat_id]
         sb_cat_name = sb_info["category"]
         all_sb_attrs = sb_info["attributes"]
@@ -1402,12 +1959,286 @@ def reset_mapping_data() -> tuple[Response, int] | Response:
             if wid not in mapped_wf_ids:
                 return jsonify({"error": "Wayfair category ID is not mapped to this 1SB category."}), 404
 
-        for wid in selected_wf_ids:
-            decisions["mappings"].pop(_pair_key(sb_cat_id, wid), None)
-        decisions["updated_at"] = datetime.now(timezone.utc).isoformat()
+        now_iso = datetime.now(timezone.utc).isoformat()
+        if sb_cat_id == ALL_CATEGORIES_ID:
+            all_pairs, _ = _get_owner_pairs_for_wf_ids(selected_wf_ids, sb_data, wf_data, cat_map)
+            for sc, wc in all_pairs:
+                decisions["mappings"].pop(_pair_key(sc, wc), None)
+            if len(set(selected_wf_ids)) == len(mapped_wf_ids):
+                decisions["global_rejections"] = {"1sb_attribute_ids": [], "wayfair_attribute_ids": []}
+        else:
+            for wid in selected_wf_ids:
+                decisions["mappings"].pop(_pair_key(sb_cat_id, wid), None)
+        decisions["updated_at"] = now_iso
         atomic_write_json(DECISIONS_JSON_PATH, decisions)
 
     return jsonify({"success": True})
+
+
+def _open_pair_work_rows(
+    saved_entry: dict[str, Any] | None,
+    sb_attrs: list[dict[str, Any]],
+    wf_attrs: list[dict[str, Any]],
+    wf_cat_id: str,
+    wf_data: dict[str, Any],
+    global_sb_ids: set[str],
+    global_wf_ids: set[str],
+    default_display_format: str = "default",
+) -> tuple[list[dict[str, Any]], bool]:
+    """Load reconciled default-layout working rows for a (1SB, Wayfair) pair plus whether to save as mapped_pair."""
+    if saved_entry and isinstance(saved_entry.get("rows"), list):
+        base_rows, _ = reconcile_saved_rows(
+            saved_entry["rows"],
+            sb_attrs,
+            wf_attrs,
+            global_sb_ids=global_sb_ids,
+            global_wf_ids=global_wf_ids,
+        )
+        had_paired = any(r.get("is_mapped") for r in base_rows)
+        work_rows = (
+            _format_single_rows_for_display(base_rows, "default")
+            if had_paired
+            else [dict(r) for r in base_rows]
+        )
+        return work_rows, had_paired
+
+    wf_attr_ids, wf_meta = _combine_wayfair_metadata([wf_cat_id], wf_data)
+    work_rows = _build_default_rows(
+        sb_attrs,
+        wf_attr_ids,
+        wf_meta,
+        global_sb_ids=global_sb_ids,
+        global_wf_ids=global_wf_ids,
+    )
+    return work_rows, default_display_format == "mapped_pair"
+
+
+@app.route("/api/map-global", methods=["POST"])
+def map_global_attributes() -> tuple[Response, int] | Response:
+    """Link selected Wayfair attribute IDs to a 1SB attribute ID across all linked categories containing them."""
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Invalid JSON payload."}), 400
+
+    sb_attr_id = str(payload.get("sb_attribute_id") or "").strip()
+    raw_wf_ids = payload.get("wf_attribute_ids")
+    display_format, df_err = _resolve_display_format(payload.get("display_format"))
+    if df_err:
+        return jsonify({"error": df_err}), 400
+    if not sb_attr_id:
+        return jsonify({"error": "Missing sb_attribute_id."}), 400
+    if not isinstance(raw_wf_ids, list) or not raw_wf_ids:
+        return jsonify({"error": "Missing wf_attribute_ids."}), 400
+
+    wf_attr_set = {str(x).strip() for x in raw_wf_ids if x is not None and str(x).strip()}
+    if not wf_attr_set:
+        return jsonify({"error": "Missing wf_attribute_ids."}), 400
+
+    with _DATA_LOCK:
+        sb_data, wf_data, cat_map, decisions, _ = _load_datasets(auto_sync=False)
+        global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
+        if sb_attr_id in global_sb_ids:
+            return jsonify({"success": True, "updated_categories": 0, "linked_attributes": 0})
+
+        mappings = decisions.setdefault("mappings", {})
+        now_iso = datetime.now(timezone.utc).isoformat()
+        updated_pairs = 0
+        linked_attrs = 0
+
+        for sb_cat_id in sorted(cat_map.keys()):
+            sb_info = sb_data.get(sb_cat_id)
+            if not sb_info or not sb_info.get("attributes"):
+                continue
+            sb_attrs = sb_info["attributes"]
+            sb_attr_obj = next((a for a in sb_attrs if str(a["id"]) == sb_attr_id), None)
+            if not sb_attr_obj:
+                continue
+
+            for wf_entry in _get_mapped_wf_entries(sb_cat_id, cat_map, wf_data):
+                wf_cat_id = str(wf_entry["category_id"])
+                wf_info = wf_data.get(wf_cat_id)
+                if not wf_info or not wf_info.get("attributes"):
+                    continue
+                wf_attrs = wf_info["attributes"]
+                if not any(str(w["id"]) in wf_attr_set for w in wf_attrs):
+                    continue
+
+                pair_key = _pair_key(sb_cat_id, wf_cat_id)
+                work_rows, use_paired = _open_pair_work_rows(
+                    mappings.get(pair_key),
+                    sb_attrs,
+                    wf_attrs,
+                    wf_cat_id,
+                    wf_data,
+                    global_sb_ids,
+                    global_wf_ids,
+                    default_display_format=display_format,
+                )
+
+                sb_cell = next(
+                    (r["1sb"] for r in work_rows if isinstance(r.get("1sb"), dict) and str(r["1sb"].get("id")) == sb_attr_id),
+                    None,
+                )
+                if not sb_cell or sb_cell.get("status") == "rejected":
+                    continue
+
+                pair_linked = 0
+                for r in work_rows:
+                    wc = r.get("wayfair")
+                    if not isinstance(wc, dict) or str(wc.get("id") or "") not in wf_attr_set:
+                        continue
+                    if wc.get("status") != "normal" or str(wc.get("id") or "") in global_wf_ids:
+                        continue
+                    sb_cell["status"] = "mapped"
+                    wc["status"] = "mapped"
+                    wc["mapped_to_id"] = sb_attr_id
+                    wc["mapped_to"] = sb_attr_obj["name"]
+                    pair_linked += 1
+
+                if pair_linked == 0:
+                    continue
+
+                final_rows = (
+                    _format_single_rows_for_display(work_rows, "mapped_pair")
+                    if use_paired
+                    else compact_unmapped_columns(work_rows)
+                )
+                wf_url = str(wf_entry.get("url") or wf_info.get("category_url", "") or "")
+                mappings[pair_key] = build_saved_record(
+                    sb_category_id=sb_cat_id,
+                    sb_category=sb_info["category"],
+                    wf_category_id=wf_cat_id,
+                    wf_category=wf_info["category_name"],
+                    rows=final_rows,
+                    wf_category_url=wf_url,
+                    updated_at=now_iso,
+                )
+                updated_pairs += 1
+                linked_attrs += pair_linked
+
+        if updated_pairs > 0:
+            decisions["version"] = 2
+            decisions["updated_at"] = now_iso
+            atomic_write_json(DECISIONS_JSON_PATH, decisions)
+
+    return jsonify({"success": True, "updated_categories": updated_pairs, "linked_attributes": linked_attrs})
+
+
+@app.route("/api/unmap-global", methods=["POST"])
+def unmap_global_attribute() -> tuple[Response, int] | Response:
+    """Unmap a 1SB or Wayfair attribute globally across all saved category pairs."""
+    payload = request.get_json(silent=True)
+    if not isinstance(payload, dict):
+        return jsonify({"error": "Invalid JSON payload."}), 400
+
+    side = str(payload.get("side") or "").strip()
+    attr_id = str(payload.get("attribute_id") or "").strip()
+    if side not in ("1sb", "wayfair"):
+        return jsonify({"error": "Invalid side (expected '1sb' or 'wayfair')."}), 400
+    if not attr_id:
+        return jsonify({"error": "Missing attribute_id."}), 400
+
+    with _DATA_LOCK:
+        sb_data, wf_data, _, decisions, _ = _load_datasets(auto_sync=False)
+        global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
+        mappings = decisions.get("mappings", {})
+        now_iso = datetime.now(timezone.utc).isoformat()
+        updated_pairs = 0
+        unmapped_links = 0
+
+        for pair_key, entry in list(mappings.items()):
+            if not isinstance(entry, dict) or not isinstance(entry.get("rows"), list):
+                continue
+            mapped_pairs = entry.get("mapped_pairs", [])
+            if side == "1sb":
+                has_target = any(isinstance(p, dict) and str(p.get("1sb_attribute_id")) == attr_id for p in mapped_pairs)
+            else:
+                has_target = any(isinstance(p, dict) and str(p.get("wayfair_attribute_id")) == attr_id for p in mapped_pairs)
+            if not has_target:
+                continue
+
+            sb_cat_id = str(entry.get("1sb_category_id") or "")
+            wf_cat_id = str(entry.get("wayfair_category_id") or "")
+            sb_attrs = sb_data.get(sb_cat_id, {}).get("attributes", [])
+            wf_attrs = wf_data.get(wf_cat_id, {}).get("attributes", [])
+
+            if sb_attrs and wf_attrs and wf_cat_id in wf_data:
+                work_rows, use_paired = _open_pair_work_rows(
+                    entry,
+                    sb_attrs,
+                    wf_attrs,
+                    wf_cat_id,
+                    wf_data,
+                    global_sb_ids,
+                    global_wf_ids,
+                )
+            else:
+                raw_rows = entry["rows"]
+                use_paired = any(r.get("is_mapped") for r in raw_rows)
+                work_rows = (
+                    _format_single_rows_for_display(raw_rows, "default")
+                    if use_paired
+                    else [dict(r) for r in raw_rows]
+                )
+
+            affected_sb_ids: set[str] = set()
+            pair_unmapped = 0
+            for r in work_rows:
+                wc = r.get("wayfair")
+                if not isinstance(wc, dict) or wc.get("status") != "mapped":
+                    continue
+                target_sb_id = str(wc.get("mapped_to_id") or "")
+                matches_target = (
+                    (side == "1sb" and target_sb_id == attr_id)
+                    or (side == "wayfair" and str(wc.get("id") or "") == attr_id)
+                )
+                if not matches_target:
+                    continue
+                wc["status"] = "normal"
+                wc.pop("mapped_to_id", None)
+                wc.pop("mapped_to", None)
+                if target_sb_id:
+                    affected_sb_ids.add(target_sb_id)
+                pair_unmapped += 1
+
+            if pair_unmapped == 0:
+                continue
+
+            still_mapped_sb_ids = {
+                str(r["wayfair"].get("mapped_to_id") or "")
+                for r in work_rows
+                if isinstance(r.get("wayfair"), dict) and r["wayfair"].get("status") == "mapped"
+            }
+            for r in work_rows:
+                sc = r.get("1sb")
+                if isinstance(sc, dict) and sc.get("status") == "mapped":
+                    sid = str(sc.get("id") or "")
+                    if sid in affected_sb_ids and sid not in still_mapped_sb_ids:
+                        sc["status"] = "normal"
+
+            final_rows = (
+                _format_single_rows_for_display(work_rows, "mapped_pair")
+                if use_paired
+                else compact_unmapped_columns(work_rows)
+            )
+            mappings[pair_key] = build_saved_record(
+                sb_category_id=sb_cat_id,
+                sb_category=str(entry.get("1sb_category", "")),
+                wf_category_id=wf_cat_id,
+                wf_category=str(entry.get("wayfair_category", "")),
+                rows=final_rows,
+                wf_category_url=str(entry.get("wayfair_category_url", "")),
+                updated_at=now_iso,
+            )
+            updated_pairs += 1
+            unmapped_links += pair_unmapped
+
+        if updated_pairs > 0:
+            decisions["version"] = 2
+            decisions["updated_at"] = now_iso
+            atomic_write_json(DECISIONS_JSON_PATH, decisions)
+
+    return jsonify({"success": True, "updated_categories": updated_pairs, "unmapped_attributes": unmapped_links})
 
 
 @app.route("/api/reject-global", methods=["POST"])
@@ -1511,6 +2342,147 @@ def sync_inputs_endpoint() -> Response:
     return jsonify(result)
 
 
+@app.route("/api/automap", methods=["POST"])
+def automap_same_name_attributes() -> Response:
+    """Auto-link unmapped, non-rejected 1SB and Wayfair attributes with identical names across linked categories."""
+    with _DATA_LOCK:
+        sb_data, wf_data, cat_map, decisions, _ = _load_datasets(auto_sync=True)
+        global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
+        mappings = decisions.setdefault("mappings", {})
+        now_iso = datetime.now(timezone.utc).isoformat()
+
+        total_linked_attrs = 0
+        updated_category_pairs = 0
+        updated_sb_categories: set[str] = set()
+
+        for sb_cat_id in sorted(cat_map.keys()):
+            sb_info = sb_data.get(sb_cat_id)
+            if not sb_info or not sb_info.get("attributes"):
+                continue
+            sb_attrs = sb_info["attributes"]
+            sb_attr_meta = {str(a["id"]): a for a in sb_attrs}
+
+            mapped_wf_entries = _get_mapped_wf_entries(sb_cat_id, cat_map, wf_data)
+            for wf_entry in mapped_wf_entries:
+                wf_cat_id = str(wf_entry["category_id"])
+                wf_info = wf_data.get(wf_cat_id)
+                if not wf_info or not wf_info.get("attributes"):
+                    continue
+                wf_attrs = wf_info["attributes"]
+                pair_key = _pair_key(sb_cat_id, wf_cat_id)
+                saved_entry = mappings.get(pair_key)
+
+                if saved_entry and isinstance(saved_entry.get("rows"), list):
+                    base_rows, _ = reconcile_saved_rows(
+                        saved_entry["rows"],
+                        sb_attrs,
+                        wf_attrs,
+                        global_sb_ids=global_sb_ids,
+                        global_wf_ids=global_wf_ids,
+                    )
+                    had_paired_rows = any(r.get("is_mapped") for r in base_rows)
+                    work_rows = (
+                        _format_single_rows_for_display(base_rows, "default")
+                        if had_paired_rows
+                        else [dict(r) for r in base_rows]
+                    )
+                else:
+                    wf_attr_ids, wf_meta = _combine_wayfair_metadata([wf_cat_id], wf_data)
+                    work_rows = _build_default_rows(
+                        sb_attrs,
+                        wf_attr_ids,
+                        wf_meta,
+                        global_sb_ids=global_sb_ids,
+                        global_wf_ids=global_wf_ids,
+                    )
+                    had_paired_rows = False
+
+                sb_cell_by_id: dict[str, dict[str, Any]] = {}
+                for r in work_rows:
+                    sc = r.get("1sb")
+                    if isinstance(sc, dict) and sc.get("id") is not None:
+                        sb_cell_by_id[str(sc["id"])] = sc
+
+                # Build name -> best eligible (non-rejected) 1SB attribute lookup
+                sb_by_name: dict[str, tuple[tuple[int, int, int, float, int, int], dict[str, Any]]] = {}
+                for idx_a, a in enumerate(sb_attrs):
+                    sid = str(a["id"])
+                    sc = sb_cell_by_id.get(sid)
+                    if not sc or sc.get("status") == "rejected" or sid in global_sb_ids:
+                        continue
+                    key = a["name"].strip().lower()
+                    if not key:
+                        continue
+                    rank = (
+                        1 if sc.get("status") == "mapped" else 0,
+                        1 if a.get("category_attribute_mapped") == "Yes" else 0,
+                        1 if a.get("layer_navigation") == "Yes" else 0,
+                        float(a.get("item_pct") or 0.0),
+                        int(a.get("item_count") or 0),
+                        -idx_a,
+                    )
+                    if key not in sb_by_name or rank > sb_by_name[key][0]:
+                        sb_by_name[key] = (rank, sc)
+
+                pair_linked = 0
+                for r in work_rows:
+                    wc = r.get("wayfair")
+                    if not isinstance(wc, dict) or wc.get("status") != "normal":
+                        continue
+                    wid = str(wc.get("id") or "")
+                    if wid in global_wf_ids:
+                        continue
+                    w_name_key = str(wc.get("attribute") or "").strip().lower()
+                    match = sb_by_name.get(w_name_key)
+                    if not match:
+                        continue
+                    sb_cell = match[1]
+                    sb_id = str(sb_cell["id"])
+                    sb_name = sb_attr_meta.get(sb_id, {}).get("name") or sb_cell["attribute"]
+
+                    sb_cell["status"] = "mapped"
+                    wc["status"] = "mapped"
+                    wc["mapped_to_id"] = sb_id
+                    wc["mapped_to"] = sb_name
+                    pair_linked += 1
+
+                if pair_linked == 0:
+                    continue
+
+                final_rows = (
+                    _format_single_rows_for_display(work_rows, "mapped_pair")
+                    if had_paired_rows
+                    else compact_unmapped_columns(work_rows)
+                )
+                wf_url = str(wf_entry.get("url") or wf_info.get("category_url", "") or "")
+                mappings[pair_key] = build_saved_record(
+                    sb_category_id=sb_cat_id,
+                    sb_category=sb_info["category"],
+                    wf_category_id=wf_cat_id,
+                    wf_category=wf_info["category_name"],
+                    rows=final_rows,
+                    wf_category_url=wf_url,
+                    updated_at=now_iso,
+                )
+                total_linked_attrs += pair_linked
+                updated_category_pairs += 1
+                updated_sb_categories.add(sb_cat_id)
+
+        if total_linked_attrs > 0:
+            decisions["version"] = 2
+            decisions["updated_at"] = now_iso
+            atomic_write_json(DECISIONS_JSON_PATH, decisions)
+
+    return jsonify(
+        {
+            "success": True,
+            "linked_attributes": total_linked_attrs,
+            "updated_pairs": updated_category_pairs,
+            "updated_sb_categories": len(updated_sb_categories),
+        }
+    )
+
+
 def _sanitize_ui_settings(raw: Any) -> dict[str, Any]:
     """Validate and normalize persisted UI settings payload."""
     data = raw if isinstance(raw, dict) else {}
@@ -1546,6 +2518,16 @@ def _sanitize_ui_settings(raw: Any) -> dict[str, Any]:
     if not isinstance(reject_globally, bool):
         reject_globally = True
 
+    allowed_global_actions = {"map", "unmap", "reject"}
+    if "selectedGlobalActions" in data and isinstance(data.get("selectedGlobalActions"), list):
+        global_actions = []
+        for act in _clean_id_list(data.get("selectedGlobalActions"), 10):
+            low = act.lower()
+            if low in allowed_global_actions and low not in global_actions:
+                global_actions.append(low)
+    else:
+        global_actions = ["reject"] if reject_globally else []
+
     allowed_statuses = {"normal", "mapped", "rejected"}
     status_filters = [
         s for s in _clean_id_list(data.get("selectedStatusFilters"), 10)
@@ -1563,7 +2545,8 @@ def _sanitize_ui_settings(raw: Any) -> dict[str, Any]:
         "selectedCategoryLinkAttr": link_attr,
         "selectedLayerNavigation": layer_nav,
         "displayFormat": display_format,
-        "rejectGlobally": reject_globally,
+        "selectedGlobalActions": global_actions,
+        "rejectGlobally": "reject" in global_actions,
         "filterQuery": _clean_text(data.get("filterQuery"), 500),
         "selectedStatusFilters": status_filters,
         "leftSearchRaw": _clean_text(data.get("leftSearchRaw"), 300),
@@ -2072,11 +3055,19 @@ def _prepare_compare_context(payload: Any) -> tuple[dict[str, Any] | None, tuple
         options_map = load_json(SB_OPTIONS_JSON_PATH, {})
 
     sb_cat_id = _resolve_sb_category_id(raw_sb_cat_id, "", sb_data, cat_map)
-    if not sb_cat_id or not sb_data.get(sb_cat_id):
+    if not sb_cat_id:
+        return None, (jsonify({"error": "Unknown or unmapped 1SB category."}), 404)
+
+    sb_info = (
+        _build_all_categories_sb_info(sb_data, cat_map, wf_data)
+        if sb_cat_id == ALL_CATEGORIES_ID
+        else sb_data.get(sb_cat_id)
+    )
+    if not sb_info or not sb_info.get("attributes"):
         return None, (jsonify({"error": "Unknown or unmapped 1SB category."}), 404)
 
     sb_attr_obj = next(
-        (a for a in sb_data[sb_cat_id].get("attributes", []) if str(a.get("id")) == raw_sb_attr_id),
+        (a for a in sb_info.get("attributes", []) if str(a.get("id")) == raw_sb_attr_id),
         None,
     )
     if not sb_attr_obj:
@@ -2100,14 +3091,25 @@ def _prepare_compare_context(payload: Any) -> tuple[dict[str, Any] | None, tuple
     # Also detect saved mapped Wayfair attribute IDs for this 1SB attribute so mapped attributes are always known.
     saved_mapped_wf_ids: set[str] = set()
     mappings = decisions.get("mappings", {})
-    for wf_cat_id in dedup_wf_cat_ids:
-        entry = mappings.get(_pair_key(sb_cat_id, wf_cat_id))
-        if isinstance(entry, dict):
-            for pair in entry.get("mapped_pairs", []):
-                if isinstance(pair, dict) and str(pair.get("1sb_attribute_id")) == raw_sb_attr_id:
-                    wid = str(pair.get("wayfair_attribute_id") or "")
-                    if wid in wf_meta:
-                        saved_mapped_wf_ids.add(wid)
+    if sb_cat_id == ALL_CATEGORIES_ID:
+        all_pairs, _ = _get_owner_pairs_for_wf_ids(dedup_wf_cat_ids, sb_data, wf_data, cat_map)
+        for sc, wc in all_pairs:
+            entry = mappings.get(_pair_key(sc, wc))
+            if isinstance(entry, dict):
+                for pair in entry.get("mapped_pairs", []):
+                    if isinstance(pair, dict) and str(pair.get("1sb_attribute_id")) == raw_sb_attr_id:
+                        wid = str(pair.get("wayfair_attribute_id") or "")
+                        if wid in wf_meta:
+                            saved_mapped_wf_ids.add(wid)
+    else:
+        for wf_cat_id in dedup_wf_cat_ids:
+            entry = mappings.get(_pair_key(sb_cat_id, wf_cat_id))
+            if isinstance(entry, dict):
+                for pair in entry.get("mapped_pairs", []):
+                    if isinstance(pair, dict) and str(pair.get("1sb_attribute_id")) == raw_sb_attr_id:
+                        wid = str(pair.get("wayfair_attribute_id") or "")
+                        if wid in wf_meta:
+                            saved_mapped_wf_ids.add(wid)
 
     candidates: list[dict[str, Any]] = []
     seen_cand: set[str] = set()
@@ -2180,7 +3182,7 @@ def _prepare_compare_context(payload: Any) -> tuple[dict[str, Any] | None, tuple
 
     return {
         "sb_category_id": sb_cat_id,
-        "sb_category": sb_data[sb_cat_id]["category"],
+        "sb_category": sb_info["category"],
         "sb_attribute_id": raw_sb_attr_id,
         "sb_attribute_name": sb_attr_obj["name"],
         "sb_options": sb_options,

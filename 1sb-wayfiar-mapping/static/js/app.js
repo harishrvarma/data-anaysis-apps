@@ -3,6 +3,7 @@
 
   const SVG_NS = "http://www.w3.org/2000/svg";
   const RIGHT_OPTIONS_PAGE_SIZE = 50;
+  const ALL_CATEGORIES_ID = "__all__";
 
   const STATUS_FILTER_OPTIONS = [
     { value: "normal", label: "Pending" },
@@ -16,16 +17,23 @@
     { value: "No", label: "No" },
   ];
 
+  const GLOBAL_ACTION_OPTIONS = [
+    { value: "map", label: "Map" },
+    { value: "unmap", label: "Unmap/Clear" },
+    { value: "reject", label: "Reject" },
+  ];
+
   const state = {
     categories: [],
+    allCategories: null,
     patternTypes: [],
     selectedPatternTypes: [],
     draftPatternTypes: [],
     selectedCategoryLinkAttr: "",
     selectedLayerNavigation: "",
     displayFormat: "default",
-    rejectGlobally: true,
-    pendingGlobalRejectOps: [],
+    selectedGlobalActions: new Set(["reject"]),
+    pendingGlobalOps: [],
     selectedSbId: "",
     selectedSbName: "",
     selectedWfIds: [],
@@ -54,6 +62,7 @@
     sbOptionsLoadingId: "",
     selectedLinkSbId: "",
     selectedLinkWfIds: new Set(),
+    lastRenderSelectedSbId: "",
     compare: {
       open: false,
       sbCategoryId: "",
@@ -82,6 +91,7 @@
   };
 
   const els = {
+    automapBtn: document.getElementById("automapBtn"),
     syncBtn: document.getElementById("syncBtn"),
     resetBtn: document.getElementById("resetBtn"),
     attrFilterInput: document.getElementById("attrFilterInput"),
@@ -93,7 +103,13 @@
     statusClearBtn: document.getElementById("statusClearBtn"),
     statusOptionList: document.getElementById("statusOptionList"),
     displayFormatToggle: document.getElementById("displayFormatToggle"),
-    rejectGlobalToggle: document.getElementById("rejectGlobalToggle"),
+    globalActionCombo: document.getElementById("globalActionCombo"),
+    globalActionTrigger: document.getElementById("globalActionTrigger"),
+    globalActionTriggerText: document.getElementById("globalActionTriggerText"),
+    globalActionDropdown: document.getElementById("globalActionDropdown"),
+    globalActionSelectAllBtn: document.getElementById("globalActionSelectAllBtn"),
+    globalActionClearBtn: document.getElementById("globalActionClearBtn"),
+    globalActionOptionList: document.getElementById("globalActionOptionList"),
     linkSelectedBtn: document.getElementById("linkSelectedBtn"),
     compareSelectedBtn: document.getElementById("compareSelectedBtn"),
     savedMeta: document.getElementById("savedMeta"),
@@ -319,11 +335,15 @@
       url.searchParams.delete("display_format");
     }
 
-    if (!state.rejectGlobally) {
-      url.searchParams.set("reject_globally", "0");
+    const activeGlobals = GLOBAL_ACTION_OPTIONS
+      .filter(function (o) { return state.selectedGlobalActions.has(o.value); })
+      .map(function (o) { return o.value; });
+    if (activeGlobals.length === 1 && activeGlobals[0] === "reject") {
+      url.searchParams.delete("global_actions");
     } else {
-      url.searchParams.delete("reject_globally");
+      url.searchParams.set("global_actions", activeGlobals.length > 0 ? activeGlobals.join(",") : "none");
     }
+    url.searchParams.delete("reject_globally");
 
     if (state.filterQuery && state.filterQuery.trim().length > 0) {
       url.searchParams.set("find", state.filterQuery);
@@ -353,7 +373,8 @@
       selectedCategoryLinkAttr: state.selectedCategoryLinkAttr || "",
       selectedLayerNavigation: state.selectedLayerNavigation || "",
       displayFormat: state.displayFormat === "mapped_pair" ? "mapped_pair" : "default",
-      rejectGlobally: Boolean(state.rejectGlobally),
+      selectedGlobalActions: Array.from(state.selectedGlobalActions),
+      rejectGlobally: isGlobalActionEnabled("reject"),
       filterQuery: state.filterQuery || "",
       selectedStatusFilters: Array.from(state.selectedStatusFilters),
       leftSearchRaw: els.leftCatSearchInput ? els.leftCatSearchInput.value : "",
@@ -499,13 +520,19 @@
       els.resetBtn.disabled = true;
       return;
     }
-    if (state.isSaved && state.updatedAt) {
-      const parsed = new Date(state.updatedAt);
-      const formatted = Number.isNaN(parsed.getTime()) ? state.updatedAt : parsed.toLocaleString();
-      els.savedMeta.textContent = "Saved: " + formatted;
+    if (state.isSaved) {
+      if (state.updatedAt) {
+        const parsed = new Date(state.updatedAt);
+        const formatted = Number.isNaN(parsed.getTime()) ? state.updatedAt : parsed.toLocaleString();
+        els.savedMeta.textContent = "Saved: " + formatted;
+      } else {
+        els.savedMeta.textContent = "Saved changes present";
+      }
       els.resetBtn.disabled = false;
     } else {
-      els.savedMeta.textContent = "Not yet saved for selection";
+      els.savedMeta.textContent = state.selectedSbId === ALL_CATEGORIES_ID
+        ? "Combined view across all linked categories"
+        : "Not yet saved for selection";
       els.resetBtn.disabled = true;
     }
   }
@@ -549,10 +576,24 @@
     loadMappingData(sbCategoryId, wfCategoryIdsList);
   }
 
+  function findSbCategoryObj(catId) {
+    if (!catId) return null;
+    if (catId === ALL_CATEGORIES_ID || catId.toLowerCase() === "all categories") {
+      return state.allCategories;
+    }
+    return state.categories.find(function (c) {
+      return c.category_id === catId || c.category === catId;
+    }) || null;
+  }
+
   function renderLeftPanel() {
     const prevScrollTop = els.leftCategoryList.scrollTop;
     const query = state.leftSearchQuery;
     els.leftCategoryList.replaceChildren();
+
+    const showAllEntry =
+      state.allCategories &&
+      (!query || state.allCategories.category.toLowerCase().includes(query));
 
     const filtered = state.categories.filter(function (cat) {
       return !query || cat.category.toLowerCase().includes(query);
@@ -560,7 +601,7 @@
 
     els.leftCatCountBadge.textContent = String(filtered.length);
 
-    if (filtered.length === 0) {
+    if (!showAllEntry && filtered.length === 0) {
       const empty = document.createElement("div");
       empty.className = "panel-empty";
       empty.textContent = "No matching 1SB categories";
@@ -568,19 +609,24 @@
       return;
     }
 
-    const fragment = document.createDocumentFragment();
-    for (const cat of filtered) {
+    function buildLeftCategoryItem(cat, isAllEntry) {
       const isSelected = cat.category_id === state.selectedSbId;
       const isExpanded = state.expandedLeftCatId === cat.category_id;
       const maxWf = cat.wayfair_categories.length;
 
       const item = document.createElement("div");
-      item.className = "left-cat-item" + (isSelected ? " selected" : "") + (isExpanded ? " expanded" : "");
+      item.className =
+        "left-cat-item" +
+        (isAllEntry ? " all-categories-item" : "") +
+        (isSelected ? " selected" : "") +
+        (isExpanded ? " expanded" : "");
 
       const btn = document.createElement("button");
       btn.type = "button";
       btn.className = "left-cat-btn";
-      btn.title = cat.category + " (ID: " + cat.category_id + ")";
+      btn.title = isAllEntry
+        ? "All Categories (Combined 1SB & mapped Wayfair attributes)"
+        : cat.category + " (ID: " + cat.category_id + ")";
 
       const topRow = document.createElement("div");
       topRow.className = "left-cat-top";
@@ -662,8 +708,15 @@
         }
         item.appendChild(ul);
       }
+      return item;
+    }
 
-      fragment.appendChild(item);
+    const fragment = document.createDocumentFragment();
+    if (showAllEntry) {
+      fragment.appendChild(buildLeftCategoryItem(state.allCategories, true));
+    }
+    for (const cat of filtered) {
+      fragment.appendChild(buildLeftCategoryItem(cat, false));
     }
 
     els.leftCategoryList.appendChild(fragment);
@@ -876,11 +929,15 @@
     const query = els.sbSearchInput.value.trim().toLowerCase();
     els.sbOptionList.replaceChildren();
 
+    const showAllEntry =
+      state.allCategories &&
+      (!query || state.allCategories.category.toLowerCase().includes(query));
+
     const filtered = state.categories.filter(function (cat) {
       return !query || cat.category.toLowerCase().includes(query);
     });
 
-    if (filtered.length === 0) {
+    if (!showAllEntry && filtered.length === 0) {
       const li = document.createElement("li");
       li.className = "combo-empty";
       li.textContent = "No matching 1SB categories";
@@ -888,7 +945,7 @@
       return;
     }
 
-    for (const cat of filtered) {
+    function appendSbOption(cat) {
       const li = document.createElement("li");
       li.className = "combo-option" + (cat.category_id === state.selectedSbId ? " selected" : "");
       li.setAttribute("role", "option");
@@ -912,13 +969,20 @@
 
       els.sbOptionList.appendChild(li);
     }
+
+    if (showAllEntry) {
+      appendSbOption(state.allCategories);
+    }
+    for (const cat of filtered) {
+      appendSbOption(cat);
+    }
   }
 
   function renderWfDropdown() {
     const query = els.wfSearchInput.value.trim().toLowerCase();
     els.wfOptionList.replaceChildren();
 
-    const sbObj = state.categories.find(function (c) { return c.category_id === state.selectedSbId; });
+    const sbObj = findSbCategoryObj(state.selectedSbId);
     const wfItems = sbObj ? sbObj.wayfair_categories : [];
 
     const filtered = wfItems.filter(function (wf) {
@@ -1142,6 +1206,74 @@
     }
   }
 
+  function isGlobalActionEnabled(actionKey) {
+    return state.selectedGlobalActions.has(actionKey);
+  }
+
+  function updateGlobalActionTriggerLabel() {
+    if (!els.globalActionTriggerText || !els.globalActionTrigger) return;
+    const selected = GLOBAL_ACTION_OPTIONS.filter(function (opt) {
+      return state.selectedGlobalActions.has(opt.value);
+    });
+    if (selected.length === 0) {
+      els.globalActionTriggerText.textContent = "None";
+      els.globalActionTrigger.classList.remove("filter-active");
+      els.globalActionTrigger.title = "Global Action: None (actions apply to current selection only)";
+    } else if (selected.length === GLOBAL_ACTION_OPTIONS.length) {
+      els.globalActionTriggerText.textContent = "All (3)";
+      els.globalActionTrigger.classList.add("filter-active");
+      els.globalActionTrigger.title = "Global Action: Map, Unmap/Clear, Reject";
+    } else {
+      const labels = selected.map(function (opt) { return opt.label; });
+      els.globalActionTriggerText.textContent = labels.join(", ");
+      els.globalActionTrigger.classList.add("filter-active");
+      els.globalActionTrigger.title = "Global Action: " + labels.join(", ");
+    }
+  }
+
+  function applyGlobalActionsChanged() {
+    updateGlobalActionTriggerLabel();
+    renderGlobalActionDropdown();
+    syncUrlParams();
+    saveUserSettings();
+    renderRows();
+  }
+
+  function renderGlobalActionDropdown() {
+    if (!els.globalActionOptionList) return;
+    els.globalActionOptionList.replaceChildren();
+    for (const opt of GLOBAL_ACTION_OPTIONS) {
+      const isChecked = state.selectedGlobalActions.has(opt.value);
+      const li = document.createElement("li");
+      li.className = "combo-option" + (isChecked ? " selected" : "");
+      li.setAttribute("role", "option");
+      li.setAttribute("aria-selected", String(isChecked));
+
+      const leftWrap = document.createElement("label");
+      leftWrap.className = "combo-option-left";
+
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.checked = isChecked;
+      checkbox.addEventListener("change", function () {
+        if (checkbox.checked) {
+          state.selectedGlobalActions.add(opt.value);
+        } else {
+          state.selectedGlobalActions.delete(opt.value);
+        }
+        applyGlobalActionsChanged();
+      });
+
+      const nameSpan = document.createElement("span");
+      nameSpan.textContent = opt.label;
+
+      leftWrap.appendChild(checkbox);
+      leftWrap.appendChild(nameSpan);
+      li.appendChild(leftWrap);
+      els.globalActionOptionList.appendChild(li);
+    }
+  }
+
   function updateStatusTriggerLabel() {
     const selected = STATUS_FILTER_OPTIONS.filter(function (opt) {
       return state.selectedStatusFilters.has(opt.value);
@@ -1205,6 +1337,7 @@
     els.linkAttrDropdown.classList.add("hidden");
     els.layerNavDropdown.classList.add("hidden");
     els.statusDropdown.classList.add("hidden");
+    if (els.globalActionDropdown) els.globalActionDropdown.classList.add("hidden");
     if (els.compareWfDropdown) els.compareWfDropdown.classList.add("hidden");
     if (els.compareMatchDropdown) els.compareMatchDropdown.classList.add("hidden");
     els.sbTrigger.setAttribute("aria-expanded", "false");
@@ -1213,6 +1346,7 @@
     els.linkAttrTrigger.setAttribute("aria-expanded", "false");
     els.layerNavTrigger.setAttribute("aria-expanded", "false");
     els.statusTrigger.setAttribute("aria-expanded", "false");
+    if (els.globalActionTrigger) els.globalActionTrigger.setAttribute("aria-expanded", "false");
     if (els.compareWfTrigger) els.compareWfTrigger.setAttribute("aria-expanded", "false");
     if (els.compareMatchTrigger) els.compareMatchTrigger.setAttribute("aria-expanded", "false");
     if (applyPending && wfWasOpen) {
@@ -1777,8 +1911,9 @@
     state.rows.push(tailRow);
 
     compactUnmappedColumns();
-    if (state.rejectGlobally) {
-      state.pendingGlobalRejectOps.push({
+    if (isGlobalActionEnabled("reject")) {
+      state.pendingGlobalOps.push({
+        kind: "reject",
         side: side,
         attribute_id: String(cell.id),
         action: "reject",
@@ -1801,6 +1936,15 @@
     for (const r of state.rows) {
       if (r["1sb"] && r["1sb"].id === sbId && r["1sb"].status === "rejected") return;
       if (r.wayfair && wfSet.has(r.wayfair.id) && (r.is_mapped || r.wayfair.status !== "normal")) return;
+    }
+
+    if (isGlobalActionEnabled("map")) {
+      state.pendingGlobalOps.push({
+        kind: "map",
+        sb_attribute_id: String(sbId),
+        wf_attribute_ids: wfIdList.map(String),
+        display_format: state.displayFormat,
+      });
     }
 
     if (state.displayFormat === "default") {
@@ -1889,6 +2033,13 @@
       const mSbName = getMappedSbName(row);
       const wfCell = row.wayfair;
       if (wfCell) {
+        if (isGlobalActionEnabled("unmap")) {
+          state.pendingGlobalOps.push({
+            kind: "unmap",
+            side: "wayfair",
+            attribute_id: String(wfCell.id),
+          });
+        }
         wfCell.status = "normal";
         delete wfCell.mapped_to_id;
         delete wfCell.mapped_to;
@@ -1929,8 +2080,9 @@
       }
     } else {
       if (row["1sb"] && row["1sb"].status === "rejected") {
-        if (state.rejectGlobally) {
-          state.pendingGlobalRejectOps.push({
+        if (isGlobalActionEnabled("unmap")) {
+          state.pendingGlobalOps.push({
+            kind: "reject",
             side: "1sb",
             attribute_id: String(row["1sb"].id),
             action: "clear",
@@ -1939,8 +2091,9 @@
         row["1sb"].status = "normal";
       }
       if (row.wayfair && row.wayfair.status === "rejected") {
-        if (state.rejectGlobally) {
-          state.pendingGlobalRejectOps.push({
+        if (isGlobalActionEnabled("unmap")) {
+          state.pendingGlobalOps.push({
+            kind: "reject",
             side: "wayfair",
             attribute_id: String(row.wayfair.id),
             action: "clear",
@@ -1961,8 +2114,9 @@
     const cell = row[side];
     if (!cell || cell.status !== "rejected") return;
     cell.status = "normal";
-    if (state.rejectGlobally) {
-      state.pendingGlobalRejectOps.push({
+    if (isGlobalActionEnabled("unmap")) {
+      state.pendingGlobalOps.push({
+        kind: "reject",
         side: side,
         attribute_id: String(cell.id),
         action: "clear",
@@ -1976,6 +2130,7 @@
   function handleClearMappedWf(rowIdx) {
     const row = state.rows[rowIdx];
     if (!row || row.is_mapped || !row.wayfair || row.wayfair.status !== "mapped") return;
+    const wfId = String(row.wayfair.id);
     const targetSbId = row.wayfair.mapped_to_id ? String(row.wayfair.mapped_to_id) : "";
     row.wayfair.status = "normal";
     delete row.wayfair.mapped_to_id;
@@ -1992,6 +2147,14 @@
           }
         }
       }
+    }
+
+    if (isGlobalActionEnabled("unmap")) {
+      state.pendingGlobalOps.push({
+        kind: "unmap",
+        side: "wayfair",
+        attribute_id: wfId,
+      });
     }
 
     saveChangesImmediately();
@@ -2015,6 +2178,13 @@
         }
       }
       if (changed) {
+        if (isGlobalActionEnabled("unmap")) {
+          state.pendingGlobalOps.push({
+            kind: "unmap",
+            side: "1sb",
+            attribute_id: String(sbId),
+          });
+        }
         saveChangesImmediately();
         renderRows();
       }
@@ -2066,6 +2236,13 @@
     const insertIdx = getLastMappedRowIdx() + 1;
     state.rows.splice(insertIdx, 0, ...unmappedRows);
     compactUnmappedColumns();
+    if (isGlobalActionEnabled("unmap")) {
+      state.pendingGlobalOps.push({
+        kind: "unmap",
+        side: "1sb",
+        attribute_id: String(sbId),
+      });
+    }
     saveChangesImmediately();
     renderRows();
   }
@@ -2212,7 +2389,10 @@
     }
 
     const attrId = cellData.id;
-    const isFilteredMode = parseSearchTerms(state.filterQuery).length > 0 || hasActiveStatusFilter();
+    const isFilteredMode =
+      parseSearchTerms(state.filterQuery).length > 0 ||
+      hasActiveStatusFilter() ||
+      Boolean(getSelectedSbFilterLabel());
     const isWayfairMapped = side === "wayfair" && row.is_mapped;
     const isDragDisabled = isWayfairMapped || (isFilteredMode && row.is_mapped);
     const isSelectableSb = side === "1sb" && cellData.status !== "rejected";
@@ -2404,7 +2584,7 @@
       ? "Disabled while mapped (click Clear to unmap first)"
       : cellData.status === "rejected"
         ? "Already rejected (click Clear to restore)"
-        : state.rejectGlobally
+        : isGlobalActionEnabled("reject")
           ? "Reject attribute globally across all categories"
           : "Reject attribute (move to bottom)";
     rejectBtn.appendChild(createCloseIcon());
@@ -2587,6 +2767,79 @@
     return Array.from(new Set(parts));
   }
 
+  const SB_WF_MATCH_STOPWORDS = new Set([
+    "of", "the", "in", "and", "or", "for", "a", "an", "to", "by", "with",
+  ]);
+
+  function normalizeMatchToken(tok) {
+    let t = tok;
+    if (t === "grey") t = "gray";
+    else if (t === "aluminium") t = "aluminum";
+    if (t.length > 4 && t.endsWith("ies")) t = t.slice(0, -3) + "y";
+    else if (t.length > 4 && /(ches|shes|sses|xes|zes)$/.test(t)) t = t.slice(0, -2);
+    else if (t.length > 3 && t.endsWith("s") && !/(ss|us|is)$/.test(t)) t = t.slice(0, -1);
+    return t;
+  }
+
+  function extractNormalizedTokens(text) {
+    return (text || "")
+      .toLowerCase()
+      .split(/[^a-z0-9]+/)
+      .filter(Boolean)
+      .map(normalizeMatchToken);
+  }
+
+  function getSelectedSbFilterLabel() {
+    const sbId = state.selectedLinkSbId;
+    if (!sbId) return "";
+    if (state.sbMeta[sbId] && state.sbMeta[sbId].name) {
+      return state.sbMeta[sbId].name;
+    }
+    for (const row of state.rows) {
+      if (row["1sb"] && row["1sb"].id === sbId && row["1sb"].attribute) {
+        return row["1sb"].attribute;
+      }
+    }
+    return "";
+  }
+
+  function scoreSbLabelMatchInWayfair(wfLabel, sbLabel) {
+    const sbRaw = (sbLabel || "").trim().toLowerCase();
+    const wfRaw = (wfLabel || "").trim().toLowerCase();
+    if (!sbRaw || !wfRaw) return 0;
+
+    const sbNorm = sbRaw.replace(/[^a-z0-9]+/g, " ").trim();
+    const wfNorm = wfRaw.replace(/[^a-z0-9]+/g, " ").trim();
+    if (wfRaw === sbRaw || (sbNorm && wfNorm === sbNorm)) return 4;
+    if (wfRaw.includes(sbRaw) || (sbNorm && wfNorm.includes(sbNorm))) return 3;
+
+    const allSbTokens = extractNormalizedTokens(sbRaw);
+    const meaningfulSbTokens = allSbTokens.filter(function (t) {
+      return !SB_WF_MATCH_STOPWORDS.has(t);
+    });
+    const sbTokens = meaningfulSbTokens.length > 0 ? meaningfulSbTokens : allSbTokens;
+    if (sbTokens.length === 0) return 0;
+
+    const wfTokens = extractNormalizedTokens(wfRaw);
+    if (wfTokens.length === 0) return 0;
+
+    let matched = 0;
+    for (const st of sbTokens) {
+      const hit = wfTokens.some(function (wt) {
+        return (
+          wt === st ||
+          (st.length >= 4 && wt.startsWith(st)) ||
+          (st.length >= 6 && wt.length >= 6 && st.slice(0, 6) === wt.slice(0, 6))
+        );
+      });
+      if (hit) matched += 1;
+    }
+
+    if (matched === 0) return 0;
+    if (matched === sbTokens.length) return 2.5;
+    return 1 + matched / sbTokens.length;
+  }
+
   function matchesSearchTerms(attrName, searchTerms) {
     if (searchTerms.length === 0) return true;
     const lower = (attrName || "").toLowerCase();
@@ -2635,7 +2888,11 @@
     const searchTerms = parseSearchTerms(state.filterQuery);
     const useSearch = searchTerms.length > 0;
     const useStatusFilter = hasActiveStatusFilter();
-    const isFiltered = useSearch || useStatusFilter;
+    const selectedSbLabel = getSelectedSbFilterLabel();
+    const hasSbLabelFilter = Boolean(selectedSbLabel);
+    const sbSelectionChanged = state.selectedLinkSbId !== state.lastRenderSelectedSbId;
+    state.lastRenderSelectedSbId = state.selectedLinkSbId || "";
+    const isFiltered = useSearch || useStatusFilter || hasSbLabelFilter;
 
     if (!state.selectedSbId) {
       updateFilterControls();
@@ -2666,6 +2923,7 @@
       const includeMappedPairs =
         state.displayFormat === "mapped_pair" &&
         !useSearch &&
+        !hasSbLabelFilter &&
         state.selectedStatusFilters.has("mapped");
       if (includeMappedPairs) {
         state.rows.forEach(function (row, rowIdx) {
@@ -2684,6 +2942,7 @@
 
       const needIndependentRows =
         useSearch ||
+        hasSbLabelFilter ||
         state.selectedStatusFilters.has("normal") ||
         state.selectedStatusFilters.has("rejected") ||
         (state.displayFormat === "default" && state.selectedStatusFilters.has("mapped"));
@@ -2693,16 +2952,36 @@
         const wfMatches = [];
 
         state.rows.forEach(function (row, rowIdx) {
-          if (!useSearch && row.is_mapped) {
+          if (!useSearch && !hasSbLabelFilter && row.is_mapped) {
             return;
           }
           if (matchesCellFilters(row["1sb"], searchTerms, useStatusFilter)) {
             sbMatches.push({ rowIdx: rowIdx, row: row });
           }
           if (matchesCellFilters(row.wayfair, searchTerms, useStatusFilter)) {
-            wfMatches.push({ rowIdx: rowIdx, row: row });
+            if (!hasSbLabelFilter) {
+              wfMatches.push({ rowIdx: rowIdx, row: row, score: 0 });
+            } else {
+              const score = scoreSbLabelMatchInWayfair(row.wayfair.attribute, selectedSbLabel);
+              if (score > 0) {
+                wfMatches.push({ rowIdx: rowIdx, row: row, score: score });
+              }
+            }
           }
         });
+
+        if (hasSbLabelFilter) {
+          const selSbIdx = sbMatches.findIndex(function (item) {
+            return item.row["1sb"] && item.row["1sb"].id === state.selectedLinkSbId;
+          });
+          if (selSbIdx > 0) {
+            const picked = sbMatches.splice(selSbIdx, 1)[0];
+            sbMatches.unshift(picked);
+          }
+          wfMatches.sort(function (a, b) {
+            return b.score - a.score || a.rowIdx - b.rowIdx;
+          });
+        }
 
         const indRowCount = Math.max(sbMatches.length, wfMatches.length);
         totalRenderedRows += indRowCount;
@@ -2740,7 +3019,7 @@
       }
 
       els.gridBody.appendChild(fragment);
-      els.gridBody.scrollTop = prevScrollTop;
+      els.gridBody.scrollTop = sbSelectionChanged ? 0 : prevScrollTop;
       syncGridHeaderAlignment();
       return;
     }
@@ -2816,6 +3095,7 @@
     if (!res.ok) return;
     const data = await res.json();
     state.categories = data.categories || [];
+    state.allCategories = data.all_categories || null;
     state.patternTypes = data.pattern_types || state.patternTypes;
     if (Array.isArray(data.selected_pattern_types) && data.selected_pattern_types.length > 0) {
       state.selectedPatternTypes = data.selected_pattern_types;
@@ -2910,7 +3190,12 @@
     }
 
     state.saveInFlight = true;
-    const globalOps = state.pendingGlobalRejectOps.splice(0);
+    const globalOps = state.pendingGlobalOps.splice(0);
+    const globalEndpointMap = {
+      map: "/api/map-global",
+      unmap: "/api/unmap-global",
+      reject: "/api/reject-global",
+    };
     const snapshotRows = state.rows.map(function (r) {
       let wfPayload = null;
       if (r.wayfair) {
@@ -2954,18 +3239,20 @@
       }
 
       for (const op of globalOps) {
+        const endpoint = globalEndpointMap[op.kind];
+        if (!endpoint) continue;
         try {
-          const gRes = await fetch("/api/reject-global", {
+          const gRes = await fetch(endpoint, {
             method: "POST",
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify(op),
           });
           if (!gRes.ok) {
             const gErr = await gRes.json().catch(function () { return {}; });
-            showToast(gErr.error || "Failed to apply global rejection.", "error");
+            showToast(gErr.error || "Failed to apply global action.", "error");
           }
         } catch (_gErr) {
-          showToast("Network error applying global rejection.", "error");
+          showToast("Network error applying global action.", "error");
         }
       }
 
@@ -2979,7 +3266,7 @@
       showToast("Network error saving changes.", "error");
     } finally {
       state.saveInFlight = false;
-      if (state.pendingAutoSave || state.pendingGlobalRejectOps.length > 0) {
+      if (state.pendingAutoSave || state.pendingGlobalOps.length > 0) {
         state.pendingAutoSave = false;
         if (state.selectedSbId === targetSbId && arraysEqual(state.selectedWfIds, targetWfIds)) {
           executeSave();
@@ -2996,6 +3283,72 @@
     executeSave();
   }
 
+  async function reloadWorkspaceAfterBatchChange() {
+    await refreshCategorySummary();
+    const sbEntry = findSbCategoryObj(state.selectedSbId);
+    if (sbEntry) {
+      const validSet = new Set(sbEntry.wayfair_categories.map(function (w) { return w.category_id; }));
+      const keptWfIds = state.selectedWfIds.filter(function (id) { return validSet.has(id); });
+      await loadMappingData(state.selectedSbId, keptWfIds.length > 0 ? keptWfIds : null);
+    } else if (state.selectedSbId) {
+      state.selectedSbId = "";
+      state.selectedSbName = "";
+      state.selectedWfIds = [];
+      state.draftWfIds = [];
+      state.mappedWfItems = [];
+      state.wfUrl = "";
+      state.rows = [];
+      state.isSaved = false;
+      state.updatedAt = null;
+      state.selectedOptionSide = "";
+      state.selectedOptionAttrId = "";
+      state.rightOptionFilter = "";
+      state.rightOptionRenderLimit = RIGHT_OPTIONS_PAGE_SIZE;
+      state.selectedLinkSbId = "";
+      state.selectedLinkWfIds.clear();
+      state.expandedLeftCatId = "";
+      els.sbTriggerText.textContent = "Select 1SB category...";
+      updateWfTriggerLabel();
+      syncUrlParams();
+      renderLeftPanel();
+      renderRows();
+      renderRightPanel();
+    }
+  }
+
+  async function runAutomap() {
+    if (!els.automapBtn) return;
+    els.automapBtn.disabled = true;
+    const prevText = els.automapBtn.textContent;
+    els.automapBtn.textContent = "Automapping...";
+    try {
+      const res = await fetch("/api/automap", { method: "POST" });
+      const data = await res.json();
+      if (!res.ok) {
+        showToast(data.error || "Failed to automap attributes.", "error");
+        return;
+      }
+
+      await reloadWorkspaceAfterBatchChange();
+
+      const linkedCount = data.linked_attributes || 0;
+      const pairsCount = data.updated_pairs || 0;
+      if (linkedCount > 0) {
+        showToast(
+          "Automapped " + linkedCount + " attribute(s) across " + pairsCount + " category pair(s).",
+          "success"
+        );
+      } else {
+        showToast("No new same-name unmapped attributes found.", "success");
+      }
+    } catch (_err) {
+      showToast("Network error running automap.", "error");
+    } finally {
+      els.automapBtn.disabled = false;
+      els.automapBtn.textContent = prevText;
+    }
+  }
+
   async function syncInputFiles() {
     els.syncBtn.disabled = true;
     try {
@@ -3006,36 +3359,7 @@
         return;
       }
 
-      await refreshCategorySummary();
-      const sbEntry = state.categories.find(function (c) { return c.category_id === state.selectedSbId; });
-      if (sbEntry) {
-        const validSet = new Set(sbEntry.wayfair_categories.map(function (w) { return w.category_id; }));
-        const keptWfIds = state.selectedWfIds.filter(function (id) { return validSet.has(id); });
-        await loadMappingData(state.selectedSbId, keptWfIds.length > 0 ? keptWfIds : null);
-      } else if (state.selectedSbId) {
-        state.selectedSbId = "";
-        state.selectedSbName = "";
-        state.selectedWfIds = [];
-        state.draftWfIds = [];
-        state.mappedWfItems = [];
-        state.wfUrl = "";
-        state.rows = [];
-        state.isSaved = false;
-        state.updatedAt = null;
-        state.selectedOptionSide = "";
-        state.selectedOptionAttrId = "";
-        state.rightOptionFilter = "";
-        state.rightOptionRenderLimit = RIGHT_OPTIONS_PAGE_SIZE;
-        state.selectedLinkSbId = "";
-        state.selectedLinkWfIds.clear();
-        state.expandedLeftCatId = "";
-        els.sbTriggerText.textContent = "Select 1SB category...";
-        updateWfTriggerLabel();
-        syncUrlParams();
-        renderLeftPanel();
-        renderRows();
-        renderRightPanel();
-      }
+      await reloadWorkspaceAfterBatchChange();
 
       const rec = data.reconcile || {};
       const removedCount = Array.isArray(rec.removed_pairs) ? rec.removed_pairs.length : 0;
@@ -3097,14 +3421,6 @@
     } else {
       renderRows();
     }
-  }
-
-  function setRejectGlobally(nextBool) {
-    state.rejectGlobally = Boolean(nextBool);
-    updateSegmentedToggleUI(els.rejectGlobalToggle, state.rejectGlobally ? "yes" : "no");
-    syncUrlParams();
-    saveUserSettings();
-    renderRows();
   }
 
   function bindEvents() {
@@ -3368,11 +3684,29 @@
       });
     }
 
-    if (els.rejectGlobalToggle) {
-      els.rejectGlobalToggle.addEventListener("click", function (e) {
-        const btn = e.target && e.target.closest ? e.target.closest(".seg-btn") : null;
-        if (!btn) return;
-        setRejectGlobally(btn.dataset.value === "yes");
+    if (els.globalActionTrigger) {
+      els.globalActionTrigger.addEventListener("click", function (e) {
+        e.stopPropagation();
+        const isHidden = els.globalActionDropdown.classList.contains("hidden");
+        closeDropdowns(true);
+        if (isHidden) {
+          renderGlobalActionDropdown();
+          els.globalActionDropdown.classList.remove("hidden");
+          els.globalActionTrigger.setAttribute("aria-expanded", "true");
+        }
+      });
+      els.globalActionDropdown.addEventListener("click", function (e) { e.stopPropagation(); });
+    }
+    if (els.globalActionSelectAllBtn) {
+      els.globalActionSelectAllBtn.addEventListener("click", function () {
+        state.selectedGlobalActions = new Set(GLOBAL_ACTION_OPTIONS.map(function (o) { return o.value; }));
+        applyGlobalActionsChanged();
+      });
+    }
+    if (els.globalActionClearBtn) {
+      els.globalActionClearBtn.addEventListener("click", function () {
+        state.selectedGlobalActions.clear();
+        applyGlobalActionsChanged();
       });
     }
 
@@ -3386,10 +3720,21 @@
       renderRightPanel();
     });
 
+    if (els.automapBtn) {
+      els.automapBtn.addEventListener("click", runAutomap);
+    }
     els.syncBtn.addEventListener("click", syncInputFiles);
 
     els.resetBtn.addEventListener("click", function () {
       if (!state.isSaved) return;
+      if (state.selectedSbId === ALL_CATEGORIES_ID) {
+        const isAllWf = state.selectedWfIds.length >= state.mappedWfItems.length;
+        const msg = isAllWf
+          ? "WARNING: You are in 'All Categories' mode. This will permanently delete ALL saved mappings, rejections (including global rejections), and custom positions for ALL 1SB and Wayfair categories. This cannot be undone."
+          : "WARNING: You are in 'All Categories' mode. This will permanently delete saved mappings, rejections, and custom positions across all " + state.selectedWfIds.length + " selected Wayfair categories. This cannot be undone.";
+        openConfirmModal("Warning: Reset All Categories", msg, resetCurrentPair);
+        return;
+      }
       openConfirmModal(
         "Reset Saved Mapping",
         "Remove all saved mappings, rejections, and custom positions for the selected categories?",
@@ -3445,15 +3790,38 @@
       state.displayFormat = saved.displayFormat === "mapped_pair" ? "mapped_pair" : "default";
     }
 
-    if (params.has("reject_globally")) {
-      state.rejectGlobally = params.get("reject_globally") !== "0";
+    const allowedGlobalActions = new Set(GLOBAL_ACTION_OPTIONS.map(function (o) { return o.value; }));
+    state.selectedGlobalActions.clear();
+    if (params.has("global_actions")) {
+      const rawActs = (params.get("global_actions") || "")
+        .split(",")
+        .map(function (s) { return s.trim().toLowerCase(); });
+      for (const act of rawActs) {
+        if (allowedGlobalActions.has(act)) {
+          state.selectedGlobalActions.add(act);
+        }
+      }
+    } else if (params.has("reject_globally")) {
+      if (params.get("reject_globally") !== "0") {
+        state.selectedGlobalActions.add("reject");
+      }
+    } else if (Array.isArray(saved.selectedGlobalActions)) {
+      for (const act of saved.selectedGlobalActions) {
+        const low = String(act || "").trim().toLowerCase();
+        if (allowedGlobalActions.has(low)) {
+          state.selectedGlobalActions.add(low);
+        }
+      }
     } else if (typeof saved.rejectGlobally === "boolean") {
-      state.rejectGlobally = saved.rejectGlobally;
+      if (saved.rejectGlobally) {
+        state.selectedGlobalActions.add("reject");
+      }
     } else {
-      state.rejectGlobally = true;
+      state.selectedGlobalActions.add("reject");
     }
     updateSegmentedToggleUI(els.displayFormatToggle, state.displayFormat);
-    updateSegmentedToggleUI(els.rejectGlobalToggle, state.rejectGlobally ? "yes" : "no");
+    updateGlobalActionTriggerLabel();
+    renderGlobalActionDropdown();
 
     const allowedStatuses = new Set(STATUS_FILTER_OPTIONS.map(function (o) { return o.value; }));
     const rawStatuses = params.has("status")
@@ -3481,11 +3849,7 @@
     await refreshCategorySummary();
 
     const initialSbParam = (params.get("category") || "").trim() || (typeof saved.selectedSbId === "string" ? saved.selectedSbId : "");
-    const matchedCat = initialSbParam
-      ? state.categories.find(function (c) {
-          return c.category_id === initialSbParam || c.category === initialSbParam;
-        })
-      : null;
+    const matchedCat = initialSbParam ? findSbCategoryObj(initialSbParam) : null;
 
     if (matchedCat) {
       const rawWfArgs = params.has("wayfair")

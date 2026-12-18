@@ -110,6 +110,7 @@ def export_all_products_csv(
         "Unapproved Attributes": "",
         "Missing Attributes": "",
         "Missing Format ID": "",
+        "UNIDENTIFIED": "",
     }
     missing_cols = [c for c in extra_defaults if c not in df_export.columns]
     if missing_cols:
@@ -130,6 +131,7 @@ def export_all_products_csv(
         "Unapproved Attributes",
         "Missing Attributes",
         "Missing Format ID",
+        "UNIDENTIFIED",
     ]
     with out.open("w", encoding="utf-8", newline="") as f:
         writer = csv.writer(f, quoting=csv.QUOTE_MINIMAL)

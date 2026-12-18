@@ -99,6 +99,7 @@ def test_category_scoped_attribute_id_and_three_outputs(tmp_path: Path) -> None:
         "Unapproved Attributes",
         "Missing Attributes",
         "Missing Format ID",
+        "UNIDENTIFIED",
     ]
     assert len(rows) == 4
     # Size (453) is NOT mapped to Category 10 -> must NOT appear in Data or Attributes, MUST appear in other_attributes & Missing Format
@@ -108,6 +109,9 @@ def test_category_scoped_attribute_id_and_three_outputs(tmp_path: Path) -> None:
     assert rows[1][9] == "Size"
     assert rows[1][10] == "Brand, Collection, PType, Size, Color"
     assert rows[1][11] == "MF001"
+    assert rows[1][12] == ""
+    assert rows[2][12] == ""
+    assert rows[3][12] == ""
     # Rows 102 & 103 have no unapproved attributes -> Missing Format ID is empty
     assert rows[2][11] == ""
     assert rows[3][11] == ""

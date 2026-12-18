@@ -7,12 +7,12 @@ import json
 import logging
 import re
 from dataclasses import dataclass, field
-from typing import Any, Dict, List, Optional, Set, Tuple
+from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
 from rapidfuzz import fuzz, process
 
 from .attribute_analyser import AttributeCandidate, AttributeDictionary, normalize_phrase
-from .config import ExtractionConfig
+from .config import DEFAULT_STOPWORDS, ExtractionConfig
 
 logger = logging.getLogger(__name__)
 
@@ -990,3 +990,159 @@ class ProductAttributeExtractor:
         )
         self._product_cache[cache_key] = result
         return result
+
+
+def _match_assigned_tokens(
+    product_name: Any,
+    assigned_values: Iterable[str],
+    stopwords: Set[str] = DEFAULT_STOPWORDS,
+    claimed_tok_indices: Optional[Set[int]] = None,
+) -> Tuple[str, List[Token], Set[str], List[bool], List[Tuple[int, int]]]:
+    """Match comma-separated `assigned_values` phrases against tokenized `product_name`."""
+    raw_name = "" if product_name is None else str(product_name)
+    if raw_name.lower() == "nan":
+        raw_name = ""
+    unescaped = html.unescape(raw_name)
+    if not unescaped.strip():
+        return unescaped, [], set(), [], []
+
+    tokens = tokenize_product_name(unescaped, stopwords)
+    if not tokens:
+        return unescaped, [], set(), [], []
+
+    assigned_phrases: Set[str] = set()
+    max_phrase_len = 1
+    for val_str in assigned_values:
+        for part in str(val_str or "").split(","):
+            raw_part = part.strip()
+            if not raw_part:
+                continue
+            for hyph in (False, True):
+                pn = normalize_phrase(raw_part, hyphen_to_space=hyph)
+                if pn:
+                    assigned_phrases.add(pn)
+                    max_phrase_len = max(max_phrase_len, len(pn.split()))
+            if "." in raw_part:
+                dotless = normalize_phrase(re.sub(r"(?<!\d)\.(?!\d)", "", raw_part), hyphen_to_space=True)
+                if dotless:
+                    assigned_phrases.add(dotless)
+                    max_phrase_len = max(max_phrase_len, len(dotless.split()))
+
+    n_tok = len(tokens)
+    claimed = [
+        (i in claimed_tok_indices and "/" not in tokens[i].clean) if claimed_tok_indices else False
+        for i in range(n_tok)
+    ]
+    matched_spans: List[Tuple[int, int]] = []
+
+    if assigned_phrases:
+        max_l = min(n_tok, max_phrase_len)
+        for span_len in range(max_l, 0, -1):
+            i = 0
+            while i <= n_tok - span_len:
+                j = i + span_len
+                if any(claimed[i:j]):
+                    i += 1
+                    continue
+                if span_len == 1 and tokens[i].is_stopword:
+                    i += 1
+                    continue
+                span_clean = " ".join(t.clean for t in tokens[i:j])
+                norm_s = normalize_phrase(span_clean, hyphen_to_space=False)
+                hnorm_s = normalize_phrase(span_clean, hyphen_to_space=True)
+                if norm_s in assigned_phrases or hnorm_s in assigned_phrases:
+                    for k in range(i, j):
+                        claimed[k] = True
+                    matched_spans.append((tokens[i].start, tokens[j - 1].end))
+                    i = j
+                else:
+                    i += 1
+
+    matched_spans.sort(key=lambda sp: (sp[0], sp[1]))
+    return unescaped, tokens, assigned_phrases, claimed, matched_spans
+
+
+def find_value_spans_in_name(
+    product_name: Any,
+    target_values: Iterable[str],
+    stopwords: Set[str] = DEFAULT_STOPWORDS,
+) -> Tuple[List[Tuple[int, int]], str]:
+    """Return sorted character spans `(start, end)` in `product_name` matching `target_values`."""
+    unescaped, tokens, assigned_phrases, claimed, matched_spans = _match_assigned_tokens(
+        product_name, target_values, stopwords=stopwords
+    )
+    if not tokens or not assigned_phrases:
+        return [], unescaped
+
+    # Also match slash-delimited sub-tokens (e.g. White/Gold where Gold is missing)
+    for i, tok in enumerate(tokens):
+        if claimed[i] or tok.is_stopword or "/" not in tok.clean:
+            continue
+        sub_toks = _split_slash_tokens([tok], stopwords)
+        if len(sub_toks) > 1:
+            for sub in sub_toks:
+                if sub.is_stopword:
+                    continue
+                sn = normalize_phrase(sub.clean, hyphen_to_space=False)
+                sh = normalize_phrase(sub.clean, hyphen_to_space=True)
+                if sn in assigned_phrases or sh in assigned_phrases:
+                    matched_spans.append((sub.start, sub.end))
+
+    matched_spans.sort(key=lambda sp: (sp[0], sp[1]))
+    return matched_spans, unescaped
+
+
+def compute_unidentified_words_and_spans(
+    product_name: Any,
+    assigned_values: Iterable[str],
+    stopwords: Set[str] = DEFAULT_STOPWORDS,
+    claimed_tok_indices: Optional[Set[int]] = None,
+) -> Tuple[List[str], List[Tuple[int, int]], str]:
+    """
+    Identify non-stopword words in `product_name` that are not assigned to any attribute
+    (neither approved `Data` nor unapproved `other_attributes`).
+
+    Returns:
+      - unique unidentified words (comma-safe order preserving first occurrence per word)
+      - character offset spans `(start, end)` on `html.unescape(product_name)` for highlighting
+      - unescaped `product_name` string
+    """
+    unescaped, tokens, assigned_phrases, claimed, _ = _match_assigned_tokens(
+        product_name,
+        assigned_values,
+        stopwords=stopwords,
+        claimed_tok_indices=claimed_tok_indices,
+    )
+    if not tokens:
+        return [], [], unescaped
+
+    words: List[str] = []
+    seen_words_low: Set[str] = set()
+    spans: List[Tuple[int, int]] = []
+
+    for i, tok in enumerate(tokens):
+        if claimed[i] or tok.is_stopword:
+            continue
+        if "/" in tok.clean and len(tok.clean) > 1:
+            sub_toks = _split_slash_tokens([tok], stopwords)
+            if len(sub_toks) > 1:
+                for sub in sub_toks:
+                    if sub.is_stopword:
+                        continue
+                    sn = normalize_phrase(sub.clean, hyphen_to_space=False)
+                    sh = normalize_phrase(sub.clean, hyphen_to_space=True)
+                    if sn in assigned_phrases or sh in assigned_phrases:
+                        continue
+                    spans.append((sub.start, sub.end))
+                    w_low = sub.clean.lower()
+                    if w_low not in seen_words_low:
+                        seen_words_low.add(w_low)
+                        words.append(sub.clean)
+                continue
+        spans.append((tok.start, tok.end))
+        w_low = tok.clean.lower()
+        if w_low not in seen_words_low:
+            seen_words_low.add(w_low)
+            words.append(tok.clean)
+
+    return words, spans, unescaped

@@ -397,3 +397,70 @@ def test_synonyms_column_matching_and_option_priority() -> None:
     assert res_syn.attributes_dict["Bed Type"] == "Sleigh"
     assert "Bed Options" not in res_syn.attributes_dict
     assert "Collection" not in res_syn.attributes_dict
+
+
+def test_unidentified_words_and_spans_exclude_stopwords_and_other_attrs() -> None:
+    from product_name_parser.extractor import compute_unidentified_words_and_spans
+    from product_name_parser.pipeline import run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("133", "brand", "Brand", "ACME"),
+            ("217", "ptype", "PType", "Bed"),
+            ("221", "color", "Color", "White"),
+            ("453", "size", "Size", "Queen"),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION"],
+    )
+    approved_df = pd.DataFrame(
+        [("17", "Bedroom/Beds", "133", "Brand", 100.0), ("17", "Bedroom/Beds", "217", "Product Type", 99.0), ("17", "Bedroom/Beds", "221", "Color", 99.0)],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "1",
+                "CATEGORY ID": "17",
+                "PRODUCT CATEGORY": "Beds",
+                "PRODUCT CATEGORY PATH": "Bedroom/Beds",
+                "BRAND": "ACME",
+                "WEB ID": "qb_u1",
+                "PRODUCT NAME": "The ACME Velvet Queen Bed with Brass in White on Sale",
+            },
+            {
+                "PRODUCT ID": "2",
+                "CATEGORY ID": "17",
+                "PRODUCT CATEGORY": "Beds",
+                "PRODUCT CATEGORY PATH": "Bedroom/Beds",
+                "BRAND": "ACME",
+                "WEB ID": "qb_u2",
+                "PRODUCT NAME": "ACME Bed in White",
+            },
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=False),
+    )
+
+    # Row 0: ACME (Brand), Bed (PType), White (Color), Queen (Size in other_attributes)
+    # Stopwords: The, with, in, on -> MUST NOT appear in UNIDENTIFIED
+    # Remaining unidentified words -> Velvet, Brass, Sale
+    assert res.all_products_df.iloc[0]["UNIDENTIFIED"] == "Velvet, Brass, Sale"
+    assert res.all_products_df.iloc[1]["UNIDENTIFIED"] == ""
+
+    words, spans, disp = compute_unidentified_words_and_spans(
+        "The ACME Velvet Queen Bed with Brass in White on Sale",
+        ["ACME", "Bed", "White", "Queen"],
+    )
+    assert words == ["Velvet", "Brass", "Sale"]
+    assert [disp[s:e] for s, e in spans] == ["Velvet", "Brass", "Sale"]

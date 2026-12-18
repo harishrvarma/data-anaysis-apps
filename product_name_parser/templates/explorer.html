@@ -101,18 +101,18 @@
               </button>
               <div class="op-dd-wrap" id="fmtModeDdWrap">
                 <button type="button" id="fmtModeDdBtn" class="op-select-btn mode-select-btn"
-                  title="Show only approved formats from products" aria-haspopup="listbox" aria-expanded="false">
-                  <span id="fmtModeDdLabel">Present</span>
+                  title="Show Missing Format (MF###) for products with unapproved attributes, and Approved Format (F###) otherwise" aria-haspopup="listbox" aria-expanded="false">
+                  <span id="fmtModeDdLabel">All</span>
                   <span class="caret" aria-hidden="true">&#9662;</span>
                 </button>
                 <div class="op-dd-menu" id="fmtModeDdMenu" role="listbox" aria-label="Format scope mode">
-                  <button type="button" class="op-dd-item active" data-fmt-mode="present"
-                    title="Show only approved formats (F###) from products">Present</button>
-                  <button type="button" class="op-dd-item" data-fmt-mode="contains_missing"
+                  <button type="button" class="op-dd-item active" data-fmt-mode="contains_missing"
                     title="Show Missing Format (MF###) for products with unapproved attributes, and Approved Format (F###) otherwise">All</button>
+                  <button type="button" class="op-dd-item" data-fmt-mode="present"
+                    title="Show only approved formats (F###) from products">Present</button>
                   <button type="button" class="op-dd-item not-op" data-fmt-mode="missing"
                     title="Show only Missing Formats (MF###) and only products with unapproved attributes">Missing</button>
-                  <div class="op-dd-hint" id="fmtModeDdHint">Show only approved formats (F###) from products</div>
+                  <div class="op-dd-hint" id="fmtModeDdHint">Show Missing Format (MF###) for products with unapproved attributes, and Approved Format (F###) otherwise</div>
                 </div>
               </div>
               <div class="op-dd-wrap" id="opDdWrap">
@@ -140,7 +140,7 @@
             </div>
             <div class="panel-head-right">
               <span id="fmtCountPill" class="pill pill-green"
-                title="Formats matching current category and attribute filters">0 formats</span>
+                title="Formats matching current category and attribute filters">0</span>
               <button type="button" class="icon-reset-btn" id="btnResetFormats" title="Clear format selection"
                 disabled>&#10005;</button>
             </div>
@@ -166,10 +166,22 @@
             <span class="cat-switch-track" aria-hidden="true"><span class="cat-switch-thumb"></span></span>
             <span class="cat-switch-lbl">Missing</span>
           </label>
-          <button type="button" id="btnExportProducts" class="prod-export-btn"
-            title="Export all currently filtered products to XLSX">&#8595; Export</button>
-          <button type="button" class="icon-reset-btn" id="btnResetProducts"
-            title="Clear product search &amp; format filter" disabled>&#10005;</button>
+          <label class="cat-multi-switch unidentified-switch"
+            title="Show only products with unidentified words not assigned to any attribute (Off: show all)">
+            <input type="checkbox" id="btnUnidentifiedToggle" />
+            <span class="cat-switch-track" aria-hidden="true"><span class="cat-switch-thumb"></span></span>
+            <span class="cat-switch-lbl">Unidentified</span>
+          </label>
+          <div class="export-dd-wrap" id="exportDdWrap">
+            <button type="button" id="btnExportProducts" class="prod-export-btn prod-export-icon-btn" aria-haspopup="true"
+              aria-expanded="false" aria-label="Export" title="Export filtered products or unidentified words"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
+            <div class="op-dd-menu export-dd-menu" id="exportDdMenu" role="menu">
+              <button type="button" class="op-dd-item" role="menuitem" data-export-kind="products"
+                title="Export all currently filtered products to XLSX">Product Export</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-export-kind="unidentified"
+                title="Export only unidentified words not assigned to any attribute">Unidentified Word Export</button>
+            </div>
+          </div>
         </div>
       </div>
       <div class="product-search-bar">
@@ -191,9 +203,10 @@
       selectedAttrs: new Set(),
       selectedFormats: new Set(),
       op: "AND",
-      fmtMode: "present", // "present" | "contains_missing" | "missing"
+      fmtMode: "contains_missing", // "contains_missing" | "present" | "missing"
       fmtSort: "default", // "default" | "asc" | "desc"
-      onlyMissing: false,
+      missingMode: "all", // "all" | "only" | "none"
+      unidentifiedMode: "all", // "all" | "only" | "none"
       catSearch: "",
       catMultiSelect: false,
       attrSearch: "",
@@ -208,6 +221,7 @@
       attrOptionSearchResult: { q: "", loading: false, errorMsg: "", sourceMissing: false, counts: {}, matches: {}, synonyms: {} },
       prodFilterState: null, // { key, product, stage: 1 | 2 }
       expandedProductKey: null,
+      expandedSpecKey: null,
       lastData: null,
     };
 
@@ -284,7 +298,8 @@
       for (const f of state.selectedFormats) params.append("format_id", f);
       params.set("op", state.op);
       params.set("fmt_mode", state.fmtMode);
-      if (state.onlyMissing) params.set("missing", "1");
+      if (state.missingMode !== "all") params.set("missing", state.missingMode);
+      if (state.unidentifiedMode !== "all") params.set("unidentified", state.unidentifiedMode);
       if (state.q.trim()) params.set("q", state.q.trim());
       params.set("limit", String(state.limit));
       return params.toString();
@@ -1125,9 +1140,11 @@
       const pill = document.getElementById("fmtCountPill");
 
       if (state.selectedAttrs.size > 0 && fmts.length !== totalScopeFormats) {
-        pill.textContent = `${fmtNum(fmts.length)} / ${fmtNum(totalScopeFormats)} formats`;
+        pill.textContent = `${fmtNum(fmts.length)}/${fmtNum(totalScopeFormats)}`;
+        pill.title = `${fmtNum(fmts.length)} / ${fmtNum(totalScopeFormats)} formats matching current filters`;
       } else {
-        pill.textContent = `${fmtNum(fmts.length)} formats`;
+        pill.textContent = `${fmtNum(fmts.length)}`;
+        pill.title = `${fmtNum(fmts.length)} formats in current scope`;
       }
       pill.title = `Showing ${fmtNum(fmts.length)} of ${fmtNum(totalScopeFormats)} formats in scope`;
 
@@ -1252,14 +1269,16 @@
         state.attrSearch = "";
         state.q = "";
         state.op = "AND";
-        state.fmtMode = "present";
-        state.onlyMissing = false;
+        state.fmtMode = "contains_missing";
+        state.missingMode = "all";
+        state.unidentifiedMode = "all";
         state.limit = 50;
         document.getElementById("catSearchInput").value = "";
         document.getElementById("attrSearchInput").value = "";
         document.getElementById("prodSearchInput").value = "";
         syncMissingToggle();
-        syncFmtModeButtons("present");
+        syncUnidentifiedToggle();
+        syncFmtModeButtons("contains_missing");
         syncOpButtons("AND");
         loadExplorerView();
         return;
@@ -1270,12 +1289,14 @@
       state.catSearch = "";
       state.attrSearch = "";
       state.q = "";
-      state.onlyMissing = false;
+      state.missingMode = "all";
+      state.unidentifiedMode = "all";
       state.limit = 50;
       document.getElementById("catSearchInput").value = "";
       document.getElementById("attrSearchInput").value = "";
       document.getElementById("prodSearchInput").value = "";
       syncMissingToggle();
+      syncUnidentifiedToggle();
 
       state.op = "EXACT";
       syncOpButtons("EXACT");
@@ -1326,9 +1347,96 @@
       }
     }
 
+    const PROD_EYE_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+
+    function buildProductSpecLookup(p) {
+      const map = new Map();
+      const specs = (p && p["Product Specs"] && typeof p["Product Specs"] === "object") ? p["Product Specs"] : {};
+      for (const [sk, sv] of Object.entries(specs)) {
+        const val = String(sv ?? "").trim();
+        if (!val) continue;
+        map.set(sk.trim().toLowerCase(), [sk, val]);
+      }
+      if (p && p.Brand && !map.has("brand")) {
+        map.set("brand", ["Brand", String(p.Brand).trim()]);
+      }
+      if (p && p.Category && !map.has("category")) {
+        map.set("category", ["Category", String(p.Category).trim()]);
+      }
+      return map;
+    }
+
+    function wireSpecSearch(containerEl) {
+      if (!containerEl) return;
+      const input = containerEl.querySelector('[data-spec-search="1"]');
+      if (!input) return;
+      const clearBtn = containerEl.querySelector('[data-spec-clear="1"]');
+      const rows = Array.from(containerEl.querySelectorAll(".spec-kv-row"));
+      const emptyEl = containerEl.querySelector('[data-spec-empty="1"]');
+      const applyFilter = () => {
+        const q = input.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.style.display = input.value ? "" : "none";
+        let visible = 0;
+        for (const r of rows) {
+          const match = !q || (r.getAttribute("data-spec-text") || "").includes(q);
+          r.hidden = !match;
+          if (match) visible += 1;
+        }
+        if (emptyEl) emptyEl.style.display = visible === 0 && rows.length > 0 ? "" : "none";
+      };
+      input.addEventListener("click", (e) => e.stopPropagation());
+      input.addEventListener("input", applyFilter);
+      if (clearBtn) {
+        clearBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          input.value = "";
+          applyFilter();
+          input.focus();
+        });
+      }
+    }
+
+    function renderProductSpecDrawerHtml(p) {
+      const rows = [];
+      if (p.Category) rows.push(["Category", String(p.Category).trim()]);
+      if (p.Brand) rows.push(["Brand", String(p.Brand).trim()]);
+      const specs = (p && p["Product Specs"] && typeof p["Product Specs"] === "object") ? p["Product Specs"] : {};
+      for (const [sk, sv] of Object.entries(specs)) {
+        const val = String(sv ?? "").trim();
+        if (val) rows.push([sk, val]);
+      }
+      const kvHtml = rows.length
+        ? `<div class="kv-grid">${rows.map(([k, v]) => `
+            <div class="spec-kv-row" data-spec-text="${esc((k + " " + v).toLowerCase())}">
+              <span class="kv-key-green">${esc(k)}</span>
+              <span class="kv-val-green">${esc(v)}</span>
+            </div>
+          `).join("")}</div>
+          <div class="kv-empty" data-spec-empty="1" style="display:none;">No matching specifications.</div>`
+        : `<div class="kv-empty">No specification fields found in enabled_products.xlsx.</div>`;
+
+      const searchHtml = rows.length
+        ? `<div class="spec-search-wrap">
+            <input type="text" class="spec-search-input" data-spec-search="1" placeholder="Search key or value..." autocomplete="off" />
+            <button type="button" class="spec-search-clear" data-spec-clear="1" title="Clear" aria-label="Clear search" style="display:none;">&times;</button>
+          </div>`
+        : "";
+
+      return `
+        <div class="product-detail-drawer product-spec-drawer">
+          <div class="spec-drawer-header">
+            <div class="spec-drawer-title">Specification</div>
+            ${searchHtml}
+          </div>
+          ${kvHtml}
+        </div>
+      `;
+    }
+
     function renderProductDrawerHtml(p) {
       const parsed = parseDataJson(p.Data);
       const entries = Object.entries(parsed);
+      const specLookup = buildProductSpecLookup(p);
       const filterMeta = getProductFilterMeta(p);
       const filterBtnHtml = `<button type="button" class="${filterMeta.btnClass}" data-prod-filter-btn="1" title="${esc(filterMeta.title)}">${filterMeta.labelHtml}</button>`;
       const metaBadges = [
@@ -1338,10 +1446,15 @@
       ].filter(Boolean).join("");
 
       const kvHtml = entries.length > 0
-        ? `<div class="kv-grid">${entries.map(([k, v]) => `
-            <span class="kv-key">${esc(k)}</span>
-            <span class="kv-val">${esc(v)}</span>
-          `).join("")}</div>`
+        ? `<div class="kv-compare-list">${entries.map(([k, v]) => {
+            const kLow = String(k || "").trim().toLowerCase();
+            const specMatch = specLookup.get(kLow) || (kLow === "ptype" ? specLookup.get("product type") : null);
+            const presentHtml = specMatch
+              ? `<span class="kv-present-side" title="Present"><span class="kv-key-green">${esc(specMatch[0])}</span><span class="kv-val-green">${esc(specMatch[1])}</span></span>`
+              : "";
+            const identHtml = `<span class="kv-identified-side" title="Identified"><span class="kv-key">${esc(k)}</span><span class="kv-val">${esc(v)}</span></span>`;
+            return `<div class="kv-compare-row ${specMatch ? "has-present" : "single"}">${identHtml}${presentHtml}</div>`;
+          }).join("")}</div>`
         : `<div class="kv-empty">No attribute values extracted in Data JSON.</div>`;
 
       let filteredOutHtml = "";
@@ -1350,11 +1463,10 @@
         const fEntries = Object.entries(otherObj);
         if (fEntries.length > 0) {
           filteredOutHtml = `
-            <div class="kv-filtered-section" title="Present in product name &amp; attribute-option, but filtered out by 1sb-category_attributes mapping">
-              <div class="kv-filtered-title">Filtered Out By Category Mapping</div>
+            <div class="kv-filtered-section" title="Filtered Out By Category Mapping">
               <div class="kv-grid">${fEntries.map(([k, v]) => `
-                <span class="kv-key-red">${esc(k)}</span>
-                <span class="kv-val-red">${esc(v)}</span>
+                <span class="kv-key-red" title="Filtered Out By Category Mapping">${esc(k)}</span>
+                <span class="kv-val-red" title="Filtered Out By Category Mapping">${esc(v)}</span>
               `).join("")}</div>
             </div>
           `;
@@ -1366,11 +1478,10 @@
         } else if (detailState && detailState.filteredOut && Object.keys(detailState.filteredOut).length > 0) {
           const fEntries = Object.entries(detailState.filteredOut);
           filteredOutHtml = `
-            <div class="kv-filtered-section" title="Present in product name &amp; attribute-option, but filtered out by 1sb-category_attributes mapping">
-              <div class="kv-filtered-title">Filtered Out By Category Mapping</div>
+            <div class="kv-filtered-section" title="Filtered Out By Category Mapping">
               <div class="kv-grid">${fEntries.map(([k, v]) => `
-                <span class="kv-key-red">${esc(k)}</span>
-                <span class="kv-val-red">${esc(v)}</span>
+                <span class="kv-key-red" title="Filtered Out By Category Mapping">${esc(k)}</span>
+                <span class="kv-val-red" title="Filtered Out By Category Mapping">${esc(v)}</span>
               `).join("")}</div>
             </div>
           `;
@@ -1384,6 +1495,39 @@
           ${filteredOutHtml}
         </div>
       `;
+    }
+
+    function renderProductNameHtml(p) {
+      const text = String(p._display_name !== undefined ? p._display_name : (p["Product Name"] || ""));
+      const combined = [];
+      if (state.missingMode === "only" && Array.isArray(p._missing_spans)) {
+        for (const pair of p._missing_spans) {
+          if (Array.isArray(pair) && pair.length >= 2) {
+            combined.push({ s: Number(pair[0]) || 0, e: Number(pair[1]) || 0, cls: "missing-word" });
+          }
+        }
+      }
+      if (state.unidentifiedMode === "only" && Array.isArray(p._unidentified_spans)) {
+        for (const pair of p._unidentified_spans) {
+          if (Array.isArray(pair) && pair.length >= 2) {
+            combined.push({ s: Number(pair[0]) || 0, e: Number(pair[1]) || 0, cls: "unidentified-word" });
+          }
+        }
+      }
+      if (!combined.length) return esc(text);
+      combined.sort((a, b) => (a.s - b.s) || (a.e - b.e));
+      let out = "";
+      let pos = 0;
+      for (const sp of combined) {
+        const s = Math.max(pos, sp.s);
+        const e = Math.min(text.length, sp.e);
+        if (e <= s) continue;
+        if (s > pos) out += esc(text.slice(pos, s));
+        out += `<span class="${sp.cls}">${esc(text.slice(s, e))}</span>`;
+        pos = e;
+      }
+      if (pos < text.length) out += esc(text.slice(pos));
+      return out;
     }
 
     function renderWebIdBadgeHtml(p) {
@@ -1404,6 +1548,7 @@
       const scopeTotal = Number(data.scope_total_products || 0);
 
       let activeProdIdx = null;
+      let activeSpecIdx = null;
       if (state.prodFilterState && !state.expandedProductKey) {
         state.expandedProductKey = state.prodFilterState.key;
       }
@@ -1414,6 +1559,14 @@
           ensureProductDetail(prods[matchIdx]);
         } else if (!state.prodFilterState || state.prodFilterState.key !== state.expandedProductKey) {
           state.expandedProductKey = null;
+        }
+      }
+      if (state.expandedSpecKey) {
+        const specIdx = prods.findIndex((item) => getProdDetailKey(item) === state.expandedSpecKey);
+        if (specIdx !== -1) {
+          activeSpecIdx = specIdx;
+        } else {
+          state.expandedSpecKey = null;
         }
       }
 
@@ -1442,28 +1595,30 @@
 
       let html = "";
       if (pinnedProduct) {
+        const isPinnedSpec = state.expandedSpecKey === getProdDetailKey(pinnedProduct);
         html += `
           <div class="product-item-wrap pinned-filter-source" data-pinned-prod="1">
             <div class="product-row active" title="Active filter product">
               ${renderWebIdBadgeHtml(pinnedProduct)}
-              <span class="product-name-text">${esc(pinnedProduct["Product Name"] || "")}</span>
-              <span class="product-chevron">&#9662;</span>
+              <span class="product-name-text">${renderProductNameHtml(pinnedProduct)}</span>
+              <button type="button" class="prod-spec-btn ${isPinnedSpec ? "active" : ""}" data-prod-spec="1" title="View Specification" aria-label="View Specification" aria-expanded="${isPinnedSpec ? "true" : "false"}">${PROD_EYE_SVG}</button>
             </div>
-            ${renderProductDrawerHtml(pinnedProduct)}
+            ${isPinnedSpec ? renderProductSpecDrawerHtml(pinnedProduct) : renderProductDrawerHtml(pinnedProduct)}
           </div>
         `;
       }
 
       html += prods.map((p, idx) => {
         const isOpen = activeProdIdx === idx;
+        const isSpecOpen = activeSpecIdx === idx;
         return `
           <div class="product-item-wrap" data-prod-idx="${idx}">
-            <div class="product-row ${isOpen ? "active" : ""}" title="Click to view extracted attribute data">
+            <div class="product-row ${isOpen || isSpecOpen ? "active" : ""}" title="Click to view extracted attribute data">
               ${renderWebIdBadgeHtml(p)}
-              <span class="product-name-text">${esc(p["Product Name"] || "")}</span>
-              <span class="product-chevron">${isOpen ? "&#9662;" : "&#9656;"}</span>
+              <span class="product-name-text">${renderProductNameHtml(p)}</span>
+              <button type="button" class="prod-spec-btn ${isSpecOpen ? "active" : ""}" data-prod-spec="1" title="View Specification" aria-label="View Specification" aria-expanded="${isSpecOpen ? "true" : "false"}">${PROD_EYE_SVG}</button>
             </div>
-            ${isOpen ? renderProductDrawerHtml(p) : ""}
+            ${isSpecOpen ? renderProductSpecDrawerHtml(p) : (isOpen ? renderProductDrawerHtml(p) : "")}
           </div>
         `;
       }).join("");
@@ -1498,6 +1653,7 @@
           const prodKey = prod ? getProdDetailKey(prod) : null;
           const opening = Boolean(prodKey && state.expandedProductKey !== prodKey);
           state.expandedProductKey = opening ? prodKey : null;
+          if (opening) state.expandedSpecKey = null;
           if (!opening && state.prodFilterState && prodKey && state.prodFilterState.key === prodKey) {
             state.prodFilterState = null;
           }
@@ -1509,6 +1665,22 @@
             updateResetButtons();
           }
         });
+        const specBtn = wrap.querySelector('[data-prod-spec="1"]');
+        if (specBtn) {
+          specBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const idx = Number(wrap.getAttribute("data-prod-idx"));
+            const prod = prods[idx];
+            const prodKey = prod ? getProdDetailKey(prod) : null;
+            const opening = Boolean(prodKey && state.expandedSpecKey !== prodKey);
+            state.expandedSpecKey = opening ? prodKey : null;
+            if (opening) state.expandedProductKey = null;
+            if (state.lastData) {
+              renderProducts(state.lastData);
+              updateResetButtons();
+            }
+          });
+        }
         const filterBtn = wrap.querySelector('[data-prod-filter-btn="1"]');
         if (filterBtn) {
           filterBtn.addEventListener("click", (e) => {
@@ -1517,6 +1689,7 @@
             if (prods[idx]) handleProductFilterAction(prods[idx]);
           });
         }
+        wireSpecSearch(wrap);
       });
 
       const pinnedWrap = container.querySelector('.product-item-wrap[data-pinned-prod="1"]');
@@ -1540,6 +1713,7 @@
             handleProductFilterAction(pinnedProduct);
           });
         }
+        wireSpecSearch(pinnedWrap);
       }
 
       const showMoreBtn = document.getElementById("btnShowMore");
@@ -1558,19 +1732,17 @@
         state.selectedAttrs.size === 0 && !state.attrSearch.trim();
       document.getElementById("btnResetFormats").disabled =
         state.selectedFormats.size === 0;
-      document.getElementById("btnResetProducts").disabled =
-        !state.q.trim() && state.selectedFormats.size === 0 && !state.expandedProductKey && !state.onlyMissing && !state.prodFilterState;
       syncAllSearchClearButtons();
     }
 
     const FMT_MODE_META = {
-      "present": { label: "Present", desc: "Show only approved formats (F###) from products" },
       "contains_missing": { label: "All", desc: "Show Missing Format (MF###) if product has unapproved attributes, else Approved Format (F###)" },
+      "present": { label: "Present", desc: "Show only approved formats (F###) from products" },
       "missing": { label: "Missing", desc: "Show only Missing Formats (MF###) and only products with unapproved attributes" },
     };
 
     function syncFmtModeButtons(modeVal) {
-      const meta = FMT_MODE_META[modeVal] || FMT_MODE_META["present"];
+      const meta = FMT_MODE_META[modeVal] || FMT_MODE_META["contains_missing"];
       const btn = document.getElementById("fmtModeDdBtn");
       const lbl = document.getElementById("fmtModeDdLabel");
       const hint = document.getElementById("fmtModeDdHint");
@@ -1606,7 +1778,33 @@
     function syncMissingToggle() {
       const el = document.getElementById("btnMissingToggle");
       if (!el) return;
-      el.checked = Boolean(state.onlyMissing);
+      el.checked = state.missingMode !== "all";
+      const lbl = el.closest(".missing-switch");
+      if (lbl) {
+        lbl.classList.toggle("mode-only", state.missingMode === "only");
+        lbl.classList.toggle("mode-none", state.missingMode === "none");
+        lbl.title = state.missingMode === "only"
+          ? "Showing products WITH missing attributes (click for No Missing)"
+          : state.missingMode === "none"
+            ? "Showing products with NO missing attributes (click for All)"
+            : "Show all products (click for Missing Only)";
+      }
+    }
+
+    function syncUnidentifiedToggle() {
+      const el = document.getElementById("btnUnidentifiedToggle");
+      if (!el) return;
+      el.checked = state.unidentifiedMode !== "all";
+      const lbl = el.closest(".unidentified-switch");
+      if (lbl) {
+        lbl.classList.toggle("mode-only", state.unidentifiedMode === "only");
+        lbl.classList.toggle("mode-none", state.unidentifiedMode === "none");
+        lbl.title = state.unidentifiedMode === "only"
+          ? "Showing products WITH unidentified words (click for No Unidentified)"
+          : state.unidentifiedMode === "none"
+            ? "Showing products with NO unidentified words (click for All)"
+            : "Show all products (click for Unidentified Only)";
+      }
     }
 
     function syncOpButtons(opVal) {
@@ -1754,30 +1952,22 @@
       loadExplorerView();
     });
 
-    document.getElementById("btnResetProducts").addEventListener("click", () => {
-      const hadFilter = Boolean(state.q.trim()) || state.selectedFormats.size > 0 || state.onlyMissing || Boolean(state.prodFilterState);
-      state.q = "";
-      state.onlyMissing = false;
-      state.prodFilterState = null;
-      syncMissingToggle();
-      document.getElementById("prodSearchInput").value = "";
-      state.selectedFormats.clear();
-      state.limit = 50;
-      if (hadFilter) {
-        loadExplorerView();
-      } else {
-        state.expandedProductKey = null;
-        if (state.lastData) {
-          renderProducts(state.lastData);
-          updateResetButtons();
-        }
-      }
-    });
-
     const missingToggle = document.getElementById("btnMissingToggle");
     if (missingToggle) {
       missingToggle.addEventListener("change", () => {
-        state.onlyMissing = Boolean(missingToggle.checked);
+        state.missingMode = state.missingMode === "all" ? "only" : (state.missingMode === "only" ? "none" : "all");
+        syncMissingToggle();
+        state.prodFilterState = null;
+        state.limit = 50;
+        loadExplorerView();
+      });
+    }
+
+    const unidentifiedToggle = document.getElementById("btnUnidentifiedToggle");
+    if (unidentifiedToggle) {
+      unidentifiedToggle.addEventListener("change", () => {
+        state.unidentifiedMode = state.unidentifiedMode === "all" ? "only" : (state.unidentifiedMode === "only" ? "none" : "all");
+        syncUnidentifiedToggle();
         state.prodFilterState = null;
         state.limit = 50;
         loadExplorerView();
@@ -1797,42 +1987,82 @@
       });
     }
 
-    const btnExportProducts = document.getElementById("btnExportProducts");
-    if (btnExportProducts) {
-      btnExportProducts.addEventListener("click", async () => {
-        if (isExportingProducts) return;
-        isExportingProducts = true;
-        const origHtml = btnExportProducts.innerHTML;
-        btnExportProducts.disabled = true;
-        btnExportProducts.textContent = "Exporting...";
-        try {
-          const params = new URLSearchParams(buildQueryParams());
-          params.delete("limit");
-          const res = await fetch("/api/export-products?" + params.toString());
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const disp = res.headers.get("Content-Disposition") || "";
-          const m = disp.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
-          const fname = m && m[1] ? decodeURIComponent(m[1].trim()) : "filtered_products.xlsx";
-          const blob = await res.blob();
-          const url = URL.createObjectURL(blob);
-          const a = document.createElement("a");
-          a.href = url;
-          a.download = fname;
-          document.body.appendChild(a);
-          a.click();
-          a.remove();
-          URL.revokeObjectURL(url);
-        } catch (err) {
-          console.error("Export failed:", err);
-          alert("Unable to export products XLSX. Please try again.");
-        } finally {
-          isExportingProducts = false;
-          btnExportProducts.innerHTML = origHtml;
-          const totalNow = Number((state.lastData && state.lastData.filtered_total_products) || 0);
-          btnExportProducts.disabled = totalNow === 0;
-        }
-      });
+    async function runExplorerExport(kind) {
+      const btnExportProducts = document.getElementById("btnExportProducts");
+      if (!btnExportProducts || isExportingProducts) return;
+      isExportingProducts = true;
+      const origTitle = btnExportProducts.title;
+      btnExportProducts.disabled = true;
+      btnExportProducts.classList.add("is-exporting");
+      btnExportProducts.title = "Exporting...";
+      const endpoint = kind === "unidentified" ? "/api/export-unidentified" : "/api/export-products";
+      const fallbackName = kind === "unidentified" ? "unidentified_words.xlsx" : "filtered_products.xlsx";
+      try {
+        const params = new URLSearchParams(buildQueryParams());
+        params.delete("limit");
+        const res = await fetch(endpoint + "?" + params.toString());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const disp = res.headers.get("Content-Disposition") || "";
+        const m = disp.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+        const fname = m && m[1] ? decodeURIComponent(m[1].trim()) : fallbackName;
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error("Export failed:", err);
+        alert("Unable to export XLSX. Please try again.");
+      } finally {
+        isExportingProducts = false;
+        btnExportProducts.classList.remove("is-exporting");
+        btnExportProducts.title = origTitle;
+        const totalNow = Number((state.lastData && state.lastData.filtered_total_products) || 0);
+        btnExportProducts.disabled = totalNow === 0;
+      }
     }
+
+    (function initExportDropdown() {
+      const wrap = document.getElementById("exportDdWrap");
+      const btn = document.getElementById("btnExportProducts");
+      const menu = document.getElementById("exportDdMenu");
+      if (!wrap || !btn || !menu) return;
+
+      function closeMenu() {
+        menu.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (btn.disabled || isExportingProducts) return;
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        btn.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+
+      menu.querySelectorAll(".op-dd-item[data-export-kind]").forEach((item) => {
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const kind = item.getAttribute("data-export-kind") || "products";
+          closeMenu();
+          runExplorerExport(kind);
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+    })();
 
     document.getElementById("btnGlobalReset").addEventListener("click", () => {
       state.selectedCategories.clear();
@@ -1841,18 +2071,21 @@
       if (catMultiToggle) catMultiToggle.checked = false;
       document.getElementById("catSearchInput").value = "";
       state.op = "AND";
-      state.fmtMode = "present";
+      state.fmtMode = "contains_missing";
       state.fmtSort = "default";
-      state.onlyMissing = false;
+      state.missingMode = "all";
+      state.unidentifiedMode = "all";
       state.prodFilterState = null;
       state.expandedProductKey = null;
+      state.expandedSpecKey = null;
       state.expandedAttr = null;
       state.attrOptionSearch = "";
       state.attrSearchMode = "attr";
       state.attrOptionSearchResult = { q: "", loading: false, errorMsg: "", sourceMissing: false, counts: {}, matches: {} };
       syncAttrSearchMode();
       syncMissingToggle();
-      syncFmtModeButtons("present");
+      syncUnidentifiedToggle();
+      syncFmtModeButtons("contains_missing");
       syncOpButtons("AND");
       resetDownstreamFiltersOnCategoryChange();
       loadExplorerView();
@@ -1899,7 +2132,7 @@
         btn.classList.toggle("open", willOpen);
         btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
         if (willOpen && hint) {
-          hint.textContent = (FMT_MODE_META[state.fmtMode] || FMT_MODE_META["present"]).desc;
+          hint.textContent = (FMT_MODE_META[state.fmtMode] || FMT_MODE_META["contains_missing"]).desc;
         }
       });
 

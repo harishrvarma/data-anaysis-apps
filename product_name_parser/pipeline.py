@@ -12,7 +12,7 @@ import pandas as pd
 
 from .attribute_analyser import AttributeAnalysis, AttributeDictionary, analyze_attribute_csv, build_attribute_dictionary
 from .config import ExtractionConfig, LOGS_DIR, OUTPUT_DIR
-from .extractor import ExtractionResult, ProductAttributeExtractor
+from .extractor import ExtractionResult, ProductAttributeExtractor, compute_unidentified_words_and_spans
 from .file_handler import export_all_products_csv, export_styled_xlsx
 from .format_identifier import (
     assign_global_format_ids,
@@ -427,6 +427,22 @@ def run_extraction_pipeline(
         format_records_df,
     ) = assign_global_format_ids(extraction_results, other_maps=other_maps_list)
 
+    # Compute UNIDENTIFIED column (comma-separated words not assigned to any attribute in Data or other_attributes)
+    unidentified_list: List[str] = []
+    for res, omap in zip(extraction_results, other_maps_list):
+        if not res.unmatched_words:
+            unidentified_list.append("")
+            continue
+        claimed_toks = {tok_i for m in res.matches for tok_i in range(m.start_tok, m.end_tok)}
+        assigned_vals = list(res.attributes_dict.values()) + list((omap or {}).values())
+        u_words, _spans, _unesc = compute_unidentified_words_and_spans(
+            res.original_name,
+            assigned_vals,
+            stopwords=cfg.stopwords,
+            claimed_tok_indices=claimed_toks,
+        )
+        unidentified_list.append(", ".join(u_words))
+
     # Output 1: all_products_extraction.csv
     all_products_df = pd.DataFrame(
         {
@@ -442,6 +458,7 @@ def run_extraction_pipeline(
             "Unapproved Attributes": per_product_unapproved_attrs,
             "Missing Attributes": per_product_missing_attrs,
             "Missing Format ID": missing_format_ids,
+            "UNIDENTIFIED": unidentified_list,
         }
     )
 

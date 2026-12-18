@@ -701,8 +701,9 @@ def test_product_url_multi_category_and_export_products() -> None:
     wb = openpyxl.load_workbook(io.BytesIO(raw2))
     ws = wb["Filtered Products"]
     hdr = [c.value for c in ws[1]]
-    for col_name in ("PRODUCT ID", "PRODUCT NAME", "PRODUCT URL", "WEB ID", "Data", "Filter"):
+    for col_name in ("PRODUCT ID", "PRODUCT NAME", "PRODUCT URL", "WEB ID", "Data", "other_attributes", "Missing Word", "Filter"):
         assert col_name in hdr
+    assert not any(str(h).startswith("Column_") for h in hdr if h is not None)
     assert ws.max_row == 2
     row_map = dict(zip(hdr, [c.value for c in ws[2]]))
     assert row_map["WEB ID"] == "qb95512"
@@ -710,6 +711,21 @@ def test_product_url_multi_category_and_export_products() -> None:
     assert json.loads(row_map["Data"])["Brand"] == "ACME"
     assert row_map["Filter"] == "Contains (AND) Brand | Search: qb95512"
     wb.close()
+
+    # 5. Export with missing_only=1 verifies `Missing Word` column is populated from other_attributes
+    s_e3, _, raw3 = asyncio.run(_call_asgi_raw("GET", "/api/export-products", urlencode([("missing_only", "1"), ("q", "qb955")])))
+    assert s_e3 == 200
+    wb3 = openpyxl.load_workbook(io.BytesIO(raw3))
+    ws3 = wb3["Filtered Products"]
+    hdr3 = [c.value for c in ws3[1]]
+    assert "Missing Word" in hdr3
+    assert not any(str(h).startswith("Column_") for h in hdr3 if h is not None)
+    if ws3.max_row >= 2:
+        row3 = dict(zip(hdr3, [c.value for c in ws3[2]]))
+        other3 = json.loads(row3["other_attributes"] or "{}")
+        if other3:
+            assert row3["Missing Word"]
+    wb3.close()
 
 
 def test_category_path_displayed_in_explorer_and_categories_api() -> None:
@@ -730,3 +746,104 @@ def test_category_path_displayed_in_explorer_and_categories_api() -> None:
     s_html, b_html = asyncio.run(_call_asgi("GET", "/explorer"))
     assert s_html == 200
     assert 'c["Category Path"]' in b_html
+    assert "btnUnidentifiedToggle" in b_html
+    assert "Product Export" in b_html
+    assert "Unidentified Word Export" in b_html
+    assert "unidentified-word" in b_html
+    assert "missing-word" in b_html
+    assert "prod-spec-btn" in b_html
+    assert "spec-open" not in b_html
+    assert "Specification" in b_html
+    assert 'data-spec-search="1"' in b_html
+    assert "wireSpecSearch" in b_html
+    assert "kv-key-green" in b_html
+    assert 'title="Present"' in b_html
+    assert 'title="Identified"' in b_html
+    assert '<div class="kv-filtered-title">' not in b_html
+    assert "btnResetProducts" not in b_html
+    assert '<span id="fmtModeDdLabel">All</span>' in b_html
+
+    # Default format mode (no fmt_mode param) uses `contains_missing` (All)
+    s_def, b_def = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"category": "Bar Stools & Counter Stools", "limit": 5})))
+    assert s_def == 200
+    def_fmts = json.loads(b_def)["formats"]
+    assert any(f["format_type"] == "Missing" and f["format_id"].startswith("MF") for f in def_fmts)
+
+
+def test_unidentified_filter_spans_and_word_export() -> None:
+    import io
+    import openpyxl
+
+    # Default (all) has no unidentified or missing spans highlighted
+    s_all, b_all = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"limit": 5})))
+    assert s_all == 200
+    view_all = json.loads(b_all)
+    assert all(p.get("_unidentified_spans") == [] for p in view_all["products"])
+    assert all(p.get("_missing_spans") == [] for p in view_all["products"])
+
+    # Unidentified: only -> products with UNIDENTIFIED + non-empty spans
+    s_u, b_u = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"unidentified": "only", "limit": 5})))
+    assert s_u == 200
+    view_u = json.loads(b_u)
+    assert view_u["ready"] is True
+    assert view_u["filtered_total_products"] > 0
+    assert len(view_u["products"]) >= 1
+
+    first_p = view_u["products"][0]
+    assert first_p["UNIDENTIFIED"].strip() != ""
+    assert len(first_p["_unidentified_spans"]) >= 1
+    disp = first_p["_display_name"]
+    highlighted = [disp[s:e] for s, e in first_p["_unidentified_spans"]]
+    assert highlighted
+
+    # Unidentified: none -> products with no UNIDENTIFIED words
+    s_un, b_un = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"unidentified": "none", "limit": 5})))
+    assert s_un == 200
+    view_un = json.loads(b_un)
+    assert view_un["filtered_total_products"] > 0
+    assert all((p.get("UNIDENTIFIED") or "").strip() == "" for p in view_un["products"])
+
+    # Missing: only -> products with other_attributes + non-empty _missing_spans
+    s_mo, b_mo = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"missing": "only", "limit": 5})))
+    assert s_mo == 200
+    view_mo = json.loads(b_mo)
+    assert view_mo["filtered_total_products"] > 0
+    assert all((p.get("other_attributes") or "{}") not in ("{}", "") for p in view_mo["products"])
+    assert any(len(p.get("_missing_spans") or []) > 0 for p in view_mo["products"])
+
+    # Missing: none -> products without other_attributes
+    s_mn, b_mn = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"missing": "none", "limit": 5})))
+    assert s_mn == 200
+    view_mn = json.loads(b_mn)
+    assert view_mn["filtered_total_products"] > 0
+    assert all((p.get("other_attributes") or "{}") in ("{}", "") for p in view_mn["products"])
+
+    # Product Specs from enabled_products.xlsx (qb95512)
+    s_sp, b_sp = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"q": "qb95512", "limit": 5})))
+    assert s_sp == 200
+    view_sp = json.loads(b_sp)
+    assert len(view_sp["products"]) >= 1
+    specs = view_sp["products"][0].get("Product Specs", {})
+    assert isinstance(specs, dict) and len(specs) >= 1
+    assert not any("_" in k for k in specs.keys())
+    s_css, b_css = asyncio.run(_call_asgi("GET", "/static/style.css"))
+    assert s_css == 200
+    assert ".product-spec-drawer .kv-grid" in b_css
+
+    # Unidentified Word Export returns XLSX with Unidentified Word, Product Count, Filter columns
+    qs_exp = urlencode({"category": first_p["Category"], "unidentified": "1", "q": first_p["WebID"]})
+    s_e, hdrs, raw = asyncio.run(_call_asgi_raw("GET", "/api/export-unidentified", qs_exp))
+    assert s_e == 200
+    disp_hdr = hdrs.get("content-disposition", "")
+    assert "unidentified_words_" in disp_hdr
+    assert ".xlsx" in disp_hdr
+
+    wb = openpyxl.load_workbook(io.BytesIO(raw))
+    ws = wb["Unidentified Words"]
+    hdr = [c.value for c in ws[1]]
+    assert hdr == ["Unidentified Word", "Product Count", "Filter"]
+    assert ws.max_row >= 2
+    exported_words = [ws.cell(row=r, column=1).value for r in range(2, ws.max_row + 1)]
+    assert len(exported_words) == len([w for w in first_p["UNIDENTIFIED"].split(",") if w.strip()])
+    assert "Unidentified Only" in ws.cell(row=2, column=3).value
+    wb.close()

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import html
 import json
 import os
 import re
@@ -41,11 +42,12 @@ from .config import (
     ATTR_SYNONYM_CANDIDATES,
     BASE_DIR,
     DATA_DIR,
+    DEFAULT_STOPWORDS,
     ExtractionConfig,
     LOGS_DIR,
     OUTPUT_DIR,
 )
-from .extractor import ProductAttributeExtractor
+from .extractor import ProductAttributeExtractor, compute_unidentified_words_and_spans, find_value_spans_in_name
 from .file_handler import _sanitize_excel_cell, detect_product_columns, load_attribute_master, load_product_master
 from .format_identifier import _missing_format_id_from_index, sort_attributes_general_order
 from .pipeline import (
@@ -301,6 +303,7 @@ def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
         cat_idx: Optional[int] = None
         cat_path_idx: Optional[int] = None
         cat_to_paths: Dict[str, Set[str]] = {}
+        spec_cols: List[Tuple[int, str]] = []
 
         try:
             wb = openpyxl.load_workbook(prod_path, read_only=True, data_only=True)
@@ -336,6 +339,11 @@ def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
                             if "url" in lc:
                                 url_idx = idx
                                 break
+                    if url_idx is not None:
+                        for idx in range(url_idx + 1, len(headers)):
+                            h_name = headers[idx]
+                            if h_name and not h_name.startswith("Column_"):
+                                spec_cols.append((idx, h_name))
 
                     n_cols = len(headers)
                     for row in rows_iter:
@@ -366,6 +374,7 @@ def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
         master = {
             "headers": headers,
             "url_idx": url_idx,
+            "spec_cols": spec_cols,
             "by_webid": by_webid,
             "by_pid": by_pid,
             "cat_to_path": cat_to_path,
@@ -389,6 +398,31 @@ def _lookup_product_url(master: Optional[Dict[str, Any]], web_id: str, prod_id: 
         return ""
     val = str(row[url_idx]).strip()
     return "" if val.lower() == "nan" else val
+
+
+def _lookup_product_specs(master: Optional[Dict[str, Any]], web_id: str, prod_id: str = "") -> Dict[str, str]:
+    """Resolve specification key-values (columns after PRODUCT URL) from the cached Product Master, mapped via ATTRIBUTE_CODE -> FRONTEND_LABEL."""
+    if not master:
+        return {}
+    spec_cols: List[Tuple[int, str]] = master.get("spec_cols") or []
+    if not spec_cols:
+        return {}
+    row = master["by_webid"].get(str(web_id or "").strip())
+    if row is None and prod_id:
+        row = master["by_pid"].get(str(prod_id).strip())
+    if row is None:
+        return {}
+    attr_idx = _get_attribute_options_index()
+    code_to_label: Dict[str, str] = (attr_idx.get("code_to_label") or {}) if attr_idx else {}
+    specs: Dict[str, str] = {}
+    for idx, col_name in spec_cols:
+        if idx < len(row) and row[idx] is not None:
+            val_s = str(row[idx]).strip()
+            if val_s and val_s.lower() not in {"nan", "none"}:
+                label = code_to_label.get(col_name.strip().lower(), col_name)
+                if label not in specs:
+                    specs[label] = val_s
+    return specs
 
 
 def _attach_category_paths(cat_records: List[Dict[str, Any]], master: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
@@ -451,6 +485,29 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame) -> pd.DataFrame:
     df_all["_has_missing"] = has_missing
     df_all["_effective_fid"] = df_all["Missing Format ID"].where(has_missing, df_all["Format ID"])
     df_all["_effective_attrs"] = df_all["Missing Attributes"].where(has_missing, df_all["Attributes"])
+
+    if "UNIDENTIFIED" not in df_all.columns:
+        pnames_col = df_all["Product Name"].tolist() if "Product Name" in df_all.columns else [""] * len(df_all)
+        data_col = df_all["Data"].tolist() if "Data" in df_all.columns else ["{}"] * len(df_all)
+        other_col_u = df_all["other_attributes"].tolist() if "other_attributes" in df_all.columns else ["{}"] * len(df_all)
+        unid_list: List[str] = []
+        for pn, raw_d, raw_o in zip(pnames_col, data_col, other_col_u):
+            assigned_vals: List[str] = []
+            for raw_j in (raw_d, raw_o):
+                s_j = str(raw_j or "").strip()
+                if not s_j or s_j in {"{}", "null", "None", "nan"}:
+                    continue
+                try:
+                    parsed = json.loads(s_j)
+                except Exception:
+                    parsed = {}
+                if isinstance(parsed, dict):
+                    assigned_vals.extend(str(v) for v in parsed.values() if v is not None)
+            u_words, _sp, _un = compute_unidentified_words_and_spans(pn, assigned_vals, stopwords=DEFAULT_STOPWORDS)
+            unid_list.append(", ".join(u_words))
+        df_all["UNIDENTIFIED"] = unid_list
+
+    df_all["_has_unidentified"] = df_all["UNIDENTIFIED"].astype(str).str.strip() != ""
     return df_all
 
 
@@ -1120,6 +1177,16 @@ _OP_DISPLAY_LABELS: Dict[str, str] = {
 }
 
 
+def _parse_tri_filter_mode(raw: str) -> str:
+    """Parse 3-state filter param (`all` | `only` | `none`), keeping `1`/`true` compatible with `only`."""
+    val = str(raw or "").strip().lower()
+    if val in {"only", "1", "true", "yes", "on"}:
+        return "only"
+    if val in {"none", "0", "false", "no", "exclude"}:
+        return "none"
+    return "all"
+
+
 def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any]]:
     """Shared filtering pipeline used by both `/api/explorer-view` and `/api/export-products`."""
     res = _get_explorer_bundle()
@@ -1132,10 +1199,11 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
     selected_attrs = [a.strip() for a in query_params.getlist("attr") if a.strip()]
     selected_format_ids = [f.strip() for f in query_params.getlist("format_id") if f.strip()]
     op = query_params.get("op", "AND").upper().replace("_", " ").strip()
-    fmt_mode = query_params.get("fmt_mode", "present").strip().lower()
+    fmt_mode = query_params.get("fmt_mode", "contains_missing").strip().lower()
     if fmt_mode not in {"present", "contains_missing", "missing"}:
-        fmt_mode = "present"
-    only_missing = query_params.get("missing", "").strip().lower() in {"1", "true", "yes", "on"}
+        fmt_mode = "contains_missing"
+    missing_mode = _parse_tri_filter_mode(query_params.get("missing", ""))
+    unidentified_mode = _parse_tri_filter_mode(query_params.get("unidentified", ""))
     prod_q = query_params.get("q", "").strip()
 
     cat_view = summary_df
@@ -1312,8 +1380,15 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
 
     filtered_prods = df_all[prod_mask]
 
-    if only_missing:
+    if missing_mode == "only":
         filtered_prods = filtered_prods[filtered_prods["_has_missing"]]
+    elif missing_mode == "none":
+        filtered_prods = filtered_prods[~filtered_prods["_has_missing"]]
+
+    if unidentified_mode == "only":
+        filtered_prods = filtered_prods[filtered_prods["_has_unidentified"]]
+    elif unidentified_mode == "none":
+        filtered_prods = filtered_prods[~filtered_prods["_has_unidentified"]]
 
     if prod_q:
         q_mask = (
@@ -1337,7 +1412,8 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
             "selected_format_ids": selected_format_ids,
             "op": op,
             "fmt_mode": fmt_mode,
-            "only_missing": only_missing,
+            "missing_mode": missing_mode,
+            "unidentified_mode": unidentified_mode,
             "prod_q": prod_q,
         },
     }
@@ -1349,14 +1425,20 @@ def _build_filter_description(filters: Dict[str, Any]) -> str:
     if filters["selected_attrs"]:
         op_lbl = _OP_DISPLAY_LABELS.get(filters["op"], "Contains (AND)")
         parts.append(f"{op_lbl} {', '.join(filters['selected_attrs'])}")
-    if filters["fmt_mode"] == "contains_missing":
-        parts.append("Format Mode: All")
+    if filters["fmt_mode"] == "present":
+        parts.append("Format Mode: Present")
     elif filters["fmt_mode"] == "missing":
         parts.append("Format Mode: Missing")
     if filters["selected_format_ids"]:
         parts.append("Format ID: " + ", ".join(filters["selected_format_ids"]))
-    if filters["only_missing"]:
+    if filters.get("missing_mode") == "only":
         parts.append("Missing Only")
+    elif filters.get("missing_mode") == "none":
+        parts.append("No Missing")
+    if filters.get("unidentified_mode") == "only":
+        parts.append("Unidentified Only")
+    elif filters.get("unidentified_mode") == "none":
+        parts.append("No Unidentified")
     if filters["prod_q"]:
         parts.append(f"Search: {filters['prod_q']}")
     if parts:
@@ -1369,7 +1451,7 @@ def _slugify_part(text: str, max_len: int = 40) -> str:
     return slug[:max_len].strip("_") or "item"
 
 
-def _build_export_filename(filters: Dict[str, Any]) -> str:
+def _build_export_filename(filters: Dict[str, Any], suffix: str = "") -> str:
     """Build a unique XLSX filename from category (or global), active filters, and timestamp."""
     cats = filters["selected_cats"]
     if not cats:
@@ -1386,16 +1468,24 @@ def _build_export_filename(filters: Dict[str, Any]) -> str:
         if len(filters["selected_attrs"]) > 4:
             attrs_slug += f"_plus{len(filters['selected_attrs']) - 4}"
         filter_parts.append(f"{_slugify_part(op_lbl, 24)}_{attrs_slug}")
-    if filters["fmt_mode"] == "contains_missing":
-        filter_parts.append("mode_all")
+    if filters["fmt_mode"] == "present":
+        filter_parts.append("mode_present")
     elif filters["fmt_mode"] == "missing":
         filter_parts.append("mode_missing")
     if filters["selected_format_ids"]:
         filter_parts.append("fmt_" + "_".join(_slugify_part(f, 16) for f in filters["selected_format_ids"][:4]))
-    if filters["only_missing"]:
+    if filters.get("missing_mode") == "only":
         filter_parts.append("missing_only")
+    elif filters.get("missing_mode") == "none":
+        filter_parts.append("no_missing")
+    if filters.get("unidentified_mode") == "only":
+        filter_parts.append("unidentified_only")
+    elif filters.get("unidentified_mode") == "none":
+        filter_parts.append("no_unidentified")
     if filters["prod_q"]:
         filter_parts.append("q_" + _slugify_part(filters["prod_q"], 24))
+    if suffix:
+        filter_parts.append(_slugify_part(suffix, 28))
 
     filter_slug = "_".join(filter_parts) if filter_parts else "all_products"
     base_name = f"{cat_part}_{filter_slug}"[:110].strip("_")
@@ -1439,17 +1529,60 @@ async def api_explorer_view(request: Request) -> JSONResponse:
             "Format ID",
             "Missing Format ID",
             "Unapproved Attributes",
+            "UNIDENTIFIED",
         ]
         if c in filtered_prods.columns
     ]
     prods_slice = filtered_prods[prod_cols].head(limit).to_dict(orient="records")
     master = _get_product_master_lookup()
-    if master is not None:
-        for p in prods_slice:
-            p["Product URL"] = _lookup_product_url(master, p.get("WebID", ""), p.get("product ID", ""))
-    else:
-        for p in prods_slice:
-            p.setdefault("Product URL", "")
+    missing_mode = computed["filters"]["missing_mode"]
+    unidentified_mode = computed["filters"]["unidentified_mode"]
+    need_unid_spans = unidentified_mode == "only"
+    need_miss_spans = missing_mode == "only"
+
+    for p in prods_slice:
+        wid_val = p.get("WebID", "")
+        pid_val = p.get("product ID", "")
+        p["Product URL"] = _lookup_product_url(master, wid_val, pid_val) if master is not None else ""
+        p["Product Specs"] = _lookup_product_specs(master, wid_val, pid_val) if master is not None else {}
+
+        pname_raw = p.get("Product Name", "")
+        disp_name = html.unescape(str(pname_raw or ""))
+        u_spans: List[List[int]] = []
+        m_spans: List[List[int]] = []
+
+        if need_unid_spans or need_miss_spans:
+            data_vals: List[str] = []
+            other_vals: List[str] = []
+            for col_k, dest in (("Data", data_vals), ("other_attributes", other_vals)):
+                raw_j = str(p.get(col_k) or "").strip()
+                if not raw_j or raw_j in {"{}", "null", "None", "nan"}:
+                    continue
+                try:
+                    parsed = json.loads(raw_j)
+                except Exception:
+                    parsed = {}
+                if isinstance(parsed, dict):
+                    dest.extend(str(v) for v in parsed.values() if v is not None)
+
+            if need_unid_spans:
+                _uw, raw_u_spans, disp_name = compute_unidentified_words_and_spans(
+                    pname_raw,
+                    data_vals + other_vals,
+                    stopwords=DEFAULT_STOPWORDS,
+                )
+                u_spans = [[s, e] for s, e in raw_u_spans]
+            if need_miss_spans and other_vals:
+                raw_m_spans, disp_name = find_value_spans_in_name(
+                    pname_raw,
+                    other_vals,
+                    stopwords=DEFAULT_STOPWORDS,
+                )
+                m_spans = [[s, e] for s, e in raw_m_spans]
+
+        p["_display_name"] = disp_name
+        p["_unidentified_spans"] = u_spans
+        p["_missing_spans"] = m_spans
 
     return JSONResponse(
         {
@@ -1469,6 +1602,31 @@ async def api_explorer_view(request: Request) -> JSONResponse:
     )
 
 
+def _format_missing_words(other_raw: Any) -> str:
+    """Extract comma-separated missing attribute values from an other_attributes JSON string or dict."""
+    if not other_raw:
+        return ""
+    if isinstance(other_raw, dict):
+        obj = other_raw
+    else:
+        try:
+            obj = json.loads(str(other_raw))
+        except Exception:
+            return ""
+    if not isinstance(obj, dict) or not obj:
+        return ""
+    words: List[str] = []
+    seen: Set[str] = set()
+    for val in obj.values():
+        items = val if isinstance(val, list) else str(val or "").split(",")
+        for item in items:
+            w = str(item).strip()
+            if w and w.lower() not in seen:
+                seen.add(w.lower())
+                words.append(w)
+    return ", ".join(words)
+
+
 async def api_export_products(request: Request) -> FileResponse | JSONResponse:
     """Export all currently filtered Explorer products to a styled XLSX file with enabled_products fields, Data JSON, and Filter info."""
     computed = _compute_explorer_filtered_data(request.query_params)
@@ -1482,15 +1640,21 @@ async def api_export_products(request: Request) -> FileResponse | JSONResponse:
 
     master = _get_product_master_lookup()
     if master is not None and master["headers"]:
-        master_headers = list(master["headers"])
+        raw_master_headers = list(master["headers"])
+        valid_master_indices = [
+            i for i, h in enumerate(raw_master_headers)
+            if h and not str(h).strip().startswith("Column_")
+        ]
+        master_headers = [raw_master_headers[i] for i in valid_master_indices]
         by_webid = master["by_webid"]
         by_pid = master["by_pid"]
     else:
         master_headers = ["PRODUCT ID", "PRODUCT NAME", "PRODUCT CATEGORY", "BRAND", "WEB ID"]
+        valid_master_indices = list(range(len(master_headers)))
         by_webid = {}
         by_pid = {}
 
-    extra_headers = ["Format ID", "Missing Format ID", "Data", "other_attributes", "Filter"]
+    extra_headers = ["Format ID", "Missing Format ID", "Data", "other_attributes", "Missing Word", "Filter"]
     all_headers = master_headers + [h for h in extra_headers if h not in master_headers]
 
     fd, tmp_name = tempfile.mkstemp(prefix="explorer_export_", suffix=".xlsx")
@@ -1531,7 +1695,7 @@ async def api_export_products(request: Request) -> FileResponse | JSONResponse:
             pid_s = str(pid or "").strip()
             m_row = by_webid.get(wid_s) or (by_pid.get(pid_s) if pid_s else None)
             if has_master and m_row is not None:
-                base_vals = [_sanitize_excel_cell(v) for v in m_row]
+                base_vals = [_sanitize_excel_cell(m_row[i]) for i in valid_master_indices]
             elif has_master:
                 fallback_map = {
                     "product id": pid_s,
@@ -1556,10 +1720,79 @@ async def api_export_products(request: Request) -> FileResponse | JSONResponse:
                 "Missing Format ID": _sanitize_excel_cell(mfid),
                 "Data": _sanitize_excel_cell(data_j or "{}"),
                 "other_attributes": _sanitize_excel_cell(other_j or "{}"),
+                "Missing Word": _sanitize_excel_cell(_format_missing_words(other_j)),
                 "Filter": filter_desc,
             }
             extra_vals = [extra_map[h] for h in extra_headers if h not in master_headers]
             ws.append(base_vals + extra_vals)
+
+        wb.save(tmp_path)
+    except Exception:
+        _cleanup_temp_file(tmp_path)
+        raise
+
+    return FileResponse(
+        path=str(tmp_path),
+        filename=export_filename,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        background=BackgroundTask(_cleanup_temp_file, tmp_path),
+    )
+
+
+async def api_export_unidentified(request: Request) -> FileResponse | JSONResponse:
+    """Export unique unidentified words (not associated with any attribute) across currently filtered Explorer products."""
+    computed = _compute_explorer_filtered_data(request.query_params)
+    if computed is None:
+        return JSONResponse({"ok": False, "error": "No processed output found yet."}, status_code=404)
+
+    filtered_prods = computed["filtered_prods"]
+    filters = computed["filters"]
+    filter_desc = _build_filter_description(filters)
+    export_filename = _build_export_filename(filters, suffix="unidentified_words")
+
+    word_counts: Dict[str, int] = {}
+    word_display: Dict[str, str] = {}
+    unid_col = filtered_prods["UNIDENTIFIED"].tolist() if "UNIDENTIFIED" in filtered_prods.columns else []
+    for raw_u in unid_col:
+        s_u = str(raw_u or "").strip()
+        if not s_u:
+            continue
+        seen_in_row: Set[str] = set()
+        for part in s_u.split(","):
+            w = part.strip()
+            if not w:
+                continue
+            low = w.lower()
+            if low not in seen_in_row:
+                seen_in_row.add(low)
+                word_counts[low] = word_counts.get(low, 0) + 1
+                word_display.setdefault(low, w)
+
+    sorted_words = sorted(word_counts.keys(), key=lambda k: (-word_counts[k], word_display[k].lower()))
+
+    fd, tmp_name = tempfile.mkstemp(prefix="unidentified_export_", suffix=".xlsx")
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+
+    try:
+        wb = openpyxl.Workbook(write_only=True)
+        ws = wb.create_sheet(title="Unidentified Words")
+        header_fill = PatternFill(start_color="1F4E78", end_color="1F4E78", fill_type="solid")
+        header_font = Font(bold=True, color="FFFFFF")
+        header_align = Alignment(horizontal="left", vertical="center")
+
+        headers = ["Unidentified Word", "Product Count", "Filter"]
+        header_cells = []
+        for h in headers:
+            cell = WriteOnlyCell(ws, value=h)
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = header_align
+            header_cells.append(cell)
+        ws.append(header_cells)
+
+        for low in sorted_words:
+            ws.append([_sanitize_excel_cell(word_display[low]), int(word_counts[low]), filter_desc])
 
         wb.save(tmp_path)
     except Exception:
@@ -1735,9 +1968,24 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
     sets_by_code: Dict[str, Set[str]] = {}
     syn_by_label: Dict[str, Dict[str, List[str]]] = {}
     syn_by_code: Dict[str, Dict[str, List[str]]] = {}
+    code_to_label: Dict[str, str] = {}
 
     for row in rows_iter:
-        if not row or opt_idx >= len(row):
+        if not row:
+            continue
+        if (
+            code_idx is not None
+            and label_idx is not None
+            and code_idx < len(row)
+            and label_idx < len(row)
+            and row[code_idx] is not None
+            and row[label_idx] is not None
+        ):
+            c_key = str(row[code_idx]).strip().lower()
+            l_val = str(row[label_idx]).strip()
+            if c_key and c_key != "nan" and l_val and l_val.lower() != "nan":
+                code_to_label.setdefault(c_key, l_val)
+        if opt_idx >= len(row):
             continue
         raw_opt = row[opt_idx]
         if raw_opt is None:
@@ -1771,6 +2019,7 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
         "by_code": by_code,
         "syn_by_label": syn_by_label,
         "syn_by_code": syn_by_code,
+        "code_to_label": code_to_label,
     }
 
 
@@ -1796,12 +2045,14 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                     and isinstance(cached.get("by_code"), dict)
                     and isinstance(cached.get("syn_by_label"), dict)
                     and isinstance(cached.get("syn_by_code"), dict)
+                    and isinstance(cached.get("code_to_label"), dict)
                 ):
                     idx = {
                         "by_label": cached["by_label"],
                         "by_code": cached["by_code"],
                         "syn_by_label": cached["syn_by_label"],
                         "syn_by_code": cached["syn_by_code"],
+                        "code_to_label": cached["code_to_label"],
                     }
                     _ATTR_OPTIONS_CACHE["mtime_key"] = mtime_key
                     _ATTR_OPTIONS_CACHE["index"] = idx
@@ -1825,6 +2076,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                         "by_code": idx["by_code"],
                         "syn_by_label": idx["syn_by_label"],
                         "syn_by_code": idx["syn_by_code"],
+                        "code_to_label": idx["code_to_label"],
                     },
                     ensure_ascii=False,
                 ),
@@ -2233,6 +2485,7 @@ routes = [
     Route("/api/category-detail", api_category_detail, methods=["GET"]),
     Route("/api/explorer-view", api_explorer_view, methods=["GET"]),
     Route("/api/export-products", api_export_products, methods=["GET"]),
+    Route("/api/export-unidentified", api_export_unidentified, methods=["GET"]),
     Route("/api/product-detail", api_product_detail, methods=["GET"]),
     Route("/api/attribute-options", api_attribute_options, methods=["GET"]),
     Route("/api/attribute-option-search", api_attribute_option_search, methods=["GET"]),

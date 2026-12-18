@@ -25,6 +25,7 @@ from flask import Flask, Response, jsonify, render_template, request, send_file
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
 from openpyxl.utils import get_column_letter
+from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 
 BASE_DIR = Path(__file__).resolve().parent
@@ -32,7 +33,7 @@ OPTION_DIR = BASE_DIR / "option-lists"
 JSON_DIR = BASE_DIR / "json-files"
 OPTION_EXTS = {".xlsx", ".csv"}
 JSON_EXT = ".json"
-MAX_UPLOAD_BYTES = 250 * 1024 * 1024
+MAX_UPLOAD_BYTES = 1024 * 1024 * 1024  # 1 GB
 PREVIEW_LIMIT = 300
 SAFE_NAME_RE = re.compile(r"^[A-Za-z0-9][A-Za-z0-9._ ()+\-\[\]]{0,180}$")
 
@@ -125,6 +126,36 @@ FIELD_ALIASES: dict[str, list[str]] = {
 
 TEXT_FALLBACK_FIELDS = ("Name", "Short Description", "Description")
 
+DETAIL_FIELD_PRIORITY = (
+    "brand",
+    "Brand",
+    "Name",
+    "mpn",
+    "MPN",
+    "Part Number",
+    "part_number",
+    "category",
+    "Category",
+    "Product Type",
+    "Type Group",
+    "Collection",
+    "Style",
+    "Color",
+    "Color Group",
+    "Material",
+    "Material Group",
+    "Upholstery Material",
+    "Frame Material",
+    "Bed Size",
+    "Bed Type",
+    "Back Style",
+    "Arm Style",
+    "Short Description",
+    "Description",
+    "SKU",
+    "web_id",
+)
+
 # Size/type attributes should only be inferred from product text when the
 # item category actually belongs to that product family.
 CATEGORY_GATES: dict[str, tuple[str, ...]] = {
@@ -158,6 +189,15 @@ app = Flask(__name__, template_folder="templates", static_folder="static")
 app.config["MAX_CONTENT_LENGTH"] = MAX_UPLOAD_BYTES
 app.config["TEMPLATES_AUTO_RELOAD"] = True
 app.jinja_env.auto_reload = True
+
+
+@app.errorhandler(RequestEntityTooLarge)
+def handle_request_too_large(_exc: RequestEntityTooLarge):
+    limit_mb = MAX_UPLOAD_BYTES // (1024 * 1024)
+    return jsonify({
+        "error": f"JSON file is too large. Max upload size is {limit_mb} MB.",
+    }), 413
+
 
 _LOCK = threading.Lock()
 _OPTION_CACHE: dict[str, dict[str, Any]] = {}
@@ -621,21 +661,25 @@ def _match_fallback_ngrams(
     return matches
 
 
+def _sort_matches_longest_first(matches: list[str]) -> list[str]:
+    return sorted(matches, key=lambda value: (-len(value), value.lower()))
+
+
 def _extract_attribute_value(
     item: dict[str, Any],
     attr: dict[str, Any],
     material_option_norms: set[str] | None = None,
     fallback_fields: list[tuple[str, dict[int, list[str]]]] | None = None,
-) -> tuple[str, str]:
+) -> tuple[str, list[str]]:
     field_name, source = _attribute_mapped_field(item, attr)
     if source:
         matches = _match_options(source, attr, from_field=True)
         if matches:
-            return ", ".join(matches), field_name
-        return "", ""
+            return ", ".join(_sort_matches_longest_first(matches)), [field_name]
+        return "", []
 
     if not _category_allows_fallback(item, attr):
-        return "", ""
+        return "", []
 
     blocked = set()
     if str(attr.get("code") or "") not in MATERIAL_ATTR_CODES:
@@ -654,8 +698,47 @@ def _extract_attribute_value(
             matches.append(value)
         sources.append(actual)
     if matches:
-        return ", ".join(matches), ", ".join(sources)
-    return "", ""
+        return ", ".join(_sort_matches_longest_first(matches)), sources
+    return "", []
+
+
+def _item_detail_fields(item: dict[str, Any], highlight_fields: set[str]) -> list[dict[str, str]]:
+    ordered: list[dict[str, str]] = []
+    seen: set[str] = set()
+
+    def add_field(key: str) -> None:
+        if key in seen or key not in item:
+            return
+        value = item.get(key)
+        if value in (None, "", [], {}):
+            if key not in highlight_fields:
+                return
+            text = ""
+        else:
+            text = str(value).strip()
+            if not text and key not in highlight_fields:
+                return
+        seen.add(key)
+        ordered.append({"field": key, "value": text})
+
+    for key in DETAIL_FIELD_PRIORITY:
+        add_field(key)
+    for key in sorted(highlight_fields, key=str.lower):
+        add_field(key)
+    for key in sorted((str(k) for k in item.keys()), key=str.lower):
+        if key in seen:
+            continue
+        value = item.get(key)
+        if value in (None, "", [], {}):
+            continue
+        text = str(value).strip()
+        if not text or len(text) > 1200:
+            continue
+        if key.lower() in {"product_id", "gtin", "price", "msrp", "map price", "weight", "depth", "width", "height"}:
+            add_field(key)
+            if len(ordered) >= 40:
+                break
+    return ordered
 
 
 def _run_extraction(
@@ -689,18 +772,23 @@ def _run_extraction(
             "category": _item_category(item),
             "attributes": {},
             "sources": {},
+            "source_fields": {},
         }
         fallback_fields = _fallback_field_ngrams(item)
         material_norms = option_index.get("material_option_norms") or set()
+        highlight: set[str] = set()
         for attr in selected_attrs:
-            value, source = _extract_attribute_value(
+            value, source_list = _extract_attribute_value(
                 item,
                 attr,
                 material_norms,
                 fallback_fields,
             )
             row["attributes"][attr["id"]] = value
-            row["sources"][attr["id"]] = source
+            row["sources"][attr["id"]] = ", ".join(source_list)
+            row["source_fields"][attr["id"]] = source_list
+            highlight.update(source_list)
+        row["fields"] = _item_detail_fields(item, highlight)
         rows.append(row)
 
     rows.sort(key=lambda row: (str(row["brand"]).lower(), str(row["mpn"]).lower(), str(row["category"]).lower()))
@@ -712,7 +800,12 @@ def _run_extraction(
         "json_file": json_name,
         "option_file": option_name,
         "attributes": [
-            {"id": attr["id"], "label": attr["display"], "code": attr["code"]}
+            {
+                "id": attr["id"],
+                "label": attr["display"],
+                "name": attr["label"],
+                "code": attr["code"],
+            }
             for attr in selected_attrs
         ],
         "brands": sorted(brand_set, key=str.lower),
@@ -750,8 +843,11 @@ def _workbook_from_result(result: dict[str, Any]) -> Workbook:
         col_idx = 4
         sources = row.get("sources") or {}
         for attr in result["attributes"]:
+            source_value = sources.get(attr["id"], "")
+            if isinstance(source_value, list):
+                source_value = ", ".join(str(part) for part in source_value if part)
             ws.cell(row_idx, col_idx, row["attributes"].get(attr["id"], ""))
-            ws.cell(row_idx, col_idx + 1, sources.get(attr["id"], ""))
+            ws.cell(row_idx, col_idx + 1, source_value)
             col_idx += 2
 
     widths = [22, 20, 36] + [24, 22] * len(result["attributes"])
@@ -940,6 +1036,111 @@ def api_extract():
     )
 
 
+LLM_CSV_HEADERS = [
+    "Source File",
+    "Product ID",
+    "Brand",
+    "Attribute Key",
+    "Attribute Name",
+    "Status",
+    "Confidence",
+    "Exact Value",
+    "Catalog Value",
+    "Near Value",
+    "Match Score",
+    "Evidence Quote",
+    "Evidence Key",
+    "Reason",
+    "Updated At",
+    "Elapsed Seconds",
+    "Time Breakdown",
+]
+
+EVIDENCE_QUOTE_MAX = 200
+
+
+def _match_count(value: str) -> int:
+    return len([part.strip() for part in str(value or "").split(",") if part.strip()])
+
+
+def _truncate_evidence(text: str, limit: int = EVIDENCE_QUOTE_MAX) -> str:
+    cleaned = " ".join(str(text or "").split())
+    if len(cleaned) <= limit:
+        return cleaned
+    return cleaned[: max(0, limit - 3)].rstrip() + "..."
+
+
+def _evidence_fields(row: dict[str, Any], attr_id: str) -> tuple[str, str]:
+    source_fields = list((row.get("source_fields") or {}).get(attr_id) or [])
+    if not source_fields:
+        return "", ""
+    field_map = {
+        str(entry.get("field") or ""): str(entry.get("value") or "")
+        for entry in (row.get("fields") or [])
+        if isinstance(entry, dict)
+    }
+    quotes: list[str] = []
+    keys: list[str] = []
+    for field_name in source_fields:
+        name = str(field_name or "").strip()
+        if not name:
+            continue
+        keys.append(name)
+        quotes.append(f"{name}: {_truncate_evidence(field_map.get(name, ''))}")
+    return " | ".join(quotes), "; ".join(keys)
+
+
+def _llm_csv_rows(result: dict[str, Any]) -> list[list[Any]]:
+    source_file = str(result.get("json_file") or "")
+    rows_out: list[list[Any]] = []
+    for row in result.get("rows") or []:
+        field_values = row.get("attributes") or {}
+        for attr in result.get("attributes") or []:
+            attr_id = str(attr.get("id") or "")
+            value = str(field_values.get(attr_id) or "")
+            count = _match_count(value)
+            if count == 0:
+                status = "NOT_FOUND"
+                confidence: Any = ""
+            elif count == 1:
+                status = "FOUND"
+                confidence = 100
+            else:
+                status = "REVIEW_REQUIRED"
+                confidence = 50
+            evidence_quote, evidence_key = _evidence_fields(row, attr_id)
+            rows_out.append([
+                source_file,
+                row.get("mpn") or "",
+                row.get("brand") or "",
+                attr.get("code") or "",
+                attr.get("name") or attr.get("label") or "",
+                status,
+                confidence,
+                "",  # Exact Value
+                value,  # Catalog Value
+                "",  # Near Value
+                confidence,
+                evidence_quote,
+                evidence_key,
+                "",
+                "",
+                "",
+                "",
+            ])
+    return rows_out
+
+
+def _csv_from_result(result: dict[str, Any]) -> io.BytesIO:
+    buffer = io.StringIO()
+    writer = csv.writer(buffer, lineterminator="\n")
+    writer.writerow(LLM_CSV_HEADERS)
+    writer.writerows(_llm_csv_rows(result))
+    encoded = io.BytesIO(buffer.getvalue().encode("utf-8-sig"))
+    encoded.seek(0)
+    return encoded
+
+
 @app.route("/api/export")
 def api_export():
     result_id = str(request.args.get("result_id") or "").strip()
@@ -961,6 +1162,27 @@ def api_export():
         as_attachment=True,
         download_name=filename,
         mimetype="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+    )
+
+
+@app.route("/api/export-llm")
+def api_export_llm():
+    result_id = str(request.args.get("result_id") or "").strip()
+    if not result_id:
+        return jsonify({"error": "Run Execute before exporting results."}), 400
+    with _LOCK:
+        result = _RESULT_CACHE.get(result_id)
+    if not result:
+        return jsonify({"error": "Extraction results expired. Run Execute again."}), 404
+
+    buffer = _csv_from_result(result)
+    stamp = datetime.now().strftime("%Y%m%d-%H%M%S")
+    filename = f"attribute-extraction-llm-{stamp}.csv"
+    return send_file(
+        buffer,
+        as_attachment=True,
+        download_name=filename,
+        mimetype="text/csv",
     )
 
 

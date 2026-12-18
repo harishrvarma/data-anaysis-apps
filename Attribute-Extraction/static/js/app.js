@@ -9,6 +9,8 @@ const state = {
   selectedOptionFile: "",
   resultId: "",
   busy: false,
+  resultRows: [],
+  resultAttributes: [],
 };
 
 const els = {
@@ -24,6 +26,7 @@ const els = {
   uploadInput: document.getElementById("uploadInput"),
   removeBtn: document.getElementById("removeBtn"),
   exportBtn: document.getElementById("exportBtn"),
+  exportLlmBtn: document.getElementById("exportLlmBtn"),
   executeBtn: document.getElementById("executeBtn"),
   brandSummary: document.getElementById("brandSummary"),
   brandTableWrap: document.getElementById("brandTableWrap"),
@@ -33,6 +36,11 @@ const els = {
   attrSelectNoneBtn: document.getElementById("attrSelectNoneBtn"),
   resultSummary: document.getElementById("resultSummary"),
   resultTableWrap: document.getElementById("resultTableWrap"),
+  sourceModal: document.getElementById("sourceModal"),
+  sourceModalTitle: document.getElementById("sourceModalTitle"),
+  sourceModalMeta: document.getElementById("sourceModalMeta"),
+  sourceModalBody: document.getElementById("sourceModalBody"),
+  sourceModalClose: document.getElementById("sourceModalClose"),
 };
 
 function setStatus(text) {
@@ -61,6 +69,7 @@ function updateActionState() {
   els.removeBtn.disabled = state.busy || !hasJson;
   els.executeBtn.disabled = state.busy;
   els.exportBtn.disabled = state.busy || !state.resultId;
+  els.exportLlmBtn.disabled = state.busy || !state.resultId;
   els.uploadBtn.disabled = state.busy;
   els.brandSelectAllBtn.disabled = state.busy || state.brands.length === 0;
   els.brandSelectNoneBtn.disabled = state.busy || state.brands.length === 0;
@@ -107,7 +116,8 @@ function renderAttributes() {
 function renderBrands() {
   if (!state.selectedJson) {
     els.brandTableWrap.innerHTML = `<div class="empty">No JSON file selected.</div>`;
-    els.brandSummary.textContent = "Select a JSON file to list brands and item counts.";
+    els.brandSummary.textContent = "Select a JSON file to list brands.";
+    delete els.brandSummary.dataset.base;
     return;
   }
   if (!state.brands.length) {
@@ -117,34 +127,56 @@ function renderBrands() {
   const rows = state.brands
     .map((row) => {
       const checked = state.selectedBrands.has(row.brand) ? "checked" : "";
-      return `<tr>
-        <td>${escapeHtml(row.brand)}</td>
-        <td>${row.total_items.toLocaleString()}</td>
+      return `<tr class="brand-row" data-brand="${escapeAttr(row.brand)}">
         <td class="check-col"><input type="checkbox" data-brand="${escapeAttr(row.brand)}" ${checked} /></td>
+        <td class="brand-name">${escapeHtml(row.brand)}</td>
+        <td class="items-col">${row.total_items.toLocaleString()}</td>
       </tr>`;
     })
     .join("");
-  els.brandTableWrap.innerHTML = `<table>
+  els.brandTableWrap.innerHTML = `<table class="brand-table">
     <thead>
       <tr>
+        <th class="check-col" aria-label="Select"></th>
         <th>Brand</th>
-        <th>Total Items</th>
-        <th class="check-col">Select</th>
+        <th class="items-col">Items</th>
       </tr>
     </thead>
     <tbody>${rows}</tbody>
   </table>`;
+  updateBrandSummary();
+}
+
+function updateBrandSummary() {
+  if (!state.selectedJson || !state.brands.length) return;
+  const base = els.brandSummary.dataset.base
+    || els.brandSummary.textContent.replace(/\s*\|\s*\d+ brand\(s\) selected\.?$/, "");
+  els.brandSummary.dataset.base = base;
+  els.brandSummary.textContent = `${base} · ${state.selectedBrands.size} selected`;
 }
 
 function renderResults(payload) {
   const rightPanel = document.querySelector(".right-panel");
   if (!payload) {
     rightPanel.classList.remove("has-results");
-    els.resultTableWrap.innerHTML = `<div class="empty">No extraction results yet.</div>`;
+    state.resultRows = [];
+    state.resultAttributes = [];
+    closeSourceModal();
+    els.resultTableWrap.innerHTML = `<div class="empty-state">
+      <div class="empty-title">Ready to extract</div>
+      <ol class="empty-steps">
+        <li>Select one or more attributes on the left</li>
+        <li>Choose brands in the list beside this panel</li>
+        <li>Click <strong>Execute</strong> to extract matching options</li>
+        <li>Use <strong>Export</strong> for Excel with values and source fields</li>
+      </ol>
+    </div>`;
     els.resultSummary.textContent = "Run Execute to generate results for the selected file, attributes, and brands.";
     return;
   }
   rightPanel.classList.add("has-results");
+  state.resultRows = payload.rows || [];
+  state.resultAttributes = payload.attributes || [];
   const matched = Number(payload.matched_items || 0);
   const extra = payload.total_items > payload.preview_count
     ? ` Showing ${payload.preview_count.toLocaleString()} preview rows. Export includes all ${payload.total_items.toLocaleString()} items.`
@@ -161,16 +193,30 @@ function renderResults(payload) {
     headers.push(`${attr.label} Source`);
   });
   const body = payload.rows
-    .map((row) => {
-      const cells = [row.brand, row.mpn, row.category];
+    .map((row, rowIndex) => {
+      const cells = [
+        `<td title="${escapeAttr(row.brand)}">${escapeHtml(row.brand)}</td>`,
+        `<td title="${escapeAttr(row.mpn)}">${escapeHtml(row.mpn)}</td>`,
+        `<td title="${escapeAttr(row.category)}">${escapeHtml(row.category)}</td>`,
+      ];
       payload.attributes.forEach((attr) => {
-        cells.push(row.attributes[attr.id] || "");
-        cells.push((row.sources && row.sources[attr.id]) || "");
+        const value = row.attributes[attr.id] || "";
+        const source = (row.sources && row.sources[attr.id]) || "";
+        cells.push(value
+          ? `<td title="${escapeAttr(value)}">${escapeHtml(value)}</td>`
+          : `<td class="result-empty">—</td>`);
+        if (source) {
+          cells.push(`<td class="source-cell">
+            <span class="source-text" title="${escapeAttr(source)}">${escapeHtml(source)}</span>
+            <button type="button" class="source-icon-btn" data-row-index="${rowIndex}" data-attr-id="${escapeAttr(attr.id)}" title="View row fields and highlight sources" aria-label="View source details">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 5c-7 0-10 7-10 7s3 7 10 7 10-7 10-7-3-7-10-7zm0 11a4 4 0 1 1 0-8 4 4 0 0 1 0 8z"/><circle cx="12" cy="12" r="2.2"/></svg>
+            </button>
+          </td>`);
+        } else {
+          cells.push(`<td class="result-empty">—</td>`);
+        }
       });
-      return `<tr>${cells.map((cell) => {
-        const text = escapeHtml(cell);
-        return cell ? `<td title="${text}">${text}</td>` : `<td class="result-empty">—</td>`;
-      }).join("")}</tr>`;
+      return `<tr>${cells.join("")}</tr>`;
     })
     .join("");
   els.resultTableWrap.innerHTML = `<table>
@@ -179,6 +225,59 @@ function renderResults(payload) {
   </table>`;
   els.resultTableWrap.scrollTop = 0;
   els.resultTableWrap.scrollLeft = 0;
+}
+
+function closeSourceModal() {
+  if (!els.sourceModal) return;
+  els.sourceModal.classList.add("hidden");
+  els.sourceModal.setAttribute("aria-hidden", "true");
+}
+
+function openSourceModal(rowIndex, attrId) {
+  const row = state.resultRows[rowIndex];
+  if (!row) return;
+  const attr = state.resultAttributes.find((item) => item.id === attrId);
+  const sourceFields = (row.source_fields && row.source_fields[attrId]) || [];
+  const extractedValue = (row.attributes && row.attributes[attrId]) || "";
+  const highlight = new Set(sourceFields.map((name) => String(name).toLowerCase()));
+
+  els.sourceModalTitle.textContent = attr ? attr.label : "Attribute";
+  els.sourceModalMeta.textContent = extractedValue
+    ? `Extracted: ${extractedValue}`
+    : "No extracted value";
+
+  const fields = Array.isArray(row.fields) ? [...row.fields] : [];
+  fields.sort((a, b) => {
+    const aHit = highlight.has(String(a.field || "").toLowerCase()) ? 0 : 1;
+    const bHit = highlight.has(String(b.field || "").toLowerCase()) ? 0 : 1;
+    if (aHit !== bHit) return aHit - bHit;
+    return String(a.field || "").localeCompare(String(b.field || ""));
+  });
+
+  const fieldRows = fields.length
+    ? fields.map((entry) => {
+      const fieldName = String(entry.field || "");
+      const isHit = highlight.has(fieldName.toLowerCase());
+      return `<tr class="${isHit ? "is-source" : ""}">
+        <th scope="row">${escapeHtml(fieldName)}</th>
+        <td>${escapeHtml(entry.value || "—")}</td>
+      </tr>`;
+    }).join("")
+    : `<tr><td colspan="2" class="empty">No field details for this row.</td></tr>`;
+
+  els.sourceModalBody.innerHTML = `
+    <div class="field-table-wrap">
+      <table class="field-table">
+        <thead>
+          <tr><th>Field</th><th>Value</th></tr>
+        </thead>
+        <tbody>${fieldRows}</tbody>
+      </table>
+    </div>
+  `;
+
+  els.sourceModal.classList.remove("hidden");
+  els.sourceModal.setAttribute("aria-hidden", "false");
 }
 
 function escapeHtml(value) {
@@ -261,8 +360,9 @@ async function loadBrands(fileName) {
   try {
     const data = await api(`/api/json-files/${encodeURIComponent(fileName)}/brands`);
     state.brands = data.brands || [];
+    els.brandSummary.dataset.base = `${data.brand_count} brands · ${data.item_count.toLocaleString()} items`;
+    els.brandSummary.textContent = els.brandSummary.dataset.base;
     renderBrands();
-    els.brandSummary.textContent = `${data.brand_count} brand(s), ${data.item_count.toLocaleString()} item(s) in ${data.file}.`;
     setStatus("File loaded");
   } catch (err) {
     state.brands = [];
@@ -276,6 +376,12 @@ async function loadBrands(fileName) {
 }
 
 async function uploadFile(file) {
+  const maxBytes = 1024 * 1024 * 1024;
+  if (file.size > maxBytes) {
+    showAlert(`JSON file is too large (${(file.size / (1024 * 1024)).toFixed(1)} MB). Max is 1024 MB.`);
+    setStatus("Error");
+    return;
+  }
   const form = new FormData();
   form.append("file", file);
   setBusy(true, "Uploading");
@@ -377,6 +483,14 @@ function exportResults() {
   window.location.href = `/api/export?result_id=${encodeURIComponent(state.resultId)}`;
 }
 
+function exportLlmResults() {
+  if (!state.resultId) {
+    showAlert("Run Execute before exporting results.");
+    return;
+  }
+  window.location.href = `/api/export-llm?result_id=${encodeURIComponent(state.resultId)}`;
+}
+
 els.optionFileSelect.addEventListener("change", () => loadAttributes(els.optionFileSelect.value));
 els.attrSearchInput.addEventListener("input", renderAttributes);
 els.jsonFileSelect.addEventListener("change", () => loadBrands(els.jsonFileSelect.value));
@@ -389,6 +503,7 @@ els.uploadInput.addEventListener("change", () => {
 els.removeBtn.addEventListener("click", removeSelectedFile);
 els.executeBtn.addEventListener("click", executeReport);
 els.exportBtn.addEventListener("click", exportResults);
+els.exportLlmBtn.addEventListener("click", exportLlmResults);
 
 els.attributeList.addEventListener("change", (event) => {
   const input = event.target;
@@ -407,6 +522,17 @@ els.brandTableWrap.addEventListener("change", (event) => {
   if (!brand) return;
   if (input.checked) state.selectedBrands.add(brand);
   else state.selectedBrands.delete(brand);
+  updateBrandSummary();
+});
+
+els.brandTableWrap.addEventListener("click", (event) => {
+  if (event.target instanceof HTMLInputElement) return;
+  const row = event.target.closest("tbody tr.brand-row");
+  if (!row) return;
+  const input = row.querySelector('input[type="checkbox"][data-brand]');
+  if (!(input instanceof HTMLInputElement) || input.disabled) return;
+  input.checked = !input.checked;
+  input.dispatchEvent(new Event("change", { bubbles: true }));
 });
 
 els.attrSelectAllBtn.addEventListener("click", () => {
@@ -424,6 +550,23 @@ els.brandSelectAllBtn.addEventListener("click", () => {
 els.brandSelectNoneBtn.addEventListener("click", () => {
   state.selectedBrands.clear();
   renderBrands();
+});
+
+els.resultTableWrap.addEventListener("click", (event) => {
+  const button = event.target.closest(".source-icon-btn");
+  if (!button) return;
+  const rowIndex = Number(button.getAttribute("data-row-index"));
+  const attrId = button.getAttribute("data-attr-id");
+  if (!Number.isFinite(rowIndex) || !attrId) return;
+  openSourceModal(rowIndex, attrId);
+});
+
+els.sourceModalClose.addEventListener("click", closeSourceModal);
+els.sourceModal.addEventListener("click", (event) => {
+  if (event.target === els.sourceModal) closeSourceModal();
+});
+document.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") closeSourceModal();
 });
 
 loadBootstrap();

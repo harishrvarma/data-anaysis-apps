@@ -4,7 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Attribute Extraction</title>
-  <link rel="stylesheet" href="/static/css/styles.css?v=8" />
+  <link rel="stylesheet" href="/static/css/styles.css?v=21" />
 </head>
 <body>
   <div class="app-shell">
@@ -58,41 +58,66 @@
               <input type="file" id="uploadInput" accept=".json,application/json" hidden />
               <button type="button" class="btn btn-danger" id="removeBtn" disabled>Remove</button>
               <button type="button" class="btn btn-secondary" id="exportBtn" disabled>Export</button>
+              <button type="button" class="btn btn-secondary" id="exportLlmBtn" disabled>Export for LLM</button>
               <button type="button" class="btn btn-primary" id="executeBtn" disabled>Execute</button>
             </div>
           </div>
         </div>
 
-        <section class="block brand-block">
-          <div class="block-header">
-            <div>
-              <h2>Brand-wise items</h2>
-              <p class="muted" id="brandSummary">Select a JSON file to list brands and item counts.</p>
+        <div class="work-area">
+          <section class="block brand-block">
+            <div class="block-header">
+              <div>
+                <h2>Brands</h2>
+                <p class="muted" id="brandSummary">Select a JSON file to list brands.</p>
+              </div>
+              <div class="link-row brand-actions">
+                <button type="button" class="text-btn" id="brandSelectAllBtn" disabled>All</button>
+                <button type="button" class="text-btn" id="brandSelectNoneBtn" disabled>None</button>
+              </div>
             </div>
-            <div class="link-row">
-              <button type="button" class="text-btn" id="brandSelectAllBtn" disabled>Select All</button>
-              <button type="button" class="text-btn" id="brandSelectNoneBtn" disabled>Select None</button>
+            <div class="table-wrap brand-wrap" id="brandTableWrap">
+              <div class="empty">No JSON file selected.</div>
             </div>
-          </div>
-          <div class="table-wrap" id="brandTableWrap">
-            <div class="empty">No JSON file selected.</div>
-          </div>
-        </section>
+          </section>
 
-        <section class="block result-block">
-          <div class="block-header">
-            <div>
-              <h2>Extraction results</h2>
-              <p class="muted" id="resultSummary">Run Execute to generate results for the selected file, attributes, and brands.</p>
+          <section class="block result-block">
+            <div class="block-header">
+              <div>
+                <h2>Extraction results</h2>
+                <p class="muted" id="resultSummary">Run Execute to generate results for the selected file, attributes, and brands.</p>
+              </div>
             </div>
-          </div>
-          <div class="table-wrap result-wrap" id="resultTableWrap">
-            <div class="empty">No extraction results yet.</div>
-          </div>
-        </section>
+            <div class="table-wrap result-wrap" id="resultTableWrap">
+              <div class="empty-state">
+                <div class="empty-title">Ready to extract</div>
+                <ol class="empty-steps">
+                  <li>Select one or more attributes on the left</li>
+                  <li>Choose brands in the list beside this panel</li>
+                  <li>Click <strong>Execute</strong> to extract matching options</li>
+                  <li>Use <strong>Export</strong> for Excel with values and source fields</li>
+                </ol>
+              </div>
+            </div>
+          </section>
+        </div>
       </main>
     </div>
   </div>
-  <script src="/static/js/app.js?v=8"></script>
+
+  <div class="modal-overlay hidden" id="sourceModal" aria-hidden="true">
+    <div class="modal-card" role="dialog" aria-modal="true" aria-labelledby="sourceModalTitle">
+      <div class="modal-header">
+        <div class="modal-heading">
+          <h2 id="sourceModalTitle">Attribute</h2>
+          <p class="muted" id="sourceModalMeta"></p>
+        </div>
+        <button type="button" class="modal-close" id="sourceModalClose" aria-label="Close">Close</button>
+      </div>
+      <div class="modal-body" id="sourceModalBody"></div>
+    </div>
+  </div>
+
+  <script src="/static/js/app.js?v=21"></script>
 </body>
 </html>

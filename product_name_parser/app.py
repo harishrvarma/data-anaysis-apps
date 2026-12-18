@@ -400,7 +400,12 @@ def _lookup_product_url(master: Optional[Dict[str, Any]], web_id: str, prod_id: 
     return "" if val.lower() == "nan" else val
 
 
-def _lookup_product_specs(master: Optional[Dict[str, Any]], web_id: str, prod_id: str = "") -> Dict[str, str]:
+def _lookup_product_specs(
+    master: Optional[Dict[str, Any]],
+    web_id: str,
+    prod_id: str = "",
+    code_to_label: Optional[Dict[str, str]] = None,
+) -> Dict[str, str]:
     """Resolve specification key-values (columns after PRODUCT URL) from the cached Product Master, mapped via ATTRIBUTE_CODE -> FRONTEND_LABEL."""
     if not master:
         return {}
@@ -412,8 +417,9 @@ def _lookup_product_specs(master: Optional[Dict[str, Any]], web_id: str, prod_id
         row = master["by_pid"].get(str(prod_id).strip())
     if row is None:
         return {}
-    attr_idx = _get_attribute_options_index()
-    code_to_label: Dict[str, str] = (attr_idx.get("code_to_label") or {}) if attr_idx else {}
+    if code_to_label is None:
+        attr_idx = _get_attribute_options_index()
+        code_to_label = (attr_idx.get("code_to_label") or {}) if attr_idx else {}
     specs: Dict[str, str] = {}
     for idx, col_name in spec_cols:
         if idx < len(row) and row[idx] is not None:
@@ -423,6 +429,64 @@ def _lookup_product_specs(master: Optional[Dict[str, Any]], web_id: str, prod_id
                 if label not in specs:
                     specs[label] = val_s
     return specs
+
+
+_NUM_WORD_MAP: Dict[str, str] = {
+    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
+    "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
+    "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14",
+    "fifteen": "15", "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19",
+    "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50",
+}
+
+
+def _normalize_match_phrase(text: str) -> str:
+    """Normalize hyphens, number words (three -> 3), and trailing plurals (drawers -> drawer) for matching."""
+    cleaned = re.sub(r"[-_/]+", " ", str(text or "").strip().lower())
+    parts: List[str] = []
+    for tok in cleaned.split():
+        t = _NUM_WORD_MAP.get(tok, tok)
+        if len(t) > 3 and t.endswith("s") and not t.endswith("ss"):
+            t = t[:-1]
+        parts.append(t)
+    return " ".join(parts)
+
+
+def _values_match_with_synonyms(
+    ident_val: Any,
+    spec_val: Any,
+    attr_key: str,
+    canon_by_label: Dict[str, Dict[str, str]],
+) -> bool:
+    """Return True when any Identified value matches 1sb data (exact, synonym, or normalized numeric/plural form)."""
+    ident_s = str(ident_val or "").strip()
+    spec_s = str(spec_val or "").strip()
+    if not ident_s or not spec_s:
+        return False
+    if ident_s.lower() == spec_s.lower():
+        return True
+    k_low = str(attr_key or "").strip().lower()
+    canon_map = (
+        canon_by_label.get(k_low)
+        or (canon_by_label.get("product type") if k_low == "ptype" else None)
+        or {}
+    )
+    if canon_map:
+        if canon_map.get(ident_s.lower(), ident_s.lower()) == canon_map.get(spec_s.lower(), spec_s.lower()):
+            return True
+    t_ident = {canon_map.get(p.strip().lower(), p.strip().lower()) for p in ident_s.split(",") if p.strip()}
+    t_spec = {canon_map.get(p.strip().lower(), p.strip().lower()) for p in spec_s.split(",") if p.strip()}
+    if t_ident and t_spec and (t_ident & t_spec):
+        return True
+    n_ident = {_normalize_match_phrase(p) for p in ident_s.split(",") if p.strip()}
+    n_spec = {_normalize_match_phrase(p) for p in spec_s.split(",") if p.strip()}
+    n_ident.discard("")
+    n_spec.discard("")
+    if n_ident and n_spec and (n_ident & n_spec):
+        return True
+    c_ident = {x.replace(" ", "") for x in n_ident if x.replace(" ", "")}
+    c_spec = {x.replace(" ", "") for x in n_spec if x.replace(" ", "")}
+    return bool(c_ident and c_spec and (c_ident & c_spec))
 
 
 def _attach_category_paths(cat_records: List[Dict[str, Any]], master: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
@@ -436,12 +500,14 @@ def _attach_category_paths(cat_records: List[Dict[str, Any]], master: Optional[D
     return cat_records
 
 
-def _ensure_missing_format_columns(df_all: pd.DataFrame) -> pd.DataFrame:
-    """Ensure Unapproved Attributes, Missing Attributes, and Missing Format ID exist on df_all."""
+def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[Path] = None) -> pd.DataFrame:
+    """Ensure Unapproved Attributes, Missing Attributes, Missing Format ID, UNIDENTIFIED, and 1sb comparison columns exist on df_all."""
+    dirty = False
     has_all_cols = all(
         c in df_all.columns for c in ("Unapproved Attributes", "Missing Attributes", "Missing Format ID")
     )
     if not has_all_cols:
+        dirty = True
         other_col = df_all["other_attributes"].tolist() if "other_attributes" in df_all.columns else ["{}"] * len(df_all)
         attr_col = df_all["Attributes"].tolist() if "Attributes" in df_all.columns else [""] * len(df_all)
 
@@ -487,6 +553,7 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame) -> pd.DataFrame:
     df_all["_effective_attrs"] = df_all["Missing Attributes"].where(has_missing, df_all["Attributes"])
 
     if "UNIDENTIFIED" not in df_all.columns:
+        dirty = True
         pnames_col = df_all["Product Name"].tolist() if "Product Name" in df_all.columns else [""] * len(df_all)
         data_col = df_all["Data"].tolist() if "Data" in df_all.columns else ["{}"] * len(df_all)
         other_col_u = df_all["other_attributes"].tolist() if "other_attributes" in df_all.columns else ["{}"] * len(df_all)
@@ -508,6 +575,106 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame) -> pd.DataFrame:
         df_all["UNIDENTIFIED"] = unid_list
 
     df_all["_has_unidentified"] = df_all["UNIDENTIFIED"].astype(str).str.strip() != ""
+
+    comp_cols = ("1sb Data", "Match Map", "Matched Score", "Matched Count", "Matched Total", "All Matched")
+    if not all(c in df_all.columns for c in comp_cols):
+        dirty = True
+        master = _get_product_master_lookup()
+        attr_idx = _get_attribute_options_index()
+        code_to_label: Dict[str, str] = (attr_idx.get("code_to_label") or {}) if attr_idx else {}
+        canon_by_label: Dict[str, Dict[str, str]] = (attr_idx.get("canon_by_label") or {}) if attr_idx else {}
+
+        pids_c = df_all["product ID"].tolist() if "product ID" in df_all.columns else [""] * len(df_all)
+        wids_c = df_all["WebID"].tolist() if "WebID" in df_all.columns else [""] * len(df_all)
+        brands_c = df_all["Brand"].tolist() if "Brand" in df_all.columns else [""] * len(df_all)
+        cats_c = df_all["Category"].tolist() if "Category" in df_all.columns else [""] * len(df_all)
+        data_c = df_all["Data"].tolist() if "Data" in df_all.columns else ["{}"] * len(df_all)
+        other_c = df_all["other_attributes"].tolist() if "other_attributes" in df_all.columns else ["{}"] * len(df_all)
+
+        sb_data_list: List[str] = []
+        match_map_list: List[str] = []
+        score_list: List[str] = []
+        mcnt_list: List[str] = []
+        mtot_list: List[str] = []
+        all_m_list: List[str] = []
+
+        for pid_v, wid_v, brand_v, cat_v, raw_d, raw_o in zip(pids_c, wids_c, brands_c, cats_c, data_c, other_c):
+            specs = _lookup_product_specs(master, str(wid_v or ""), str(pid_v or ""), code_to_label=code_to_label)
+            spec_low = {k.strip().lower(): v for k, v in specs.items()}
+            brand_s = str(brand_v or "").strip()
+            cat_s = str(cat_v or "").strip()
+            if brand_s and "brand" not in spec_low:
+                spec_low["brand"] = brand_s
+            if cat_s and "category" not in spec_low:
+                spec_low["category"] = cat_s
+            try:
+                d_obj = json.loads(str(raw_d or "{}").strip() or "{}")
+            except Exception:
+                d_obj = {}
+            if not isinstance(d_obj, dict):
+                d_obj = {}
+            try:
+                o_obj = json.loads(str(raw_o or "{}").strip() or "{}")
+            except Exception:
+                o_obj = {}
+            if not isinstance(o_obj, dict):
+                o_obj = {}
+
+            m_map: Dict[str, bool] = {}
+            m_cnt = 0
+            m_tot = 0
+            for k, v in d_obj.items():
+                k_s = str(k or "").strip()
+                if not k_s:
+                    continue
+                k_l = k_s.lower()
+                sv = spec_low.get(k_l)
+                if sv is None and k_l == "ptype":
+                    sv = spec_low.get("product type")
+                is_m = _values_match_with_synonyms(v, sv, k_s, canon_by_label)
+                m_map[k_s] = is_m
+                m_tot += 1
+                if is_m:
+                    m_cnt += 1
+
+            for k, v in o_obj.items():
+                k_s = str(k or "").strip()
+                if not k_s or k_s in m_map:
+                    continue
+                k_l = k_s.lower()
+                sv = spec_low.get(k_l)
+                if sv is None and k_l == "ptype":
+                    sv = spec_low.get("product type")
+                m_map[k_s] = _values_match_with_synonyms(v, sv, k_s, canon_by_label)
+
+            sb_data_list.append(json.dumps(specs, ensure_ascii=False))
+            match_map_list.append(json.dumps(m_map, ensure_ascii=False))
+            score_list.append(f"{m_cnt}/{m_tot}")
+            mcnt_list.append(str(m_cnt))
+            mtot_list.append(str(m_tot))
+            all_m_list.append("1" if (m_tot > 0 and m_cnt == m_tot) else "0")
+
+        df_all["1sb Data"] = sb_data_list
+        df_all["Match Map"] = match_map_list
+        df_all["Matched Score"] = score_list
+        df_all["Matched Count"] = mcnt_list
+        df_all["Matched Total"] = mtot_list
+        df_all["All Matched"] = all_m_list
+
+    df_all["_matched_count"] = pd.to_numeric(df_all["Matched Count"], errors="coerce").fillna(0).astype(int)
+    df_all["_matched_total"] = pd.to_numeric(df_all["Matched Total"], errors="coerce").fillna(0).astype(int)
+    df_all["_unmatched_count"] = (df_all["_matched_total"] - df_all["_matched_count"]).clip(lower=0)
+    df_all["_all_matched"] = df_all["All Matched"].astype(str).str.strip() == "1"
+
+    if dirty and persist_path is not None and persist_path.exists():
+        try:
+            save_cols = [c for c in df_all.columns if not str(c).startswith("_")]
+            tmp_csv = persist_path.with_suffix(".tmp.csv")
+            df_all[save_cols].to_csv(tmp_csv, index=False, encoding="utf-8")
+            tmp_csv.replace(persist_path)
+        except Exception:
+            pass
+
     return df_all
 
 
@@ -665,7 +832,8 @@ def _get_explorer_bundle() -> Optional[Tuple[pd.DataFrame, pd.DataFrame, pd.Data
             )
 
         df_all = pd.read_csv(p1, dtype=str, keep_default_na=False)
-        df_all = _ensure_missing_format_columns(df_all)
+        df_all = _ensure_missing_format_columns(df_all, persist_path=p1)
+        mtime_key = (p1.stat().st_mtime, p2.stat().st_mtime, p3.stat().st_mtime)
         df_cat = pd.read_excel(p2, keep_default_na=False)
         df_rec = pd.read_excel(p3, keep_default_na=False)
 
@@ -1204,6 +1372,32 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
         fmt_mode = "contains_missing"
     missing_mode = _parse_tri_filter_mode(query_params.get("missing", ""))
     unidentified_mode = _parse_tri_filter_mode(query_params.get("unidentified", ""))
+    matched_mode = query_params.get("matched", "").strip().lower()
+    if matched_mode not in {"all", "some", "none", "custom"}:
+        matched_mode = "default"
+    matched_op = query_params.get("matched_op", "").strip().lower()
+    if matched_op not in {"gt", "lt", "eq", "range"}:
+        matched_op = "gt"
+
+    def _parse_opt_int(raw_v: Any) -> Optional[int]:
+        s_v = str(raw_v or "").strip()
+        if not s_v:
+            return None
+        try:
+            return int(s_v)
+        except Exception:
+            return None
+
+    matched_val = _parse_opt_int(query_params.get("matched_val", ""))
+    matched_min = _parse_opt_int(query_params.get("matched_min", ""))
+    matched_max = _parse_opt_int(query_params.get("matched_max", ""))
+
+    unmatched_op = query_params.get("unmatched_op", "").strip().lower()
+    if unmatched_op not in {"gt", "lt", "eq", "range"}:
+        unmatched_op = "gt"
+    unmatched_val = _parse_opt_int(query_params.get("unmatched_val", ""))
+    unmatched_min = _parse_opt_int(query_params.get("unmatched_min", ""))
+    unmatched_max = _parse_opt_int(query_params.get("unmatched_max", ""))
     prod_q = query_params.get("q", "").strip()
 
     cat_view = summary_df
@@ -1390,6 +1584,32 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
     elif unidentified_mode == "none":
         filtered_prods = filtered_prods[~filtered_prods["_has_unidentified"]]
 
+    def _apply_numeric_filter(df_in: pd.DataFrame, col_name: str, n_op: str, n_val: Optional[int], n_min: Optional[int], n_max: Optional[int]) -> pd.DataFrame:
+        if n_op == "gt" and n_val is not None:
+            return df_in[df_in[col_name] > n_val]
+        if n_op == "lt" and n_val is not None:
+            return df_in[df_in[col_name] < n_val]
+        if n_op == "eq" and n_val is not None:
+            return df_in[df_in[col_name] == n_val]
+        if n_op == "range":
+            out_df = df_in
+            if n_min is not None:
+                out_df = out_df[out_df[col_name] >= n_min]
+            if n_max is not None:
+                out_df = out_df[out_df[col_name] <= n_max]
+            return out_df
+        return df_in
+
+    if matched_mode == "all":
+        filtered_prods = filtered_prods[filtered_prods["_all_matched"]]
+    elif matched_mode == "some":
+        filtered_prods = filtered_prods[(filtered_prods["_matched_count"] >= 1) & (~filtered_prods["_all_matched"])]
+    elif matched_mode == "none":
+        filtered_prods = filtered_prods[filtered_prods["_matched_count"] == 0]
+    elif matched_mode == "custom":
+        filtered_prods = _apply_numeric_filter(filtered_prods, "_matched_count", matched_op, matched_val, matched_min, matched_max)
+        filtered_prods = _apply_numeric_filter(filtered_prods, "_unmatched_count", unmatched_op, unmatched_val, unmatched_min, unmatched_max)
+
     if prod_q:
         q_mask = (
             filtered_prods["Product Name"].astype(str).str.contains(prod_q, case=False, na=False)
@@ -1414,6 +1634,15 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
             "fmt_mode": fmt_mode,
             "missing_mode": missing_mode,
             "unidentified_mode": unidentified_mode,
+            "matched_mode": matched_mode,
+            "matched_op": matched_op,
+            "matched_val": matched_val,
+            "matched_min": matched_min,
+            "matched_max": matched_max,
+            "unmatched_op": unmatched_op,
+            "unmatched_val": unmatched_val,
+            "unmatched_min": unmatched_min,
+            "unmatched_max": unmatched_max,
             "prod_q": prod_q,
         },
     }
@@ -1439,6 +1668,35 @@ def _build_filter_description(filters: Dict[str, Any]) -> str:
         parts.append("Unidentified Only")
     elif filters.get("unidentified_mode") == "none":
         parts.append("No Unidentified")
+    if filters.get("matched_mode") == "all":
+        parts.append("Matched: All")
+    elif filters.get("matched_mode") == "some":
+        parts.append("Matched: Some")
+    elif filters.get("matched_mode") == "none":
+        parts.append("Matched: None")
+    elif filters.get("matched_mode") == "custom":
+        def _fmt_num_desc(lbl: str, op_k: Optional[str], v: Optional[int], mn: Optional[int], mx: Optional[int]) -> Optional[str]:
+            if op_k == "gt" and v is not None:
+                return f"{lbl}: > {v}"
+            if op_k == "lt" and v is not None:
+                return f"{lbl}: < {v}"
+            if op_k == "eq" and v is not None:
+                return f"{lbl}: = {v}"
+            if op_k == "range":
+                if mn is not None and mx is not None:
+                    return f"{lbl}: {mn}-{mx}"
+                if mn is not None:
+                    return f"{lbl}: >= {mn}"
+                if mx is not None:
+                    return f"{lbl}: <= {mx}"
+            return None
+
+        c_m = _fmt_num_desc("Matched", filters.get("matched_op"), filters.get("matched_val"), filters.get("matched_min"), filters.get("matched_max"))
+        c_u = _fmt_num_desc("Not Matched", filters.get("unmatched_op"), filters.get("unmatched_val"), filters.get("unmatched_min"), filters.get("unmatched_max"))
+        if c_m:
+            parts.append(c_m)
+        if c_u:
+            parts.append(c_u)
     if filters["prod_q"]:
         parts.append(f"Search: {filters['prod_q']}")
     if parts:
@@ -1482,6 +1740,27 @@ def _build_export_filename(filters: Dict[str, Any], suffix: str = "") -> str:
         filter_parts.append("unidentified_only")
     elif filters.get("unidentified_mode") == "none":
         filter_parts.append("no_unidentified")
+    if filters.get("matched_mode") == "all":
+        filter_parts.append("matched_all")
+    elif filters.get("matched_mode") == "some":
+        filter_parts.append("matched_some")
+    elif filters.get("matched_mode") == "none":
+        filter_parts.append("matched_none")
+    elif filters.get("matched_mode") == "custom":
+        for prefix, op_k, v, mn, mx in (
+            ("matched", filters.get("matched_op"), filters.get("matched_val"), filters.get("matched_min"), filters.get("matched_max")),
+            ("unmatched", filters.get("unmatched_op"), filters.get("unmatched_val"), filters.get("unmatched_min"), filters.get("unmatched_max")),
+        ):
+            if op_k in {"gt", "lt", "eq"} and v is not None:
+                filter_parts.append(f"{prefix}_{op_k}_{v}")
+            elif op_k == "range":
+                r_parts = [prefix]
+                if mn is not None:
+                    r_parts.append(f"min{mn}")
+                if mx is not None:
+                    r_parts.append(f"max{mx}")
+                if len(r_parts) > 1:
+                    filter_parts.append("_".join(r_parts))
     if filters["prod_q"]:
         filter_parts.append("q_" + _slugify_part(filters["prod_q"], 24))
     if suffix:
@@ -1530,6 +1809,12 @@ async def api_explorer_view(request: Request) -> JSONResponse:
             "Missing Format ID",
             "Unapproved Attributes",
             "UNIDENTIFIED",
+            "1sb Data",
+            "Match Map",
+            "Matched Score",
+            "Matched Count",
+            "Matched Total",
+            "All Matched",
         ]
         if c in filtered_prods.columns
     ]
@@ -1544,7 +1829,24 @@ async def api_explorer_view(request: Request) -> JSONResponse:
         wid_val = p.get("WebID", "")
         pid_val = p.get("product ID", "")
         p["Product URL"] = _lookup_product_url(master, wid_val, pid_val) if master is not None else ""
-        p["Product Specs"] = _lookup_product_specs(master, wid_val, pid_val) if master is not None else {}
+        raw_sb = str(p.get("1sb Data") or "").strip()
+        if raw_sb and raw_sb not in {"{}", "null", "None", "nan"}:
+            try:
+                parsed_sb = json.loads(raw_sb)
+                p["Product Specs"] = parsed_sb if isinstance(parsed_sb, dict) else {}
+            except Exception:
+                p["Product Specs"] = _lookup_product_specs(master, wid_val, pid_val) if master is not None else {}
+        else:
+            p["Product Specs"] = _lookup_product_specs(master, wid_val, pid_val) if master is not None else {}
+        raw_mm = str(p.get("Match Map") or "").strip()
+        if raw_mm and raw_mm not in {"{}", "null", "None", "nan"}:
+            try:
+                parsed_mm = json.loads(raw_mm)
+                p["Match Map"] = parsed_mm if isinstance(parsed_mm, dict) else {}
+            except Exception:
+                p["Match Map"] = {}
+        else:
+            p["Match Map"] = {}
 
         pname_raw = p.get("Product Name", "")
         disp_name = html.unescape(str(pname_raw or ""))
@@ -1654,7 +1956,17 @@ async def api_export_products(request: Request) -> FileResponse | JSONResponse:
         by_webid = {}
         by_pid = {}
 
-    extra_headers = ["Format ID", "Missing Format ID", "Data", "other_attributes", "Missing Word", "Filter"]
+    extra_headers = [
+        "Format ID",
+        "Missing Format ID",
+        "Data",
+        "other_attributes",
+        "Missing Word",
+        "1sb Data",
+        "Matched Score",
+        "All Matched",
+        "Filter",
+    ]
     all_headers = master_headers + [h for h in extra_headers if h not in master_headers]
 
     fd, tmp_name = tempfile.mkstemp(prefix="explorer_export_", suffix=".xlsx")
@@ -1686,10 +1998,13 @@ async def api_export_products(request: Request) -> FileResponse | JSONResponse:
         mfids = filtered_prods["Missing Format ID"].tolist() if "Missing Format ID" in filtered_prods.columns else [""] * len(filtered_prods)
         pdata = filtered_prods["Data"].tolist() if "Data" in filtered_prods.columns else ["{}"] * len(filtered_prods)
         pother = filtered_prods["other_attributes"].tolist() if "other_attributes" in filtered_prods.columns else ["{}"] * len(filtered_prods)
+        psb = filtered_prods["1sb Data"].tolist() if "1sb Data" in filtered_prods.columns else ["{}"] * len(filtered_prods)
+        pmscore = filtered_prods["Matched Score"].tolist() if "Matched Score" in filtered_prods.columns else [""] * len(filtered_prods)
+        pallm = filtered_prods["All Matched"].tolist() if "All Matched" in filtered_prods.columns else ["0"] * len(filtered_prods)
 
         has_master = master is not None and bool(master["headers"])
-        for pid, wid, pname, pcat, pbrand, fid, mfid, data_j, other_j in zip(
-            pids, wids, pnames, pcats, pbrands, fids, mfids, pdata, pother
+        for pid, wid, pname, pcat, pbrand, fid, mfid, data_j, other_j, sb_j, mscore, allm in zip(
+            pids, wids, pnames, pcats, pbrands, fids, mfids, pdata, pother, psb, pmscore, pallm
         ):
             wid_s = str(wid or "").strip()
             pid_s = str(pid or "").strip()
@@ -1721,6 +2036,9 @@ async def api_export_products(request: Request) -> FileResponse | JSONResponse:
                 "Data": _sanitize_excel_cell(data_j or "{}"),
                 "other_attributes": _sanitize_excel_cell(other_j or "{}"),
                 "Missing Word": _sanitize_excel_cell(_format_missing_words(other_j)),
+                "1sb Data": _sanitize_excel_cell(sb_j or "{}"),
+                "Matched Score": _sanitize_excel_cell(mscore),
+                "All Matched": _sanitize_excel_cell("Yes" if str(allm).strip() == "1" else "No"),
                 "Filter": filter_desc,
             }
             extra_vals = [extra_map[h] for h in extra_headers if h not in master_headers]
@@ -1969,6 +2287,7 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
     syn_by_label: Dict[str, Dict[str, List[str]]] = {}
     syn_by_code: Dict[str, Dict[str, List[str]]] = {}
     code_to_label: Dict[str, str] = {}
+    canon_by_label: Dict[str, Dict[str, str]] = {}
 
     for row in rows_iter:
         if not row:
@@ -2002,8 +2321,15 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
             lbl_key = str(row[label_idx]).strip().lower()
             if lbl_key and lbl_key != "nan":
                 sets_by_label.setdefault(lbl_key, set()).add(opt_val)
+                cmap = canon_by_label.setdefault(lbl_key, {})
+                opt_low = opt_val.lower()
+                cmap.setdefault(opt_low, opt_low)
                 if syn_terms:
                     _add_option_synonyms(syn_by_label, lbl_key, opt_val, syn_terms)
+                    for st in syn_terms:
+                        st_low = str(st or "").strip().lower()
+                        if st_low and st_low != "nan":
+                            cmap.setdefault(st_low, opt_low)
 
         if code_idx is not None and code_idx < len(row) and row[code_idx] is not None:
             code_key = str(row[code_idx]).strip().lower()
@@ -2020,6 +2346,7 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
         "syn_by_label": syn_by_label,
         "syn_by_code": syn_by_code,
         "code_to_label": code_to_label,
+        "canon_by_label": canon_by_label,
     }
 
 
@@ -2046,6 +2373,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                     and isinstance(cached.get("syn_by_label"), dict)
                     and isinstance(cached.get("syn_by_code"), dict)
                     and isinstance(cached.get("code_to_label"), dict)
+                    and isinstance(cached.get("canon_by_label"), dict)
                 ):
                     idx = {
                         "by_label": cached["by_label"],
@@ -2053,6 +2381,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                         "syn_by_label": cached["syn_by_label"],
                         "syn_by_code": cached["syn_by_code"],
                         "code_to_label": cached["code_to_label"],
+                        "canon_by_label": cached["canon_by_label"],
                     }
                     _ATTR_OPTIONS_CACHE["mtime_key"] = mtime_key
                     _ATTR_OPTIONS_CACHE["index"] = idx
@@ -2077,6 +2406,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                         "syn_by_label": idx["syn_by_label"],
                         "syn_by_code": idx["syn_by_code"],
                         "code_to_label": idx["code_to_label"],
+                        "canon_by_label": idx["canon_by_label"],
                     },
                     ensure_ascii=False,
                 ),
@@ -2473,7 +2803,8 @@ async def download_output(request: Request) -> FileResponse | JSONResponse:
 
 
 routes = [
-    Route("/", page_upload, methods=["GET"]),
+    Route("/", page_explorer, methods=["GET"]),
+    Route("/upload", page_upload, methods=["GET"]),
     Route("/explorer", page_explorer, methods=["GET"]),
     Route("/api/status", api_status, methods=["GET"]),
     Route("/api/local-data-files", api_local_data_files, methods=["GET"]),

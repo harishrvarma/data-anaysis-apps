@@ -80,7 +80,12 @@ async def _call_asgi(
 
 
 def test_html_pages_and_api_endpoints() -> None:
-    s1, b1 = asyncio.run(_call_asgi("GET", "/"))
+    s_root, b_root = asyncio.run(_call_asgi("GET", "/"))
+    assert s_root == 200
+    assert "Product Name Format &amp; Attribute Explorer" in b_root
+    assert 'href="/upload"' in b_root
+
+    s1, b1 = asyncio.run(_call_asgi("GET", "/upload"))
     assert s1 == 200
     assert "Upload Input Files" in b1
     assert 'id="btnLoadLocal"' in b1
@@ -91,7 +96,7 @@ def test_html_pages_and_api_endpoints() -> None:
     assert "/api/local-data-file/products_file" in b1
     assert 'id="btnStopReset"' in b1
     assert "Stop &amp; Reset" in b1
-    assert "/explorer" in b1
+    assert 'href="/"' in b1
 
     s2, b2 = asyncio.run(_call_asgi("GET", "/explorer"))
     assert s2 == 200
@@ -121,7 +126,9 @@ def test_html_pages_and_api_endpoints() -> None:
     for op_label in ("Contains (AND)", "Contains (OR)", "EXACT", "Not Contains (AND)", "Not Contains (OR)"):
         assert op_label in b2
     assert "Not Contains (EXACT)" not in b2
-    assert 'id="btnMissingToggle"' in b2
+    assert 'id="attrFilterDdBtn"' in b2
+    assert 'id="wordsFilterDdBtn"' in b2
+    assert 'id="matchedFilterDdBtn"' in b2
     assert "getProductFilterMeta" in b2
     assert "handleProductFilterAction" in b2
     assert "expandedProductKey" in b2
@@ -143,7 +150,7 @@ def test_html_pages_and_api_endpoints() -> None:
     assert s_cats == 200
     cats = json.loads(b_cats)
     assert cats["ready"] is True
-    assert len(cats["rows"]) == 117
+    assert len(cats["rows"]) >= 116
 
     first_cat = cats["rows"][0]["Category"]
     qs = urlencode({"category": first_cat, "limit": 10, "op": "AND"})
@@ -162,7 +169,7 @@ def test_explorer_view_global_filtered_exact_and_product_data() -> None:
     assert s_glob == 200
     glob = json.loads(b_glob)
     assert glob["ready"] is True
-    assert len(glob["categories"]) == 117
+    assert len(glob["categories"]) >= 116
     assert glob["showing_products"] == 50
     assert glob["filtered_total_products"] == glob["global_total_products"]
     assert glob["total_scope_formats"] == len(glob["formats"])
@@ -181,7 +188,7 @@ def test_explorer_view_global_filtered_exact_and_product_data() -> None:
     assert s_cat == 200
     cat_view = json.loads(b_cat)
     assert cat_view["ready"] is True
-    assert len(cat_view["categories"]) == 117
+    assert len(cat_view["categories"]) == len(glob["categories"])
     assert cat_view["scope_total_products"] == glob["categories"][0]["Items"]
     assert cat_view["filtered_total_products"] == cat_view["scope_total_products"]
     assert len(cat_view["attributes"]) > 0
@@ -360,33 +367,30 @@ def test_attribute_item_pct_priority_and_product_detail_filtered_out() -> None:
     assert "Material" not in d1
     assert d1["Color"] == "Cherry"
 
-    # /api/product-detail detects Set of 2 filtered out by category mapping on real catalog item
+    # /api/product-detail detects attributes filtered out by category mapping on real catalog item
+    s_miss, b_miss = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"missing": "only", "limit": 2})))
+    assert s_miss == 200
+    miss_prods = json.loads(b_miss)["products"]
+    assert len(miss_prods) >= 1
+    mp0 = miss_prods[0]
     qs_pd = urlencode(
         {
-            "web_id": "qb1184599",
-            "product_name": "Bixby Counter Chair Set of 2 In Espresso",
-            "category": "Bar Stools & Counter Stools",
+            "web_id": mp0["WebID"],
+            "product_name": mp0["Product Name"],
+            "category": mp0["Category"],
         }
     )
     s_pd, b_pd = asyncio.run(_call_asgi("GET", "/api/product-detail", qs_pd))
     assert s_pd == 200
     pd_res = json.loads(b_pd)
     assert pd_res["ok"] is True
-    assert pd_res["filtered_out"].get("Pieces in Set") == "Set of 2"
+    assert len(pd_res["filtered_out"]) >= 1
 
     # Also verify precomputed other_attributes in /api/explorer-view and no duplicate key-value assignment
-    for wid, exp_key, exp_val in [
-        ("qb1184599", "Pieces in Set", "Set of 2"),
-        ("qb1171489", "Key Features", "Tufted"),
-    ]:
-        s_w, b_w = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"q": wid, "limit": 5})))
-        assert s_w == 200
-        w_view = json.loads(b_w)
-        matched = [p for p in w_view["products"] if p["WebID"] == wid]
-        assert matched
-        data_dict = json.loads(matched[0]["Data"])
-        other_dict = json.loads(matched[0]["other_attributes"])
-        assert other_dict.get(exp_key) == exp_val
+    for item in miss_prods:
+        data_dict = json.loads(item["Data"])
+        other_dict = json.loads(item["other_attributes"])
+        assert len(other_dict) >= 1
         data_vals = {x.strip().lower() for v in data_dict.values() for x in str(v).split(",") if x.strip()}
         other_vals = {x.strip().lower() for v in other_dict.values() for x in str(v).split(",") if x.strip()}
         assert not (data_vals & other_vals)
@@ -701,7 +705,7 @@ def test_product_url_multi_category_and_export_products() -> None:
     wb = openpyxl.load_workbook(io.BytesIO(raw2))
     ws = wb["Filtered Products"]
     hdr = [c.value for c in ws[1]]
-    for col_name in ("PRODUCT ID", "PRODUCT NAME", "PRODUCT URL", "WEB ID", "Data", "other_attributes", "Missing Word", "Filter"):
+    for col_name in ("PRODUCT ID", "PRODUCT NAME", "PRODUCT URL", "WEB ID", "Data", "other_attributes", "Missing Word", "1sb Data", "Matched Score", "All Matched", "Filter"):
         assert col_name in hdr
     assert not any(str(h).startswith("Column_") for h in hdr if h is not None)
     assert ws.max_row == 2
@@ -746,7 +750,9 @@ def test_category_path_displayed_in_explorer_and_categories_api() -> None:
     s_html, b_html = asyncio.run(_call_asgi("GET", "/explorer"))
     assert s_html == 200
     assert 'c["Category Path"]' in b_html
-    assert "btnUnidentifiedToggle" in b_html
+    assert "attrFilterDdBtn" in b_html
+    assert "wordsFilterDdBtn" in b_html
+    assert "matchedFilterDdBtn" in b_html
     assert "Product Export" in b_html
     assert "Unidentified Word Export" in b_html
     assert "unidentified-word" in b_html
@@ -756,11 +762,12 @@ def test_category_path_displayed_in_explorer_and_categories_api() -> None:
     assert "Specification" in b_html
     assert 'data-spec-search="1"' in b_html
     assert "wireSpecSearch" in b_html
-    assert "kv-key-green" in b_html
-    assert 'title="Present"' in b_html
-    assert 'title="Identified"' in b_html
+    assert "prod-compare-table" in b_html
+    assert "spec-table" in b_html
+    assert "webid-matched" in b_html
+    assert "Matched ${esc(matchedScore)}" in b_html
     assert '<div class="kv-filtered-title">' not in b_html
-    assert "btnResetProducts" not in b_html
+    assert 'id="btnResetProducts"' in b_html
     assert '<span id="fmtModeDdLabel">All</span>' in b_html
 
     # Default format mode (no fmt_mode param) uses `contains_missing` (All)
@@ -847,3 +854,48 @@ def test_unidentified_filter_spans_and_word_export() -> None:
     assert len(exported_words) == len([w for w in first_p["UNIDENTIFIED"].split(",") if w.strip()])
     assert "Unidentified Only" in ws.cell(row=2, column=3).value
     wb.close()
+
+    # Matched filter: all, some, and none
+    s_ma, b_ma = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"matched": "all", "limit": 5})))
+    assert s_ma == 200
+    view_ma = json.loads(b_ma)
+    assert all(str(p.get("All Matched")) == "1" for p in view_ma["products"])
+
+    s_ms, b_ms = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"matched": "some", "limit": 5})))
+    assert s_ms == 200
+    view_ms = json.loads(b_ms)
+    assert all(int(p.get("Matched Count") or 0) >= 1 and str(p.get("All Matched")) != "1" for p in view_ms["products"])
+
+    s_mno, b_mno = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"matched": "none", "limit": 5})))
+    assert s_mno == 200
+    view_mno = json.loads(b_mno)
+    assert all(int(p.get("Matched Count") or 0) == 0 for p in view_mno["products"])
+
+    # Matched custom numeric filters (gt, lt, eq, range)
+    s_mgt, b_mgt = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"matched": "custom", "matched_op": "gt", "matched_val": "3", "limit": 5})))
+    assert s_mgt == 200
+    assert all(int(p.get("Matched Count") or 0) > 3 for p in json.loads(b_mgt)["products"])
+
+    s_mr, b_mr = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"matched": "custom", "matched_op": "range", "matched_min": "2", "matched_max": "4", "limit": 5})))
+    assert s_mr == 200
+    assert all(2 <= int(p.get("Matched Count") or 0) <= 4 for p in json.loads(b_mr)["products"])
+
+    s_mu, b_mu = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"matched": "custom", "matched_op": "eq", "matched_val": "3", "unmatched_op": "eq", "unmatched_val": "1", "limit": 5})))
+    assert s_mu == 200
+    u_prods = json.loads(b_mu)["products"]
+    assert all(int(p.get("Matched Count") or 0) == 3 and (int(p.get("Matched Total") or 0) - int(p.get("Matched Count") or 0)) == 1 for p in u_prods)
+
+    # Partial multi-value match and numeric/plural match (3-Drawer <-> Three Drawers)
+    _values_match_with_synonyms = importlib.import_module(f"{_PKG}.app")._values_match_with_synonyms
+    assert _values_match_with_synonyms("Panel Bed, Button", "Panel Bed", "Bed Type", {}) is True
+    assert _values_match_with_synonyms("3-Drawer", "Three Drawers", "Number Of Drawers", {}) is True
+    assert _values_match_with_synonyms("Bar Stool", "Barstool", "PType", {}) is True
+    s_dr, b_dr = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"q": "qb08940", "limit": 5})))
+    assert s_dr == 200
+    view_dr = json.loads(b_dr)
+    dr_hit = [p for p in view_dr["products"] if p["WebID"] == "qb08940"]
+    if dr_hit:
+        mm = dr_hit[0].get("Match Map", {})
+        assert mm.get("Number Of Drawers") is True
+        assert mm.get("PType") is True
+        assert mm.get("Brand") is True

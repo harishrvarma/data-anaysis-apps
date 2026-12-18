@@ -21,8 +21,8 @@
       <button id="btnGlobalReset" class="btn" title="Reset all filters to global view"
         style="padding:5px 10px;font-size:12px;">&#10005; Reset All</button>
       <nav class="nav-links">
-        <a href="/">Upload &amp; Outputs</a>
-        <a href="/explorer" class="active">Data Explorer</a>
+        <a href="/upload">Upload &amp; Outputs</a>
+        <a href="/" class="active">Data Explorer</a>
       </nav>
     </div>
   </header>
@@ -159,19 +159,80 @@
           <span class="panel-title-text">Products</span>
           <span id="prodCountPill" class="pill pill-amber" title="Filtered / Total products">0</span>
         </div>
-        <div class="panel-head-right">
-          <label class="cat-multi-switch missing-switch"
-            title="Show only products with attributes Filtered Out By Category Mapping (Off: show all)">
-            <input type="checkbox" id="btnMissingToggle" />
-            <span class="cat-switch-track" aria-hidden="true"><span class="cat-switch-thumb"></span></span>
-            <span class="cat-switch-lbl">Missing</span>
-          </label>
-          <label class="cat-multi-switch unidentified-switch"
-            title="Show only products with unidentified words not assigned to any attribute (Off: show all)">
-            <input type="checkbox" id="btnUnidentifiedToggle" />
-            <span class="cat-switch-track" aria-hidden="true"><span class="cat-switch-thumb"></span></span>
-            <span class="cat-switch-lbl">Unidentified</span>
-          </label>
+        <div class="panel-head-right prod-head-controls">
+          <div class="op-dd-wrap prod-filter-dd-wrap" id="attrFilterDdWrap">
+            <button type="button" class="op-select-btn prod-filter-dd-btn" id="attrFilterDdBtn" aria-haspopup="true" aria-expanded="false" title="Filter by attribute mapping status">
+              <span class="prod-dd-prefix">Attribute:</span>
+              <span id="attrFilterDdLabel">All</span>
+              <span class="op-dd-caret">&#9662;</span>
+            </button>
+            <div class="op-dd-menu prod-filter-dd-menu" id="attrFilterDdMenu" role="menu">
+              <button type="button" class="op-dd-item active" role="menuitem" data-attr-mode="all">All</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-attr-mode="only">Missing</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-attr-mode="none">Not missing</button>
+            </div>
+          </div>
+          <div class="op-dd-wrap prod-filter-dd-wrap" id="wordsFilterDdWrap">
+            <button type="button" class="op-select-btn prod-filter-dd-btn" id="wordsFilterDdBtn" aria-haspopup="true" aria-expanded="false" title="Filter by word identification status">
+              <span class="prod-dd-prefix">Words:</span>
+              <span id="wordsFilterDdLabel">All</span>
+              <span class="op-dd-caret">&#9662;</span>
+            </button>
+            <div class="op-dd-menu prod-filter-dd-menu" id="wordsFilterDdMenu" role="menu">
+              <button type="button" class="op-dd-item active" role="menuitem" data-words-mode="all">All</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-words-mode="only">Unidentified</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-words-mode="none">Identified</button>
+            </div>
+          </div>
+          <div class="op-dd-wrap prod-filter-dd-wrap" id="matchedFilterDdWrap">
+            <button type="button" class="op-select-btn prod-filter-dd-btn" id="matchedFilterDdBtn" aria-haspopup="true" aria-expanded="false" title="Filter by 1sb data match status">
+              <span class="prod-dd-prefix">Matched:</span>
+              <span id="matchedFilterDdLabel">Default</span>
+              <span class="op-dd-caret">&#9662;</span>
+            </button>
+            <div class="op-dd-menu prod-filter-dd-menu" id="matchedFilterDdMenu" role="menu">
+              <button type="button" class="op-dd-item active" role="menuitem" data-matched-mode="default">Default</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="all">All</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="some">Some</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="none">None</button>
+              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="custom">Custom</button>
+              <div class="matched-custom-box" id="matchedCustomBox" style="display:none;">
+                <div class="matched-custom-group">
+                  <div class="matched-custom-label">Matched</div>
+                  <select id="matchedCustomOp" class="matched-custom-select" aria-label="Matched condition">
+                    <option value="gt">More than (&gt;)</option>
+                    <option value="lt">Less than (&lt;)</option>
+                    <option value="eq">Exact (=)</option>
+                    <option value="range">Min - Max</option>
+                  </select>
+                  <div id="matchedSingleWrap" class="matched-custom-inputs">
+                    <input type="number" id="matchedCustomVal" class="matched-custom-input" min="0" step="1" placeholder="Count..." />
+                  </div>
+                  <div id="matchedRangeWrap" class="matched-custom-inputs" style="display:none;">
+                    <input type="number" id="matchedCustomMin" class="matched-custom-input" min="0" step="1" placeholder="Min" />
+                    <input type="number" id="matchedCustomMax" class="matched-custom-input" min="0" step="1" placeholder="Max" />
+                  </div>
+                </div>
+                <div class="matched-custom-group">
+                  <div class="matched-custom-label">Not Matched</div>
+                  <select id="unmatchedCustomOp" class="matched-custom-select" aria-label="Not matched condition">
+                    <option value="gt">More than (&gt;)</option>
+                    <option value="lt">Less than (&lt;)</option>
+                    <option value="eq">Exact (=)</option>
+                    <option value="range">Min - Max</option>
+                  </select>
+                  <div id="unmatchedSingleWrap" class="matched-custom-inputs">
+                    <input type="number" id="unmatchedCustomVal" class="matched-custom-input" min="0" step="1" placeholder="Count..." />
+                  </div>
+                  <div id="unmatchedRangeWrap" class="matched-custom-inputs" style="display:none;">
+                    <input type="number" id="unmatchedCustomMin" class="matched-custom-input" min="0" step="1" placeholder="Min" />
+                    <input type="number" id="unmatchedCustomMax" class="matched-custom-input" min="0" step="1" placeholder="Max" />
+                  </div>
+                </div>
+                <button type="button" id="btnApplyMatchedCustom" class="matched-custom-apply">Apply</button>
+              </div>
+            </div>
+          </div>
           <div class="export-dd-wrap" id="exportDdWrap">
             <button type="button" id="btnExportProducts" class="prod-export-btn prod-export-icon-btn" aria-haspopup="true"
               aria-expanded="false" aria-label="Export" title="Export filtered products or unidentified words"><svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg></button>
@@ -182,6 +243,7 @@
                 title="Export only unidentified words not assigned to any attribute">Unidentified Word Export</button>
             </div>
           </div>
+          <button type="button" class="icon-reset-btn" id="btnResetProducts" title="Clear all product filters and reset to default" disabled>&#10005;</button>
         </div>
       </div>
       <div class="product-search-bar">
@@ -207,6 +269,15 @@
       fmtSort: "default", // "default" | "asc" | "desc"
       missingMode: "all", // "all" | "only" | "none"
       unidentifiedMode: "all", // "all" | "only" | "none"
+      matchedMode: "default", // "default" | "all" | "some" | "none" | "custom"
+      matchedCustomOp: "gt", // "gt" | "lt" | "eq" | "range"
+      matchedCustomVal: "",
+      matchedCustomMin: "",
+      matchedCustomMax: "",
+      unmatchedCustomOp: "gt", // "gt" | "lt" | "eq" | "range"
+      unmatchedCustomVal: "",
+      unmatchedCustomMin: "",
+      unmatchedCustomMax: "",
       catSearch: "",
       catMultiSelect: false,
       attrSearch: "",
@@ -300,6 +371,23 @@
       params.set("fmt_mode", state.fmtMode);
       if (state.missingMode !== "all") params.set("missing", state.missingMode);
       if (state.unidentifiedMode !== "all") params.set("unidentified", state.unidentifiedMode);
+      if (state.matchedMode !== "default") params.set("matched", state.matchedMode);
+      if (state.matchedMode === "custom") {
+        params.set("matched_op", state.matchedCustomOp || "gt");
+        if (state.matchedCustomOp === "range") {
+          if (String(state.matchedCustomMin).trim() !== "") params.set("matched_min", String(state.matchedCustomMin).trim());
+          if (String(state.matchedCustomMax).trim() !== "") params.set("matched_max", String(state.matchedCustomMax).trim());
+        } else if (String(state.matchedCustomVal).trim() !== "") {
+          params.set("matched_val", String(state.matchedCustomVal).trim());
+        }
+        params.set("unmatched_op", state.unmatchedCustomOp || "gt");
+        if (state.unmatchedCustomOp === "range") {
+          if (String(state.unmatchedCustomMin).trim() !== "") params.set("unmatched_min", String(state.unmatchedCustomMin).trim());
+          if (String(state.unmatchedCustomMax).trim() !== "") params.set("unmatched_max", String(state.unmatchedCustomMax).trim());
+        } else if (String(state.unmatchedCustomVal).trim() !== "") {
+          params.set("unmatched_val", String(state.unmatchedCustomVal).trim());
+        }
+      }
       if (state.q.trim()) params.set("q", state.q.trim());
       params.set("limit", String(state.limit));
       return params.toString();
@@ -1272,12 +1360,22 @@
         state.fmtMode = "contains_missing";
         state.missingMode = "all";
         state.unidentifiedMode = "all";
+        state.matchedMode = "default";
+      state.matchedCustomOp = "gt";
+      state.matchedCustomVal = "";
+      state.matchedCustomMin = "";
+      state.matchedCustomMax = "";
+      state.unmatchedCustomOp = "gt";
+      state.unmatchedCustomVal = "";
+      state.unmatchedCustomMin = "";
+      state.unmatchedCustomMax = "";
         state.limit = 50;
         document.getElementById("catSearchInput").value = "";
         document.getElementById("attrSearchInput").value = "";
         document.getElementById("prodSearchInput").value = "";
         syncMissingToggle();
         syncUnidentifiedToggle();
+        syncMatchedToggle();
         syncFmtModeButtons("contains_missing");
         syncOpButtons("AND");
         loadExplorerView();
@@ -1291,12 +1389,22 @@
       state.q = "";
       state.missingMode = "all";
       state.unidentifiedMode = "all";
+      state.matchedMode = "default";
+      state.matchedCustomOp = "gt";
+      state.matchedCustomVal = "";
+      state.matchedCustomMin = "";
+      state.matchedCustomMax = "";
+      state.unmatchedCustomOp = "gt";
+      state.unmatchedCustomVal = "";
+      state.unmatchedCustomMin = "";
+      state.unmatchedCustomMax = "";
       state.limit = 50;
       document.getElementById("catSearchInput").value = "";
       document.getElementById("attrSearchInput").value = "";
       document.getElementById("prodSearchInput").value = "";
       syncMissingToggle();
       syncUnidentifiedToggle();
+      syncMatchedToggle();
 
       state.op = "EXACT";
       syncOpButtons("EXACT");
@@ -1406,12 +1514,24 @@
         if (val) rows.push([sk, val]);
       }
       const kvHtml = rows.length
-        ? `<div class="kv-grid">${rows.map(([k, v]) => `
-            <div class="spec-kv-row" data-spec-text="${esc((k + " " + v).toLowerCase())}">
-              <span class="kv-key-green">${esc(k)}</span>
-              <span class="kv-val-green">${esc(v)}</span>
-            </div>
-          `).join("")}</div>
+        ? `<div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead>
+                <tr>
+                  <th>Key</th>
+                  <th>1sb data</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${rows.map(([k, v]) => `
+                  <tr class="spec-kv-row" data-spec-text="${esc((k + " " + v).toLowerCase())}">
+                    <td class="spec-td-key">${esc(k)}</td>
+                    <td class="spec-td-val">${esc(v)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
           <div class="kv-empty" data-spec-empty="1" style="display:none;">No matching specifications.</div>`
         : `<div class="kv-empty">No specification fields found in enabled_products.xlsx.</div>`;
 
@@ -1437,62 +1557,84 @@
       const parsed = parseDataJson(p.Data);
       const entries = Object.entries(parsed);
       const specLookup = buildProductSpecLookup(p);
+      const matchMap = (p && p["Match Map"] && typeof p["Match Map"] === "object") ? p["Match Map"] : {};
+      const matchedScore = String(p["Matched Score"] || `${Object.values(matchMap).filter(Boolean).length}/${entries.length}`);
+      const isAllMatched = String(p["All Matched"] || "").trim() === "1";
       const filterMeta = getProductFilterMeta(p);
       const filterBtnHtml = `<button type="button" class="${filterMeta.btnClass}" data-prod-filter-btn="1" title="${esc(filterMeta.title)}">${filterMeta.labelHtml}</button>`;
+      const matchedPillClass = isAllMatched ? "pill pill-green" : "pill pill-slate";
       const metaBadges = [
         p.Category ? `<span class="pill pill-slate">Category: ${esc(p.Category)}</span>` : "",
         p.Brand ? `<span class="pill pill-slate">Brand: ${esc(p.Brand)}</span>` : "",
+        `<span class="${matchedPillClass}" title="Matched attributes vs 1sb data (excluding category-filtered)">Matched ${esc(matchedScore)}</span>`,
         filterBtnHtml,
       ].filter(Boolean).join("");
 
-      const kvHtml = entries.length > 0
-        ? `<div class="kv-compare-list">${entries.map(([k, v]) => {
-            const kLow = String(k || "").trim().toLowerCase();
-            const specMatch = specLookup.get(kLow) || (kLow === "ptype" ? specLookup.get("product type") : null);
-            const presentHtml = specMatch
-              ? `<span class="kv-present-side" title="Present"><span class="kv-key-green">${esc(specMatch[0])}</span><span class="kv-val-green">${esc(specMatch[1])}</span></span>`
-              : "";
-            const identHtml = `<span class="kv-identified-side" title="Identified"><span class="kv-key">${esc(k)}</span><span class="kv-val">${esc(v)}</span></span>`;
-            return `<div class="kv-compare-row ${specMatch ? "has-present" : "single"}">${identHtml}${presentHtml}</div>`;
-          }).join("")}</div>`
-        : `<div class="kv-empty">No attribute values extracted in Data JSON.</div>`;
-
-      let filteredOutHtml = "";
+      let fEntries = [];
+      let loadingFiltered = false;
       if (p.other_attributes !== undefined) {
         const otherObj = parseDataJson(p.other_attributes);
-        const fEntries = Object.entries(otherObj);
-        if (fEntries.length > 0) {
-          filteredOutHtml = `
-            <div class="kv-filtered-section" title="Filtered Out By Category Mapping">
-              <div class="kv-grid">${fEntries.map(([k, v]) => `
-                <span class="kv-key-red" title="Filtered Out By Category Mapping">${esc(k)}</span>
-                <span class="kv-val-red" title="Filtered Out By Category Mapping">${esc(v)}</span>
-              `).join("")}</div>
-            </div>
-          `;
-        }
+        fEntries = Object.entries(otherObj);
       } else {
         const detailState = productDetailCache.get(getProdDetailKey(p));
         if (detailState && detailState.loading) {
-          filteredOutHtml = `<div class="kv-filtered-section"><div class="kv-empty">Checking category-filtered options...</div></div>`;
-        } else if (detailState && detailState.filteredOut && Object.keys(detailState.filteredOut).length > 0) {
-          const fEntries = Object.entries(detailState.filteredOut);
-          filteredOutHtml = `
-            <div class="kv-filtered-section" title="Filtered Out By Category Mapping">
-              <div class="kv-grid">${fEntries.map(([k, v]) => `
-                <span class="kv-key-red" title="Filtered Out By Category Mapping">${esc(k)}</span>
-                <span class="kv-val-red" title="Filtered Out By Category Mapping">${esc(v)}</span>
-              `).join("")}</div>
-            </div>
-          `;
+          loadingFiltered = true;
+        } else if (detailState && detailState.filteredOut) {
+          fEntries = Object.entries(detailState.filteredOut);
         }
       }
+
+      const buildCompareRow = (k, v, isFilteredOut) => {
+        const kLow = String(k || "").trim().toLowerCase();
+        const specMatch = specLookup.get(kLow) || (kLow === "ptype" ? specLookup.get("product type") : null);
+        const sbVal = specMatch ? String(specMatch[1] || "").trim() : "";
+        const isMatched = Boolean(matchMap[k]);
+        const dotClass = isMatched ? "match-dot matched" : "match-dot unmatched";
+        const dotTitle = isMatched ? "Matched" : "Not matched";
+        const matchCellHtml = isFilteredOut
+          ? '<span class="cmp-empty-dash" title="Filtered Out By Category Mapping">&mdash;</span>'
+          : `<span class="${dotClass}" title="${dotTitle}" aria-label="${dotTitle}"></span>`;
+        const keyCls = isFilteredOut ? "cmp-td-key cmp-key-filtered" : "cmp-td-key";
+        const identCls = isFilteredOut ? "cmp-td-ident cmp-val-filtered" : "cmp-td-ident";
+        const rowTitle = isFilteredOut ? ' title="Filtered Out By Category Mapping"' : "";
+        return `
+          <tr${rowTitle}>
+            <td class="${keyCls}">${esc(k)}</td>
+            <td class="${identCls}">${esc(v)}</td>
+            <td class="cmp-td-sb">${sbVal ? esc(sbVal) : '<span class="cmp-empty-dash">&mdash;</span>'}</td>
+            <td class="cmp-td-match">${matchCellHtml}</td>
+          </tr>
+        `;
+      };
+
+      const allRowsHtml = [
+        ...entries.map(([k, v]) => buildCompareRow(k, v, false)),
+        ...fEntries.map(([k, v]) => buildCompareRow(k, v, true)),
+      ].join("");
+
+      const tableHtml = (entries.length > 0 || fEntries.length > 0)
+        ? `<table class="prod-compare-table">
+            <thead>
+              <tr>
+                <th>Key</th>
+                <th>Identified</th>
+                <th>1sb data</th>
+                <th class="cmp-th-match">Match</th>
+              </tr>
+            </thead>
+            <tbody>${allRowsHtml}</tbody>
+          </table>`
+        : `<div class="kv-empty">No attribute values extracted in Data JSON.</div>`;
+
+      const loadingHtml = loadingFiltered
+        ? `<div class="kv-empty">Checking category-filtered options...</div>`
+        : "";
 
       return `
         <div class="product-detail-drawer">
           ${metaBadges ? `<div class="product-detail-meta">${metaBadges}</div>` : ""}
-          ${kvHtml}
-          ${filteredOutHtml}
+          ${tableHtml}
+          ${loadingHtml}
         </div>
       `;
     }
@@ -1533,10 +1675,11 @@
     function renderWebIdBadgeHtml(p) {
       const widText = esc(p.WebID || "-");
       const rawUrl = String(p["Product URL"] || "").trim();
+      const matchedCls = String(p["All Matched"] || "").trim() === "1" ? " webid-matched" : "";
       if (/^https?:\/\//i.test(rawUrl)) {
-        return `<a class="webid-pill webid-link" href="${esc(rawUrl)}" target="_blank" rel="noopener noreferrer" title="Open product URL (${esc(rawUrl)})">${widText}</a>`;
+        return `<a class="webid-pill webid-link${matchedCls}" href="${esc(rawUrl)}" target="_blank" rel="noopener noreferrer" title="Open product URL (${esc(rawUrl)})">${widText}</a>`;
       }
-      return `<span class="webid-pill webid-muted" title="WebID">${widText}</span>`;
+      return `<span class="webid-pill webid-muted${matchedCls}" title="WebID">${widText}</span>`;
     }
 
     function renderProducts(data) {
@@ -1732,6 +1875,15 @@
         state.selectedAttrs.size === 0 && !state.attrSearch.trim();
       document.getElementById("btnResetFormats").disabled =
         state.selectedFormats.size === 0;
+      const resetProdsBtn = document.getElementById("btnResetProducts");
+      if (resetProdsBtn) {
+        resetProdsBtn.disabled =
+          state.missingMode === "all" &&
+          state.unidentifiedMode === "all" &&
+          state.matchedMode === "default" &&
+          !state.q.trim() &&
+          !state.prodFilterState;
+      }
       syncAllSearchClearButtons();
     }
 
@@ -1776,35 +1928,72 @@
     };
 
     function syncMissingToggle() {
-      const el = document.getElementById("btnMissingToggle");
-      if (!el) return;
-      el.checked = state.missingMode !== "all";
-      const lbl = el.closest(".missing-switch");
-      if (lbl) {
-        lbl.classList.toggle("mode-only", state.missingMode === "only");
-        lbl.classList.toggle("mode-none", state.missingMode === "none");
-        lbl.title = state.missingMode === "only"
-          ? "Showing products WITH missing attributes (click for No Missing)"
-          : state.missingMode === "none"
-            ? "Showing products with NO missing attributes (click for All)"
-            : "Show all products (click for Missing Only)";
-      }
+      const labels = { all: "All", only: "Missing", none: "Not missing" };
+      const lbl = document.getElementById("attrFilterDdLabel");
+      const btn = document.getElementById("attrFilterDdBtn");
+      if (lbl) lbl.textContent = labels[state.missingMode] || "All";
+      if (btn) btn.classList.toggle("filter-active", state.missingMode !== "all");
+      document.querySelectorAll("#attrFilterDdMenu .op-dd-item[data-attr-mode]").forEach((item) => {
+        item.classList.toggle("active", item.getAttribute("data-attr-mode") === state.missingMode);
+      });
     }
 
     function syncUnidentifiedToggle() {
-      const el = document.getElementById("btnUnidentifiedToggle");
-      if (!el) return;
-      el.checked = state.unidentifiedMode !== "all";
-      const lbl = el.closest(".unidentified-switch");
-      if (lbl) {
-        lbl.classList.toggle("mode-only", state.unidentifiedMode === "only");
-        lbl.classList.toggle("mode-none", state.unidentifiedMode === "none");
-        lbl.title = state.unidentifiedMode === "only"
-          ? "Showing products WITH unidentified words (click for No Unidentified)"
-          : state.unidentifiedMode === "none"
-            ? "Showing products with NO unidentified words (click for All)"
-            : "Show all products (click for Unidentified Only)";
+      const labels = { all: "All", only: "Unidentified", none: "Identified" };
+      const lbl = document.getElementById("wordsFilterDdLabel");
+      const btn = document.getElementById("wordsFilterDdBtn");
+      if (lbl) lbl.textContent = labels[state.unidentifiedMode] || "All";
+      if (btn) btn.classList.toggle("filter-active", state.unidentifiedMode !== "all");
+      document.querySelectorAll("#wordsFilterDdMenu .op-dd-item[data-words-mode]").forEach((item) => {
+        item.classList.toggle("active", item.getAttribute("data-words-mode") === state.unidentifiedMode);
+      });
+    }
+
+    function syncMatchedToggle() {
+      const labels = { default: "Default", all: "All", some: "Some", none: "None" };
+      const fmtPart = (op, v, mn, mx) => {
+        if (op === "gt" && v) return `> ${v}`;
+        if (op === "lt" && v) return `< ${v}`;
+        if (op === "eq" && v) return `= ${v}`;
+        if (op === "range" && (mn || mx)) return (mn && mx) ? `${mn}-${mx}` : (mn ? `>= ${mn}` : `<= ${mx}`);
+        return "";
+      };
+      let txt = labels[state.matchedMode] || "Default";
+      if (state.matchedMode === "custom") {
+        const mp = fmtPart(state.matchedCustomOp || "gt", String(state.matchedCustomVal || "").trim(), String(state.matchedCustomMin || "").trim(), String(state.matchedCustomMax || "").trim());
+        const up = fmtPart(state.unmatchedCustomOp || "gt", String(state.unmatchedCustomVal || "").trim(), String(state.unmatchedCustomMin || "").trim(), String(state.unmatchedCustomMax || "").trim());
+        if (mp && up) txt = `M:${mp} NM:${up}`;
+        else if (mp) txt = `M:${mp}`;
+        else if (up) txt = `NM:${up}`;
+        else txt = "Custom";
       }
+      const lbl = document.getElementById("matchedFilterDdLabel");
+      const btn = document.getElementById("matchedFilterDdBtn");
+      if (lbl) lbl.textContent = txt;
+      if (btn) btn.classList.toggle("filter-active", state.matchedMode !== "default");
+      document.querySelectorAll("#matchedFilterDdMenu .op-dd-item[data-matched-mode]").forEach((item) => {
+        item.classList.toggle("active", item.getAttribute("data-matched-mode") === state.matchedMode);
+      });
+      const customBox = document.getElementById("matchedCustomBox");
+      if (customBox) customBox.style.display = state.matchedMode === "custom" ? "flex" : "none";
+
+      const syncGroup = (opId, sWrapId, rWrapId, valId, minId, maxId, opV, vV, mnV, mxV) => {
+        const opSel = document.getElementById(opId);
+        if (opSel) opSel.value = opV || "gt";
+        const isR = (opV || "gt") === "range";
+        const sw = document.getElementById(sWrapId);
+        const rw = document.getElementById(rWrapId);
+        if (sw) sw.style.display = isR ? "none" : "flex";
+        if (rw) rw.style.display = isR ? "flex" : "none";
+        const ve = document.getElementById(valId);
+        const mne = document.getElementById(minId);
+        const mxe = document.getElementById(maxId);
+        if (ve && document.activeElement !== ve) ve.value = vV || "";
+        if (mne && document.activeElement !== mne) mne.value = mnV || "";
+        if (mxe && document.activeElement !== mxe) mxe.value = mxV || "";
+      };
+      syncGroup("matchedCustomOp", "matchedSingleWrap", "matchedRangeWrap", "matchedCustomVal", "matchedCustomMin", "matchedCustomMax", state.matchedCustomOp, state.matchedCustomVal, state.matchedCustomMin, state.matchedCustomMax);
+      syncGroup("unmatchedCustomOp", "unmatchedSingleWrap", "unmatchedRangeWrap", "unmatchedCustomVal", "unmatchedCustomMin", "unmatchedCustomMax", state.unmatchedCustomOp, state.unmatchedCustomVal, state.unmatchedCustomMin, state.unmatchedCustomMax);
     }
 
     function syncOpButtons(opVal) {
@@ -1952,27 +2141,207 @@
       loadExplorerView();
     });
 
-    const missingToggle = document.getElementById("btnMissingToggle");
-    if (missingToggle) {
-      missingToggle.addEventListener("change", () => {
-        state.missingMode = state.missingMode === "all" ? "only" : (state.missingMode === "only" ? "none" : "all");
-        syncMissingToggle();
+    const resetProductsBtn = document.getElementById("btnResetProducts");
+    if (resetProductsBtn) {
+      resetProductsBtn.addEventListener("click", () => {
+        state.missingMode = "all";
+        state.unidentifiedMode = "all";
+        state.matchedMode = "default";
+      state.matchedCustomOp = "gt";
+      state.matchedCustomVal = "";
+      state.matchedCustomMin = "";
+      state.matchedCustomMax = "";
+      state.unmatchedCustomOp = "gt";
+      state.unmatchedCustomVal = "";
+      state.unmatchedCustomMin = "";
+      state.unmatchedCustomMax = "";
+        state.q = "";
         state.prodFilterState = null;
+        state.expandedProductKey = null;
+        state.expandedSpecKey = null;
         state.limit = 50;
+        const prodInput = document.getElementById("prodSearchInput");
+        if (prodInput) prodInput.value = "";
+        syncMissingToggle();
+        syncUnidentifiedToggle();
+        syncMatchedToggle();
+        syncAllSearchClearButtons();
         loadExplorerView();
       });
     }
 
-    const unidentifiedToggle = document.getElementById("btnUnidentifiedToggle");
-    if (unidentifiedToggle) {
-      unidentifiedToggle.addEventListener("change", () => {
-        state.unidentifiedMode = state.unidentifiedMode === "all" ? "only" : (state.unidentifiedMode === "only" ? "none" : "all");
-        syncUnidentifiedToggle();
+    function initProdFilterDropdown(wrapId, btnId, menuId, attrName, onSelect) {
+      const wrap = document.getElementById(wrapId);
+      const btn = document.getElementById(btnId);
+      const menu = document.getElementById(menuId);
+      if (!wrap || !btn || !menu) return;
+      const closeMenu = () => {
+        menu.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      };
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".prod-filter-dd-menu.open, .op-dd-menu.open").forEach((m) => {
+          if (m !== menu) m.classList.remove("open");
+        });
+        document.querySelectorAll(".prod-filter-dd-btn.open, .op-select-btn.open").forEach((b) => {
+          if (b !== btn) b.classList.remove("open");
+        });
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        btn.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      menu.querySelectorAll(`.op-dd-item[${attrName}]`).forEach((item) => {
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const val = item.getAttribute(attrName);
+          closeMenu();
+          onSelect(val);
+        });
+      });
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+    }
+
+    initProdFilterDropdown("attrFilterDdWrap", "attrFilterDdBtn", "attrFilterDdMenu", "data-attr-mode", (val) => {
+      state.missingMode = val || "all";
+      syncMissingToggle();
+      state.prodFilterState = null;
+      state.limit = 50;
+      loadExplorerView();
+    });
+
+    initProdFilterDropdown("wordsFilterDdWrap", "wordsFilterDdBtn", "wordsFilterDdMenu", "data-words-mode", (val) => {
+      state.unidentifiedMode = val || "all";
+      syncUnidentifiedToggle();
+      state.prodFilterState = null;
+      state.limit = 50;
+      loadExplorerView();
+    });
+
+    (function initMatchedDropdown() {
+      const wrap = document.getElementById("matchedFilterDdWrap");
+      const btn = document.getElementById("matchedFilterDdBtn");
+      const menu = document.getElementById("matchedFilterDdMenu");
+      if (!wrap || !btn || !menu) return;
+      const closeMenu = () => {
+        menu.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      };
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        document.querySelectorAll(".prod-filter-dd-menu.open, .op-dd-menu.open").forEach((m) => {
+          if (m !== menu) m.classList.remove("open");
+        });
+        document.querySelectorAll(".prod-filter-dd-btn.open, .op-select-btn.open").forEach((b) => {
+          if (b !== btn) b.classList.remove("open");
+        });
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        btn.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+      menu.querySelectorAll(".op-dd-item[data-matched-mode]").forEach((item) => {
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const val = item.getAttribute("data-matched-mode") || "default";
+          if (val === "custom") {
+            const box = document.getElementById("matchedCustomBox");
+            if (box) box.style.display = "flex";
+            item.classList.add("active");
+            const opSel = document.getElementById("matchedCustomOp");
+            if (opSel) opSel.focus();
+            return;
+          }
+          state.matchedMode = val;
+          syncMatchedToggle();
+          closeMenu();
+          state.prodFilterState = null;
+          state.limit = 50;
+          loadExplorerView();
+        });
+      });
+
+      const customBox = document.getElementById("matchedCustomBox");
+      if (customBox) customBox.addEventListener("click", (e) => e.stopPropagation());
+
+      const opSel = document.getElementById("matchedCustomOp");
+      const valEl = document.getElementById("matchedCustomVal");
+      const minEl = document.getElementById("matchedCustomMin");
+      const maxEl = document.getElementById("matchedCustomMax");
+      const uOpSel = document.getElementById("unmatchedCustomOp");
+      const uValEl = document.getElementById("unmatchedCustomVal");
+      const uMinEl = document.getElementById("unmatchedCustomMin");
+      const uMaxEl = document.getElementById("unmatchedCustomMax");
+      const applyBtn = document.getElementById("btnApplyMatchedCustom");
+      if (opSel) {
+        opSel.addEventListener("change", () => {
+          const isRange = opSel.value === "range";
+          const singleW = document.getElementById("matchedSingleWrap");
+          const rangeW = document.getElementById("matchedRangeWrap");
+          if (singleW) singleW.style.display = isRange ? "none" : "flex";
+          if (rangeW) rangeW.style.display = isRange ? "flex" : "none";
+        });
+      }
+      if (uOpSel) {
+        uOpSel.addEventListener("change", () => {
+          const isRange = uOpSel.value === "range";
+          const singleW = document.getElementById("unmatchedSingleWrap");
+          const rangeW = document.getElementById("unmatchedRangeWrap");
+          if (singleW) singleW.style.display = isRange ? "none" : "flex";
+          if (rangeW) rangeW.style.display = isRange ? "flex" : "none";
+        });
+      }
+      const applyCustom = () => {
+        const op = opSel ? opSel.value : "gt";
+        state.matchedCustomOp = op;
+        state.matchedCustomVal = valEl ? valEl.value.trim() : "";
+        state.matchedCustomMin = minEl ? minEl.value.trim() : "";
+        state.matchedCustomMax = maxEl ? maxEl.value.trim() : "";
+        const uop = uOpSel ? uOpSel.value : "gt";
+        state.unmatchedCustomOp = uop;
+        state.unmatchedCustomVal = uValEl ? uValEl.value.trim() : "";
+        state.unmatchedCustomMin = uMinEl ? uMinEl.value.trim() : "";
+        state.unmatchedCustomMax = uMaxEl ? uMaxEl.value.trim() : "";
+        const hasMatched = op === "range"
+          ? (state.matchedCustomMin !== "" || state.matchedCustomMax !== "")
+          : (state.matchedCustomVal !== "");
+        const hasUnmatched = uop === "range"
+          ? (state.unmatchedCustomMin !== "" || state.unmatchedCustomMax !== "")
+          : (state.unmatchedCustomVal !== "");
+        state.matchedMode = (hasMatched || hasUnmatched) ? "custom" : "default";
+        syncMatchedToggle();
+        closeMenu();
         state.prodFilterState = null;
         state.limit = 50;
         loadExplorerView();
+      };
+      if (applyBtn) applyBtn.addEventListener("click", applyCustom);
+      [valEl, minEl, maxEl, uValEl, uMinEl, uMaxEl].forEach((inp) => {
+        if (inp) {
+          inp.addEventListener("keydown", (e) => {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              applyCustom();
+            }
+          });
+        }
       });
-    }
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+    })();
 
     const catMultiToggle = document.getElementById("catMultiToggle");
     if (catMultiToggle) {
@@ -2075,6 +2444,15 @@
       state.fmtSort = "default";
       state.missingMode = "all";
       state.unidentifiedMode = "all";
+      state.matchedMode = "default";
+      state.matchedCustomOp = "gt";
+      state.matchedCustomVal = "";
+      state.matchedCustomMin = "";
+      state.matchedCustomMax = "";
+      state.unmatchedCustomOp = "gt";
+      state.unmatchedCustomVal = "";
+      state.unmatchedCustomMin = "";
+      state.unmatchedCustomMax = "";
       state.prodFilterState = null;
       state.expandedProductKey = null;
       state.expandedSpecKey = null;
@@ -2085,6 +2463,7 @@
       syncAttrSearchMode();
       syncMissingToggle();
       syncUnidentifiedToggle();
+      syncMatchedToggle();
       syncFmtModeButtons("contains_missing");
       syncOpButtons("AND");
       resetDownstreamFiltersOnCategoryChange();

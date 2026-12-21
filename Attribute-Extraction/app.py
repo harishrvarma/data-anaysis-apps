@@ -21,6 +21,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
+from dotenv import load_dotenv
 from flask import Flask, Response, jsonify, render_template, request, send_file
 from openpyxl import Workbook, load_workbook
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -29,6 +30,7 @@ from werkzeug.exceptions import RequestEntityTooLarge
 from werkzeug.utils import secure_filename
 
 BASE_DIR = Path(__file__).resolve().parent
+load_dotenv(BASE_DIR / ".env")
 OPTION_DIR = BASE_DIR / "option-lists"
 JSON_DIR = BASE_DIR / "json-files"
 OPTION_EXTS = {".xlsx", ".csv"}
@@ -1187,6 +1189,7 @@ def api_export_llm():
 
 
 def main() -> None:
+    """Run server using HOST, PORT, and DEBUG loaded from .env (with optional CLI overrides)."""
     _ensure_dirs()
     default_host = (os.getenv("HOST") or "0.0.0.0").strip()
     default_port = _env_port(5054)

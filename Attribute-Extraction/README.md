@@ -11,11 +11,17 @@ Place additional attribute option lists in `option-lists/`. Upload product JSON 
 
 ## Run
 
-```bash
-/var/www/html/python_projects/applications/venv/bin/python app.py --host 0.0.0.0 --port 5054
-```
+1. Copy `.env.example` to `.env` and adjust `HOST` / `PORT` / `DEBUG` as needed (defaults: `HOST=0.0.0.0`, `PORT=5054`, `DEBUG=false`):
+   ```bash
+   cp Attribute-Extraction/.env.example Attribute-Extraction/.env
+   ```
 
-Open `http://127.0.0.1:5054`.
+2. Start the server (reads `HOST` / `PORT` / `DEBUG` from `.env`):
+   ```bash
+   /var/www/html/python_projects/applications/venv/bin/python Attribute-Extraction/app.py
+   ```
+
+Open `http://127.0.0.1:5054`. CLI `--host` / `--port` still override `.env` when passed.
 
 ## Screen flow
 

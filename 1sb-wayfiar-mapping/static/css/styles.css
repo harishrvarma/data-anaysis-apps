@@ -976,6 +976,28 @@ body {
   overflow: hidden;
 }
 
+.grid-body.paired-scroll-mode {
+  max-height: calc(100vh - 285px);
+  min-height: 340px;
+  overflow-y: auto;
+  overflow-x: hidden;
+  transition: box-shadow 0.12s ease;
+}
+
+.grid-body.paired-scroll-mode .grid-pane {
+  max-height: none;
+  min-height: 100%;
+  overflow-y: visible;
+}
+
+.grid-body.paired-scroll-mode.scroll-edge-top {
+  box-shadow: inset 0 22px 18px -14px rgba(37, 99, 235, 0.45);
+}
+
+.grid-body.paired-scroll-mode.scroll-edge-bottom {
+  box-shadow: inset 0 -22px 18px -14px rgba(37, 99, 235, 0.45);
+}
+
 .grid-pane {
   min-width: 0;
   max-height: calc(100vh - 285px);
@@ -1730,7 +1752,8 @@ body {
   }
   .left-panel-body,
   .right-panel-body,
-  .grid-pane {
+  .grid-pane,
+  .grid-body.paired-scroll-mode {
     max-height: 520px;
   }
 }

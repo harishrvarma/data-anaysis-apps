@@ -1330,6 +1330,9 @@
         renderStatusDropdown();
         syncUrlParams();
         saveUserSettings();
+        if (els.gridBody) els.gridBody.scrollTop = 0;
+        if (els.sbGridPane) els.sbGridPane.scrollTop = 0;
+        if (els.wfGridPane) els.wfGridPane.scrollTop = 0;
         renderRows();
       });
 
@@ -1378,6 +1381,7 @@
       window.cancelAnimationFrame(state.scrollRafId);
       state.scrollRafId = null;
     }
+    if (els.gridBody) els.gridBody.classList.remove("scroll-edge-top", "scroll-edge-bottom");
     if (els.sbGridPane) els.sbGridPane.classList.remove("scroll-edge-top", "scroll-edge-bottom");
     if (els.wfGridPane) els.wfGridPane.classList.remove("scroll-edge-top", "scroll-edge-bottom");
   }
@@ -1388,9 +1392,12 @@
       return;
     }
 
-    const panes = state.drag.kind === "pair"
-      ? [els.sbGridPane, els.wfGridPane].filter(Boolean)
-      : [state.drag.side === "1sb" ? els.sbGridPane : els.wfGridPane].filter(Boolean);
+    const isPairedScroll = Boolean(els.gridBody && els.gridBody.classList.contains("paired-scroll-mode"));
+    const panes = isPairedScroll
+      ? [els.gridBody]
+      : (state.drag.kind === "pair"
+          ? [els.sbGridPane, els.wfGridPane].filter(Boolean)
+          : [state.drag.side === "1sb" ? els.sbGridPane : els.wfGridPane].filter(Boolean));
     if (panes.length === 0) {
       stopDragAutoScroll();
       return;
@@ -1510,6 +1517,15 @@
       if (state.rows[i].is_mapped) return i;
     }
     return -1;
+  }
+
+  function isWfRowMappedToSb(row, sbId) {
+    if (!row || !row.wayfair || !sbId) return false;
+    const target = String(sbId);
+    return Boolean(
+      (row.is_mapped && getMappedSbId(row) === target) ||
+      (!row.is_mapped && row.wayfair.status === "mapped" && String(row.wayfair.mapped_to_id || "") === target)
+    );
   }
 
   function getCompareCandidatesForSb(sbId) {
@@ -2938,13 +2954,25 @@
     els.clearFilterBtn.classList.toggle("hidden", !hasQuery);
   }
 
+  function syncGridHeaderAlignment() {
+    if (!els.gridHeader || !els.gridBody) return;
+    if (!els.gridBody.classList.contains("paired-scroll-mode")) {
+      els.gridHeader.style.paddingRight = "";
+      return;
+    }
+    const scrollbarWidth = Math.max(0, els.gridBody.offsetWidth - els.gridBody.clientWidth);
+    els.gridHeader.style.paddingRight = scrollbarWidth > 0 ? scrollbarWidth + "px" : "";
+  }
+
   function showGridEmptyMessage(message) {
+    els.gridBody.classList.remove("paired-scroll-mode");
     els.sbGridPane.replaceChildren();
     els.wfGridPane.replaceChildren();
     els.sbGridPane.classList.add("hidden");
     els.wfGridPane.classList.add("hidden");
     els.gridEmptyState.textContent = message;
     els.gridEmptyState.classList.remove("hidden");
+    syncGridHeaderAlignment();
   }
 
   function createPaneEmptyState(message) {
@@ -2955,8 +2983,9 @@
   }
 
   function renderRows() {
-    const prevSbScrollTop = els.sbGridPane.scrollTop;
-    const prevWfScrollTop = els.wfGridPane.scrollTop;
+    const wasPairedScroll = els.gridBody.classList.contains("paired-scroll-mode");
+    const prevSbScrollTop = wasPairedScroll ? els.gridBody.scrollTop : els.sbGridPane.scrollTop;
+    const prevWfScrollTop = wasPairedScroll ? els.gridBody.scrollTop : els.wfGridPane.scrollTop;
 
     updateStats();
     updateSavedMetaDisplay();
@@ -2992,6 +3021,26 @@
     const wfFragment = document.createDocumentFragment();
     const lastMappedIdx = state.displayFormat === "mapped_pair" ? getLastMappedRowIdx() : -1;
 
+    const includeMappedPairs =
+      state.displayFormat === "mapped_pair" &&
+      !useSearch &&
+      !hasSbLabelFilter &&
+      useStatusFilter &&
+      state.selectedStatusFilters.has("mapped");
+
+    const needIndependentRows =
+      useSearch ||
+      hasSbLabelFilter ||
+      state.selectedStatusFilters.has("normal") ||
+      state.selectedStatusFilters.has("rejected") ||
+      (state.displayFormat === "default" && state.selectedStatusFilters.has("mapped"));
+
+    const usePairedScroll =
+      state.displayFormat === "mapped_pair" &&
+      !useSearch &&
+      !hasSbLabelFilter &&
+      (!useStatusFilter || (includeMappedPairs && !needIndependentRows));
+
     let sbItemCount = 0;
     let wfItemCount = 0;
 
@@ -3010,12 +3059,21 @@
         const wfMatches = [];
         state.rows.forEach(function (row, rowIdx) {
           if (!row.wayfair) return;
+          const isMappedToSelected = isWfRowMappedToSb(row, state.selectedLinkSbId);
           const score = scoreSbLabelMatchInWayfair(row.wayfair.attribute, selectedSbLabel);
-          if (score > 0) {
-            wfMatches.push({ rowIdx: rowIdx, row: row, score: score });
+          if (isMappedToSelected || score > 0) {
+            wfMatches.push({
+              rowIdx: rowIdx,
+              row: row,
+              isMappedToSelected: isMappedToSelected,
+              score: score,
+            });
           }
         });
         wfMatches.sort(function (a, b) {
+          if (a.isMappedToSelected !== b.isMappedToSelected) {
+            return a.isMappedToSelected ? -1 : 1;
+          }
           return b.score - a.score || a.rowIdx - b.rowIdx;
         });
         for (const wfMatch of wfMatches) {
@@ -3034,12 +3092,6 @@
         });
       }
     } else {
-      const includeMappedPairs =
-        state.displayFormat === "mapped_pair" &&
-        !useSearch &&
-        !hasSbLabelFilter &&
-        state.selectedStatusFilters.has("mapped");
-
       if (includeMappedPairs) {
         state.rows.forEach(function (row, rowIdx) {
           if (!row.is_mapped) return;
@@ -3049,13 +3101,6 @@
           wfItemCount += 1;
         });
       }
-
-      const needIndependentRows =
-        useSearch ||
-        hasSbLabelFilter ||
-        state.selectedStatusFilters.has("normal") ||
-        state.selectedStatusFilters.has("rejected") ||
-        (state.displayFormat === "default" && state.selectedStatusFilters.has("mapped"));
 
       if (needIndependentRows) {
         const sbMatches = [];
@@ -3070,11 +3115,17 @@
           }
           if (matchesCellFilters(row.wayfair, searchTerms, useStatusFilter)) {
             if (!hasSbLabelFilter) {
-              wfMatches.push({ rowIdx: rowIdx, row: row, score: 0 });
+              wfMatches.push({ rowIdx: rowIdx, row: row, isMappedToSelected: false, score: 0 });
             } else {
+              const isMappedToSelected = isWfRowMappedToSb(row, state.selectedLinkSbId);
               const score = scoreSbLabelMatchInWayfair(row.wayfair.attribute, selectedSbLabel);
-              if (score > 0) {
-                wfMatches.push({ rowIdx: rowIdx, row: row, score: score });
+              if (isMappedToSelected || score > 0) {
+                wfMatches.push({
+                  rowIdx: rowIdx,
+                  row: row,
+                  isMappedToSelected: isMappedToSelected,
+                  score: score,
+                });
               }
             }
           }
@@ -3082,6 +3133,9 @@
 
         if (hasSbLabelFilter) {
           wfMatches.sort(function (a, b) {
+            if (a.isMappedToSelected !== b.isMappedToSelected) {
+              return a.isMappedToSelected ? -1 : 1;
+            }
             return b.score - a.score || a.rowIdx - b.rowIdx;
           });
         }
@@ -3105,6 +3159,7 @@
     els.gridEmptyState.classList.add("hidden");
     els.sbGridPane.classList.remove("hidden");
     els.wfGridPane.classList.remove("hidden");
+    els.gridBody.classList.toggle("paired-scroll-mode", usePairedScroll);
 
     els.sbGridPane.replaceChildren(
       sbItemCount > 0 ? sbFragment : createPaneEmptyState("No matching 1SB attributes found.")
@@ -3119,8 +3174,16 @@
           )
     );
 
-    els.sbGridPane.scrollTop = prevSbScrollTop;
-    els.wfGridPane.scrollTop = suggestFilterChanged ? 0 : prevWfScrollTop;
+    if (usePairedScroll) {
+      els.sbGridPane.scrollTop = 0;
+      els.wfGridPane.scrollTop = 0;
+      els.gridBody.scrollTop = prevSbScrollTop;
+    } else {
+      els.gridBody.scrollTop = 0;
+      els.sbGridPane.scrollTop = prevSbScrollTop;
+      els.wfGridPane.scrollTop = suggestFilterChanged ? 0 : prevWfScrollTop;
+    }
+    syncGridHeaderAlignment();
   }
 
   async function refreshCategorySummary() {
@@ -3223,6 +3286,7 @@
       renderLeftPanel();
       renderSbDropdown();
       renderWfDropdown();
+      els.gridBody.scrollTop = 0;
       els.sbGridPane.scrollTop = 0;
       els.wfGridPane.scrollTop = 0;
       renderRows();
@@ -3479,11 +3543,6 @@
     const normalized = nextFormat === "mapped_pair" ? "mapped_pair" : "default";
     if (normalized === state.displayFormat) return;
     state.displayFormat = normalized;
-    if (typeof saved.suggestOnSbSelect === "boolean") {
-      state.suggestOnSbSelect = saved.suggestOnSbSelect;
-    }
-    updateSuggestToggleUI();
-
     updateSegmentedToggleUI(els.displayFormatToggle, state.displayFormat);
     syncUrlParams();
     saveUserSettings();
@@ -3651,6 +3710,9 @@
       renderStatusDropdown();
       syncUrlParams();
       saveUserSettings();
+      if (els.gridBody) els.gridBody.scrollTop = 0;
+      if (els.sbGridPane) els.sbGridPane.scrollTop = 0;
+      if (els.wfGridPane) els.wfGridPane.scrollTop = 0;
       renderRows();
     });
 
@@ -3863,6 +3925,7 @@
 
     bindPaneDropFallback(els.sbGridPane, "1sb");
     bindPaneDropFallback(els.wfGridPane, "wayfair");
+    window.addEventListener("resize", syncGridHeaderAlignment);
   }
 
   async function init() {

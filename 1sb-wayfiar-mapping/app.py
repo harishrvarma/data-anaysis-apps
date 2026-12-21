@@ -834,7 +834,8 @@ def _build_combined_rows(
             if sb_id in used_sb:
                 st = "mapped"
             elif recs:
-                st = "rejected" if (len(recs) == len(selected_wf_ids) and all(r["status"] == "rejected" for r in recs)) else "normal"
+                all_saved_rejected = all(r["status"] == "rejected" for r in recs)
+                st = "rejected" if (all_saved_rejected and (len(recs) == len(selected_wf_ids) or sb_id in global_sb_ids)) else "normal"
             else:
                 st = "rejected" if sb_id in global_sb_ids else "normal"
             sb_ordered.append((sb_id, st, avg_pos, idx))
@@ -848,7 +849,8 @@ def _build_combined_rows(
                 st = "mapped"
                 target_id: str | None = wf_mapped_target[w_id]
             elif recs:
-                st = "rejected" if (len(recs) == len(owners) and all(r["status"] == "rejected" for r in recs)) else "normal"
+                all_saved_rejected = all(r["status"] == "rejected" for r in recs)
+                st = "rejected" if (all_saved_rejected and (len(recs) == len(owners) or w_id in global_wf_ids)) else "normal"
                 target_id = None
             else:
                 st = "rejected" if w_id in global_wf_ids else "normal"
@@ -893,7 +895,12 @@ def _build_combined_rows(
             continue
         recs = per_wf_sb_state.get(sb_id, [])
         avg_pos = (sum(r["position"] for r in recs) / len(recs)) if recs else float(idx)
-        is_rej = (len(recs) == len(selected_wf_ids) and all(r["status"] == "rejected" for r in recs)) or (not recs and sb_id in global_sb_ids)
+        if recs:
+            is_rej = all(r["status"] == "rejected" for r in recs) and (
+                len(recs) == len(selected_wf_ids) or sb_id in global_sb_ids
+            )
+        else:
+            is_rej = sb_id in global_sb_ids
         if is_rej:
             rejected_sb.append((sb_id, avg_pos))
         else:
@@ -907,7 +914,12 @@ def _build_combined_rows(
         owners = wf_meta[w_id]["source_category_ids"]
         recs = per_wf_wf_state.get(w_id, [])
         avg_pos = (sum(r["position"] for r in recs) / len(recs)) if recs else float(idx)
-        is_rej = (len(recs) == len(owners) and all(r["status"] == "rejected" for r in recs)) or (not recs and w_id in global_wf_ids)
+        if recs:
+            is_rej = all(r["status"] == "rejected" for r in recs) and (
+                len(recs) == len(owners) or w_id in global_wf_ids
+            )
+        else:
+            is_rej = w_id in global_wf_ids
         if is_rej:
             rejected_wf.append((w_id, avg_pos))
         else:
@@ -1755,15 +1767,14 @@ def _save_all_categories_diff(
             if not isinstance(wc_cell, dict) or wc_cell.get("id") is None:
                 continue
             wid = str(wc_cell["id"])
-            if wid in newly_mapped_wf and wc_cell.get("status") != "rejected":
+            if wid in newly_mapped_wf and wc_cell.get("status") == "normal":
                 tid = newly_mapped_wf[wid]
                 if tid and tid in sb_cells and sb_cells[tid].get("status") != "rejected":
-                    if wc_cell.get("status") != "mapped" or str(wc_cell.get("mapped_to_id") or "") != tid:
-                        wc_cell["status"] = "mapped"
-                        wc_cell["mapped_to_id"] = tid
-                        wc_cell["mapped_to"] = sb_name_lookup.get(tid, sb_cells[tid]["attribute"])
-                        sb_cells[tid]["status"] = "mapped"
-                        changed = True
+                    wc_cell["status"] = "mapped"
+                    wc_cell["mapped_to_id"] = tid
+                    wc_cell["mapped_to"] = sb_name_lookup.get(tid, sb_cells[tid]["attribute"])
+                    sb_cells[tid]["status"] = "mapped"
+                    changed = True
             elif wid in newly_unmapped_wf and wc_cell.get("status") == "mapped":
                 wc_cell["status"] = "normal"
                 wc_cell.pop("mapped_to_id", None)
@@ -1878,6 +1889,7 @@ def save_mapping_data() -> tuple[Response, int] | Response:
             proj_rows = _project_rows_for_wayfair_category(cleaned_rows, wf_attr_id_set)
 
             if hidden_sb_attrs:
+                global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
                 existing = decisions["mappings"].get(_pair_key(sb_cat_id, wf_cat_id), {})
                 existing_sb_status = {
                     str(rec.get("id")): rec.get("status", "normal")
@@ -1885,7 +1897,8 @@ def save_mapping_data() -> tuple[Response, int] | Response:
                     if isinstance(rec, dict) and rec.get("id") is not None
                 }
                 for h_attr in hidden_sb_attrs:
-                    prev_st = existing_sb_status.get(h_attr["id"], "normal")
+                    default_st = "rejected" if h_attr["id"] in global_sb_ids else "normal"
+                    prev_st = existing_sb_status.get(h_attr["id"], default_st)
                     safe_st = "rejected" if prev_st == "rejected" else "normal"
                     proj_rows.append(
                         {
@@ -1897,7 +1910,6 @@ def save_mapping_data() -> tuple[Response, int] | Response:
                             "mapped_1sb": None,
                         }
                     )
-                global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
                 proj_rows, _ = reconcile_saved_rows(
                     proj_rows,
                     all_sb_attrs,
@@ -2316,6 +2328,22 @@ def reject_global_attribute() -> tuple[Response, int] | Response:
                         modified = True
 
             if modified:
+                if action == "clear":
+                    unmapped_cells = [
+                        row[side]
+                        for row in rows
+                        if not row.get("is_mapped") and isinstance(row.get(side), dict)
+                    ]
+                    reordered_cells = [
+                        c for c in unmapped_cells if c.get("status") != "rejected"
+                    ] + [
+                        c for c in unmapped_cells if c.get("status") == "rejected"
+                    ]
+                    cell_iter = iter(reordered_cells)
+                    for row in rows:
+                        if not row.get("is_mapped") and isinstance(row.get(side), dict):
+                            row[side] = next(cell_iter)
+                    rows = compact_unmapped_columns(rows)
                 updated_count += 1
                 mappings[pair_key] = build_saved_record(
                     sb_category_id=str(entry.get("1sb_category_id", "")),
@@ -2514,6 +2542,10 @@ def _sanitize_ui_settings(raw: Any) -> dict[str, Any]:
     raw_df = _clean_text(data.get("displayFormat"), 32).strip().lower()
     display_format = "mapped_pair" if raw_df == "mapped_pair" else "default"
 
+    suggest_on_sb_select = data.get("suggestOnSbSelect")
+    if not isinstance(suggest_on_sb_select, bool):
+        suggest_on_sb_select = True
+
     reject_globally = data.get("rejectGlobally")
     if not isinstance(reject_globally, bool):
         reject_globally = True
@@ -2545,6 +2577,7 @@ def _sanitize_ui_settings(raw: Any) -> dict[str, Any]:
         "selectedCategoryLinkAttr": link_attr,
         "selectedLayerNavigation": layer_nav,
         "displayFormat": display_format,
+        "suggestOnSbSelect": suggest_on_sb_select,
         "selectedGlobalActions": global_actions,
         "rejectGlobally": "reject" in global_actions,
         "filterQuery": _clean_text(data.get("filterQuery"), 500),

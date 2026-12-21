@@ -62,7 +62,9 @@
     sbOptionsLoadingId: "",
     selectedLinkSbId: "",
     selectedLinkWfIds: new Set(),
+    suggestOnSbSelect: true,
     lastRenderSelectedSbId: "",
+    lastSuggestFilterActive: false,
     compare: {
       open: false,
       sbCategoryId: "",
@@ -111,6 +113,7 @@
     globalActionClearBtn: document.getElementById("globalActionClearBtn"),
     globalActionOptionList: document.getElementById("globalActionOptionList"),
     linkSelectedBtn: document.getElementById("linkSelectedBtn"),
+    unmapSelectedBtn: document.getElementById("unmapSelectedBtn"),
     compareSelectedBtn: document.getElementById("compareSelectedBtn"),
     savedMeta: document.getElementById("savedMeta"),
     ptCombo: document.getElementById("ptCombo"),
@@ -135,6 +138,7 @@
     leftCatSearchInput: document.getElementById("leftCatSearchInput"),
     leftCategoryList: document.getElementById("leftCategoryList"),
     sbTotalCount: document.getElementById("sbTotalCount"),
+    sbSuggestToggleBtn: document.getElementById("sbSuggestToggleBtn"),
     sbMappedCount: document.getElementById("sbMappedCount"),
     sbRejectedCount: document.getElementById("sbRejectedCount"),
     sbPendingCount: document.getElementById("sbPendingCount"),
@@ -160,6 +164,9 @@
     wfOptionList: document.getElementById("wfOptionList"),
     gridHeader: document.getElementById("gridHeader"),
     gridBody: document.getElementById("gridBody"),
+    gridEmptyState: document.getElementById("gridEmptyState"),
+    sbGridPane: document.getElementById("sbGridPane"),
+    wfGridPane: document.getElementById("wfGridPane"),
     rightPanelTitle: document.getElementById("rightPanelTitle"),
     rightClearBtn: document.getElementById("rightClearBtn"),
     rightSubtitle: document.getElementById("rightSubtitle"),
@@ -373,6 +380,7 @@
       selectedCategoryLinkAttr: state.selectedCategoryLinkAttr || "",
       selectedLayerNavigation: state.selectedLayerNavigation || "",
       displayFormat: state.displayFormat === "mapped_pair" ? "mapped_pair" : "default",
+      suggestOnSbSelect: Boolean(state.suggestOnSbSelect),
       selectedGlobalActions: Array.from(state.selectedGlobalActions),
       rejectGlobally: isGlobalActionEnabled("reject"),
       filterQuery: state.filterQuery || "",
@@ -1210,24 +1218,31 @@
     return state.selectedGlobalActions.has(actionKey);
   }
 
+  function isEffectiveGlobalAction(actionKey) {
+    return state.selectedSbId === ALL_CATEGORIES_ID || state.selectedGlobalActions.has(actionKey);
+  }
+
   function updateGlobalActionTriggerLabel() {
     if (!els.globalActionTriggerText || !els.globalActionTrigger) return;
     const selected = GLOBAL_ACTION_OPTIONS.filter(function (opt) {
       return state.selectedGlobalActions.has(opt.value);
     });
+    const allCatsSuffix = state.selectedSbId === ALL_CATEGORIES_ID
+      ? " (All Categories active: all actions run globally)"
+      : "";
     if (selected.length === 0) {
       els.globalActionTriggerText.textContent = "None";
       els.globalActionTrigger.classList.remove("filter-active");
-      els.globalActionTrigger.title = "Global Action: None (actions apply to current selection only)";
+      els.globalActionTrigger.title = "Global Action: None (actions apply to current selection only)" + allCatsSuffix;
     } else if (selected.length === GLOBAL_ACTION_OPTIONS.length) {
       els.globalActionTriggerText.textContent = "All (3)";
       els.globalActionTrigger.classList.add("filter-active");
-      els.globalActionTrigger.title = "Global Action: Map, Unmap/Clear, Reject";
+      els.globalActionTrigger.title = "Global Action: Map, Unmap/Clear, Reject" + allCatsSuffix;
     } else {
       const labels = selected.map(function (opt) { return opt.label; });
       els.globalActionTriggerText.textContent = labels.join(", ");
       els.globalActionTrigger.classList.add("filter-active");
-      els.globalActionTrigger.title = "Global Action: " + labels.join(", ");
+      els.globalActionTrigger.title = "Global Action: " + labels.join(", ") + allCatsSuffix;
     }
   }
 
@@ -1363,11 +1378,20 @@
       window.cancelAnimationFrame(state.scrollRafId);
       state.scrollRafId = null;
     }
-    els.gridBody.classList.remove("scroll-edge-top", "scroll-edge-bottom");
+    if (els.sbGridPane) els.sbGridPane.classList.remove("scroll-edge-top", "scroll-edge-bottom");
+    if (els.wfGridPane) els.wfGridPane.classList.remove("scroll-edge-top", "scroll-edge-bottom");
   }
 
   function stepDragAutoScroll() {
     if (!state.drag || state.dragClientY === null) {
+      stopDragAutoScroll();
+      return;
+    }
+
+    const panes = state.drag.kind === "pair"
+      ? [els.sbGridPane, els.wfGridPane].filter(Boolean)
+      : [state.drag.side === "1sb" ? els.sbGridPane : els.wfGridPane].filter(Boolean);
+    if (panes.length === 0) {
       stopDragAutoScroll();
       return;
     }
@@ -1378,40 +1402,50 @@
     const topThreshold = bodyRect.top + edgeZone;
     const bottomThreshold = bodyRect.bottom - edgeZone;
 
-    let scrolled = false;
-
     if (y < topThreshold) {
       const dist = topThreshold - y;
       const ratio = Math.min(1, Math.max(0.2, dist / (edgeZone + 60)));
       const delta = Math.round(5 + ratio * 18);
-      if (els.gridBody.scrollTop > 0) {
-        els.gridBody.scrollTop -= delta;
-        scrolled = true;
-      } else if (window.scrollY > 0) {
-        window.scrollBy(0, -delta);
-        scrolled = true;
+      let anyScrolled = false;
+      for (const pane of panes) {
+        let paneScrolled = false;
+        if (pane.scrollTop > 0) {
+          pane.scrollTop -= delta;
+          paneScrolled = true;
+          anyScrolled = true;
+        }
+        pane.classList.toggle("scroll-edge-top", paneScrolled);
+        pane.classList.remove("scroll-edge-bottom");
       }
-      els.gridBody.classList.toggle("scroll-edge-top", scrolled);
-      els.gridBody.classList.remove("scroll-edge-bottom");
+      if (!anyScrolled && window.scrollY > 0) {
+        window.scrollBy(0, -delta);
+      }
     } else if (y > bottomThreshold) {
       const dist = y - bottomThreshold;
       const ratio = Math.min(1, Math.max(0.2, dist / (edgeZone + 60)));
       const delta = Math.round(5 + ratio * 18);
-      const maxScroll = els.gridBody.scrollHeight - els.gridBody.clientHeight;
-      if (els.gridBody.scrollTop < maxScroll) {
-        els.gridBody.scrollTop += delta;
-        scrolled = true;
-      } else {
+      let anyScrolled = false;
+      for (const pane of panes) {
+        let paneScrolled = false;
+        const maxScroll = pane.scrollHeight - pane.clientHeight;
+        if (pane.scrollTop < maxScroll) {
+          pane.scrollTop += delta;
+          paneScrolled = true;
+          anyScrolled = true;
+        }
+        pane.classList.toggle("scroll-edge-bottom", paneScrolled);
+        pane.classList.remove("scroll-edge-top");
+      }
+      if (!anyScrolled) {
         const winMax = document.documentElement.scrollHeight - window.innerHeight;
         if (window.scrollY < winMax) {
           window.scrollBy(0, delta);
-          scrolled = true;
         }
       }
-      els.gridBody.classList.toggle("scroll-edge-bottom", scrolled);
-      els.gridBody.classList.remove("scroll-edge-top");
     } else {
-      els.gridBody.classList.remove("scroll-edge-top", "scroll-edge-bottom");
+      for (const pane of panes) {
+        pane.classList.remove("scroll-edge-top", "scroll-edge-bottom");
+      }
     }
 
     state.scrollRafId = window.requestAnimationFrame(stepDragAutoScroll);
@@ -1505,13 +1539,51 @@
     return unmappedList.concat(mappedList);
   }
 
+  function isSbMappedInAnyCategory(sbId) {
+    if (!sbId) return false;
+    return state.categories.some(function (c) {
+      return Array.isArray(c.attributes) && c.attributes.some(function (a) {
+        return String(a.id) === String(sbId) && (a.mapped_count || 0) > 0;
+      });
+    });
+  }
+
   function updateLinkButton() {
     const sbSelected = Boolean(state.selectedLinkSbId);
     const wfCount = state.selectedLinkWfIds.size;
     els.linkSelectedBtn.disabled = !(sbSelected && wfCount > 0);
     els.linkSelectedBtn.textContent = sbSelected && wfCount > 0
-      ? "Link (1 ↔ " + wfCount + ")"
-      : "Link";
+      ? "Map (1 ↔ " + wfCount + ")"
+      : "Map";
+    els.linkSelectedBtn.title = sbSelected && wfCount > 0
+      ? (isEffectiveGlobalAction("map")
+          ? "Map selected 1SB attribute to " + wfCount + " Wayfair attribute(s) across all matching categories"
+          : "Map selected 1SB attribute to " + wfCount + " Wayfair attribute(s)")
+      : "Select 1 1SB attribute and 1+ unmapped Wayfair attributes to map";
+
+    if (els.unmapSelectedBtn) {
+      const mappedCounts = sbSelected ? getMappedGroupCounts() : null;
+      const mappedInView = mappedCounts ? (mappedCounts.get(state.selectedLinkSbId) || 0) : 0;
+      const mappedGlobally =
+        sbSelected &&
+        isEffectiveGlobalAction("unmap") &&
+        mappedInView === 0 &&
+        isSbMappedInAnyCategory(state.selectedLinkSbId);
+      const canUnmap = mappedInView > 0 || mappedGlobally;
+      els.unmapSelectedBtn.disabled = !canUnmap;
+      els.unmapSelectedBtn.textContent = mappedInView > 0
+        ? "Unmap (" + mappedInView + ")"
+        : mappedGlobally
+          ? "Unmap (Global)"
+          : "Unmap";
+      els.unmapSelectedBtn.title = !sbSelected
+        ? "Select 1 mapped 1SB attribute to unmap its Wayfair attributes"
+        : !canUnmap
+          ? "Selected 1SB attribute has no mapped Wayfair attributes to unmap"
+          : isEffectiveGlobalAction("unmap")
+            ? "Unmap all Wayfair attributes linked to selected 1SB attribute across all categories"
+            : "Unmap all Wayfair attributes linked to selected 1SB attribute in the current selection";
+    }
 
     if (els.compareSelectedBtn) {
       const candidates = sbSelected ? getCompareCandidatesForSb(state.selectedLinkSbId) : [];
@@ -1911,7 +1983,7 @@
     state.rows.push(tailRow);
 
     compactUnmappedColumns();
-    if (isGlobalActionEnabled("reject")) {
+    if (isEffectiveGlobalAction("reject")) {
       state.pendingGlobalOps.push({
         kind: "reject",
         side: side,
@@ -1938,7 +2010,7 @@
       if (r.wayfair && wfSet.has(r.wayfair.id) && (r.is_mapped || r.wayfair.status !== "normal")) return;
     }
 
-    if (isGlobalActionEnabled("map")) {
+    if (isEffectiveGlobalAction("map")) {
       state.pendingGlobalOps.push({
         kind: "map",
         sb_attribute_id: String(sbId),
@@ -2033,7 +2105,7 @@
       const mSbName = getMappedSbName(row);
       const wfCell = row.wayfair;
       if (wfCell) {
-        if (isGlobalActionEnabled("unmap")) {
+        if (isEffectiveGlobalAction("unmap")) {
           state.pendingGlobalOps.push({
             kind: "unmap",
             side: "wayfair",
@@ -2080,7 +2152,7 @@
       }
     } else {
       if (row["1sb"] && row["1sb"].status === "rejected") {
-        if (isGlobalActionEnabled("unmap")) {
+        if (isEffectiveGlobalAction("unmap")) {
           state.pendingGlobalOps.push({
             kind: "reject",
             side: "1sb",
@@ -2091,7 +2163,7 @@
         row["1sb"].status = "normal";
       }
       if (row.wayfair && row.wayfair.status === "rejected") {
-        if (isGlobalActionEnabled("unmap")) {
+        if (isEffectiveGlobalAction("unmap")) {
           state.pendingGlobalOps.push({
             kind: "reject",
             side: "wayfair",
@@ -2108,13 +2180,13 @@
     renderRows();
   }
 
-  function handleClearCell(rowIdx, side) {
+  function handleUndoRejectAttribute(rowIdx, side) {
     const row = state.rows[rowIdx];
     if (!row || row.is_mapped) return;
     const cell = row[side];
     if (!cell || cell.status !== "rejected") return;
     cell.status = "normal";
-    if (isGlobalActionEnabled("unmap")) {
+    if (isEffectiveGlobalAction("unmap")) {
       state.pendingGlobalOps.push({
         kind: "reject",
         side: side,
@@ -2123,6 +2195,30 @@
       });
     }
     compactUnmappedColumns();
+    saveChangesImmediately();
+    renderRows();
+  }
+
+  function handleUnmapSelected() {
+    const sbId = state.selectedLinkSbId;
+    if (!sbId) return;
+    const mappedInView = getMappedGroupCounts().get(sbId) || 0;
+    const mappedGlobally = isEffectiveGlobalAction("unmap") && mappedInView === 0 && isSbMappedInAnyCategory(sbId);
+    if (mappedInView === 0 && !mappedGlobally) return;
+
+    state.selectedLinkSbId = "";
+    state.selectedLinkWfIds.clear();
+
+    if (mappedInView > 0) {
+      handleClearMappedSb(sbId);
+      return;
+    }
+
+    state.pendingGlobalOps.push({
+      kind: "unmap",
+      side: "1sb",
+      attribute_id: String(sbId),
+    });
     saveChangesImmediately();
     renderRows();
   }
@@ -2149,7 +2245,7 @@
       }
     }
 
-    if (isGlobalActionEnabled("unmap")) {
+    if (isEffectiveGlobalAction("unmap")) {
       state.pendingGlobalOps.push({
         kind: "unmap",
         side: "wayfair",
@@ -2178,7 +2274,7 @@
         }
       }
       if (changed) {
-        if (isGlobalActionEnabled("unmap")) {
+        if (isEffectiveGlobalAction("unmap")) {
           state.pendingGlobalOps.push({
             kind: "unmap",
             side: "1sb",
@@ -2236,7 +2332,7 @@
     const insertIdx = getLastMappedRowIdx() + 1;
     state.rows.splice(insertIdx, 0, ...unmappedRows);
     compactUnmappedColumns();
-    if (isGlobalActionEnabled("unmap")) {
+    if (isEffectiveGlobalAction("unmap")) {
       state.pendingGlobalOps.push({
         kind: "unmap",
         side: "1sb",
@@ -2327,9 +2423,25 @@
     renderRows();
   }
 
+  function setPairDropTarget(rowIdx) {
+    const key = String(rowIdx);
+    const prev = els.gridBody.querySelectorAll(".row-drop-target");
+    prev.forEach(function (el) {
+      if (el.dataset.rowIdx !== key) {
+        el.classList.remove("row-drop-target");
+      }
+    });
+    const targets = els.gridBody.querySelectorAll('.row-cell[data-row-idx="' + key + '"]');
+    targets.forEach(function (el) {
+      el.classList.add("row-drop-target");
+    });
+  }
+
   function buildAttributeCell(rowIdx, side, row, groupCounts) {
     const cellContainer = document.createElement("div");
-    cellContainer.className = "row-cell col-" + (side === "1sb" ? "1sb" : "wf");
+    const isPairedRowCell = state.displayFormat === "mapped_pair" && row.is_mapped;
+    cellContainer.className =
+      "row-cell col-" + (side === "1sb" ? "1sb" : "wf") + (isPairedRowCell ? " row-mapped" : "");
     cellContainer.dataset.rowIdx = String(rowIdx);
     cellContainer.dataset.side = side;
 
@@ -2337,7 +2449,13 @@
 
     cellContainer.addEventListener("dragover", function (e) {
       if (!state.drag) return;
-      if (state.drag.kind === "pair") return;
+      if (state.drag.kind === "pair") {
+        if (state.displayFormat !== "mapped_pair") return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+        setPairDropTarget(rowIdx);
+        return;
+      }
       if (state.drag.side !== side || row.is_mapped) {
         cellContainer.classList.add("cell-drop-forbidden");
         return;
@@ -2355,7 +2473,17 @@
 
     cellContainer.addEventListener("drop", function (e) {
       if (!state.drag) return;
-      if (state.drag.kind === "pair") return;
+      if (state.drag.kind === "pair") {
+        if (state.displayFormat !== "mapped_pair") return;
+        e.preventDefault();
+        e.stopPropagation();
+        const srcIdx = state.drag.srcIdx;
+        state.drag = null;
+        stopDragAutoScroll();
+        clearDropIndicators();
+        moveMappedGroup(srcIdx, rowIdx);
+        return;
+      }
       e.preventDefault();
       e.stopPropagation();
       const dragInfo = state.drag;
@@ -2392,8 +2520,9 @@
     const isFilteredMode =
       parseSearchTerms(state.filterQuery).length > 0 ||
       hasActiveStatusFilter() ||
-      Boolean(getSelectedSbFilterLabel());
+      (state.suggestOnSbSelect && Boolean(getSelectedSbFilterLabel()));
     const isWayfairMapped = side === "wayfair" && row.is_mapped;
+    const isWfMappedCell = side === "wayfair" && (row.is_mapped || cellData.status === "mapped");
     const isDragDisabled = isWayfairMapped || (isFilteredMode && row.is_mapped);
     const isSelectableSb = side === "1sb" && cellData.status !== "rejected";
     const isSelectableWf = side === "wayfair" && !row.is_mapped && cellData.status === "normal";
@@ -2410,18 +2539,6 @@
 
     card.setAttribute("draggable", isDragDisabled ? "false" : "true");
 
-    const checkbox = document.createElement("input");
-    checkbox.type = "checkbox";
-    checkbox.className = "attr-select-cb";
-    checkbox.setAttribute("draggable", "false");
-    checkbox.checked = isSelectedForLink;
-    checkbox.disabled = !(isSelectableSb || isSelectableWf);
-    checkbox.title = isSelectableSb
-      ? "Select 1SB attribute to link (one at a time)"
-      : isSelectableWf
-        ? "Select Wayfair attribute to link (multi-select)"
-        : "Cannot select for linking";
-
     const toggleSelect = function () {
       if (isSelectableSb) {
         state.selectedLinkSbId = state.selectedLinkSbId === attrId ? "" : attrId;
@@ -2436,15 +2553,53 @@
       }
     };
 
-    checkbox.addEventListener("mousedown", function (e) {
-      e.stopPropagation();
-    });
-    checkbox.addEventListener("click", function (e) {
-      e.stopPropagation();
-    });
-    checkbox.addEventListener("change", function () {
-      toggleSelect();
-    });
+    let leadControl;
+    if (isWfMappedCell) {
+      const unmapBtn = document.createElement("button");
+      unmapBtn.type = "button";
+      unmapBtn.className = "attr-unmap-btn";
+      unmapBtn.setAttribute("draggable", "false");
+      unmapBtn.title = isEffectiveGlobalAction("unmap")
+        ? "Unmap this Wayfair attribute from 1SB globally across all categories"
+        : "Unmap this Wayfair attribute from 1SB";
+      unmapBtn.setAttribute("aria-label", unmapBtn.title);
+      unmapBtn.appendChild(createClearIcon());
+      unmapBtn.addEventListener("mousedown", function (e) {
+        e.stopPropagation();
+      });
+      unmapBtn.addEventListener("click", function (e) {
+        e.stopPropagation();
+        if (row.is_mapped) {
+          handleClearRow(rowIdx);
+        } else {
+          handleClearMappedWf(rowIdx);
+        }
+      });
+      leadControl = unmapBtn;
+    } else {
+      const checkbox = document.createElement("input");
+      checkbox.type = "checkbox";
+      checkbox.className = "attr-select-cb";
+      checkbox.setAttribute("draggable", "false");
+      checkbox.checked = isSelectedForLink;
+      checkbox.disabled = !(isSelectableSb || isSelectableWf);
+      checkbox.title = isSelectableSb
+        ? "Select 1SB attribute to link (one at a time)"
+        : isSelectableWf
+          ? "Select Wayfair attribute to link (multi-select)"
+          : "Cannot select for linking";
+
+      checkbox.addEventListener("mousedown", function (e) {
+        e.stopPropagation();
+      });
+      checkbox.addEventListener("click", function (e) {
+        e.stopPropagation();
+      });
+      checkbox.addEventListener("change", function () {
+        toggleSelect();
+      });
+      leadControl = checkbox;
+    }
 
     card.addEventListener("click", function (e) {
       if (
@@ -2453,7 +2608,8 @@
         (e.target.closest(".drag-handle") ||
           e.target.closest(".attr-reject-btn") ||
           e.target.closest(".attr-opts-btn") ||
-          e.target.closest(".attr-select-cb"))
+          e.target.closest(".attr-select-cb") ||
+          e.target.closest(".attr-unmap-btn"))
       ) {
         return;
       }
@@ -2575,25 +2731,38 @@
       }
     }
 
+    const isMappedCell = row.is_mapped || cellData.status === "mapped";
+    const isRejectedCell = cellData.status === "rejected";
     const rejectBtn = document.createElement("button");
     rejectBtn.type = "button";
-    rejectBtn.className = "attr-reject-btn";
+    rejectBtn.className = "attr-reject-btn" + (isRejectedCell ? " is-undo-reject" : "");
     rejectBtn.setAttribute("draggable", "false");
-    rejectBtn.disabled = row.is_mapped || cellData.status === "mapped" || cellData.status === "rejected";
-    rejectBtn.title = (row.is_mapped || cellData.status === "mapped")
-      ? "Disabled while mapped (click Clear to unmap first)"
-      : cellData.status === "rejected"
-        ? "Already rejected (click Clear to restore)"
-        : isGlobalActionEnabled("reject")
+    rejectBtn.disabled = isMappedCell;
+    if (isRejectedCell) {
+      rejectBtn.title = isEffectiveGlobalAction("unmap")
+        ? "Undo rejection globally across all categories"
+        : "Undo rejection (restore attribute)";
+      rejectBtn.setAttribute("aria-label", rejectBtn.title);
+      rejectBtn.appendChild(createClearIcon());
+    } else {
+      rejectBtn.title = isMappedCell
+        ? "Disabled while mapped (unmap first)"
+        : isEffectiveGlobalAction("reject")
           ? "Reject attribute globally across all categories"
           : "Reject attribute (move to bottom)";
-    rejectBtn.appendChild(createCloseIcon());
+      rejectBtn.setAttribute("aria-label", rejectBtn.title);
+      rejectBtn.appendChild(createCloseIcon());
+    }
     rejectBtn.addEventListener("mousedown", function (e) {
       e.stopPropagation();
     });
     rejectBtn.addEventListener("click", function (e) {
       e.stopPropagation();
-      handleRejectAttribute(rowIdx, side);
+      if (cellData.status === "rejected") {
+        handleUndoRejectAttribute(rowIdx, side);
+      } else {
+        handleRejectAttribute(rowIdx, side);
+      }
     });
 
     card.addEventListener("dragstart", function (e) {
@@ -2606,7 +2775,8 @@
         e.target.closest &&
         (e.target.closest(".attr-reject-btn") ||
           e.target.closest(".attr-opts-btn") ||
-          e.target.closest(".attr-select-cb"))
+          e.target.closest(".attr-select-cb") ||
+          e.target.closest(".attr-unmap-btn"))
       ) {
         e.preventDefault();
         return;
@@ -2619,8 +2789,15 @@
       e.dataTransfer.setData("text/plain", String(rowIdx));
       state.dragClientY = e.clientY;
       startDragAutoScroll();
-      if (row.is_mapped && card.parentElement && card.parentElement.parentElement) {
-        card.parentElement.parentElement.classList.add("dragging-row");
+      if (row.is_mapped) {
+        const mSbId = getMappedSbId(row);
+        const grpIndices = mSbId ? getMappedGroupIndices(mSbId) : [rowIdx];
+        grpIndices.forEach(function (idx) {
+          const matchingCells = els.gridBody.querySelectorAll('.row-cell[data-row-idx="' + idx + '"]');
+          matchingCells.forEach(function (c) {
+            c.classList.add("dragging-row");
+          });
+        });
       } else {
         card.classList.add("dragging-card");
       }
@@ -2636,122 +2813,12 @@
       });
     });
 
-    card.appendChild(checkbox);
+    card.appendChild(leadControl);
     card.appendChild(dragHandle);
     card.appendChild(content);
     card.appendChild(rejectBtn);
     cellContainer.appendChild(card);
     return cellContainer;
-  }
-
-  function buildActionsCell(rowIdx, row) {
-    const cell = document.createElement("div");
-    cell.className = "row-cell actions-cell";
-
-    const sbRej = row["1sb"] && row["1sb"].status === "rejected";
-    const wfRej = row.wayfair && row.wayfair.status === "rejected";
-    const canClear = row.is_mapped || sbRej || wfRej;
-
-    if (canClear) {
-      const clearBtn = document.createElement("button");
-      clearBtn.type = "button";
-      clearBtn.className = "action-btn action-clear-btn";
-      clearBtn.title = row.is_mapped
-        ? "Unmap this Wayfair attribute"
-        : "Clear rejection";
-      clearBtn.setAttribute("aria-label", clearBtn.title);
-      clearBtn.appendChild(createClearIcon());
-      clearBtn.addEventListener("click", function () {
-        handleClearRow(rowIdx);
-      });
-      cell.appendChild(clearBtn);
-    } else {
-      const placeholder = document.createElement("span");
-      placeholder.className = "action-placeholder";
-      placeholder.setAttribute("aria-hidden", "true");
-      cell.appendChild(placeholder);
-    }
-
-    return cell;
-  }
-
-  function buildSearchEmptyCell(side) {
-    const cellContainer = document.createElement("div");
-    cellContainer.className = "row-cell col-" + (side === "1sb" ? "1sb" : "wf") + " search-empty-cell";
-    return cellContainer;
-  }
-
-  function buildSearchActionsCell(sbMatch, wfMatch) {
-    const cell = document.createElement("div");
-    cell.className = "row-cell actions-cell";
-
-    const sbCell = sbMatch ? sbMatch.row["1sb"] : null;
-    const wfCell = wfMatch ? wfMatch.row.wayfair : null;
-
-    const sbIsMapped = Boolean(sbMatch && (sbMatch.row.is_mapped || (sbCell && sbCell.status === "mapped")));
-    const sbIsRejected = Boolean(sbMatch && !sbMatch.row.is_mapped && sbCell && sbCell.status === "rejected");
-    const sbCanClear = sbIsMapped || sbIsRejected;
-
-    const wfIsMapped = Boolean(wfMatch && (wfMatch.row.is_mapped || (wfCell && wfCell.status === "mapped")));
-    const wfIsRejected = Boolean(wfMatch && !wfMatch.row.is_mapped && wfCell && wfCell.status === "rejected");
-    const wfCanClear = wfIsMapped || wfIsRejected;
-
-    if (!sbCanClear && !wfCanClear) {
-      const placeholder = document.createElement("span");
-      placeholder.className = "action-placeholder";
-      placeholder.setAttribute("aria-hidden", "true");
-      cell.appendChild(placeholder);
-      return cell;
-    }
-
-    if (sbCanClear && wfCanClear) {
-      cell.classList.add("has-two-actions");
-    }
-
-    if (sbCanClear) {
-      const sbBtn = document.createElement("button");
-      sbBtn.type = "button";
-      sbBtn.className = "action-btn action-clear-btn";
-      const sbAttrName = sbCell ? sbCell.attribute : "";
-      sbBtn.title = sbIsMapped
-        ? "Unmap 1SB: " + sbAttrName
-        : "Clear 1SB rejection: " + sbAttrName;
-      sbBtn.setAttribute("aria-label", sbBtn.title);
-      sbBtn.appendChild(createClearIcon());
-      sbBtn.addEventListener("click", function () {
-        if (sbIsMapped) {
-          const targetId = sbMatch.row.is_mapped ? getMappedSbId(sbMatch.row) : (sbCell ? sbCell.id : "");
-          handleClearMappedSb(targetId);
-        } else {
-          handleClearCell(sbMatch.rowIdx, "1sb");
-        }
-      });
-      cell.appendChild(sbBtn);
-    }
-
-    if (wfCanClear) {
-      const wfBtn = document.createElement("button");
-      wfBtn.type = "button";
-      wfBtn.className = "action-btn action-clear-btn";
-      const wfAttrName = wfCell ? wfCell.attribute : "";
-      wfBtn.title = wfIsMapped
-        ? "Unmap Wayfair: " + wfAttrName
-        : "Clear Wayfair rejection: " + wfAttrName;
-      wfBtn.setAttribute("aria-label", wfBtn.title);
-      wfBtn.appendChild(createClearIcon());
-      wfBtn.addEventListener("click", function () {
-        if (wfMatch.row.is_mapped) {
-          handleClearRow(wfMatch.rowIdx);
-        } else if (wfIsMapped) {
-          handleClearMappedWf(wfMatch.rowIdx);
-        } else {
-          handleClearCell(wfMatch.rowIdx, "wayfair");
-        }
-      });
-      cell.appendChild(wfBtn);
-    }
-
-    return cell;
   }
 
   function parseSearchTerms(rawInput) {
@@ -2871,15 +2938,26 @@
     els.clearFilterBtn.classList.toggle("hidden", !hasQuery);
   }
 
-  function syncGridHeaderAlignment() {
-    if (!els.gridHeader || !els.gridBody) return;
-    const scrollbarWidth = Math.max(0, els.gridBody.offsetWidth - els.gridBody.clientWidth);
-    els.gridHeader.style.paddingRight = scrollbarWidth + "px";
+  function showGridEmptyMessage(message) {
+    els.sbGridPane.replaceChildren();
+    els.wfGridPane.replaceChildren();
+    els.sbGridPane.classList.add("hidden");
+    els.wfGridPane.classList.add("hidden");
+    els.gridEmptyState.textContent = message;
+    els.gridEmptyState.classList.remove("hidden");
+  }
+
+  function createPaneEmptyState(message) {
+    const empty = document.createElement("div");
+    empty.className = "pane-empty-state";
+    empty.textContent = message;
+    return empty;
   }
 
   function renderRows() {
-    const prevScrollTop = els.gridBody.scrollTop;
-    els.gridBody.replaceChildren();
+    const prevSbScrollTop = els.sbGridPane.scrollTop;
+    const prevWfScrollTop = els.wfGridPane.scrollTop;
+
     updateStats();
     updateSavedMetaDisplay();
     updateWfLink();
@@ -2888,55 +2966,87 @@
     const searchTerms = parseSearchTerms(state.filterQuery);
     const useSearch = searchTerms.length > 0;
     const useStatusFilter = hasActiveStatusFilter();
-    const selectedSbLabel = getSelectedSbFilterLabel();
+    const selectedSbLabel = state.suggestOnSbSelect ? getSelectedSbFilterLabel() : "";
     const hasSbLabelFilter = Boolean(selectedSbLabel);
     const sbSelectionChanged = state.selectedLinkSbId !== state.lastRenderSelectedSbId;
+    const suggestFilterChanged =
+      hasSbLabelFilter !== state.lastSuggestFilterActive ||
+      (hasSbLabelFilter && sbSelectionChanged);
     state.lastRenderSelectedSbId = state.selectedLinkSbId || "";
-    const isFiltered = useSearch || useStatusFilter || hasSbLabelFilter;
+    state.lastSuggestFilterActive = hasSbLabelFilter;
+
+    updateFilterControls();
 
     if (!state.selectedSbId) {
-      updateFilterControls();
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.textContent = "Select a 1SB category from the left panel or dropdown to load 1SB and mapped Wayfair attributes.";
-      els.gridBody.appendChild(empty);
-      syncGridHeaderAlignment();
+      showGridEmptyMessage("Select a 1SB category from the left panel or dropdown to load 1SB and mapped Wayfair attributes.");
       return;
     }
 
     if (state.rows.length === 0) {
-      updateFilterControls();
-      const empty = document.createElement("div");
-      empty.className = "empty-state";
-      empty.textContent = "No attributes available for this category selection.";
-      els.gridBody.appendChild(empty);
-      syncGridHeaderAlignment();
+      showGridEmptyMessage("No attributes available for this category selection.");
       return;
     }
 
     const groupCounts = getMappedGroupCounts();
-    const fragment = document.createDocumentFragment();
+    const sbFragment = document.createDocumentFragment();
+    const wfFragment = document.createDocumentFragment();
+    const lastMappedIdx = state.displayFormat === "mapped_pair" ? getLastMappedRowIdx() : -1;
 
-    if (isFiltered) {
-      let totalRenderedRows = 0;
+    let sbItemCount = 0;
+    let wfItemCount = 0;
 
+    if (!useSearch && !useStatusFilter) {
+      state.rows.forEach(function (row, rowIdx) {
+        const includeSbCell =
+          row["1sb"] !== null ||
+          (state.displayFormat === "mapped_pair" && (row.is_mapped || rowIdx <= lastMappedIdx));
+        if (includeSbCell) {
+          sbFragment.appendChild(buildAttributeCell(rowIdx, "1sb", row, groupCounts));
+          sbItemCount += 1;
+        }
+      });
+
+      if (hasSbLabelFilter) {
+        const wfMatches = [];
+        state.rows.forEach(function (row, rowIdx) {
+          if (!row.wayfair) return;
+          const score = scoreSbLabelMatchInWayfair(row.wayfair.attribute, selectedSbLabel);
+          if (score > 0) {
+            wfMatches.push({ rowIdx: rowIdx, row: row, score: score });
+          }
+        });
+        wfMatches.sort(function (a, b) {
+          return b.score - a.score || a.rowIdx - b.rowIdx;
+        });
+        for (const wfMatch of wfMatches) {
+          wfFragment.appendChild(buildAttributeCell(wfMatch.rowIdx, "wayfair", wfMatch.row, groupCounts));
+          wfItemCount += 1;
+        }
+      } else {
+        state.rows.forEach(function (row, rowIdx) {
+          const includeWfCell =
+            row.wayfair !== null ||
+            (state.displayFormat === "mapped_pair" && rowIdx <= lastMappedIdx);
+          if (includeWfCell) {
+            wfFragment.appendChild(buildAttributeCell(rowIdx, "wayfair", row, groupCounts));
+            wfItemCount += 1;
+          }
+        });
+      }
+    } else {
       const includeMappedPairs =
         state.displayFormat === "mapped_pair" &&
         !useSearch &&
         !hasSbLabelFilter &&
         state.selectedStatusFilters.has("mapped");
+
       if (includeMappedPairs) {
         state.rows.forEach(function (row, rowIdx) {
           if (!row.is_mapped) return;
-          totalRenderedRows += 1;
-
-          const rowEl = document.createElement("div");
-          rowEl.className = "attr-row row-mapped";
-          rowEl.dataset.rowIdx = String(rowIdx);
-          rowEl.appendChild(buildAttributeCell(rowIdx, "1sb", row, groupCounts));
-          rowEl.appendChild(buildAttributeCell(rowIdx, "wayfair", row, groupCounts));
-          rowEl.appendChild(buildActionsCell(rowIdx, row));
-          fragment.appendChild(rowEl);
+          sbFragment.appendChild(buildAttributeCell(rowIdx, "1sb", row, groupCounts));
+          wfFragment.appendChild(buildAttributeCell(rowIdx, "wayfair", row, groupCounts));
+          sbItemCount += 1;
+          wfItemCount += 1;
         });
       }
 
@@ -2971,107 +3081,46 @@
         });
 
         if (hasSbLabelFilter) {
-          const selSbIdx = sbMatches.findIndex(function (item) {
-            return item.row["1sb"] && item.row["1sb"].id === state.selectedLinkSbId;
-          });
-          if (selSbIdx > 0) {
-            const picked = sbMatches.splice(selSbIdx, 1)[0];
-            sbMatches.unshift(picked);
-          }
           wfMatches.sort(function (a, b) {
             return b.score - a.score || a.rowIdx - b.rowIdx;
           });
         }
 
-        const indRowCount = Math.max(sbMatches.length, wfMatches.length);
-        totalRenderedRows += indRowCount;
-
-        for (let i = 0; i < indRowCount; i += 1) {
-          const sbMatch = i < sbMatches.length ? sbMatches[i] : null;
-          const wfMatch = i < wfMatches.length ? wfMatches[i] : null;
-
-          const rowEl = document.createElement("div");
-          rowEl.className = "attr-row";
-
-          rowEl.appendChild(
-            sbMatch
-              ? buildAttributeCell(sbMatch.rowIdx, "1sb", sbMatch.row, groupCounts)
-              : buildSearchEmptyCell("1sb")
-          );
-          rowEl.appendChild(
-            wfMatch
-              ? buildAttributeCell(wfMatch.rowIdx, "wayfair", wfMatch.row, groupCounts)
-              : buildSearchEmptyCell("wayfair")
-          );
-          rowEl.appendChild(buildSearchActionsCell(sbMatch, wfMatch));
-          fragment.appendChild(rowEl);
+        for (const sbMatch of sbMatches) {
+          sbFragment.appendChild(buildAttributeCell(sbMatch.rowIdx, "1sb", sbMatch.row, groupCounts));
+          sbItemCount += 1;
+        }
+        for (const wfMatch of wfMatches) {
+          wfFragment.appendChild(buildAttributeCell(wfMatch.rowIdx, "wayfair", wfMatch.row, groupCounts));
+          wfItemCount += 1;
         }
       }
+    }
 
-      updateFilterControls();
-      if (totalRenderedRows === 0) {
-        const empty = document.createElement("div");
-        empty.className = "empty-state";
-        empty.textContent = "No matching 1SB or Wayfair attributes found.";
-        els.gridBody.appendChild(empty);
-        syncGridHeaderAlignment();
-        return;
-      }
-
-      els.gridBody.appendChild(fragment);
-      els.gridBody.scrollTop = sbSelectionChanged ? 0 : prevScrollTop;
-      syncGridHeaderAlignment();
+    if (sbItemCount === 0 && wfItemCount === 0) {
+      showGridEmptyMessage("No matching 1SB or Wayfair attributes found.");
       return;
     }
 
-    updateFilterControls();
+    els.gridEmptyState.classList.add("hidden");
+    els.sbGridPane.classList.remove("hidden");
+    els.wfGridPane.classList.remove("hidden");
 
-    state.rows.forEach(function (row, rowIdx) {
-      const rowEl = document.createElement("div");
-      const showPairedRow = state.displayFormat === "mapped_pair" && row.is_mapped;
-      rowEl.className = "attr-row" + (showPairedRow ? " row-mapped" : "");
-      rowEl.dataset.rowIdx = String(rowIdx);
+    els.sbGridPane.replaceChildren(
+      sbItemCount > 0 ? sbFragment : createPaneEmptyState("No matching 1SB attributes found.")
+    );
+    els.wfGridPane.replaceChildren(
+      wfItemCount > 0
+        ? wfFragment
+        : createPaneEmptyState(
+            hasSbLabelFilter && !useSearch && !useStatusFilter
+              ? "No suggested Wayfair attributes found."
+              : "No matching Wayfair attributes found."
+          )
+    );
 
-      if (state.displayFormat === "mapped_pair") {
-        rowEl.addEventListener("dragover", function (e) {
-          if (!state.drag || state.drag.kind !== "pair") return;
-          e.preventDefault();
-          e.dataTransfer.dropEffect = "move";
-          rowEl.classList.add("row-drop-target");
-        });
-
-        rowEl.addEventListener("dragleave", function (e) {
-          if (!rowEl.contains(e.relatedTarget)) {
-            rowEl.classList.remove("row-drop-target");
-          }
-        });
-
-        rowEl.addEventListener("drop", function (e) {
-          if (!state.drag || state.drag.kind !== "pair") return;
-          e.preventDefault();
-          const srcIdx = state.drag.srcIdx;
-          state.drag = null;
-          stopDragAutoScroll();
-          clearDropIndicators();
-          moveMappedGroup(srcIdx, rowIdx);
-        });
-      }
-
-      rowEl.appendChild(buildAttributeCell(rowIdx, "1sb", row, groupCounts));
-      rowEl.appendChild(buildAttributeCell(rowIdx, "wayfair", row, groupCounts));
-      if (state.displayFormat === "default") {
-        const sbEntry = row["1sb"] ? { rowIdx: rowIdx, row: row } : null;
-        const wfEntry = row.wayfair ? { rowIdx: rowIdx, row: row } : null;
-        rowEl.appendChild(buildSearchActionsCell(sbEntry, wfEntry));
-      } else {
-        rowEl.appendChild(buildActionsCell(rowIdx, row));
-      }
-      fragment.appendChild(rowEl);
-    });
-
-    els.gridBody.appendChild(fragment);
-    els.gridBody.scrollTop = prevScrollTop;
-    syncGridHeaderAlignment();
+    els.sbGridPane.scrollTop = prevSbScrollTop;
+    els.wfGridPane.scrollTop = suggestFilterChanged ? 0 : prevWfScrollTop;
   }
 
   async function refreshCategorySummary() {
@@ -3144,6 +3193,7 @@
       }
 
       state.selectedSbId = data.sb_category_id;
+      updateGlobalActionTriggerLabel();
       state.selectedSbName = data.sb_category;
       state.mappedWfItems = data.mapped_wayfair_categories || [];
       state.selectedWfIds = data.wf_category_ids || [];
@@ -3160,6 +3210,8 @@
       state.rightOptionFilter = "";
       state.rightOptionRenderLimit = RIGHT_OPTIONS_PAGE_SIZE;
       state.selectedLinkSbId = "";
+      state.lastRenderSelectedSbId = "";
+      state.lastSuggestFilterActive = false;
       state.selectedLinkWfIds.clear();
       state.expandedLeftCatId = state.selectedSbId;
 
@@ -3171,7 +3223,8 @@
       renderLeftPanel();
       renderSbDropdown();
       renderWfDropdown();
-      els.gridBody.scrollTop = 0;
+      els.sbGridPane.scrollTop = 0;
+      els.wfGridPane.scrollTop = 0;
       renderRows();
       renderRightPanel();
     } catch (_err) {
@@ -3305,6 +3358,8 @@
       state.rightOptionFilter = "";
       state.rightOptionRenderLimit = RIGHT_OPTIONS_PAGE_SIZE;
       state.selectedLinkSbId = "";
+      state.lastRenderSelectedSbId = "";
+      state.lastSuggestFilterActive = false;
       state.selectedLinkWfIds.clear();
       state.expandedLeftCatId = "";
       els.sbTriggerText.textContent = "Select 1SB category...";
@@ -3409,10 +3464,26 @@
     });
   }
 
+  function updateSuggestToggleUI() {
+    if (!els.sbSuggestToggleBtn) return;
+    const enabled = Boolean(state.suggestOnSbSelect);
+    els.sbSuggestToggleBtn.classList.toggle("active", enabled);
+    els.sbSuggestToggleBtn.setAttribute("aria-pressed", String(enabled));
+    els.sbSuggestToggleBtn.textContent = enabled ? "Suggest: On" : "Suggest: Off";
+    els.sbSuggestToggleBtn.title = enabled
+      ? "Suggestions enabled: selecting a 1SB attribute filters Wayfair attributes to suggested matches"
+      : "Suggestions disabled: selecting a 1SB attribute keeps all Wayfair attributes visible";
+  }
+
   function setDisplayFormat(nextFormat) {
     const normalized = nextFormat === "mapped_pair" ? "mapped_pair" : "default";
     if (normalized === state.displayFormat) return;
     state.displayFormat = normalized;
+    if (typeof saved.suggestOnSbSelect === "boolean") {
+      state.suggestOnSbSelect = saved.suggestOnSbSelect;
+    }
+    updateSuggestToggleUI();
+
     updateSegmentedToggleUI(els.displayFormatToggle, state.displayFormat);
     syncUrlParams();
     saveUserSettings();
@@ -3584,6 +3655,9 @@
     });
 
     els.linkSelectedBtn.addEventListener("click", handleLinkSelected);
+    if (els.unmapSelectedBtn) {
+      els.unmapSelectedBtn.addEventListener("click", handleUnmapSelected);
+    }
     if (els.compareSelectedBtn) {
       els.compareSelectedBtn.addEventListener("click", openCompareModal);
     }
@@ -3720,6 +3794,15 @@
       renderRightPanel();
     });
 
+    if (els.sbSuggestToggleBtn) {
+      els.sbSuggestToggleBtn.addEventListener("click", function () {
+        state.suggestOnSbSelect = !state.suggestOnSbSelect;
+        updateSuggestToggleUI();
+        saveUserSettings();
+        renderRows();
+      });
+    }
+
     if (els.automapBtn) {
       els.automapBtn.addEventListener("click", runAutomap);
     }
@@ -3749,7 +3832,37 @@
       if (typeof fn === "function") fn();
     });
 
-    window.addEventListener("resize", syncGridHeaderAlignment);
+    function bindPaneDropFallback(paneEl, side) {
+      if (!paneEl) return;
+      paneEl.addEventListener("dragover", function (e) {
+        if (!state.drag || state.drag.kind !== "single" || state.drag.side !== side) return;
+        if (e.target !== paneEl) return;
+        e.preventDefault();
+        e.dataTransfer.dropEffect = "move";
+      });
+      paneEl.addEventListener("drop", function (e) {
+        if (!state.drag || state.drag.kind !== "single" || state.drag.side !== side) return;
+        if (e.target !== paneEl) return;
+        e.preventDefault();
+        const srcIdx = state.drag.srcIdx;
+        state.drag = null;
+        stopDragAutoScroll();
+        clearDropIndicators();
+        let lastUnmappedIdx = -1;
+        for (let i = state.rows.length - 1; i >= 0; i -= 1) {
+          if (!state.rows[i].is_mapped && state.rows[i][side] !== null) {
+            lastUnmappedIdx = i;
+            break;
+          }
+        }
+        if (lastUnmappedIdx !== -1 && lastUnmappedIdx !== srcIdx) {
+          moveSingleAttribute(side, srcIdx, lastUnmappedIdx);
+        }
+      });
+    }
+
+    bindPaneDropFallback(els.sbGridPane, "1sb");
+    bindPaneDropFallback(els.wfGridPane, "wayfair");
   }
 
   async function init() {
@@ -3819,6 +3932,11 @@
     } else {
       state.selectedGlobalActions.add("reject");
     }
+    if (typeof saved.suggestOnSbSelect === "boolean") {
+      state.suggestOnSbSelect = saved.suggestOnSbSelect;
+    }
+    updateSuggestToggleUI();
+
     updateSegmentedToggleUI(els.displayFormatToggle, state.displayFormat);
     updateGlobalActionTriggerLabel();
     renderGlobalActionDropdown();

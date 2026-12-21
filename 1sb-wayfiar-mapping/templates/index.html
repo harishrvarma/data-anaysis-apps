@@ -164,8 +164,11 @@
             <button type="button" class="btn btn-secondary compare-btn" id="compareSelectedBtn" disabled title="Select 1 1SB attribute and Wayfair attribute(s) to compare options">
               Compare
             </button>
-            <button type="button" class="btn btn-primary link-btn" id="linkSelectedBtn" disabled title="Select 1 1SB attribute and 1+ unmapped Wayfair attributes to link">
-              Link
+            <button type="button" class="btn btn-primary link-btn" id="linkSelectedBtn" disabled title="Select 1 1SB attribute and 1+ unmapped Wayfair attributes to map">
+              Map
+            </button>
+            <button type="button" class="btn btn-secondary unmap-btn" id="unmapSelectedBtn" disabled title="Select 1 mapped 1SB attribute to unmap its Wayfair attributes">
+              Unmap
             </button>
           </div>
         </div>
@@ -174,7 +177,18 @@
           <!-- Column 1: 1SB -->
           <div class="col-header col-1sb">
             <div class="col-title-row">
-              <span class="col-title">1SB</span>
+              <div class="col-title-left">
+                <span class="col-title">1SB</span>
+                <button
+                  type="button"
+                  class="sb-suggest-toggle active"
+                  id="sbSuggestToggleBtn"
+                  aria-pressed="true"
+                  title="Suggestions enabled: selecting a 1SB attribute filters Wayfair attributes to suggested matches"
+                >
+                  Suggest: On
+                </button>
+              </div>
               <div class="col-stats" id="sbCountStats" aria-live="polite">
                 <span class="col-stat col-stat-total" id="sbTotalCount">Total: 0</span>
                 <span class="col-stat col-stat-mapped" id="sbMappedCount">Mapped: 0</span>
@@ -236,22 +250,14 @@
               </div>
             </div>
           </div>
-
-          <!-- Column 3: Actions -->
-          <div class="col-header col-actions">
-            <div class="col-title-row">
-              <span class="col-title">Actions</span>
-            </div>
-            <div class="actions-subheaders">
-              <span class="action-subhead">Clear</span>
-            </div>
-          </div>
         </div>
 
         <div class="grid-body" id="gridBody">
-          <div class="empty-state" id="emptyState">
+          <div class="empty-state grid-empty-state" id="gridEmptyState">
             Select a 1SB category from the left panel or dropdown to load 1SB and mapped Wayfair attributes.
           </div>
+          <div class="grid-pane grid-pane-1sb hidden" id="sbGridPane"></div>
+          <div class="grid-pane grid-pane-wf hidden" id="wfGridPane"></div>
         </div>
       </main>
 

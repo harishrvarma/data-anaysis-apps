@@ -2370,9 +2370,27 @@ def sync_inputs_endpoint() -> Response:
     return jsonify(result)
 
 
+def _automap_wf_candidate_keys(wf_info_attr: dict[str, Any], fallback_label: str) -> list[str]:
+    """Return trimmed lowercase exact-match candidate keys for a Wayfair attribute (splitting '/' as OR)."""
+    sub_attr = str(wf_info_attr.get("sub_attribute") or "").strip()
+    if sub_attr:
+        raw_match = sub_attr
+    else:
+        base_attr = str(wf_info_attr.get("attribute") or "").strip()
+        raw_match = base_attr if base_attr else fallback_label.strip()
+    if not raw_match:
+        return []
+    keys: list[str] = []
+    for part in raw_match.split("/"):
+        norm = part.strip().lower()
+        if norm and norm not in keys:
+            keys.append(norm)
+    return keys
+
+
 @app.route("/api/automap", methods=["POST"])
 def automap_same_name_attributes() -> Response:
-    """Auto-link unmapped, non-rejected 1SB and Wayfair attributes with identical names across linked categories."""
+    """Auto-link unmapped, non-rejected 1SB and Wayfair attributes with matching names (supports sub_attribute and '/' OR) across linked categories."""
     with _DATA_LOCK:
         sb_data, wf_data, cat_map, decisions, _ = _load_datasets(auto_sync=True)
         global_sb_ids, global_wf_ids = _get_global_rejection_sets(decisions)
@@ -2462,14 +2480,12 @@ def automap_same_name_attributes() -> Response:
                     if wid in global_wf_ids:
                         continue
                     wf_info_attr = wf_attr_meta.get(wid, {})
-                    sub_attr = str(wf_info_attr.get("sub_attribute") or "").strip()
-                    if sub_attr:
-                        w_match_name = sub_attr
-                    else:
-                        base_attr = str(wf_info_attr.get("attribute") or "").strip()
-                        w_match_name = base_attr if base_attr else str(wc.get("attribute") or "").strip()
-                    w_name_key = w_match_name.lower()
-                    match = sb_by_name.get(w_name_key)
+                    candidate_keys = _automap_wf_candidate_keys(wf_info_attr, str(wc.get("attribute") or ""))
+                    match = None
+                    for key in candidate_keys:
+                        match = sb_by_name.get(key)
+                        if match:
+                            break
                     if not match:
                         continue
                     sb_cell = match[1]

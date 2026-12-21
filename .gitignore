@@ -27,6 +27,7 @@ node_modules/
 /logs/
 
 # Project-specific generated outputs
+1sb-wayfiar-mapping/var/data/
 google-shopping-attribute/output/
 mfr-field-value/output/
 mfr-field-mapping-google/output/

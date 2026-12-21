@@ -986,16 +986,21 @@
     }
   }
 
-  function renderWfDropdown() {
+  function getFilteredWfCategoryItems() {
     const query = els.wfSearchInput.value.trim().toLowerCase();
+    const sbObj = findSbCategoryObj(state.selectedSbId);
+    const wfItems = sbObj ? sbObj.wayfair_categories : [];
+    return wfItems.filter(function (wf) {
+      return !query || wf.name.toLowerCase().includes(query);
+    });
+  }
+
+  function renderWfDropdown() {
     els.wfOptionList.replaceChildren();
 
     const sbObj = findSbCategoryObj(state.selectedSbId);
     const wfItems = sbObj ? sbObj.wayfair_categories : [];
-
-    const filtered = wfItems.filter(function (wf) {
-      return !query || wf.name.toLowerCase().includes(query);
-    });
+    const filtered = getFilteredWfCategoryItems();
 
     if (filtered.length === 0) {
       const li = document.createElement("li");
@@ -2557,7 +2562,12 @@
 
     const toggleSelect = function () {
       if (isSelectableSb) {
-        state.selectedLinkSbId = state.selectedLinkSbId === attrId ? "" : attrId;
+        const selectingSb = state.selectedLinkSbId !== attrId;
+        state.selectedLinkSbId = selectingSb ? attrId : "";
+        if (selectingSb && state.suggestOnSbSelect && state.displayFormat === "mapped_pair") {
+          switchDisplayFormatToDefaultInPlace();
+          return;
+        }
         renderRows();
       } else if (isSelectableWf) {
         if (state.selectedLinkWfIds.has(attrId)) {
@@ -3539,6 +3549,63 @@
       : "Suggestions disabled: selecting a 1SB attribute keeps all Wayfair attributes visible";
   }
 
+  function convertRowsToDefaultFormat() {
+    const sbCells = [];
+    const wfCells = [];
+    for (const row of state.rows) {
+      if (row["1sb"]) {
+        sbCells.push({
+          id: row["1sb"].id,
+          attribute: row["1sb"].attribute,
+          status: row["1sb"].status,
+        });
+      }
+      if (row.wayfair) {
+        const wfItem = {
+          id: row.wayfair.id,
+          attribute: row.wayfair.attribute,
+          status: row.wayfair.status,
+        };
+        if (wfItem.status === "mapped") {
+          const mId = row.is_mapped ? getMappedSbId(row) : row.wayfair.mapped_to_id;
+          const mName = row.is_mapped ? getMappedSbName(row) : row.wayfair.mapped_to;
+          if (mId) {
+            wfItem.mapped_to_id = mId;
+            wfItem.mapped_to = mName || "";
+          }
+        }
+        wfCells.push(wfItem);
+      }
+    }
+    const maxLen = Math.max(sbCells.length, wfCells.length);
+    const out = [];
+    for (let i = 0; i < maxLen; i += 1) {
+      out.push({
+        position: i,
+        "1sb": i < sbCells.length ? sbCells[i] : null,
+        wayfair: i < wfCells.length ? wfCells[i] : null,
+        is_mapped: false,
+        mapped_1sb_id: null,
+        mapped_1sb: null,
+      });
+    }
+    state.rows = out;
+    compactUnmappedColumns();
+  }
+
+  function switchDisplayFormatToDefaultInPlace() {
+    if (state.displayFormat !== "mapped_pair") {
+      renderRows();
+      return;
+    }
+    convertRowsToDefaultFormat();
+    state.displayFormat = "default";
+    updateSegmentedToggleUI(els.displayFormatToggle, "default");
+    syncUrlParams();
+    saveUserSettings();
+    renderRows();
+  }
+
   function setDisplayFormat(nextFormat) {
     const normalized = nextFormat === "mapped_pair" ? "mapped_pair" : "default";
     if (normalized === state.displayFormat) return;
@@ -3583,7 +3650,9 @@
     els.wfDropdown.addEventListener("click", function (e) { e.stopPropagation(); });
 
     els.wfSelectAllBtn.addEventListener("click", function () {
-      state.draftWfIds = state.mappedWfItems.map(function (w) { return w.id; });
+      const filtered = getFilteredWfCategoryItems();
+      if (filtered.length === 0) return;
+      state.draftWfIds = filtered.map(function (wf) { return wf.category_id; });
       renderWfDropdown();
     });
 

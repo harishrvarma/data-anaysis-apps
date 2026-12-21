@@ -20,6 +20,7 @@ if __package__ is None or __package__ == "":
     sys.path.insert(0, str(_pkg_dir.parent))
     __package__ = _pkg_dir.name
 
+import numpy as np
 import openpyxl
 from openpyxl.cell import WriteOnlyCell
 from openpyxl.styles import Alignment, Font, PatternFill
@@ -281,6 +282,93 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
         _DETAIL_CACHE["cat_leaf_pcts"] = cat_leaf_pcts
         _DETAIL_CACHE["webid_meta"] = webid_meta
         return _DETAIL_CACHE
+
+
+_CAT_PLACEHOLDER_CACHE: Dict[str, Any] = {"mtime_key": None, "map": {}}
+_CAT_PLACEHOLDER_LOCK = threading.Lock()
+
+
+def _get_category_placeholder_map() -> Dict[str, Dict[str, str]]:
+    """Return cached {cat_lower: {target_attr_lower: placeholder_label}} from 1sb-category_attributes.xlsx."""
+    _, cat_attr_path, _ = _find_detail_source_files()
+    if cat_attr_path is None or not cat_attr_path.exists():
+        return {}
+    attr_idx = _get_attribute_options_index()
+    attr_mtime = None
+    if attr_idx is not None:
+        id_to_label: Dict[str, str] = attr_idx.get("id_to_label") or {}
+    else:
+        id_to_label = {}
+    mtime_key = (str(cat_attr_path), cat_attr_path.stat().st_mtime, len(id_to_label))
+    with _CAT_PLACEHOLDER_LOCK:
+        if _CAT_PLACEHOLDER_CACHE["mtime_key"] == mtime_key:
+            return _CAT_PLACEHOLDER_CACHE["map"]
+
+        ph_map: Dict[str, Dict[str, str]] = {}
+        try:
+            wb = openpyxl.load_workbook(cat_attr_path, read_only=True, data_only=True)
+            try:
+                ws = wb.active
+                rows_iter = ws.iter_rows(values_only=True)
+                hdr = next(rows_iter, None)
+                if hdr:
+                    hdr_low = {str(h).strip().lower(): i for i, h in enumerate(hdr) if h is not None}
+                    cat_i = hdr_low.get("category")
+                    aid_i = hdr_low.get("attribute id", hdr_low.get("attribute_id"))
+                    aname_i = hdr_low.get("attribute name", hdr_low.get("attribute_name"))
+                    phid_i = hdr_low.get("placeholder id", hdr_low.get("placeholder_id"))
+                    ph_i = hdr_low.get("placeholder")
+                    if cat_i is not None and phid_i is not None and ph_i is not None:
+                        for row in rows_iter:
+                            if not row or max(cat_i, phid_i, ph_i) >= len(row):
+                                continue
+                            raw_ph = row[ph_i]
+                            raw_phid = row[phid_i]
+                            if raw_ph is None or raw_phid is None:
+                                continue
+                            ph_s = str(raw_ph).strip()
+                            phid_s = str(raw_phid).strip()
+                            if phid_s.endswith(".0"):
+                                phid_s = phid_s[:-2]
+                            if not ph_s or ph_s.lower() == "nan" or not phid_s or phid_s.lower() == "nan":
+                                continue
+                            cat_raw = "" if row[cat_i] is None else str(row[cat_i]).strip()
+                            if not cat_raw or cat_raw.lower() == "nan":
+                                continue
+                            ph_label = id_to_label.get(phid_s, ph_s)
+                            aid_s = ""
+                            if aid_i is not None and aid_i < len(row) and row[aid_i] is not None:
+                                aid_s = str(row[aid_i]).strip()
+                                if aid_s.endswith(".0"):
+                                    aid_s = aid_s[:-2]
+                            aname_s = ""
+                            if aname_i is not None and aname_i < len(row) and row[aname_i] is not None:
+                                aname_s = str(row[aname_i]).strip()
+                            target_keys: Set[str] = set()
+                            if aid_s and aid_s in id_to_label:
+                                target_keys.add(id_to_label[aid_s].strip().lower())
+                            if aname_s and aname_s.lower() != "nan":
+                                target_keys.add(aname_s.lower())
+                                mapped_lbl = APPROVED_ATTR_TO_EXTRACTED_LABEL.get(aname_s.lower())
+                                if mapped_lbl:
+                                    target_keys.add(mapped_lbl.lower())
+                            if not target_keys:
+                                continue
+                            cat_keys = {cat_raw.lower()}
+                            if "/" in cat_raw:
+                                cat_keys.add(cat_raw.split("/")[-1].strip().lower())
+                            for ck in cat_keys:
+                                bucket = ph_map.setdefault(ck, {})
+                                for tk in target_keys:
+                                    bucket.setdefault(tk, ph_label)
+            finally:
+                wb.close()
+        except Exception:
+            ph_map = {}
+
+        _CAT_PLACEHOLDER_CACHE["mtime_key"] = mtime_key
+        _CAT_PLACEHOLDER_CACHE["map"] = ph_map
+        return ph_map
 
 
 def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
@@ -691,6 +779,8 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
     glob_approved_attrs: Set[str] = set()
     cat_missing_count: Dict[str, int] = {}
     glob_missing_count = 0
+    attr_green_lists: Dict[str, List[int]] = {}
+    attr_red_lists: Dict[str, List[int]] = {}
 
     cats_iter = df_all["Category"].tolist()
     fids_iter = df_all["Format ID"].tolist()
@@ -699,10 +789,29 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
     mattrs_iter = df_all["Missing Attributes"].tolist()
     uattrs_iter = df_all["Unapproved Attributes"].tolist()
     has_miss_iter = df_all["_has_missing"].tolist()
+    data_iter = df_all["Data"].tolist() if "Data" in df_all.columns else ["{}"] * len(df_all)
+    mm_iter = df_all["Match Map"].tolist() if "Match Map" in df_all.columns else ["{}"] * len(df_all)
 
-    for cat, fid, attr_s, mfid, mattr_s, uattr_s, is_miss in zip(
-        cats_iter, fids_iter, attrs_iter, mfids_iter, mattrs_iter, uattrs_iter, has_miss_iter
-    ):
+    for pos, (cat, fid, attr_s, mfid, mattr_s, uattr_s, is_miss, raw_d, raw_mm) in enumerate(zip(
+        cats_iter, fids_iter, attrs_iter, mfids_iter, mattrs_iter, uattrs_iter, has_miss_iter, data_iter, mm_iter
+    )):
+        s_d = str(raw_d or "").strip()
+        s_mm = str(raw_mm or "").strip()
+        if s_d and s_d not in {"{}", "null", "None", "nan"} and s_mm and s_mm not in {"{}", "null", "None", "nan"}:
+            try:
+                d_obj = json.loads(s_d)
+                mm_obj = json.loads(s_mm)
+                if isinstance(d_obj, dict) and isinstance(mm_obj, dict):
+                    d_keys_low = {str(k).strip().lower() for k in d_obj.keys() if str(k).strip()}
+                    for mk, mv in mm_obj.items():
+                        mkl = str(mk).strip().lower()
+                        if mkl in d_keys_low:
+                            if mv is True:
+                                attr_green_lists.setdefault(mkl, []).append(pos)
+                            elif mv is False:
+                                attr_red_lists.setdefault(mkl, []).append(pos)
+            except Exception:
+                pass
         cat_s = str(cat or "")
         fid_s = str(fid or "")
         attr_str = str(attr_s or "")
@@ -809,6 +918,8 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
         "glob_approved_attrs": glob_approved_attrs,
         "cat_missing_count": cat_missing_count,
         "glob_missing_count": glob_missing_count,
+        "attr_green_pos": {k: np.array(v, dtype=np.int32) for k, v in attr_green_lists.items()},
+        "attr_red_pos": {k: np.array(v, dtype=np.int32) for k, v in attr_red_lists.items()},
     }
 
 
@@ -1398,6 +1509,18 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
     unmatched_val = _parse_opt_int(query_params.get("unmatched_val", ""))
     unmatched_min = _parse_opt_int(query_params.get("unmatched_min", ""))
     unmatched_max = _parse_opt_int(query_params.get("unmatched_max", ""))
+    fmt_match_rules: List[Tuple[str, str]] = []
+    seen_fmt_m: Set[str] = set()
+    for raw_fm in query_params.getlist("fmt_match"):
+        s_fm = str(raw_fm or "").strip()
+        if ":" not in s_fm:
+            continue
+        attr_part, color_part = s_fm.rsplit(":", 1)
+        a_clean = attr_part.strip()
+        c_clean = color_part.strip().lower()
+        if a_clean and c_clean in {"green", "red"} and a_clean.lower() not in seen_fmt_m:
+            seen_fmt_m.add(a_clean.lower())
+            fmt_match_rules.append((a_clean, c_clean))
     prod_q = query_params.get("q", "").strip()
 
     cat_view = summary_df
@@ -1572,50 +1695,89 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
         allowed_fids = {f["format_id"] for f in filtered_formats}
         prod_mask &= df_all[fid_col].isin(allowed_fids)
 
-    filtered_prods = df_all[prod_mask]
+    if fmt_match_rules:
+        n_rows = len(df_all)
+        green_map = bundle.get("attr_green_pos") or {}
+        red_map = bundle.get("attr_red_pos") or {}
+        for attr_name, color_val in fmt_match_rules:
+            pos_arr = green_map.get(attr_name.lower()) if color_val == "green" else red_map.get(attr_name.lower())
+            m_arr = np.zeros(n_rows, dtype=bool)
+            if pos_arr is not None and len(pos_arr) > 0:
+                m_arr[pos_arr] = True
+            prod_mask &= m_arr
 
-    if missing_mode == "only":
-        filtered_prods = filtered_prods[filtered_prods["_has_missing"]]
-    elif missing_mode == "none":
-        filtered_prods = filtered_prods[~filtered_prods["_has_missing"]]
-
-    if unidentified_mode == "only":
-        filtered_prods = filtered_prods[filtered_prods["_has_unidentified"]]
-    elif unidentified_mode == "none":
-        filtered_prods = filtered_prods[~filtered_prods["_has_unidentified"]]
-
-    def _apply_numeric_filter(df_in: pd.DataFrame, col_name: str, n_op: str, n_val: Optional[int], n_min: Optional[int], n_max: Optional[int]) -> pd.DataFrame:
-        if n_op == "gt" and n_val is not None:
-            return df_in[df_in[col_name] > n_val]
-        if n_op == "lt" and n_val is not None:
-            return df_in[df_in[col_name] < n_val]
-        if n_op == "eq" and n_val is not None:
-            return df_in[df_in[col_name] == n_val]
-        if n_op == "range":
-            out_df = df_in
-            if n_min is not None:
-                out_df = out_df[out_df[col_name] >= n_min]
-            if n_max is not None:
-                out_df = out_df[out_df[col_name] <= n_max]
-            return out_df
-        return df_in
-
-    if matched_mode == "all":
-        filtered_prods = filtered_prods[filtered_prods["_all_matched"]]
-    elif matched_mode == "some":
-        filtered_prods = filtered_prods[(filtered_prods["_matched_count"] >= 1) & (~filtered_prods["_all_matched"])]
-    elif matched_mode == "none":
-        filtered_prods = filtered_prods[filtered_prods["_matched_count"] == 0]
-    elif matched_mode == "custom":
-        filtered_prods = _apply_numeric_filter(filtered_prods, "_matched_count", matched_op, matched_val, matched_min, matched_max)
-        filtered_prods = _apply_numeric_filter(filtered_prods, "_unmatched_count", unmatched_op, unmatched_val, unmatched_min, unmatched_max)
+    scope_df = df_all[prod_mask]
 
     if prod_q:
         q_mask = (
-            filtered_prods["Product Name"].astype(str).str.contains(prod_q, case=False, na=False)
-            | filtered_prods["WebID"].astype(str).str.contains(prod_q, case=False, na=False)
+            scope_df["Product Name"].astype(str).str.contains(prod_q, case=False, na=False)
+            | scope_df["WebID"].astype(str).str.contains(prod_q, case=False, na=False)
         )
-        filtered_prods = filtered_prods[q_mask]
+        scope_df = scope_df[q_mask]
+
+    m_miss = scope_df["_has_missing"]
+    m_unid = scope_df["_has_unidentified"]
+    m_all_m = scope_df["_all_matched"]
+    m_some_m = (scope_df["_matched_count"] >= 1) & (~m_all_m)
+    m_none_m = scope_df["_matched_count"] == 0
+
+    def _num_mask(col_name: str, n_op: str, n_val: Optional[int], n_min: Optional[int], n_max: Optional[int]) -> pd.Series:
+        s_col = scope_df[col_name]
+        if n_op == "gt" and n_val is not None:
+            return s_col > n_val
+        if n_op == "lt" and n_val is not None:
+            return s_col < n_val
+        if n_op == "eq" and n_val is not None:
+            return s_col == n_val
+        if n_op == "range":
+            out_m = pd.Series(True, index=scope_df.index)
+            if n_min is not None:
+                out_m &= s_col >= n_min
+            if n_max is not None:
+                out_m &= s_col <= n_max
+            return out_m
+        return pd.Series(True, index=scope_df.index)
+
+    m_miss_active = m_miss if missing_mode == "only" else (~m_miss if missing_mode == "none" else pd.Series(True, index=scope_df.index))
+    m_unid_active = m_unid if unidentified_mode == "only" else (~m_unid if unidentified_mode == "none" else pd.Series(True, index=scope_df.index))
+    if matched_mode == "all":
+        m_matched_active = m_all_m
+    elif matched_mode == "some":
+        m_matched_active = m_some_m
+    elif matched_mode == "none":
+        m_matched_active = m_none_m
+    elif matched_mode == "custom":
+        m_matched_active = (
+            _num_mask("_matched_count", matched_op, matched_val, matched_min, matched_max)
+            & _num_mask("_unmatched_count", unmatched_op, unmatched_val, unmatched_min, unmatched_max)
+        )
+    else:
+        m_matched_active = pd.Series(True, index=scope_df.index)
+
+    ctx_attr = m_unid_active & m_matched_active
+    ctx_words = m_miss_active & m_matched_active
+    ctx_matched = m_miss_active & m_unid_active
+
+    filter_counts = {
+        "attribute": {
+            "all": int(ctx_attr.sum()),
+            "only": int((ctx_attr & m_miss).sum()),
+            "none": int((ctx_attr & (~m_miss)).sum()),
+        },
+        "words": {
+            "all": int(ctx_words.sum()),
+            "only": int((ctx_words & m_unid).sum()),
+            "none": int((ctx_words & (~m_unid)).sum()),
+        },
+        "matched": {
+            "default": int(ctx_matched.sum()),
+            "all": int((ctx_matched & m_all_m).sum()),
+            "some": int((ctx_matched & m_some_m).sum()),
+            "none": int((ctx_matched & m_none_m).sum()),
+        },
+    }
+
+    filtered_prods = scope_df[m_miss_active & m_unid_active & m_matched_active]
 
     return {
         "df_all": df_all,
@@ -1626,10 +1788,15 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
         "format_rows": format_rows,
         "filtered_prods": filtered_prods,
         "scope_total_products": scope_total_products,
+        "filter_counts": filter_counts,
         "filters": {
             "selected_cats": selected_cats,
             "selected_attrs": selected_attrs,
             "selected_format_ids": selected_format_ids,
+            "selected_format_labels": [
+                next((f["attributes"] for f in format_rows if f["format_id"] == fid), fid)
+                for fid in selected_format_ids
+            ],
             "op": op,
             "fmt_mode": fmt_mode,
             "missing_mode": missing_mode,
@@ -1643,6 +1810,7 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
             "unmatched_val": unmatched_val,
             "unmatched_min": unmatched_min,
             "unmatched_max": unmatched_max,
+            "fmt_match_rules": fmt_match_rules,
             "prod_q": prod_q,
         },
     }
@@ -1658,8 +1826,10 @@ def _build_filter_description(filters: Dict[str, Any]) -> str:
         parts.append("Format Mode: Present")
     elif filters["fmt_mode"] == "missing":
         parts.append("Format Mode: Missing")
-    if filters["selected_format_ids"]:
-        parts.append("Format ID: " + ", ".join(filters["selected_format_ids"]))
+    if filters.get("selected_format_labels"):
+        parts.append("Format: " + "; ".join(filters["selected_format_labels"]))
+    elif filters["selected_format_ids"]:
+        parts.append("Format: " + ", ".join(filters["selected_format_ids"]))
     if filters.get("missing_mode") == "only":
         parts.append("Missing Only")
     elif filters.get("missing_mode") == "none":
@@ -1697,6 +1867,12 @@ def _build_filter_description(filters: Dict[str, Any]) -> str:
             parts.append(c_m)
         if c_u:
             parts.append(c_u)
+    if filters.get("fmt_match_rules"):
+        fm_txt = ", ".join(
+            f"{a} ({'Matched' if c == 'green' else 'Not Matched'})"
+            for a, c in filters["fmt_match_rules"]
+        )
+        parts.append(f"Format Match: {fm_txt}")
     if filters["prod_q"]:
         parts.append(f"Search: {filters['prod_q']}")
     if parts:
@@ -1761,6 +1937,14 @@ def _build_export_filename(filters: Dict[str, Any], suffix: str = "") -> str:
                     r_parts.append(f"max{mx}")
                 if len(r_parts) > 1:
                     filter_parts.append("_".join(r_parts))
+    if filters.get("fmt_match_rules"):
+        fm_slug = "_".join(
+            f"{_slugify_part(a, 16)}_{'matched' if c == 'green' else 'not_matched'}"
+            for a, c in filters["fmt_match_rules"][:3]
+        )
+        if len(filters["fmt_match_rules"]) > 3:
+            fm_slug += f"_plus{len(filters['fmt_match_rules']) - 3}"
+        filter_parts.append(f"fmtm_{fm_slug}")
     if filters["prod_q"]:
         filter_parts.append("q_" + _slugify_part(filters["prod_q"], 24))
     if suffix:
@@ -1900,6 +2084,8 @@ async def api_explorer_view(request: Request) -> JSONResponse:
             "filtered_total_products": total_matching_prods,
             "scope_total_products": computed["scope_total_products"],
             "global_total_products": len(df_all),
+            "filter_counts": computed["filter_counts"],
+            "placeholder_map": _get_category_placeholder_map(),
         }
     )
 
@@ -2273,6 +2459,7 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
                 return hdr_lower[cand]
         return None
 
+    id_idx = _pick_idx(["attribute_id", "attribute id", "attr_id", "id"])
     code_idx = _pick_idx(ATTR_CODE_CANDIDATES)
     label_idx = _pick_idx(ATTR_LABEL_CANDIDATES)
     opt_idx = _pick_idx(ATTR_OPTION_CANDIDATES)
@@ -2287,11 +2474,26 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
     syn_by_label: Dict[str, Dict[str, List[str]]] = {}
     syn_by_code: Dict[str, Dict[str, List[str]]] = {}
     code_to_label: Dict[str, str] = {}
+    id_to_label: Dict[str, str] = {}
     canon_by_label: Dict[str, Dict[str, str]] = {}
 
     for row in rows_iter:
         if not row:
             continue
+        if (
+            id_idx is not None
+            and label_idx is not None
+            and id_idx < len(row)
+            and label_idx < len(row)
+            and row[id_idx] is not None
+            and row[label_idx] is not None
+        ):
+            raw_id = str(row[id_idx]).strip()
+            if raw_id.endswith(".0"):
+                raw_id = raw_id[:-2]
+            l_val = str(row[label_idx]).strip()
+            if raw_id and raw_id.lower() != "nan" and l_val and l_val.lower() != "nan":
+                id_to_label.setdefault(raw_id, l_val)
         if (
             code_idx is not None
             and label_idx is not None
@@ -2346,6 +2548,7 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
         "syn_by_label": syn_by_label,
         "syn_by_code": syn_by_code,
         "code_to_label": code_to_label,
+        "id_to_label": id_to_label,
         "canon_by_label": canon_by_label,
     }
 
@@ -2373,6 +2576,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                     and isinstance(cached.get("syn_by_label"), dict)
                     and isinstance(cached.get("syn_by_code"), dict)
                     and isinstance(cached.get("code_to_label"), dict)
+                    and isinstance(cached.get("id_to_label"), dict)
                     and isinstance(cached.get("canon_by_label"), dict)
                 ):
                     idx = {
@@ -2381,6 +2585,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                         "syn_by_label": cached["syn_by_label"],
                         "syn_by_code": cached["syn_by_code"],
                         "code_to_label": cached["code_to_label"],
+                        "id_to_label": cached["id_to_label"],
                         "canon_by_label": cached["canon_by_label"],
                     }
                     _ATTR_OPTIONS_CACHE["mtime_key"] = mtime_key
@@ -2406,6 +2611,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                         "syn_by_label": idx["syn_by_label"],
                         "syn_by_code": idx["syn_by_code"],
                         "code_to_label": idx["code_to_label"],
+                        "id_to_label": idx["id_to_label"],
                         "canon_by_label": idx["canon_by_label"],
                     },
                     ensure_ascii=False,

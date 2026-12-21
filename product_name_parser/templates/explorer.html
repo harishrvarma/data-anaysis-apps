@@ -167,9 +167,9 @@
               <span class="op-dd-caret">&#9662;</span>
             </button>
             <div class="op-dd-menu prod-filter-dd-menu" id="attrFilterDdMenu" role="menu">
-              <button type="button" class="op-dd-item active" role="menuitem" data-attr-mode="all">All</button>
-              <button type="button" class="op-dd-item" role="menuitem" data-attr-mode="only">Missing</button>
-              <button type="button" class="op-dd-item" role="menuitem" data-attr-mode="none">Not missing</button>
+              <button type="button" class="op-dd-item active" role="menuitem" data-attr-mode="all"><span>All</span><span class="dd-opt-count" data-count-attr="all"></span></button>
+              <button type="button" class="op-dd-item" role="menuitem" data-attr-mode="only"><span>Missing</span><span class="dd-opt-count" data-count-attr="only"></span></button>
+              <button type="button" class="op-dd-item" role="menuitem" data-attr-mode="none"><span>Not missing</span><span class="dd-opt-count" data-count-attr="none"></span></button>
             </div>
           </div>
           <div class="op-dd-wrap prod-filter-dd-wrap" id="wordsFilterDdWrap">
@@ -179,9 +179,9 @@
               <span class="op-dd-caret">&#9662;</span>
             </button>
             <div class="op-dd-menu prod-filter-dd-menu" id="wordsFilterDdMenu" role="menu">
-              <button type="button" class="op-dd-item active" role="menuitem" data-words-mode="all">All</button>
-              <button type="button" class="op-dd-item" role="menuitem" data-words-mode="only">Unidentified</button>
-              <button type="button" class="op-dd-item" role="menuitem" data-words-mode="none">Identified</button>
+              <button type="button" class="op-dd-item active" role="menuitem" data-words-mode="all"><span>All</span><span class="dd-opt-count" data-count-words="all"></span></button>
+              <button type="button" class="op-dd-item" role="menuitem" data-words-mode="only"><span>Unidentified</span><span class="dd-opt-count" data-count-words="only"></span></button>
+              <button type="button" class="op-dd-item" role="menuitem" data-words-mode="none"><span>Identified</span><span class="dd-opt-count" data-count-words="none"></span></button>
             </div>
           </div>
           <div class="op-dd-wrap prod-filter-dd-wrap" id="matchedFilterDdWrap">
@@ -191,10 +191,10 @@
               <span class="op-dd-caret">&#9662;</span>
             </button>
             <div class="op-dd-menu prod-filter-dd-menu" id="matchedFilterDdMenu" role="menu">
-              <button type="button" class="op-dd-item active" role="menuitem" data-matched-mode="default">Default</button>
-              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="all">All</button>
-              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="some">Some</button>
-              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="none">None</button>
+              <button type="button" class="op-dd-item active" role="menuitem" data-matched-mode="default"><span>Default</span><span class="dd-opt-count" data-count-matched="default"></span></button>
+              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="all"><span>All</span><span class="dd-opt-count" data-count-matched="all"></span></button>
+              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="some"><span>Some</span><span class="dd-opt-count" data-count-matched="some"></span></button>
+              <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="none"><span>None</span><span class="dd-opt-count" data-count-matched="none"></span></button>
               <button type="button" class="op-dd-item" role="menuitem" data-matched-mode="custom">Custom</button>
               <div class="matched-custom-box" id="matchedCustomBox" style="display:none;">
                 <div class="matched-custom-group">
@@ -230,6 +230,39 @@
                   </div>
                 </div>
                 <button type="button" id="btnApplyMatchedCustom" class="matched-custom-apply">Apply</button>
+              </div>
+            </div>
+          </div>
+          <div class="op-dd-wrap prod-filter-dd-wrap" id="formatMatchDdWrap">
+            <button type="button" class="op-select-btn prod-filter-dd-btn" id="formatMatchDdBtn" aria-haspopup="true" aria-expanded="false" title="Filter products by attribute match status (Green / Red)">
+              <span>Format</span>
+              <span class="fmt-match-eye-btn" id="formatMatchEyeBtn" role="button" tabindex="0" title="View selected Format combination" aria-label="View selected Format combination" style="display:none;"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg></span>
+              <span class="op-dd-caret">&#9662;</span>
+            </button>
+            <div class="op-dd-menu fmt-match-summary-pop" id="formatMatchSummaryPop" role="dialog" aria-label="Selected Format Combination"></div>
+            <div class="op-dd-menu fmt-match-dd-menu" id="formatMatchDdMenu" role="menu">
+              <div class="fmt-match-dd-top">
+                <div class="fmt-match-search-wrap">
+                  <input type="text" id="fmtMatchAttrSearch" class="fmt-match-search-input" placeholder="Search attribute..." autocomplete="off" />
+                  <button type="button" id="btnClearFmtMatchSearch" class="fmt-match-search-clear" title="Clear search" style="display:none;">&times;</button>
+                </div>
+                <button type="button" id="btnClearFormatMatch" class="fmt-match-clear-btn" title="Clear all attribute match selections">Clear</button>
+              </div>
+              <div class="fmt-match-table-wrap">
+                <table class="fmt-match-table">
+                  <thead>
+                    <tr>
+                      <th>Attribute</th>
+                      <th class="fmt-match-dot-th">
+                        <button type="button" id="btnFmtMatchAllGreen" class="fmt-match-hdr-dot-btn" title="Matched"><span class="match-dot matched" title="Matched"></span></button>
+                      </th>
+                      <th class="fmt-match-dot-th">
+                        <button type="button" id="btnFmtMatchAllRed" class="fmt-match-hdr-dot-btn" title="Not Matched"><span class="match-dot unmatched" title="Not Matched"></span></button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="formatMatchTbody"></tbody>
+                </table>
               </div>
             </div>
           </div>
@@ -278,6 +311,8 @@
       unmatchedCustomVal: "",
       unmatchedCustomMin: "",
       unmatchedCustomMax: "",
+      fmtMatchMap: {}, // { [attrName]: "green" | "red" }
+      fmtMatchSearch: "",
       catSearch: "",
       catMultiSelect: false,
       attrSearch: "",
@@ -388,6 +423,11 @@
           params.set("unmatched_val", String(state.unmatchedCustomVal).trim());
         }
       }
+      for (const [attrName, colorVal] of Object.entries(state.fmtMatchMap || {})) {
+        if (attrName && (colorVal === "green" || colorVal === "red")) {
+          params.append("fmt_match", `${attrName}:${colorVal}`);
+        }
+      }
       if (state.q.trim()) params.set("q", state.q.trim());
       params.set("limit", String(state.limit));
       return params.toString();
@@ -396,6 +436,10 @@
     function resetDownstreamFiltersOnCategoryChange() {
       state.selectedAttrs.clear();
       state.selectedFormats.clear();
+      state.fmtMatchMap = {};
+      state.fmtMatchSearch = "";
+      const fmInp = document.getElementById("fmtMatchAttrSearch");
+      if (fmInp) fmInp.value = "";
       state.attrSearch = "";
       state.expandedAttr = null;
       state.attrOptionSearch = "";
@@ -1584,10 +1628,26 @@
         }
       }
 
+      const phRoot = (state.lastData && state.lastData.placeholder_map) || {};
+      const catPhMap = phRoot[String(p.Category || "").trim().toLowerCase()] || null;
+      const identKeysLow = new Set(entries.map(([ik]) => String(ik || "").trim().toLowerCase()));
+
       const buildCompareRow = (k, v, isFilteredOut) => {
         const kLow = String(k || "").trim().toLowerCase();
         const specMatch = specLookup.get(kLow) || (kLow === "ptype" ? specLookup.get("product type") : null);
         const sbVal = specMatch ? String(specMatch[1] || "").trim() : "";
+        let phHtml = "";
+        if (!isFilteredOut && catPhMap) {
+          const phLabel = catPhMap[kLow] || (kLow === "ptype" ? catPhMap["product type"] : null);
+          if (phLabel && !identKeysLow.has(String(phLabel).trim().toLowerCase())) {
+            const phSpec = specLookup.get(String(phLabel).trim().toLowerCase());
+            const phVal = phSpec ? String(phSpec[1] || "").trim() : "";
+            if (phVal) {
+              phHtml = ` <span class="cmp-placeholder-val" title="Placeholder: ${esc(phLabel)}">(${esc(phVal)})</span>`;
+            }
+          }
+        }
+        const sbCellHtml = (sbVal ? esc(sbVal) : (!phHtml ? '<span class="cmp-empty-dash">&mdash;</span>' : "")) + phHtml;
         const isMatched = Boolean(matchMap[k]);
         const dotClass = isMatched ? "match-dot matched" : "match-dot unmatched";
         const dotTitle = isMatched ? "Matched" : "Not matched";
@@ -1601,7 +1661,7 @@
           <tr${rowTitle}>
             <td class="${keyCls}">${esc(k)}</td>
             <td class="${identCls}">${esc(v)}</td>
-            <td class="cmp-td-sb">${sbVal ? esc(sbVal) : '<span class="cmp-empty-dash">&mdash;</span>'}</td>
+            <td class="cmp-td-sb">${sbCellHtml}</td>
             <td class="cmp-td-match">${matchCellHtml}</td>
           </tr>
         `;
@@ -1682,7 +1742,114 @@
       return `<span class="webid-pill webid-muted${matchedCls}" title="WebID">${widText}</span>`;
     }
 
+    function getFormatMatchAttrs(data) {
+      const seen = new Set();
+      const ordered = [];
+      const allFormats = (data && data.formats) || [];
+      const hasSelFmt = state.selectedFormats && state.selectedFormats.size > 0;
+      const sourceFormats = hasSelFmt
+        ? allFormats.filter((f) => state.selectedFormats.has(f.format_id))
+        : allFormats;
+      for (const f of sourceFormats) {
+        for (const rawPart of String(f.attributes || "").split(",")) {
+          const name = rawPart.trim();
+          if (!name) continue;
+          const low = name.toLowerCase();
+          if (!seen.has(low)) {
+            seen.add(low);
+            ordered.push(name);
+          }
+        }
+      }
+      return ordered;
+    }
+
+    function renderFilterCounts(data) {
+      const fc = (data && data.filter_counts) || {};
+      const attrC = fc.attribute || {};
+      for (const k of ["all", "only", "none"]) {
+        const el = document.querySelector(`[data-count-attr="${k}"]`);
+        if (el) el.textContent = attrC[k] !== undefined ? `(${fmtNum(attrC[k])})` : "";
+      }
+      const wordsC = fc.words || {};
+      for (const k of ["all", "only", "none"]) {
+        const el = document.querySelector(`[data-count-words="${k}"]`);
+        if (el) el.textContent = wordsC[k] !== undefined ? `(${fmtNum(wordsC[k])})` : "";
+      }
+      const matchedC = fc.matched || {};
+      for (const k of ["default", "all", "some", "none"]) {
+        const el = document.querySelector(`[data-count-matched="${k}"]`);
+        if (el) el.textContent = matchedC[k] !== undefined ? `(${fmtNum(matchedC[k])})` : "";
+      }
+    }
+
+    function syncFormatMatchUI(data) {
+      const btn = document.getElementById("formatMatchDdBtn");
+      const eyeBtn = document.getElementById("formatMatchEyeBtn");
+      const entries = Object.entries(state.fmtMatchMap || {});
+      const hasSel = entries.length > 0;
+      if (btn) btn.classList.toggle("filter-active", hasSel);
+      if (eyeBtn) eyeBtn.style.display = hasSel ? "inline-flex" : "none";
+
+      const sumPop = document.getElementById("formatMatchSummaryPop");
+      if (sumPop) {
+        if (!hasSel) {
+          sumPop.classList.remove("open");
+          sumPop.innerHTML = "";
+        } else {
+          const totalCount = data && data.filtered_total_products !== undefined
+            ? fmtNum(data.filtered_total_products)
+            : (state.lastData ? fmtNum(state.lastData.filtered_total_products) : "0");
+          sumPop.innerHTML = `
+            <table class="fmt-match-sum-table">
+              <thead>
+                <tr>
+                  <th>Attribute</th>
+                  <th class="cmp-th-match">Match</th>
+                </tr>
+              </thead>
+              <tbody>
+                ${entries.map(([a, c]) => `
+                  <tr>
+                    <td class="fmt-sum-attr">${esc(a)}</td>
+                    <td class="cmp-td-match"><span class="match-dot ${c === "green" ? "matched" : "unmatched"}" title="${c === "green" ? "Matched" : "Not Matched"}"></span></td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+            <div class="fmt-match-sum-count">Count: <strong>${totalCount}</strong></div>
+          `;
+        }
+      }
+
+      const tbody = document.getElementById("formatMatchTbody");
+      if (!tbody) return;
+      const attrs = getFormatMatchAttrs(data || state.lastData);
+      const qLow = String(state.fmtMatchSearch || "").trim().toLowerCase();
+      const filteredAttrs = qLow ? attrs.filter((a) => a.toLowerCase().includes(qLow)) : attrs;
+      if (!filteredAttrs.length) {
+        tbody.innerHTML = `<tr><td colspan="3" class="fmt-match-empty">No attributes found.</td></tr>`;
+        return;
+      }
+      tbody.innerHTML = filteredAttrs.map((attrName, idx) => {
+        const cur = state.fmtMatchMap[attrName] || "";
+        return `
+          <tr class="fmt-match-row" data-fmt-attr="${esc(attrName)}">
+            <td class="fmt-match-attr-cell">${esc(attrName)}</td>
+            <td class="fmt-match-radio-cell">
+              <input type="radio" name="fmtMatchRadio_${idx}" value="green" data-fmt-attr="${esc(attrName)}" ${cur === "green" ? "checked" : ""} title="Matched" aria-label="${esc(attrName)} Matched" />
+            </td>
+            <td class="fmt-match-radio-cell">
+              <input type="radio" name="fmtMatchRadio_${idx}" value="red" data-fmt-attr="${esc(attrName)}" ${cur === "red" ? "checked" : ""} title="Not Matched" aria-label="${esc(attrName)} Not Matched" />
+            </td>
+          </tr>
+        `;
+      }).join("");
+    }
+
     function renderProducts(data) {
+      renderFilterCounts(data);
+      syncFormatMatchUI(data);
       const container = document.getElementById("prodListBody");
       const prevScroll = container.scrollTop;
       const prods = data.products || [];
@@ -1881,6 +2048,7 @@
           state.missingMode === "all" &&
           state.unidentifiedMode === "all" &&
           state.matchedMode === "default" &&
+          Object.keys(state.fmtMatchMap || {}).length === 0 &&
           !state.q.trim() &&
           !state.prodFilterState;
       }
@@ -2153,8 +2321,14 @@
       state.matchedCustomMax = "";
       state.unmatchedCustomOp = "gt";
       state.unmatchedCustomVal = "";
-      state.unmatchedCustomMin = "";
-      state.unmatchedCustomMax = "";
+        state.unmatchedCustomMin = "";
+        state.unmatchedCustomMax = "";
+        state.fmtMatchMap = {};
+        state.fmtMatchSearch = "";
+        const fmInp = document.getElementById("fmtMatchAttrSearch");
+        if (fmInp) fmInp.value = "";
+        const fmClr = document.getElementById("btnClearFmtMatchSearch");
+        if (fmClr) fmClr.style.display = "none";
         state.q = "";
         state.prodFilterState = null;
         state.expandedProductKey = null;
@@ -2165,6 +2339,7 @@
         syncMissingToggle();
         syncUnidentifiedToggle();
         syncMatchedToggle();
+        syncFormatMatchUI(state.lastData);
         syncAllSearchClearButtons();
         loadExplorerView();
       });
@@ -2343,6 +2518,146 @@
       });
     })();
 
+    (function initFormatMatchDropdown() {
+      const wrap = document.getElementById("formatMatchDdWrap");
+      const btn = document.getElementById("formatMatchDdBtn");
+      const eyeBtn = document.getElementById("formatMatchEyeBtn");
+      const sumPop = document.getElementById("formatMatchSummaryPop");
+      const menu = document.getElementById("formatMatchDdMenu");
+      const searchInput = document.getElementById("fmtMatchAttrSearch");
+      const clearSearchBtn = document.getElementById("btnClearFmtMatchSearch");
+      const clearAllBtn = document.getElementById("btnClearFormatMatch");
+      const allGreenBtn = document.getElementById("btnFmtMatchAllGreen");
+      const allRedBtn = document.getElementById("btnFmtMatchAllRed");
+      const tbody = document.getElementById("formatMatchTbody");
+      if (!wrap || !btn || !menu || !tbody) return;
+
+      const closeMenus = () => {
+        menu.classList.remove("open");
+        if (sumPop) sumPop.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      };
+
+      const closeOtherPopups = () => {
+        document.querySelectorAll(".prod-filter-dd-menu.open, .op-dd-menu.open").forEach((m) => {
+          if (m !== menu && m !== sumPop) m.classList.remove("open");
+        });
+        document.querySelectorAll(".prod-filter-dd-btn.open, .op-select-btn.open").forEach((b) => {
+          if (b !== btn) b.classList.remove("open");
+        });
+      };
+
+      if (eyeBtn && sumPop) {
+        const toggleSumPop = (e) => {
+          e.stopPropagation();
+          closeOtherPopups();
+          menu.classList.remove("open");
+          const willOpen = !sumPop.classList.contains("open");
+          if (willOpen) syncFormatMatchUI(state.lastData);
+          sumPop.classList.toggle("open", willOpen);
+          btn.classList.toggle("open", willOpen);
+        };
+        eyeBtn.addEventListener("click", toggleSumPop);
+        eyeBtn.addEventListener("keydown", (e) => {
+          if (e.key === "Enter" || e.key === " ") {
+            e.preventDefault();
+            toggleSumPop(e);
+          }
+        });
+        sumPop.addEventListener("click", (e) => e.stopPropagation());
+      }
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        closeOtherPopups();
+        if (sumPop) sumPop.classList.remove("open");
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        btn.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+        if (willOpen && searchInput) searchInput.focus();
+      });
+
+      menu.addEventListener("click", (e) => e.stopPropagation());
+
+      if (searchInput) {
+        searchInput.addEventListener("input", (e) => {
+          state.fmtMatchSearch = e.target.value;
+          if (clearSearchBtn) clearSearchBtn.style.display = state.fmtMatchSearch ? "" : "none";
+          syncFormatMatchUI(state.lastData);
+        });
+      }
+
+      if (clearSearchBtn && searchInput) {
+        clearSearchBtn.addEventListener("click", () => {
+          searchInput.value = "";
+          state.fmtMatchSearch = "";
+          clearSearchBtn.style.display = "none";
+          syncFormatMatchUI(state.lastData);
+          searchInput.focus();
+        });
+      }
+
+      const applyFormatMatchChange = () => {
+        syncFormatMatchUI(state.lastData);
+        updateResetButtons();
+        state.prodFilterState = null;
+        state.limit = 50;
+        loadExplorerView();
+      };
+
+      let lastCheckedBeforeClick = null;
+      tbody.addEventListener("mousedown", (e) => {
+        const r = e.target.closest('input[type="radio"]');
+        if (r) lastCheckedBeforeClick = r.checked;
+      });
+      tbody.addEventListener("click", (e) => {
+        const r = e.target.closest('input[type="radio"]');
+        if (!r) return;
+        const attrName = r.getAttribute("data-fmt-attr");
+        const val = r.value;
+        if (!attrName) return;
+        if (lastCheckedBeforeClick) {
+          r.checked = false;
+          delete state.fmtMatchMap[attrName];
+        } else {
+          state.fmtMatchMap[attrName] = val;
+        }
+        lastCheckedBeforeClick = null;
+        applyFormatMatchChange();
+      });
+
+      const selectAllVisible = (colorVal) => {
+        const attrs = getFormatMatchAttrs(state.lastData);
+        const qLow = String(state.fmtMatchSearch || "").trim().toLowerCase();
+        const visible = qLow ? attrs.filter((a) => a.toLowerCase().includes(qLow)) : attrs;
+        if (!visible.length) return;
+        for (const a of visible) {
+          state.fmtMatchMap[a] = colorVal;
+        }
+        applyFormatMatchChange();
+      };
+
+      if (allGreenBtn) allGreenBtn.addEventListener("click", () => selectAllVisible("green"));
+      if (allRedBtn) allRedBtn.addEventListener("click", () => selectAllVisible("red"));
+
+      if (clearAllBtn) {
+        clearAllBtn.addEventListener("click", () => {
+          if (Object.keys(state.fmtMatchMap || {}).length === 0) return;
+          state.fmtMatchMap = {};
+          applyFormatMatchChange();
+        });
+      }
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) closeMenus();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenus();
+      });
+    })();
+
     const catMultiToggle = document.getElementById("catMultiToggle");
     if (catMultiToggle) {
       catMultiToggle.addEventListener("change", () => {
@@ -2464,6 +2779,7 @@
       syncMissingToggle();
       syncUnidentifiedToggle();
       syncMatchedToggle();
+      syncFormatMatchUI(state.lastData);
       syncFmtModeButtons("contains_missing");
       syncOpButtons("AND");
       resetDownstreamFiltersOnCategoryChange();

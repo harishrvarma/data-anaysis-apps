@@ -753,6 +753,15 @@ def test_category_path_displayed_in_explorer_and_categories_api() -> None:
     assert "attrFilterDdBtn" in b_html
     assert "wordsFilterDdBtn" in b_html
     assert "matchedFilterDdBtn" in b_html
+    assert "formatMatchDdBtn" in b_html
+    assert "formatMatchEyeBtn" in b_html
+    assert "formatMatchSummaryPop" in b_html
+    assert "btnFmtMatchAllGreen" in b_html
+    assert "btnFmtMatchAllRed" in b_html
+    assert "btnClearFormatMatch" in b_html
+    assert "fmtMatchAttrSearch" in b_html
+    assert "<th>Attribute</th>" in b_html
+    assert "dd-opt-count" in b_html
     assert "Product Export" in b_html
     assert "Unidentified Word Export" in b_html
     assert "unidentified-word" in b_html
@@ -884,6 +893,43 @@ def test_unidentified_filter_spans_and_word_export() -> None:
     assert s_mu == 200
     u_prods = json.loads(b_mu)["products"]
     assert all(int(p.get("Matched Count") or 0) == 3 and (int(p.get("Matched Total") or 0) - int(p.get("Matched Count") or 0)) == 1 for p in u_prods)
+
+    # Dropdown pre-apply filter_counts + Format attribute match (Green/Red) + export Filter column
+    fc = json.loads(b_all).get("filter_counts", {})
+    assert fc.get("attribute", {}).get("only", 0) > 0
+    assert fc.get("attribute", {}).get("none", 0) > 0
+    assert fc.get("words", {}).get("only", 0) > 0
+    assert fc.get("matched", {}).get("all", 0) > 0
+
+    s_fm, b_fm = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode([("fmt_match", "Brand:green"), ("fmt_match", "Color:red"), ("limit", "5")])))
+    assert s_fm == 200
+    fm_prods = json.loads(b_fm)["products"]
+    assert len(fm_prods) > 0
+    for fp in fm_prods:
+        mm = fp.get("Match Map", {})
+        assert mm.get("Brand") is True
+        assert mm.get("Color") is False
+
+    s_fme, _, raw_fme = asyncio.run(_call_asgi_raw("GET", "/api/export-products", urlencode([("fmt_match", "Brand:green"), ("format_id", fm_prods[0]["Format ID"]), ("q", fm_prods[0]["WebID"])])))
+    assert s_fme == 200
+    wb_fme = openpyxl.load_workbook(io.BytesIO(raw_fme))
+    ws_fme = wb_fme["Filtered Products"]
+    hdr_fme = [c.value for c in ws_fme[1]]
+    row_fme = dict(zip(hdr_fme, [c.value for c in ws_fme[2]]))
+    assert "Format Match: Brand (Matched)" in row_fme["Filter"]
+    assert "Format: " in row_fme["Filter"]
+    assert "Format ID:" not in row_fme["Filter"]
+    wb_fme.close()
+
+    # Placeholder mapping from 1sb-category_attributes.xlsx (Beds: PType -> Bed Type)
+    s_ph, b_ph = asyncio.run(_call_asgi("GET", "/api/explorer-view", urlencode({"category": "Beds", "limit": 2})))
+    assert s_ph == 200
+    ph_map = json.loads(b_ph).get("placeholder_map", {})
+    assert ph_map.get("beds", {}).get("ptype") == "Bed Type"
+    s_exp_html, b_exp_html = asyncio.run(_call_asgi("GET", "/"))
+    assert s_exp_html == 200
+    assert "cmp-placeholder-val" in b_exp_html
+    assert "Placeholder: " in b_exp_html
 
     # Partial multi-value match and numeric/plural match (3-Drawer <-> Three Drawers)
     _values_match_with_synonyms = importlib.import_module(f"{_PKG}.app")._values_match_with_synonyms

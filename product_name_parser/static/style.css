@@ -2592,6 +2592,241 @@ section[aria-label="Products Panel"] #prodCountPill {
   opacity: 0.92;
 }
 
+/* Option counts inside Products dropdown menus */
+.prod-filter-dd-menu .op-dd-item {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+
+.dd-opt-count {
+  font-size: 10.5px;
+  font-weight: 600;
+  color: var(--muted);
+  font-variant-numeric: tabular-nums;
+}
+
+.prod-filter-dd-menu .op-dd-item.active .dd-opt-count {
+  color: var(--primary);
+}
+
+/* Format Match 3-column dropdown + eye summary popover */
+.fmt-match-eye-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 1px 3px;
+  border-radius: 4px;
+  color: var(--primary);
+  cursor: pointer;
+}
+
+.fmt-match-eye-btn:hover {
+  background: rgba(37, 99, 235, 0.14);
+}
+
+.fmt-match-dd-menu {
+  min-width: 245px;
+  left: auto;
+  right: 0;
+  padding: 7px;
+}
+
+.fmt-match-dd-top {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  margin-bottom: 6px;
+}
+
+.fmt-match-search-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+  flex: 1;
+}
+
+.fmt-match-search-input {
+  width: 100%;
+  padding: 4px 20px 4px 7px;
+  font-size: 11px;
+  font-family: inherit;
+  color: var(--text);
+  background: #ffffff;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  outline: none;
+}
+
+.fmt-match-search-input:focus {
+  border-color: var(--primary);
+}
+
+.fmt-match-search-clear {
+  position: absolute;
+  right: 4px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 15px;
+  height: 15px;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  color: var(--muted);
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+}
+
+.fmt-match-clear-btn {
+  padding: 4px 8px;
+  border: 1px solid var(--border-strong);
+  border-radius: 6px;
+  background: var(--surface-subtle);
+  color: var(--text-secondary);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  white-space: nowrap;
+}
+
+.fmt-match-clear-btn:hover {
+  border-color: var(--red-border);
+  background: var(--red-soft);
+  color: var(--red);
+}
+
+.fmt-match-table-wrap {
+  max-height: 220px;
+  overflow-y: auto;
+  border: 1px solid var(--border);
+  border-radius: 6px;
+}
+
+.fmt-match-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.fmt-match-table th {
+  position: sticky;
+  top: 0;
+  background: var(--surface-subtle);
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--primary);
+  padding: 5px 7px;
+  border-bottom: 1px solid var(--border);
+  z-index: 1;
+}
+
+.fmt-match-dot-th {
+  text-align: center !important;
+  width: 34px;
+}
+
+.fmt-match-hdr-dot-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 3px;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+}
+
+.fmt-match-hdr-dot-btn:hover {
+  background: rgba(15, 23, 42, 0.08);
+}
+
+.fmt-match-table td {
+  padding: 4px 7px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.65);
+  color: var(--text);
+}
+
+.fmt-match-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.fmt-match-attr-cell {
+  font-weight: 600;
+}
+
+.fmt-match-radio-cell {
+  text-align: center;
+  vertical-align: middle;
+}
+
+.fmt-match-radio-cell input[type="radio"] {
+  cursor: pointer;
+  accent-color: var(--primary);
+}
+
+.fmt-match-empty {
+  text-align: center;
+  color: var(--muted);
+  padding: 10px 6px !important;
+}
+
+.fmt-match-summary-pop {
+  min-width: 195px;
+  left: auto;
+  right: 0;
+  padding: 7px;
+}
+
+.fmt-match-sum-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11.5px;
+}
+
+.fmt-match-sum-table th {
+  text-align: left;
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--primary);
+  padding: 3px 6px;
+  border-bottom: 1px solid var(--border);
+}
+
+.fmt-match-sum-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.65);
+}
+
+.fmt-match-sum-table tbody tr:last-child td {
+  border-bottom: none;
+}
+
+.fmt-sum-attr {
+  font-weight: 600;
+  color: var(--text);
+}
+
+.fmt-match-sum-count {
+  margin-top: 6px;
+  padding-top: 5px;
+  border-top: 1px dashed var(--border);
+  font-size: 11px;
+  color: var(--text-secondary);
+  text-align: right;
+}
+
+.cmp-placeholder-val {
+  color: var(--text);
+  font-weight: 400;
+  opacity: 0.55;
+}
+
 /* WebID green badge when all attributes match 1sb data */
 .webid-pill.webid-matched {
   background: var(--green-soft);

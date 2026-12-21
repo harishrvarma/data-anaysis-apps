@@ -2896,6 +2896,24 @@
     return "";
   }
 
+  function getWfMatchLabel(wfCell) {
+    if (!wfCell) return "";
+    const wfId = wfCell.id !== undefined && wfCell.id !== null ? String(wfCell.id) : "";
+    const meta = wfId ? state.wfMeta[wfId] : null;
+    if (meta) {
+      const sub = typeof meta.sub_attribute === "string" ? meta.sub_attribute.trim() : "";
+      if (sub) return sub;
+      const attr = typeof meta.attribute === "string" ? meta.attribute.trim() : "";
+      if (attr) return attr;
+    }
+    const raw = String(wfCell.attribute || "").trim();
+    if (raw.includes(">")) {
+      const parts = raw.split(">").map(function (p) { return p.trim(); }).filter(Boolean);
+      if (parts.length > 0) return parts[parts.length - 1];
+    }
+    return raw;
+  }
+
   function scoreSbLabelMatchInWayfair(wfLabel, sbLabel) {
     const sbRaw = (sbLabel || "").trim().toLowerCase();
     const wfRaw = (wfLabel || "").trim().toLowerCase();
@@ -3070,7 +3088,7 @@
         state.rows.forEach(function (row, rowIdx) {
           if (!row.wayfair) return;
           const isMappedToSelected = isWfRowMappedToSb(row, state.selectedLinkSbId);
-          const score = scoreSbLabelMatchInWayfair(row.wayfair.attribute, selectedSbLabel);
+          const score = scoreSbLabelMatchInWayfair(getWfMatchLabel(row.wayfair), selectedSbLabel);
           if (isMappedToSelected || score > 0) {
             wfMatches.push({
               rowIdx: rowIdx,
@@ -3128,7 +3146,7 @@
               wfMatches.push({ rowIdx: rowIdx, row: row, isMappedToSelected: false, score: 0 });
             } else {
               const isMappedToSelected = isWfRowMappedToSb(row, state.selectedLinkSbId);
-              const score = scoreSbLabelMatchInWayfair(row.wayfair.attribute, selectedSbLabel);
+              const score = scoreSbLabelMatchInWayfair(getWfMatchLabel(row.wayfair), selectedSbLabel);
               if (isMappedToSelected || score > 0) {
                 wfMatches.push({
                   rowIdx: rowIdx,

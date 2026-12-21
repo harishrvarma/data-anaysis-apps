@@ -464,3 +464,30 @@ def test_unidentified_words_and_spans_exclude_stopwords_and_other_attrs() -> Non
     )
     assert words == ["Velvet", "Brass", "Sale"]
     assert [disp[s:e] for s, e in spans] == ["Velvet", "Brass", "Sale"]
+
+
+def test_hyphenated_fuzzy_partial_match_trims_to_matched_word() -> None:
+    attr_df = pd.DataFrame(
+        [
+            ("240", "bed_size_measure", "Bed Size", "Twin"),
+            ("217", "ptype", "PType", "Trundle"),
+            ("218", "bed_type", "Bed Type", "Bunk Bed"),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION"],
+    )
+    ad = build_attribute_dictionary(attr_df)
+    ext = ProductAttributeExtractor(ad, ExtractionConfig(enable_fuzzy=True))
+
+    name1 = "Bunk Bed W-Twin"
+    r1 = ext.extract(name1, ref_category="Beds")
+    bed_size = [m for m in r1.matches if m.attribute_name == "Bed Size"]
+    assert len(bed_size) == 1
+    assert bed_size[0].extracted_value == "Twin"
+    assert name1[bed_size[0].start_char : bed_size[0].end_char] == "Twin"
+
+    name2 = "Bunk Bed W-Trundle"
+    r2 = ext.extract(name2, ref_category="Beds")
+    ptype = [m for m in r2.matches if m.attribute_name == "PType"]
+    assert len(ptype) == 1
+    assert ptype[0].extracted_value == "Trundle"
+    assert name2[ptype[0].start_char : ptype[0].end_char] == "Trundle"

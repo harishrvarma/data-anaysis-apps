@@ -237,7 +237,7 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
 
         attributes_df = load_attribute_master(attr_path)
         cat_attrs_df = load_attribute_master(cat_attr_path)
-        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=80.0)
+        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=70.0)
         analysis = analyze_attribute_csv(attributes_df, cfg)
         attr_dict = build_attribute_dictionary(attributes_df, analysis=analysis, config=cfg)
         extractor = ProductAttributeExtractor(attr_dict, cfg)
@@ -664,8 +664,19 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
 
     df_all["_has_unidentified"] = df_all["UNIDENTIFIED"].astype(str).str.strip() != ""
 
+    placeholder_map = _get_category_placeholder_map()
+    ph_sig = json.dumps(placeholder_map, sort_keys=True, ensure_ascii=False)
+    ph_sig_file = persist_path.parent / ".placeholder_match_sig" if persist_path is not None else None
+    stored_ph_sig = ""
+    if ph_sig_file is not None and ph_sig_file.exists():
+        try:
+            stored_ph_sig = ph_sig_file.read_text(encoding="utf-8")
+        except Exception:
+            stored_ph_sig = ""
+    ph_sig_changed = bool(ph_sig_file is not None and stored_ph_sig != ph_sig)
+
     comp_cols = ("1sb Data", "Match Map", "Matched Score", "Matched Count", "Matched Total", "All Matched")
-    if not all(c in df_all.columns for c in comp_cols):
+    if (not all(c in df_all.columns for c in comp_cols)) or ph_sig_changed:
         dirty = True
         master = _get_product_master_lookup()
         attr_idx = _get_attribute_options_index()
@@ -695,6 +706,7 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
                 spec_low["brand"] = brand_s
             if cat_s and "category" not in spec_low:
                 spec_low["category"] = cat_s
+            cat_ph_map = placeholder_map.get(cat_s.lower()) or {}
             try:
                 d_obj = json.loads(str(raw_d or "{}").strip() or "{}")
             except Exception:
@@ -708,6 +720,7 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
             if not isinstance(o_obj, dict):
                 o_obj = {}
 
+            d_keys_low = {str(dk or "").strip().lower() for dk in d_obj.keys() if str(dk or "").strip()}
             m_map: Dict[str, bool] = {}
             m_cnt = 0
             m_tot = 0
@@ -719,7 +732,23 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
                 sv = spec_low.get(k_l)
                 if sv is None and k_l == "ptype":
                     sv = spec_low.get("product type")
-                is_m = _values_match_with_synonyms(v, sv, k_s, canon_by_label)
+
+                ph_label = cat_ph_map.get(k_l) or (cat_ph_map.get("product type") if k_l == "ptype" else None)
+                if ph_label and ph_label.strip().lower() not in d_keys_low:
+                    ph_val = spec_low.get(ph_label.strip().lower())
+                    if ph_val is not None and str(ph_val).strip():
+                        # (a) / (c): placeholder exists -> compare against placeholder first
+                        is_m = (
+                            _values_match_with_synonyms(v, ph_val, ph_label, canon_by_label)
+                            or _values_match_with_synonyms(v, ph_val, k_s, canon_by_label)
+                        )
+                    else:
+                        # (b) / (d) / (e): placeholder not present -> compare against 1sb data (red if missing)
+                        is_m = _values_match_with_synonyms(v, sv, k_s, canon_by_label)
+                else:
+                    # Exception: placeholder attribute already part of format, or no placeholder configured
+                    is_m = _values_match_with_synonyms(v, sv, k_s, canon_by_label)
+
                 m_map[k_s] = is_m
                 m_tot += 1
                 if is_m:
@@ -760,6 +789,8 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
             tmp_csv = persist_path.with_suffix(".tmp.csv")
             df_all[save_cols].to_csv(tmp_csv, index=False, encoding="utf-8")
             tmp_csv.replace(persist_path)
+            if ph_sig_file is not None:
+                ph_sig_file.write_text(ph_sig, encoding="utf-8")
         except Exception:
             pass
 
@@ -1285,7 +1316,7 @@ async def api_local_data_file(request: Request) -> FileResponse | JSONResponse:
 
 async def api_process(request: Request) -> JSONResponse:
     form = await request.form()
-    threshold = float(form.get("threshold", 80.0))
+    threshold = float(form.get("threshold", 70.0))
 
     DATA_DIR.mkdir(parents=True, exist_ok=True)
     uploads_dir = DATA_DIR / "uploads"
@@ -1320,7 +1351,7 @@ async def api_process(request: Request) -> JSONResponse:
 
 async def api_process_local(request: Request) -> JSONResponse:
     body = await request.json() if request.headers.get("content-type", "").startswith("application/json") else {}
-    threshold = float(body.get("threshold", 80.0))
+    threshold = float(body.get("threshold", 70.0))
     found = _find_local_workspace_files()
     if found is None:
         return JSONResponse({"ok": False, "message": "Local input files not found."}, status_code=404)
@@ -2940,39 +2971,42 @@ async def api_update_option_synonyms(request: Request) -> JSONResponse:
         target_keys.add(mapped_lbl)
 
     updated_files: List[str] = []
-    with _ATTR_OPT_LOCK:
-        rows_updated, final_syns = _rewrite_synonyms_in_file(
-            primary_target,
-            target_attr_keys=target_keys,
-            option_val=option_val,
-            incoming_syns=incoming_syns,
-            mode=mode,
-        )
-        if rows_updated == 0:
-            return JSONResponse(
-                {"ok": False, "error": f'Option "{option_val}" under "{attr_name}" was not found.'},
-                status_code=404,
-            )
-        updated_files.append(str(primary_target))
-
-        for sib in targets[1:]:
-            sib_updated, _ = _rewrite_synonyms_in_file(
-                sib,
+    try:
+        with _ATTR_OPT_LOCK:
+            rows_updated, final_syns = _rewrite_synonyms_in_file(
+                primary_target,
                 target_attr_keys=target_keys,
                 option_val=option_val,
-                incoming_syns=final_syns,
-                mode="set",
+                incoming_syns=incoming_syns,
+                mode=mode,
             )
-            if sib_updated > 0:
-                updated_files.append(str(sib))
+            if rows_updated == 0:
+                return JSONResponse(
+                    {"ok": False, "error": f'Option "{option_val}" under "{attr_name}" was not found.'},
+                    status_code=404,
+                )
+            updated_files.append(str(primary_target))
 
-        _ATTR_OPTIONS_CACHE["mtime_key"] = None
-        _ATTR_OPTIONS_CACHE["index"] = None
-        try:
-            if _ATTR_OPTIONS_CACHE_FILE.exists():
-                _ATTR_OPTIONS_CACHE_FILE.unlink()
-        except Exception:
-            pass
+            for sib in targets[1:]:
+                sib_updated, _ = _rewrite_synonyms_in_file(
+                    sib,
+                    target_attr_keys=target_keys,
+                    option_val=option_val,
+                    incoming_syns=final_syns,
+                    mode="set",
+                )
+                if sib_updated > 0:
+                    updated_files.append(str(sib))
+
+            _ATTR_OPTIONS_CACHE["mtime_key"] = None
+            _ATTR_OPTIONS_CACHE["index"] = None
+            try:
+                if _ATTR_OPTIONS_CACHE_FILE.exists():
+                    _ATTR_OPTIONS_CACHE_FILE.unlink()
+            except Exception:
+                pass
+    except Exception as exc:
+        return JSONResponse({"ok": False, "error": f"Failed to update synonyms: {exc}"}, status_code=500)
 
     with _DETAIL_LOCK:
         _DETAIL_CACHE["mtime_key"] = None

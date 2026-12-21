@@ -229,7 +229,7 @@ class ExtractionConfig:
     """Runtime configuration for attribute dictionary building and name extraction."""
 
     enable_fuzzy: bool = True
-    fuzzy_threshold: float = 80.0
+    fuzzy_threshold: float = 70.0
     review_confidence_threshold: float = 75.0
     ambiguous_handling: str = "context_else_review"  # context_else_review | flag_all | priority_first
     enable_collection_suffix_stripping: bool = True

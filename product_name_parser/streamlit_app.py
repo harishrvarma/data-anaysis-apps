@@ -130,7 +130,7 @@ def render_page_inputs_outputs() -> None:
         detected = detect_product_columns(products_df)
         c_thresh, c_btn = st.columns([2, 1])
         with c_thresh:
-            fuzzy_threshold = st.slider("Match Threshold (%)", min_value=65, max_value=95, value=80)
+            fuzzy_threshold = st.slider("Match Threshold (%)", min_value=65, max_value=95, value=70)
         with c_btn:
             st.write("")
             st.write("")

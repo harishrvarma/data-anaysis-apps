@@ -933,9 +933,15 @@
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({ attr: attrName, option: opt, mode, synonyms: synValue }),
           });
-          const d = await res.json();
-          if (!res.ok || !d.ok) {
-            throw new Error((d && d.error) || `HTTP ${res.status}`);
+          const rawText = await res.text();
+          let d = null;
+          try {
+            d = rawText ? JSON.parse(rawText) : null;
+          } catch (_parseErr) {
+            d = null;
+          }
+          if (!res.ok || !d || !d.ok) {
+            throw new Error((d && d.error) || rawText || `HTTP ${res.status}`);
           }
           const updatedSyns = Array.isArray(d.synonyms) ? d.synonyms : [];
           syncCachedOptionSynonyms(attrName, opt, updatedSyns);
@@ -1642,9 +1648,8 @@
           if (phLabel && !identKeysLow.has(String(phLabel).trim().toLowerCase())) {
             const phSpec = specLookup.get(String(phLabel).trim().toLowerCase());
             const phVal = phSpec ? String(phSpec[1] || "").trim() : "";
-            if (phVal) {
-              phHtml = ` <span class="cmp-placeholder-val" title="Placeholder: ${esc(phLabel)}">(${esc(phVal)})</span>`;
-            }
+            const phDisp = phVal ? esc(phVal) : "-";
+            phHtml = ` <span class="cmp-placeholder-val" title="Placeholder: ${esc(phLabel)}">(${phDisp})</span>`;
           }
         }
         const sbCellHtml = (sbVal ? esc(sbVal) : (!phHtml ? '<span class="cmp-empty-dash">&mdash;</span>' : "")) + phHtml;
@@ -1751,10 +1756,16 @@
         ? allFormats.filter((f) => state.selectedFormats.has(f.format_id))
         : allFormats;
       for (const f of sourceFormats) {
+        const unappSet = new Set(
+          (Array.isArray(f.unapproved_attributes) ? f.unapproved_attributes : [])
+            .map((a) => String(a || "").trim().toLowerCase())
+            .filter(Boolean)
+        );
         for (const rawPart of String(f.attributes || "").split(",")) {
           const name = rawPart.trim();
           if (!name) continue;
           const low = name.toLowerCase();
+          if (unappSet.has(low)) continue;
           if (!seen.has(low)) {
             seen.add(low);
             ordered.push(name);

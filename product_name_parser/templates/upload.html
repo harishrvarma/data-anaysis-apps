@@ -73,7 +73,7 @@
         <div class="controls-row upload-actions-row">
           <div class="threshold-field">
             <label class="field-label" for="threshold">Match Threshold (%)</label>
-            <input type="number" id="threshold" name="threshold" min="60" max="95" value="80" />
+            <input type="number" id="threshold" name="threshold" min="60" max="95" value="70" />
           </div>
           <button type="submit" id="btnUploadRun" class="btn primary">Upload &amp; Process</button>
           <button type="button" id="btnLoadLocal" class="btn secondary-local"
@@ -289,7 +289,7 @@
     document.getElementById("uploadForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       const formData = new FormData();
-      formData.set("threshold", document.getElementById("threshold").value || "80");
+      formData.set("threshold", document.getElementById("threshold").value || "70");
 
       for (const slot of FILE_SLOTS) {
         const inputEl = document.getElementById(slot);

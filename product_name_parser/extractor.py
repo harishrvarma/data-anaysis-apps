@@ -125,6 +125,38 @@ def tokenize_product_name(text: str, stopwords: Set[str]) -> List[Token]:
     return tokens
 
 
+def _split_hyphen_tokens(tokens: List[Token], stopwords: Set[str]) -> List[Token]:
+    """Expand hyphen-delimited tokens (e.g. Twin-Twin, W-Trundle) when needed for fallback matching."""
+    expanded: List[Token] = []
+    for tok in tokens:
+        if "-" in tok.clean and len(tok.clean) > 1:
+            parts: List[Token] = []
+            for pm in re.finditer(r"[^-]+", tok.clean):
+                raw_seg = pm.group(0)
+                part = raw_seg.strip()
+                if not part:
+                    continue
+                lead = len(raw_seg) - len(raw_seg.lstrip())
+                p_start = tok.start + pm.start() + lead
+                p_end = p_start + len(part)
+                norm = normalize_phrase(part, hyphen_to_space=False)
+                parts.append(
+                    Token(
+                        raw=part,
+                        clean=part,
+                        norm=norm,
+                        start=p_start,
+                        end=p_end,
+                        is_stopword=norm in stopwords,
+                    )
+                )
+            if len(parts) > 1:
+                expanded.extend(parts)
+                continue
+        expanded.append(tok)
+    return expanded
+
+
 def _split_slash_tokens(tokens: List[Token], stopwords: Set[str]) -> List[Token]:
     """Expand slash-delimited tokens (e.g. White/Gold) when needed for fallback matching."""
     expanded: List[Token] = []
@@ -471,6 +503,16 @@ class ProductAttributeExtractor:
         if cands:
             return cands, "Exact (Normalized)"
 
+        # Hyphen-removed lookup (e.g. "Bar-Stool" -> "Barstool")
+        if "-" in norm:
+            no_hyphen = norm.replace("-", "")
+            if no_hyphen:
+                nh_cands = _filter(self.attr_dict.exact_lookup.get(no_hyphen)) or _filter(
+                    self.attr_dict.collapsed_lookup.get(no_hyphen)
+                )
+                if nh_cands:
+                    return nh_cands, "Exact (Normalized)"
+
         # Space-collapsed compound product type lookup (e.g. "Night Stand" -> "Nightstand")
         if " " in norm:
             collapsed = norm.replace(" ", "")
@@ -711,6 +753,39 @@ class ProductAttributeExtractor:
                     else:
                         extra_unmatched_from_slash.append((sub.start, sub.clean))
 
+        # Pass 1C: Hyphen-splitting fallback on remaining unclaimed non-SKU tokens containing '-' (e.g. Twin-Twin, W-Trundle)
+        for idx, tok in enumerate(tokens):
+            if claimed[idx] or "-" not in tok.clean:
+                continue
+            if _SKU_TOKEN_RE.match(tok.norm):
+                continue
+            sub_toks = _split_hyphen_tokens([tok], self.config.stopwords)
+            if len(sub_toks) <= 1:
+                continue
+            sub_hits: List[Tuple[int, int, str, List[AttributeCandidate], str, float, int, int]] = []
+            sub_unmatched: List[Tuple[int, str]] = []
+            for sub in sub_toks:
+                if sub.is_stopword:
+                    continue
+                cands, m_type = self._find_exact_candidates(sub.clean, brand_str, ref_brand_lower, allowed_attr_ids)
+                if cands:
+                    sub_hits.append((idx, idx + 1, sub.clean, cands, m_type, 100.0, sub.start, sub.end))
+                else:
+                    f_res = (
+                        self._fuzzy_lookup(sub.norm, ref_cat_lower, allowed_attr_ids, attr_priority_pcts)
+                        if self.config.enable_fuzzy
+                        else None
+                    )
+                    if f_res is not None:
+                        cand, f_score = f_res
+                        sub_hits.append((idx, idx + 1, sub.clean, [cand], "Fuzzy", f_score, sub.start, sub.end))
+                    elif len(sub.clean) >= 2:
+                        sub_unmatched.append((sub.start, sub.clean))
+            if sub_hits:
+                claimed[idx] = True
+                slash_matches.extend(sub_hits)
+                extra_unmatched_from_slash.extend(sub_unmatched)
+
         # Pass 2: Optional RapidFuzz fuzzy matching on remaining unclaimed non-stopword tokens
         if self.config.enable_fuzzy:
             # Try 2-word unclaimed pairs first (e.g. "Two Drawer" -> "Two Drawers", "Area Rug" -> "Area Rugs")
@@ -820,6 +895,31 @@ class ProductAttributeExtractor:
                 collections_matched += 1
             elif chosen.attribute_code in _post_coll_codes:
                 past_collection_zone = True
+
+            if m_type == "Fuzzy" and "-" in s_clean:
+                canon_low = chosen.canonical_option.strip().lower()
+                canon_words = set(re.findall(r"[a-z0-9]+", canon_low))
+                best_part: Optional[Tuple[int, int, str]] = None
+                for pm in re.finditer(r"[^-]+", s_clean):
+                    raw_seg = pm.group(0)
+                    part_raw = raw_seg.strip()
+                    part_low = part_raw.lower()
+                    if not part_low:
+                        continue
+                    lead = len(raw_seg) - len(raw_seg.lstrip())
+                    p_s = pm.start() + lead
+                    p_e = p_s + len(part_raw)
+                    if part_low == canon_low:
+                        best_part = (p_s, p_e, part_raw)
+                        break
+                    if len(part_low) >= 3 and part_low in canon_words:
+                        if best_part is None or len(part_low) > len(best_part[2]):
+                            best_part = (p_s, p_e, part_raw)
+                if best_part is not None:
+                    p_start, p_end, p_text = best_part
+                    s_char = s_char + p_start
+                    e_char = s_char + (p_end - p_start)
+                    s_clean = p_text
 
             if is_ambig:
                 review_reasons.append(f"Ambiguous '{s_clean}' ({' vs '.join(competing)})")

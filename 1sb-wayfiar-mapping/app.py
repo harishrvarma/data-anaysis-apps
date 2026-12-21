@@ -2397,6 +2397,7 @@ def automap_same_name_attributes() -> Response:
                 if not wf_info or not wf_info.get("attributes"):
                     continue
                 wf_attrs = wf_info["attributes"]
+                wf_attr_meta = {str(a["id"]): a for a in wf_attrs}
                 pair_key = _pair_key(sb_cat_id, wf_cat_id)
                 saved_entry = mappings.get(pair_key)
 
@@ -2460,7 +2461,14 @@ def automap_same_name_attributes() -> Response:
                     wid = str(wc.get("id") or "")
                     if wid in global_wf_ids:
                         continue
-                    w_name_key = str(wc.get("attribute") or "").strip().lower()
+                    wf_info_attr = wf_attr_meta.get(wid, {})
+                    sub_attr = str(wf_info_attr.get("sub_attribute") or "").strip()
+                    if sub_attr:
+                        w_match_name = sub_attr
+                    else:
+                        base_attr = str(wf_info_attr.get("attribute") or "").strip()
+                        w_match_name = base_attr if base_attr else str(wc.get("attribute") or "").strip()
+                    w_name_key = w_match_name.lower()
                     match = sb_by_name.get(w_name_key)
                     if not match:
                         continue

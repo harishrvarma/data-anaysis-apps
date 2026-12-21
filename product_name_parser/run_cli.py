@@ -24,7 +24,7 @@ def main() -> int:
     parser.add_argument("--attributes", required=True, help="Path to attribute-option.xlsx (or CSV)")
     parser.add_argument("--category-attributes", required=True, help="Path to 1sb-category_attributes.xlsx (or CSV)")
     parser.add_argument("--output-dir", default=str(OUTPUT_DIR), help="Directory for output files")
-    parser.add_argument("--fuzzy-threshold", type=float, default=80.0, help="RapidFuzz threshold (0-100)")
+    parser.add_argument("--fuzzy-threshold", type=float, default=70.0, help="RapidFuzz threshold (0-100)")
     parser.add_argument("--no-fuzzy", action="store_true", help="Disable RapidFuzz fuzzy matching")
     parser.add_argument("--limit", type=int, default=0, help="Optional row limit for quick testing (0 = all rows)")
     args = parser.parse_args()

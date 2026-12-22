@@ -45,6 +45,7 @@ from .config import (
     ATTR_SYNONYM_CANDIDATES,
     BASE_DIR,
     DATA_DIR,
+    DEFAULT_IGNORED_DERIVED_WORDS,
     DEFAULT_STOPWORDS,
     ExtractionConfig,
     LOGS_DIR,
@@ -67,7 +68,9 @@ from .name_generator import (
 from .pipeline import (
     PipelineCancelledError,
     build_category_attr_rules,
+    build_category_single_attr_rules,
     compute_other_attributes_map,
+    resolve_category_scope,
     run_extraction_pipeline,
     save_all_outputs,
 )
@@ -90,6 +93,52 @@ _NAMEGEN_FORMATS_LOCK = threading.Lock()
 _NAMEGEN_DB_LOCK = threading.Lock()
 _NAMEGEN_JOB_LOCK = threading.Lock()
 _ATTR_OPTIONS_CACHE_FILE = DATA_DIR / "attr_options_cache.json"
+_IGNORED_WORDS_FILE = OUTPUT_DIR / "ignored_collection_words.json"
+_IGNORED_WORDS_LOCK = threading.Lock()
+
+
+def _normalize_ignored_words_list(raw_items: Iterable[str]) -> List[str]:
+    """Normalize and deduplicate ignored derived words case-insensitively while preserving order."""
+    seen: Set[str] = set()
+    out: List[str] = []
+    for raw in raw_items:
+        for part in re.split(r"[,;\n]+", str(raw or "")):
+            w = " ".join(part.strip().split())
+            if not w:
+                continue
+            wl = w.lower()
+            if wl not in seen:
+                seen.add(wl)
+                out.append(w)
+    return out
+
+
+def _load_ignored_derived_words() -> List[str]:
+    """Load persisted ignored derived Collection words, defaulting to ['Furniture']."""
+    with _IGNORED_WORDS_LOCK:
+        if _IGNORED_WORDS_FILE.exists():
+            try:
+                data = json.loads(_IGNORED_WORDS_FILE.read_text(encoding="utf-8"))
+                words = data.get("words") if isinstance(data, dict) else data
+                if isinstance(words, list):
+                    return _normalize_ignored_words_list(words)
+            except Exception:
+                pass
+        return list(DEFAULT_IGNORED_DERIVED_WORDS)
+
+
+def _save_ignored_derived_words(words: List[str]) -> List[str]:
+    """Persist ignored derived Collection words and invalidate cached detail matchers."""
+    cleaned = _normalize_ignored_words_list(words)
+    OUTPUT_DIR.mkdir(parents=True, exist_ok=True)
+    with _IGNORED_WORDS_LOCK:
+        tmp = _IGNORED_WORDS_FILE.with_suffix(".tmp")
+        tmp.write_text(json.dumps({"words": cleaned}, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(_IGNORED_WORDS_FILE)
+    with _DETAIL_LOCK:
+        _DETAIL_CACHE["mtime_key"] = None
+        _DETAIL_CACHE["extractor"] = None
+    return cleaned
 
 # Cached explorer DataFrames keyed by file mtimes so Page 2 stays instant
 _EXPLORER_CACHE: Dict[str, Any] = {
@@ -268,6 +317,7 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
     if attr_path is None or cat_attr_path is None:
         return None
 
+    ignored_words = tuple(sorted(w.lower() for w in _load_ignored_derived_words()))
     mtime_key = (
         str(attr_path),
         attr_path.stat().st_mtime,
@@ -275,6 +325,7 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
         cat_attr_path.stat().st_mtime,
         str(prod_path) if prod_path else "",
         prod_path.stat().st_mtime if prod_path and prod_path.exists() else 0.0,
+        ignored_words,
     )
     with _DETAIL_LOCK:
         if _DETAIL_CACHE["mtime_key"] == mtime_key and _DETAIL_CACHE["extractor"] is not None:
@@ -282,13 +333,14 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
 
         attributes_df = load_attribute_master(attr_path)
         cat_attrs_df = load_attribute_master(cat_attr_path)
-        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=70.0)
+        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=70.0, ignored_derived_words=set(ignored_words))
         analysis = analyze_attribute_csv(attributes_df, cfg)
         attr_dict = build_attribute_dictionary(attributes_df, analysis=analysis, config=cfg)
         extractor = ProductAttributeExtractor(attr_dict, cfg)
         cat_id_map, cat_path_map, cat_leaf_map, cat_id_pcts, cat_path_pcts, cat_leaf_pcts = build_category_attr_rules(
             cat_attrs_df
         )
+        cat_id_singles, cat_path_singles, cat_leaf_singles = build_category_single_attr_rules(cat_attrs_df)
 
         webid_meta: Dict[str, Tuple[str, str]] = {}
         if prod_path and prod_path.exists():
@@ -325,6 +377,9 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
         _DETAIL_CACHE["cat_id_pcts"] = cat_id_pcts
         _DETAIL_CACHE["cat_path_pcts"] = cat_path_pcts
         _DETAIL_CACHE["cat_leaf_pcts"] = cat_leaf_pcts
+        _DETAIL_CACHE["cat_id_singles"] = cat_id_singles
+        _DETAIL_CACHE["cat_path_singles"] = cat_path_singles
+        _DETAIL_CACHE["cat_leaf_singles"] = cat_leaf_singles
         _DETAIL_CACHE["webid_meta"] = webid_meta
         return _DETAIL_CACHE
 
@@ -632,15 +687,24 @@ _MATCH_GLUE_WORDS: FrozenSet[str] = frozenset(
 )
 
 
+def _canon_norm_key(text: str) -> str:
+    """Normalize special characters (periods, apostrophes, punctuation) for internal option/synonym comparison."""
+    s = str(text or "").strip().lower()
+    if not s:
+        return ""
+    s = re.sub(r"(?<!\d)['’]", "", s)
+    s = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", s)
+    s = re.sub(r'(?<!\d)"', " ", s)
+    s = re.sub(r"[-_/,&:;!?*()\[\]{}`~@#$%^*+=|\\]+", " ", s)
+    return " ".join(s.split())
+
+
 def _normalize_match_phrase(text: str) -> str:
-    """Normalize hyphens, number words (three -> 3), and trailing plurals (drawers -> drawer) for matching."""
-    cleaned = re.sub(r"[-_/,&]+", " ", str(text or "").strip().lower())
+    """Normalize punctuation, number words (three -> 3), and trailing plurals (drawers -> drawer) for matching."""
+    cleaned = _canon_norm_key(text)
     parts: List[str] = []
     for tok in cleaned.split():
-        t = tok.strip(".,;:()")
-        if not t:
-            continue
-        t = _NUM_WORD_MAP.get(t, t)
+        t = _NUM_WORD_MAP.get(tok, tok)
         if len(t) > 3 and t.endswith("s") and not t.endswith("ss"):
             t = t[:-1]
         parts.append(t)
@@ -648,17 +712,18 @@ def _normalize_match_phrase(text: str) -> str:
 
 
 def _extract_norm_words(text: str, canon_map: Dict[str, str]) -> Set[str]:
-    """Extract normalized content words (expanding phrase synonyms and dropping glue words like 'and'/'&')."""
+    """Extract normalized content words (expanding phrase synonyms, ignoring special chars and glue words)."""
     segments = [seg.strip() for seg in re.split(r"[,/]+", str(text or "").strip()) if seg.strip()]
     if not segments:
         segments = [str(text or "").strip()]
-    expanded = " ".join(canon_map.get(seg.lower(), seg) if canon_map else seg for seg in segments)
-    cleaned = re.sub(r"[-_/,&]+", " ", expanded.lower())
+    expanded_segs: List[str] = []
+    for seg in segments:
+        seg_k = _canon_norm_key(seg)
+        mapped = canon_map.get(seg.lower()) or canon_map.get(seg_k) if canon_map else None
+        expanded_segs.append(mapped or seg)
+    cleaned = _canon_norm_key(" ".join(expanded_segs))
     all_toks: List[str] = []
-    for raw_tok in cleaned.split():
-        t = raw_tok.strip(".,;:()")
-        if not t:
-            continue
+    for t in cleaned.split():
         if canon_map:
             mapped = canon_map.get(t, t)
             if " " not in mapped:
@@ -679,12 +744,16 @@ def _values_match_with_synonyms(
     canon_by_label: Dict[str, Dict[str, str]],
     tolerate: bool = False,
 ) -> bool:
-    """Return True when Identified value matches 1sb data (exact, synonym, unordered same words, or word-overlap when tolerate=True)."""
+    """Return True when Identified value matches 1sb data (exact, synonym, special-char normalized, unordered same words, or tolerate overlap)."""
     ident_s = str(ident_val or "").strip()
     spec_s = str(spec_val or "").strip()
     if not ident_s or not spec_s:
         return False
     if ident_s.lower() == spec_s.lower():
+        return True
+    ident_ck = _canon_norm_key(ident_s)
+    spec_ck = _canon_norm_key(spec_s)
+    if ident_ck and ident_ck == spec_ck:
         return True
     k_low = str(attr_key or "").strip().lower()
     canon_map = (
@@ -693,12 +762,22 @@ def _values_match_with_synonyms(
         or {}
     )
     if canon_map:
-        if canon_map.get(ident_s.lower(), ident_s.lower()) == canon_map.get(spec_s.lower(), spec_s.lower()):
+        c_ident_v = canon_map.get(ident_s.lower()) or canon_map.get(ident_ck) or ident_ck
+        c_spec_v = canon_map.get(spec_s.lower()) or canon_map.get(spec_ck) or spec_ck
+        if _canon_norm_key(c_ident_v) == _canon_norm_key(c_spec_v):
             return True
     ident_parts = [p.strip() for p in ident_s.split(",") if p.strip()]
     spec_parts = [p.strip() for p in spec_s.split(",") if p.strip()]
-    t_ident = {canon_map.get(p.lower(), p.lower()) for p in ident_parts}
-    t_spec = {canon_map.get(p.lower(), p.lower()) for p in spec_parts}
+    t_ident = {
+        _canon_norm_key(canon_map.get(p.lower()) or canon_map.get(_canon_norm_key(p)) or p)
+        for p in ident_parts
+    }
+    t_spec = {
+        _canon_norm_key(canon_map.get(p.lower()) or canon_map.get(_canon_norm_key(p)) or p)
+        for p in spec_parts
+    }
+    t_ident.discard("")
+    t_spec.discard("")
     if t_ident and t_spec and (t_ident & t_spec):
         return True
     n_ident = {_normalize_match_phrase(p) for p in ident_parts}
@@ -816,7 +895,7 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
     df_all["_has_unidentified"] = df_all["UNIDENTIFIED"].astype(str).str.strip() != ""
 
     placeholder_map, tolerate_map = _get_category_attr_rules_meta()
-    ph_sig = json.dumps({"v": 2, "ph": placeholder_map, "tol": tolerate_map}, sort_keys=True, ensure_ascii=False)
+    ph_sig = json.dumps({"v": 3, "ph": placeholder_map, "tol": tolerate_map}, sort_keys=True, ensure_ascii=False)
     ph_sig_file = persist_path.parent / ".placeholder_match_sig" if persist_path is not None else None
     stored_ph_sig = ""
     if ph_sig_file is not None and ph_sig_file.exists():
@@ -1225,7 +1304,8 @@ def _run_job_thread(
             raise PipelineCancelledError("Processing stopped by user.")
 
         det = meta["detected_columns"]
-        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=threshold)
+        ignored_words = {w.lower() for w in _load_ignored_derived_words()}
+        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=threshold, ignored_derived_words=ignored_words)
 
         def on_progress(done: int, total: int, stats: dict) -> None:
             if not _is_current_job_active(job_id, stop_event):
@@ -2532,40 +2612,20 @@ async def api_product_detail(request: Request) -> JSONResponse:
     cat_id_pcts: Dict[str, Dict[str, float]] = matcher["cat_id_pcts"]
     cat_path_pcts: Dict[str, Dict[str, float]] = matcher["cat_path_pcts"]
     cat_leaf_pcts: Dict[str, Dict[str, float]] = matcher["cat_leaf_pcts"]
+    cat_id_singles: Dict[str, Set[str]] = matcher.get("cat_id_singles") or {}
+    cat_path_singles: Dict[str, Set[str]] = matcher.get("cat_path_singles") or {}
+    cat_leaf_singles: Dict[str, Set[str]] = matcher.get("cat_leaf_singles") or {}
     webid_meta: Dict[str, Tuple[str, str]] = matcher["webid_meta"]
 
     cid_s, path_s = webid_meta.get(web_id, ("", ""))
     cat_s = category.lower()
 
-    allowed_ids: Set[str] = set()
-    allowed_pcts: Dict[str, float] = {}
-    scope_key = "unmapped"
-
-    cid_parts = [p.strip() for p in cid_s.split("|") if p.strip() in cat_id_map] if cid_s else []
-    path_parts = [p.strip() for p in path_s.split("|") if p.strip() in cat_path_map] if path_s else []
-
-    if cid_parts:
-        allowed_ids = set().union(*(cat_id_map[p] for p in cid_parts))
-        for p in cid_parts:
-            for k_aid, v_pct in cat_id_pcts.get(p, {}).items():
-                if k_aid not in allowed_pcts or v_pct > allowed_pcts[k_aid]:
-                    allowed_pcts[k_aid] = v_pct
-        scope_key = f"cid:{'|'.join(cid_parts)}"
-    elif path_parts:
-        allowed_ids = set().union(*(cat_path_map[p] for p in path_parts))
-        for p in path_parts:
-            for k_aid, v_pct in cat_path_pcts.get(p, {}).items():
-                if k_aid not in allowed_pcts or v_pct > allowed_pcts[k_aid]:
-                    allowed_pcts[k_aid] = v_pct
-        scope_key = f"path:{'|'.join(path_parts)}"
-    elif cat_s and cat_s in cat_path_map:
-        allowed_ids = cat_path_map[cat_s]
-        allowed_pcts = cat_path_pcts.get(cat_s, {})
-        scope_key = f"cat:{cat_s}"
-    elif cat_s and cat_s in cat_leaf_map:
-        allowed_ids = cat_leaf_map[cat_s]
-        allowed_pcts = cat_leaf_pcts.get(cat_s, {})
-        scope_key = f"leaf:{cat_s}"
+    allowed_ids, allowed_pcts, single_ids, scope_key = resolve_category_scope(
+        cid_s, path_s, cat_s,
+        cat_id_map, cat_path_map, cat_leaf_map,
+        cat_id_pcts, cat_path_pcts, cat_leaf_pcts,
+        cat_id_singles, cat_path_singles, cat_leaf_singles,
+    )
 
     res_scoped = extractor.extract(
         product_name,
@@ -2574,17 +2634,9 @@ async def api_product_detail(request: Request) -> JSONResponse:
         allowed_attr_ids=allowed_ids,
         attr_priority_pcts=allowed_pcts,
         scope_key=scope_key,
+        single_value_attr_ids=single_ids,
     )
-    res_global = extractor.extract(
-        product_name,
-        ref_brand=brand,
-        ref_category=category,
-        allowed_attr_ids=None,
-        attr_priority_pcts=None,
-        scope_key="global_unscoped",
-    )
-
-    filtered_out = compute_other_attributes_map(res_scoped, res_global, allowed_ids)
+    filtered_out = res_scoped.other_attributes_dict or {}
     return JSONResponse({"ok": True, "filtered_out": filtered_out})
 
 
@@ -2707,13 +2759,19 @@ def _build_attribute_options_index(attr_path: Path) -> Dict[str, Any]:
                 sets_by_label.setdefault(lbl_key, set()).add(opt_val)
                 cmap = canon_by_label.setdefault(lbl_key, {})
                 opt_low = opt_val.lower()
+                opt_ck = _canon_norm_key(opt_val)
                 cmap.setdefault(opt_low, opt_low)
+                if opt_ck:
+                    cmap.setdefault(opt_ck, opt_ck)
                 if syn_terms:
                     _add_option_synonyms(syn_by_label, lbl_key, opt_val, syn_terms)
                     for st in syn_terms:
                         st_low = str(st or "").strip().lower()
                         if st_low and st_low != "nan":
                             cmap.setdefault(st_low, opt_low)
+                            st_ck = _canon_norm_key(st)
+                            if st_ck:
+                                cmap.setdefault(st_ck, opt_ck or opt_low)
 
         if code_idx is not None and code_idx < len(row) and row[code_idx] is not None:
             code_key = str(row[code_idx]).strip().lower()
@@ -2753,6 +2811,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                 if (
                     cached.get("source_path") == mtime_key[0]
                     and cached.get("source_mtime") == mtime_key[1]
+                    and cached.get("canon_v") == 2
                     and isinstance(cached.get("by_label"), dict)
                     and isinstance(cached.get("by_code"), dict)
                     and isinstance(cached.get("syn_by_label"), dict)
@@ -2788,6 +2847,7 @@ def _get_attribute_options_index() -> Optional[Dict[str, Any]]:
                     {
                         "source_path": mtime_key[0],
                         "source_mtime": mtime_key[1],
+                        "canon_v": 2,
                         "by_label": idx["by_label"],
                         "by_code": idx["by_code"],
                         "syn_by_label": idx["syn_by_label"],
@@ -4486,6 +4546,52 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
     )
 
 
+async def api_get_ignored_words(_request: Request) -> JSONResponse:
+    """Return current and default ignored derived Collection words."""
+    return JSONResponse(
+        {
+            "ok": True,
+            "words": _load_ignored_derived_words(),
+            "default_words": list(DEFAULT_IGNORED_DERIVED_WORDS),
+        }
+    )
+
+
+async def api_save_ignored_words(request: Request) -> JSONResponse:
+    """Save custom ignored derived words or reset to default ('Furniture')."""
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+    if not isinstance(payload, dict):
+        payload = {}
+    action = str(payload.get("action") or "save").strip().lower()
+    if action == "default":
+        saved = _save_ignored_derived_words(list(DEFAULT_IGNORED_DERIVED_WORDS))
+        return JSONResponse(
+            {
+                "ok": True,
+                "words": saved,
+                "default_words": list(DEFAULT_IGNORED_DERIVED_WORDS),
+                "message": "Reset to default ignored words.",
+            }
+        )
+    raw_words = payload.get("words")
+    if isinstance(raw_words, list):
+        items = [str(x) for x in raw_words]
+    else:
+        items = [str(payload.get("text") or "")]
+    saved = _save_ignored_derived_words(items)
+    return JSONResponse(
+        {
+            "ok": True,
+            "words": saved,
+            "default_words": list(DEFAULT_IGNORED_DERIVED_WORDS),
+            "message": f"Saved {len(saved)} ignored word(s).",
+        }
+    )
+
+
 routes = [
     Route("/", page_explorer, methods=["GET"]),
     Route("/upload", page_upload, methods=["GET"]),
@@ -4497,6 +4603,8 @@ routes = [
     Route("/api/process", api_process, methods=["POST"]),
     Route("/api/process/stop", api_process_stop, methods=["POST"]),
     Route("/api/process-local", api_process_local, methods=["POST"]),
+    Route("/api/ignored-words", api_get_ignored_words, methods=["GET"]),
+    Route("/api/ignored-words", api_save_ignored_words, methods=["POST"]),
     Route("/api/categories", api_categories, methods=["GET"]),
     Route("/api/category-detail", api_category_detail, methods=["GET"]),
     Route("/api/explorer-view", api_explorer_view, methods=["GET"]),

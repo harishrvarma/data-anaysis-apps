@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Product Name Parser - Input & Outputs</title>
-  <link rel="stylesheet" href="/static/style.css?v=20261217b" />
+  <link rel="stylesheet" href="/static/style.css?v=20261222a" />
 </head>
 
 <body class="upload-body">
@@ -89,6 +89,28 @@
           <div id="progressBar" class="progress-bar"></div>
         </div>
         <div id="statusText" class="status-text">Checking status...</div>
+      </div>
+    </div>
+
+    <div class="card" id="ignoredWordsCard">
+      <div class="card-head-row">
+        <div>
+          <h2>Ignore Derived Collection Words</h2>
+          <p class="card-subtitle">Words listed here are ignored when stripped from <code>&lt;Name&gt; Collection</code> (default: <code>Furniture</code>) and will only match if the exact full option (e.g. <code>Furniture Collection</code>) appears.</p>
+        </div>
+      </div>
+      <div class="ignore-words-box">
+        <div class="ignore-words-row">
+          <input type="text" id="ignoredWordsInput" class="ignore-words-input" autocomplete="off"
+            placeholder="Type word(s) to ignore (comma-separated, e.g. Home, Design) and click Save..." />
+          <div class="ignore-words-actions">
+            <button type="button" id="btnSaveIgnoredWords" class="btn primary">Save</button>
+            <button type="button" id="btnDefaultIgnoredWords" class="btn secondary-local"
+              title="Reset and mark Furniture as default">Default</button>
+          </div>
+        </div>
+        <div id="ignoredWordsChips" class="ignore-words-chips"></div>
+        <div id="ignoredWordsStatus" class="status-text" style="margin-top:8px;"></div>
       </div>
     </div>
 
@@ -400,9 +422,150 @@
       });
     }
 
+    const ignoredWordsInput = document.getElementById("ignoredWordsInput");
+    const btnSaveIgnoredWords = document.getElementById("btnSaveIgnoredWords");
+    const btnDefaultIgnoredWords = document.getElementById("btnDefaultIgnoredWords");
+    const ignoredWordsChips = document.getElementById("ignoredWordsChips");
+    const ignoredWordsStatus = document.getElementById("ignoredWordsStatus");
+
+    let currentIgnoredWords = [];
+    let currentDefaultWords = ["Furniture"];
+
+    function escHtml(s) {
+      return String(s || "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    async function persistIgnoredWordsList(wordsList, msgOverride = "") {
+      const res = await fetch("/api/ignored-words", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "save", words: wordsList }),
+      });
+      const data = await res.json();
+      if (data && data.ok) {
+        renderIgnoredWords(data.words, data.default_words);
+        if (ignoredWordsStatus) ignoredWordsStatus.textContent = msgOverride || data.message || "Saved.";
+      }
+    }
+
+    function renderIgnoredWords(words, defaultWords = ["Furniture"]) {
+      currentIgnoredWords = Array.isArray(words) ? [...words] : [];
+      currentDefaultWords = Array.isArray(defaultWords) && defaultWords.length ? [...defaultWords] : ["Furniture"];
+      if (!ignoredWordsChips) return;
+      const defSet = new Set(currentDefaultWords.map((w) => String(w).toLowerCase()));
+      if (!currentIgnoredWords.length) {
+        ignoredWordsChips.innerHTML = '<span class="muted-note" style="font-size:12px;">No words ignored.</span>';
+        return;
+      }
+      ignoredWordsChips.innerHTML = currentIgnoredWords.map((w, idx) => {
+        const isDef = defSet.has(String(w).toLowerCase());
+        return `
+          <span class="ignore-word-chip ${isDef ? "is-default" : ""}">
+            <span class="ignore-word-text">${escHtml(w)}</span>
+            ${isDef ? '<span class="ignore-word-def-tag">Default</span>' : ""}
+            <button type="button" class="ignore-word-remove" data-remove-idx="${idx}" title="Remove ${escHtml(w)}" aria-label="Remove ${escHtml(w)}">&times;</button>
+          </span>`;
+      }).join("");
+
+      ignoredWordsChips.querySelectorAll(".ignore-word-remove").forEach((rmBtn) => {
+        rmBtn.addEventListener("click", async () => {
+          const idx = Number(rmBtn.getAttribute("data-remove-idx"));
+          if (!Number.isInteger(idx) || idx < 0 || idx >= currentIgnoredWords.length) return;
+          const removed = currentIgnoredWords[idx];
+          const nextList = currentIgnoredWords.filter((_, i) => i !== idx);
+          try {
+            await persistIgnoredWordsList(nextList, `Removed "${removed}".`);
+          } catch (_err) {
+            if (ignoredWordsStatus) ignoredWordsStatus.textContent = "Failed to remove word.";
+          }
+        });
+      });
+    }
+
+    async function loadIgnoredWords() {
+      try {
+        const res = await fetch("/api/ignored-words");
+        const data = await res.json();
+        if (data && data.ok) {
+          renderIgnoredWords(data.words, data.default_words);
+        }
+      } catch (_err) {
+        /* ignore load error */
+      }
+    }
+
+    async function addTypedWordsAndSave() {
+      const raw = ignoredWordsInput ? ignoredWordsInput.value : "";
+      const typed = raw.split(/[,;\n]+/).map((s) => s.trim()).filter(Boolean);
+      if (!typed.length) {
+        await persistIgnoredWordsList(currentIgnoredWords);
+        return;
+      }
+      const seen = new Set(currentIgnoredWords.map((w) => w.toLowerCase()));
+      const merged = [...currentIgnoredWords];
+      for (const w of typed) {
+        if (!seen.has(w.toLowerCase())) {
+          seen.add(w.toLowerCase());
+          merged.push(w);
+        }
+      }
+      if (ignoredWordsInput) ignoredWordsInput.value = "";
+      await persistIgnoredWordsList(merged);
+    }
+
+    if (ignoredWordsInput) {
+      ignoredWordsInput.addEventListener("keydown", (e) => {
+        if (e.key === "Enter") {
+          e.preventDefault();
+          if (btnSaveIgnoredWords) btnSaveIgnoredWords.click();
+        }
+      });
+    }
+
+    if (btnSaveIgnoredWords) {
+      btnSaveIgnoredWords.addEventListener("click", async () => {
+        btnSaveIgnoredWords.disabled = true;
+        try {
+          await addTypedWordsAndSave();
+        } catch (_err) {
+          if (ignoredWordsStatus) ignoredWordsStatus.textContent = "Failed to save ignored words.";
+        } finally {
+          btnSaveIgnoredWords.disabled = false;
+        }
+      });
+    }
+
+    if (btnDefaultIgnoredWords) {
+      btnDefaultIgnoredWords.addEventListener("click", async () => {
+        btnDefaultIgnoredWords.disabled = true;
+        try {
+          const res = await fetch("/api/ignored-words", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ action: "default" }),
+          });
+          const data = await res.json();
+          if (data && data.ok) {
+            if (ignoredWordsInput) ignoredWordsInput.value = "";
+            renderIgnoredWords(data.words, data.default_words);
+            if (ignoredWordsStatus) ignoredWordsStatus.textContent = data.message || "Reset to default.";
+          }
+        } catch (_err) {
+          if (ignoredWordsStatus) ignoredWordsStatus.textContent = "Failed to reset to default.";
+        } finally {
+          btnDefaultIgnoredWords.disabled = false;
+        }
+      });
+    }
+
     // Always restore live progress & check local downloadable files on load / page refresh
     fetchStatus();
     refreshLocalDownloadLinks();
+    loadIgnoredWords();
   </script>
 </body>
 

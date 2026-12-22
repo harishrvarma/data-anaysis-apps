@@ -224,6 +224,9 @@ APPROVED_ATTR_TO_EXTRACTED_LABEL: Dict[str, str] = {
 }
 
 
+DEFAULT_IGNORED_DERIVED_WORDS: List[str] = ["Furniture"]
+
+
 @dataclass
 class ExtractionConfig:
     """Runtime configuration for attribute dictionary building and name extraction."""
@@ -241,6 +244,7 @@ class ExtractionConfig:
     excluded_attribute_codes: Set[str] = field(default_factory=lambda: set(DEFAULT_METADATA_ATTRIBUTE_CODES))
     attribute_priority: Dict[str, int] = field(default_factory=lambda: dict(DEFAULT_ATTRIBUTE_PRIORITY))
     custom_included_codes: Set[str] = field(default_factory=set)
+    ignored_derived_words: Set[str] = field(default_factory=lambda: {w.lower() for w in DEFAULT_IGNORED_DERIVED_WORDS})
 
     def effective_excluded_codes(self) -> Set[str]:
         """Return attribute codes excluded from matching, honoring explicit overrides."""

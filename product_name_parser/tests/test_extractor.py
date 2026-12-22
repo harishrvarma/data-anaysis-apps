@@ -387,7 +387,7 @@ def test_synonyms_column_matching_and_option_priority() -> None:
     assert res_unscoped.attributes_dict["Bed Size"] == "Est King"
     assert res_unscoped.attributes_dict["Bed Type"] == "Sleigh Bed"
 
-    # 2. Single-word SYNONYM ("Sleigh") matches Bed Type when "Sleigh Bed" doesn't match; Storage Collection stays guarded
+    # 2. Single-word SYNONYM ("Sleigh") matches Bed Type, and Collection SYNONYMS ("Storage") matches at the same level as OPTION (no guard)
     res_syn = extractor.extract(
         "Cal-King Sleigh Storage",
         allowed_attr_ids={"240", "218", "224", "501"},
@@ -396,7 +396,16 @@ def test_synonyms_column_matching_and_option_priority() -> None:
     assert res_syn.attributes_dict["Bed Size"] == "Cal-King"
     assert res_syn.attributes_dict["Bed Type"] == "Sleigh"
     assert "Bed Options" not in res_syn.attributes_dict
-    assert "Collection" not in res_syn.attributes_dict
+    assert res_syn.attributes_dict["Collection"] == "Storage"
+
+    # 3. With POSITION priority, Collection SYNONYMS beat lower-position Table Base Style OPTION with no synonym penalty
+    res_pos_syn = extractor.extract(
+        "Storage Sleigh",
+        allowed_attr_ids={"224", "400", "218"},
+        attr_priority_pcts={"224": 999999.0, "400": 999998.0, "218": 999997.0},
+    )
+    assert res_pos_syn.attributes_dict["Collection"] == "Storage"
+    assert "Table Base Style" not in res_pos_syn.attributes_dict
 
 
 def test_unidentified_words_and_spans_exclude_stopwords_and_other_attrs() -> None:
@@ -546,3 +555,221 @@ def test_category_position_priority_sorts_small_to_large() -> None:
     assert "PType" not in d0
     assert d0.get("Collection") == "Azure"
     assert "Color" not in d0
+
+
+def test_allow_single_and_plural_option_synonym_matching() -> None:
+    from product_name_parser.pipeline import run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("224", "collection_type", "Collection", "Russian Hills Collection", ""),
+            ("224", "collection_type", "Collection", "Bayside", "Cedar Creeks"),
+            ("219", "style", "Style", "Modern", ""),
+            ("219", "style", "Style", "Classic", ""),
+            ("219", "style", "Style", "Coastal", ""),
+            ("411", "virtual_style", "Virtual Styles", "Classic", ""),
+            ("601", "product_design", "Product Design", "Coastal", ""),
+            ("221", "color", "Color", "Black", ""),
+            ("221", "color", "Color", "White", ""),
+            ("217", "ptype", "PType", "Sofas", ""),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION", "SYNONYMS"],
+    )
+    approved_df = pd.DataFrame(
+        [
+            ("17", "Living Room/Sofas", "224", "Collection", 95.0, 1, 1),
+            ("17", "Living Room/Sofas", "219", "Style", 90.0, 2, 1),
+            ("17", "Living Room/Sofas", "411", "Virtual Styles", 50.0, 3, 0),
+            ("17", "Living Room/Sofas", "217", "PType", 99.0, 4, 1),
+            ("17", "Living Room/Sofas", "221", "Color", 99.0, 5, 0),
+        ],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %", "POSITION", "ALLOW SINGLE"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "1",
+                "CATEGORY ID": "17",
+                "PRODUCT CATEGORY": "Sofas",
+                "PRODUCT CATEGORY PATH": "Living Room/Sofas",
+                "BRAND": "",
+                "WEB ID": "qb_as1",
+                "PRODUCT NAME": "Russian Hill Modern Classic Coastal Sofa in Black White",
+            },
+            {
+                "PRODUCT ID": "2",
+                "CATEGORY ID": "17",
+                "PRODUCT CATEGORY": "Sofas",
+                "PRODUCT CATEGORY PATH": "Living Room/Sofas",
+                "BRAND": "",
+                "WEB ID": "qb_as2",
+                "PRODUCT NAME": "Cedar Creek Sofa",
+            },
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=False),
+    )
+    d0 = json.loads(res.all_products_df.iloc[0]["Data"])
+    o0 = json.loads(res.all_products_df.iloc[0]["other_attributes"])
+    # Plural option "Russian Hills Collection" -> suffix stripped -> singular "Russian Hill"
+    assert d0["Collection"] == "Russian Hill"
+    # Style has ALLOW SINGLE=1 -> takes only first value ("Modern"); "Classic" falls back to Virtual Styles;
+    # "Coastal" has no other approved attr -> falls through to other_attributes ("Product Design")
+    assert d0["Style"] == "Modern"
+    assert d0["Virtual Styles"] == "Classic"
+    assert o0.get("Product Design") == "Coastal"
+    # Plural option "Sofas" -> matches "Sofa"
+    assert d0["PType"] == "Sofa"
+    # Color has ALLOW SINGLE=0 -> allows multiple values
+    assert d0["Color"] == "Black, White"
+
+    # Plural synonym "Cedar Creeks" -> matches "Cedar Creek"
+    d1 = json.loads(res.all_products_df.iloc[1]["Data"])
+    assert d1["Collection"] == "Cedar Creek"
+    assert d1["PType"] == "Sofa"
+
+
+def test_exact_mapped_then_unmapped_before_partial_and_fuzzy_fixes_slat_back() -> None:
+    from product_name_parser.pipeline import run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("217", "ptype", "PType", "Bar Stool", ""),
+            ("217", "ptype", "PType", "Slat", ""),
+            ("224", "collection_type", "Collection", "Back Collection", ""),
+            ("220", "material_type", "Material", "Metal", ""),
+            ("500", "back_style", "Back Style", "Slat Back", ""),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION", "SYNONYMS"],
+    )
+    approved_df = pd.DataFrame(
+        [
+            ("8", "Dining & Kitchen/Bar Stools & Counter Stools", "217", "Product Type", 100.0, 2, 1),
+            ("8", "Dining & Kitchen/Bar Stools & Counter Stools", "224", "Collection", 95.0, 4, 1),
+            ("8", "Dining & Kitchen/Bar Stools & Counter Stools", "220", "Material", 98.0, 6, 0),
+        ],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %", "POSITION", "ALLOW SINGLE"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "1",
+                "CATEGORY ID": "8",
+                "PRODUCT CATEGORY": "Bar Stools & Counter Stools",
+                "PRODUCT CATEGORY PATH": "Dining & Kitchen/Bar Stools & Counter Stools",
+                "BRAND": "",
+                "WEB ID": "qb1169123",
+                "PRODUCT NAME": "B1-101-30W Frame Slat Back Bar Stool",
+            }
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=True),
+    )
+    d0 = json.loads(res.all_products_df.iloc[0]["Data"])
+    o0 = json.loads(res.all_products_df.iloc[0]["other_attributes"])
+    assert d0["PType"] == "Bar Stool"
+    assert "Collection" not in d0
+    assert o0["Back Style"] == "Slat Back"
+
+
+def test_left_to_right_longest_match_prefers_slat_back_over_back_side_chair() -> None:
+    from product_name_parser.pipeline import run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("224", "collection_type", "Collection", "Summerville Collection", ""),
+            ("221", "color", "Color", "Soft White", ""),
+            ("500", "back_style", "Back Style", "Slat Back", "Slat"),
+            ("217", "ptype", "PType", "Back Side Chair", ""),
+            ("217", "ptype", "PType", "Side Chair", ""),
+            ("467", "chair_type", "Chair Type", "Side Chair", ""),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION", "SYNONYMS"],
+    )
+    approved_df = pd.DataFrame(
+        [
+            ("54", "Dining & Kitchen/Dining Chairs", "500", "Back Style", 90.0, 3, 1),
+            ("54", "Dining & Kitchen/Dining Chairs", "467", "Chair Type", 95.0, 5, 1),
+            ("54", "Dining & Kitchen/Dining Chairs", "217", "Product Type", 100.0, 6, 1),
+            ("54", "Dining & Kitchen/Dining Chairs", "224", "Collection", 95.0, 8, 1),
+            ("54", "Dining & Kitchen/Dining Chairs", "221", "Color", 99.0, 15, 0),
+        ],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %", "POSITION", "ALLOW SINGLE"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "1",
+                "CATEGORY ID": "54",
+                "PRODUCT CATEGORY": "Dining Chairs",
+                "PRODUCT CATEGORY PATH": "Dining & Kitchen/Dining Chairs",
+                "BRAND": "Liberty",
+                "WEB ID": "qb1269782",
+                "PRODUCT NAME": "Summerville Soft White Wash Slat Back Side Chair Set of 2",
+            }
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=False),
+    )
+    d0 = json.loads(res.all_products_df.iloc[0]["Data"])
+    assert d0["Collection"] == "Summerville"
+    assert d0["Color"] == "Soft White"
+    assert d0["Back Style"] == "Slat Back"
+    assert d0["Chair Type"] == "Side Chair"
+    assert "Back Side Chair" not in d0.values()
+
+
+def test_ignored_derived_words_ignores_furniture_unless_exact_collection() -> None:
+    attr_df = pd.DataFrame(
+        [
+            ("133", "brand", "Brand", "Glory", ""),
+            ("224", "collection_type", "Collection", "Furniture Collection", ""),
+            ("217", "ptype", "PType", "Chest", ""),
+            ("221", "color", "Color", "White", ""),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION", "SYNONYMS"],
+    )
+    cfg = ExtractionConfig(enable_fuzzy=False)
+    ad = build_attribute_dictionary(attr_df, analyze_attribute_csv(attr_df, cfg), cfg)
+    ext = ProductAttributeExtractor(ad, cfg)
+
+    # Derived "Furniture" is ignored by default
+    r1 = ext.extract("Glory Furniture G1570 Chest in White", ref_brand="Glory", ref_category="Media Chests")
+    assert "Collection" not in r1.attributes_dict
+
+    # Full exact "Furniture Collection" still matches
+    r2 = ext.extract("Glory Furniture Collection Chest in White", ref_brand="Glory", ref_category="Media Chests")
+    assert r2.attributes_dict["Collection"] == "Furniture Collection"

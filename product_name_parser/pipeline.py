@@ -140,6 +140,123 @@ def build_category_attr_rules(
     return cat_id_map, cat_path_map, cat_leaf_map, cat_id_pcts, cat_path_pcts, cat_leaf_pcts
 
 
+def build_category_single_attr_rules(
+    category_attrs_df: pd.DataFrame,
+) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]], Dict[str, Set[str]]]:
+    """
+    Build mappings of `{category_key: set_of_allow_single_attr_ids}` from `1sb-category_attributes.xlsx`
+    where `ALLOW SINGLE` == 1.
+    """
+    cols = {str(c).strip().lower(): str(c) for c in category_attrs_df.columns}
+    cid_col = cols.get("category id") or cols.get("category_id")
+    cat_col = cols.get("category") or cols.get("category path")
+    aid_col = cols.get("attribute id") or cols.get("attribute_id")
+    single_col = cols.get("allow single") or cols.get("allow_single")
+
+    cat_id_singles: Dict[str, Set[str]] = {}
+    cat_path_singles: Dict[str, Set[str]] = {}
+    cat_leaf_singles: Dict[str, Set[str]] = {}
+
+    if not aid_col or not single_col:
+        return cat_id_singles, cat_path_singles, cat_leaf_singles
+
+    cids = category_attrs_df[cid_col].tolist() if cid_col else [""] * len(category_attrs_df)
+    cats = category_attrs_df[cat_col].tolist() if cat_col else [""] * len(category_attrs_df)
+    aids = category_attrs_df[aid_col].tolist()
+    singles = category_attrs_df[single_col].tolist()
+
+    for raw_cid, raw_cat, raw_aid, raw_single in zip(cids, cats, aids, singles):
+        if pd.isna(raw_aid) or raw_single is None or pd.isna(raw_single):
+            continue
+        aid = str(raw_aid).strip()
+        if not aid:
+            continue
+        if str(raw_single).strip().lower() not in {"1", "1.0", "true", "yes"}:
+            continue
+
+        if raw_cid is not None and not pd.isna(raw_cid):
+            cid_s = str(raw_cid).strip()
+            if cid_s:
+                cat_id_singles.setdefault(cid_s, set()).add(aid)
+
+        if raw_cat is not None and not pd.isna(raw_cat):
+            cat_s = str(raw_cat).strip().lower()
+            if cat_s:
+                cat_path_singles.setdefault(cat_s, set()).add(aid)
+                leaf = cat_s.split("/")[-1].strip()
+                if leaf:
+                    cat_leaf_singles.setdefault(leaf, set()).add(aid)
+
+    return cat_id_singles, cat_path_singles, cat_leaf_singles
+
+
+def resolve_category_scope(
+    cid_s: str,
+    path_s: str,
+    cat_s: str,
+    cat_id_map: Dict[str, Set[str]],
+    cat_path_map: Dict[str, Set[str]],
+    cat_leaf_map: Dict[str, Set[str]],
+    cat_id_pcts: Dict[str, Dict[str, float]],
+    cat_path_pcts: Dict[str, Dict[str, float]],
+    cat_leaf_pcts: Dict[str, Dict[str, float]],
+    cat_id_singles: Optional[Dict[str, Set[str]]] = None,
+    cat_path_singles: Optional[Dict[str, Set[str]]] = None,
+    cat_leaf_singles: Optional[Dict[str, Set[str]]] = None,
+) -> Tuple[Set[str], Dict[str, float], Set[str], str]:
+    """Resolve allowed_ids, priority scores, single_value_attr_ids, and scope_key for a product category."""
+    cid_parts = [p.strip() for p in cid_s.split("|") if p.strip() in cat_id_map] if cid_s else []
+    path_parts = [p.strip() for p in path_s.split("|") if p.strip() in cat_path_map] if path_s else []
+
+    if cid_parts:
+        if len(cid_parts) == 1:
+            p0 = cid_parts[0]
+            allowed_ids = cat_id_map[p0]
+            allowed_pcts = cat_id_pcts.get(p0) or {}
+            single_ids = (cat_id_singles or {}).get(p0, set())
+        else:
+            allowed_ids = set().union(*(cat_id_map[p] for p in cid_parts))
+            allowed_pcts = {}
+            for p in cid_parts:
+                for k_aid, v_pct in cat_id_pcts.get(p, {}).items():
+                    if k_aid not in allowed_pcts or v_pct > allowed_pcts[k_aid]:
+                        allowed_pcts[k_aid] = v_pct
+            single_ids = set().union(*((cat_id_singles or {}).get(p, set()) for p in cid_parts))
+        return allowed_ids, allowed_pcts, single_ids, f"cid:{'|'.join(cid_parts)}"
+
+    if path_parts:
+        if len(path_parts) == 1:
+            p0 = path_parts[0]
+            allowed_ids = cat_path_map[p0]
+            allowed_pcts = cat_path_pcts.get(p0) or {}
+            single_ids = (cat_path_singles or {}).get(p0, set())
+        else:
+            allowed_ids = set().union(*(cat_path_map[p] for p in path_parts))
+            allowed_pcts = {}
+            for p in path_parts:
+                for k_aid, v_pct in cat_path_pcts.get(p, {}).items():
+                    if k_aid not in allowed_pcts or v_pct > allowed_pcts[k_aid]:
+                        allowed_pcts[k_aid] = v_pct
+            single_ids = set().union(*((cat_path_singles or {}).get(p, set()) for p in path_parts))
+        return allowed_ids, allowed_pcts, single_ids, f"path:{'|'.join(path_parts)}"
+
+    if cat_s and cat_s in cat_path_map:
+        return (
+            cat_path_map[cat_s],
+            cat_path_pcts.get(cat_s) or {},
+            (cat_path_singles or {}).get(cat_s, set()),
+            f"cat:{cat_s}",
+        )
+    if cat_s and cat_s in cat_leaf_map:
+        return (
+            cat_leaf_map[cat_s],
+            cat_leaf_pcts.get(cat_s) or {},
+            (cat_leaf_singles or {}).get(cat_s, set()),
+            f"leaf:{cat_s}",
+        )
+    return set(), {}, set(), "unmapped"
+
+
 def build_category_allowed_attr_ids(
     category_attrs_df: pd.DataFrame,
 ) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
@@ -246,9 +363,13 @@ def run_extraction_pipeline(
     cat_id_pcts: Dict[str, Dict[str, float]] = {}
     cat_path_pcts: Dict[str, Dict[str, float]] = {}
     cat_leaf_pcts: Dict[str, Dict[str, float]] = {}
+    cat_id_singles: Dict[str, Set[str]] = {}
+    cat_path_singles: Dict[str, Set[str]] = {}
+    cat_leaf_singles: Dict[str, Set[str]] = {}
     has_category_scope = approved_df is not None and not approved_df.empty
     if has_category_scope and approved_df is not None:
         cat_id_map, cat_path_map, cat_leaf_map, cat_id_pcts, cat_path_pcts, cat_leaf_pcts = build_category_attr_rules(approved_df)
+        cat_id_singles, cat_path_singles, cat_leaf_singles = build_category_single_attr_rules(approved_df)
 
     if product_id_col is None:
         product_id_col = _detect_col(products_df, ["product id", "product_id", "id"])
@@ -285,54 +406,21 @@ def run_extraction_pipeline(
         ppath = cat_paths_list[idx]
         pcid = cat_ids_list[idx]
 
-        # Determine allowed ATTRIBUTE_IDs and ATTRIBUTE ITEM % priority map for this product's category
+        # Determine allowed ATTRIBUTE_IDs, priority map, and ALLOW SINGLE attr IDs for this product's category
         allowed_ids: Optional[Set[str]] = None
         allowed_pcts: Optional[Dict[str, float]] = None
+        single_ids: Optional[Set[str]] = None
         scope_key = ""
         if has_category_scope:
             cid_s = "" if pcid is None or str(pcid).lower() == "nan" else str(pcid).strip()
             path_s = "" if ppath is None or str(ppath).lower() == "nan" else str(ppath).strip().lower()
             cat_s = "" if pcat is None or str(pcat).lower() == "nan" else str(pcat).strip().lower()
-
-            cid_parts = [p.strip() for p in cid_s.split("|") if p.strip() in cat_id_map] if cid_s else []
-            path_parts = [p.strip() for p in path_s.split("|") if p.strip() in cat_path_map] if path_s else []
-
-            if cid_parts:
-                if len(cid_parts) == 1:
-                    allowed_ids = cat_id_map[cid_parts[0]]
-                    allowed_pcts = cat_id_pcts.get(cid_parts[0])
-                else:
-                    allowed_ids = set().union(*(cat_id_map[p] for p in cid_parts))
-                    allowed_pcts = {}
-                    for p in cid_parts:
-                        for k_aid, v_pct in cat_id_pcts.get(p, {}).items():
-                            if k_aid not in allowed_pcts or v_pct > allowed_pcts[k_aid]:
-                                allowed_pcts[k_aid] = v_pct
-                scope_key = f"cid:{'|'.join(cid_parts)}"
-            elif path_parts:
-                if len(path_parts) == 1:
-                    allowed_ids = cat_path_map[path_parts[0]]
-                    allowed_pcts = cat_path_pcts.get(path_parts[0])
-                else:
-                    allowed_ids = set().union(*(cat_path_map[p] for p in path_parts))
-                    allowed_pcts = {}
-                    for p in path_parts:
-                        for k_aid, v_pct in cat_path_pcts.get(p, {}).items():
-                            if k_aid not in allowed_pcts or v_pct > allowed_pcts[k_aid]:
-                                allowed_pcts[k_aid] = v_pct
-                scope_key = f"path:{'|'.join(path_parts)}"
-            elif cat_s and cat_s in cat_path_map:
-                allowed_ids = cat_path_map[cat_s]
-                allowed_pcts = cat_path_pcts.get(cat_s)
-                scope_key = f"cat:{cat_s}"
-            elif cat_s and cat_s in cat_leaf_map:
-                allowed_ids = cat_leaf_map[cat_s]
-                allowed_pcts = cat_leaf_pcts.get(cat_s)
-                scope_key = f"leaf:{cat_s}"
-            else:
-                allowed_ids = set()
-                allowed_pcts = {}
-                scope_key = "unmapped"
+            allowed_ids, allowed_pcts, single_ids, scope_key = resolve_category_scope(
+                cid_s, path_s, cat_s,
+                cat_id_map, cat_path_map, cat_leaf_map,
+                cat_id_pcts, cat_path_pcts, cat_leaf_pcts,
+                cat_id_singles, cat_path_singles, cat_leaf_singles,
+            )
 
         try:
             res = extractor.extract(
@@ -342,23 +430,11 @@ def run_extraction_pipeline(
                 allowed_attr_ids=allowed_ids,
                 attr_priority_pcts=allowed_pcts,
                 scope_key=scope_key,
+                single_value_attr_ids=single_ids,
             )
             if has_category_scope and allowed_ids is not None:
-                needs_global_check = bool(res.unmatched_words)
-                if needs_global_check:
-                    res_global = extractor.extract(
-                        pname,
-                        ref_brand=pbrand,
-                        ref_category=pcat,
-                        allowed_attr_ids=None,
-                        attr_priority_pcts=None,
-                        scope_key="global_unscoped",
-                    )
-                    other_map = compute_other_attributes_map(res, res_global, allowed_ids)
-                    other_json = json.dumps(other_map, ensure_ascii=False)
-                else:
-                    other_map = {}
-                    other_json = "{}"
+                other_map = res.other_attributes_dict or {}
+                other_json = json.dumps(other_map, ensure_ascii=False)
             else:
                 other_map = {}
                 other_json = "{}"

@@ -95,6 +95,36 @@ def normalize_phrase(text: str, hyphen_to_space: bool = False) -> str:
     return s
 
 
+def _plural_singular_variants(low: str) -> List[str]:
+    """Generate singular/plural variants for the trailing word of any option or synonym phrase."""
+    norm_low = _MULTI_SPACE_RE.sub(" ", str(low or "").strip().lower())
+    if not norm_low:
+        return []
+    parts = norm_low.split()
+    last = parts[-1]
+    if not re.fullmatch(r"[a-z]{3,}", last):
+        return []
+    if re.fullmatch(r"[ivxlcdm]+", last) or last in {"the", "and", "for", "with", "not", "all", "one", "two", "six", "ten"}:
+        return []
+    prefix = " ".join(parts[:-1])
+    out: List[str] = []
+    if len(last) > 3 and not last.endswith(("ss", "us", "is")):
+        if re.search(r"(?:ch|sh|x|z)es$", last):
+            out.append(f"{prefix} {last[:-2]}".strip())
+        elif last.endswith("ies") and len(last) > 4:
+            out.append(f"{prefix} {last[:-3]}y".strip())
+        elif last.endswith("s"):
+            out.append(f"{prefix} {last[:-1]}".strip())
+    if not last.endswith("s"):
+        if re.search(r"(?:ch|sh|x|z)$", last):
+            out.append(f"{prefix} {last}es".strip())
+        elif re.search(r"[^aeiou]y$", last):
+            out.append(f"{prefix} {last[:-1]}ies".strip())
+        else:
+            out.append(f"{prefix} {last}s".strip())
+    return out
+
+
 def _generate_meaning_aliases(code: str, opt: str) -> List[str]:
     """
     Generate meaning-equivalent normalized aliases from an actual CSV option
@@ -139,18 +169,10 @@ def _generate_meaning_aliases(code: str, opt: str) -> List[str]:
         if "/" in low and " " not in low:
             aliases.append(low.replace("/", " and "))
 
-    # 4. Simple plural/singular and noun/adjective shape forms for product types & shapes
+    # 4. Simple plural/singular and noun/adjective shape forms across options & synonyms
     if code == "table_top_shape" and low == "rectangular":
         aliases.append("rectangle")
-    if code in {"ptype", "type_group", "bed_type", "chair_type", "desk_type", "clock_type"} and parts:
-        last = parts[-1]
-        prefix = " ".join(parts[:-1])
-        if last.endswith("s") and not last.endswith("ss") and len(last) > 3:
-            sing = f"{prefix} {last[:-1]}".strip()
-            aliases.append(sing)
-        elif not last.endswith("s") and len(last) > 2:
-            plur = f"{prefix} {last}s".strip()
-            aliases.append(plur)
+    aliases.extend(_plural_singular_variants(low))
 
     return aliases
 
@@ -599,16 +621,23 @@ def build_attribute_dictionary(
                         sh_norm = normalize_phrase(stripped, hyphen_to_space=True)
                         if sh_norm != s_norm:
                             hyphen_lookup[sh_norm].append(alias_cand)
+                        for p_var in _plural_singular_variants(stripped):
+                            p_norm = normalize_phrase(p_var, hyphen_to_space=False)
+                            if p_norm and (p_norm, code, attr_name, True) not in seen_entry:
+                                seen_entry.add((p_norm, code, attr_name, True))
+                                exact_lookup[p_norm].append(alias_cand)
+                            ph_norm = normalize_phrase(p_var, hyphen_to_space=True)
+                            if ph_norm and ph_norm != p_norm:
+                                hyphen_lookup[ph_norm].append(alias_cand)
 
-    # Pass 2: Index SYNONYMS column per row as fallback when OPTION doesn't match
+    # Pass 2: Index SYNONYMS column per row at the exact same level as OPTION
     if syn_col:
         for code, lbl, opt, aid, syn_raw in zip(codes_list, labels_list, options_list, aids_list, syns_list):
             if not syn_raw:
                 continue
             attr_name = lbl or code
             prio = cfg.attribute_priority.get(code, 50)
-            is_coll_syn = code == "collection_type"
-            syn_prio = max(1, prio - 15) if is_coll_syn else max(1, prio - 5)
+            syn_prio = prio
 
             for syn_str in _parse_synonyms(syn_raw):
                 syn_norm = normalize_phrase(syn_str, hyphen_to_space=False)
@@ -617,7 +646,7 @@ def build_attribute_dictionary(
                 # If this attribute already matches this normalized term as a primary OPTION, keep OPTION first
                 if (syn_norm, code, attr_name, False) in seen_entry:
                     continue
-                syn_key = (syn_norm, code, attr_name, is_coll_syn)
+                syn_key = (syn_norm, code, attr_name, False)
                 if syn_key in seen_entry:
                     continue
                 seen_entry.add(syn_key)
@@ -631,7 +660,7 @@ def build_attribute_dictionary(
                     attribute_code=code,
                     canonical_option=opt or syn_str,
                     attribute_id=aid,
-                    is_derived_alias=is_coll_syn,
+                    is_derived_alias=False,
                     is_synonym=True,
                     priority=syn_prio,
                 )
@@ -644,8 +673,19 @@ def build_attribute_dictionary(
                     dotless_norm = normalize_phrase(re.sub(r"(?<!\d)\.(?!\d)", "", syn_str), hyphen_to_space=True)
                     if dotless_norm and dotless_norm != syn_norm and dotless_norm != sh_norm:
                         hyphen_lookup[dotless_norm].append(syn_cand)
-                if len(syn_norm) >= 4 and not is_coll_syn:
+                if len(syn_norm) >= 4 and code != "collection_type":
                     fuzzy_norm_to_candidates[syn_norm].append(syn_cand)
+                for s_alias in _generate_meaning_aliases(code, syn_str):
+                    sa_norm = normalize_phrase(s_alias, hyphen_to_space=False)
+                    if sa_norm and (sa_norm, code, attr_name, False) not in seen_entry:
+                        seen_entry.add((sa_norm, code, attr_name, False))
+                        sa_tok_cnt = len(sa_norm.split())
+                        if sa_tok_cnt <= cfg.max_ngram_size:
+                            max_tokens = max(max_tokens, sa_tok_cnt)
+                        exact_lookup[sa_norm].append(syn_cand)
+                    sah_norm = normalize_phrase(s_alias, hyphen_to_space=True)
+                    if sah_norm and sah_norm != sa_norm:
+                        hyphen_lookup[sah_norm].append(syn_cand)
 
     # Group fuzzy pool by string length for ultra-fast length-windowed RapidFuzz lookup
     fuzzy_choices_by_len: Dict[int, List[str]] = defaultdict(list)

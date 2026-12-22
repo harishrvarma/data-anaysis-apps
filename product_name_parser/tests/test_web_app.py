@@ -960,6 +960,14 @@ def test_tolerate_unordered_words_and_placeholder_rule(tmp_path: Path, monkeypat
     assert _values_match_with_synonyms("Grey", "Dark Grey", "Color", {}, tolerate=True) is True
     assert _values_match_with_synonyms("Tray, Side Table", "Accent Table", "PType", {}, tolerate=True) is True
     assert _values_match_with_synonyms("Brown", "Dark Grey", "Color", {}, tolerate=True) is False
+    assert _values_match_with_synonyms(
+        "St Francis",
+        "St. Francis Collection",
+        "Collection",
+        {"collection": {"st. francis": "st. francis collection", "st francis": "st francis collection"}},
+        tolerate=False,
+    ) is True
+    assert _values_match_with_synonyms("O'Brien's (Gold)", "OBriens Gold", "Collection", {}, tolerate=False) is True
     ph_test_cat = tmp_path / "1sb-category_attributes.xlsx"
     ph_wb = openpyxl.Workbook()
     ph_ws = ph_wb.active
@@ -1012,3 +1020,40 @@ def test_tolerate_unordered_words_and_placeholder_rule(tmp_path: Path, monkeypat
     assert mm0["PType"] is False  # Bed Type absent -> PType uses placeholder Bed Type with tolerate=False ("Bed" != "Panel Bed")
     assert mm1["Bed Type"] is True
     assert mm1["PType"] is True   # Bed Type present -> PType applies TOLERATE=1 against Product Type ("Bed" matches "Platform Bed")
+
+
+def test_ignored_words_api_and_upload_ui(tmp_path: Path, monkeypatch) -> None:
+    web_mod = importlib.import_module(f"{_PKG}.app")
+    monkeypatch.setattr(web_mod, "_IGNORED_WORDS_FILE", tmp_path / "ignored_collection_words.json")
+
+    s_up, b_up = asyncio.run(_call_asgi("GET", "/upload"))
+    assert s_up == 200
+    assert 'id="ignoredWordsInput"' in b_up
+    assert 'id="btnSaveIgnoredWords"' in b_up
+    assert 'id="btnDefaultIgnoredWords"' in b_up
+
+    s_g1, b_g1 = asyncio.run(_call_asgi("GET", "/api/ignored-words"))
+    assert s_g1 == 200
+    assert json.loads(b_g1)["words"] == ["Furniture"]
+
+    s_p1, b_p1 = asyncio.run(
+        _call_asgi(
+            "POST",
+            "/api/ignored-words",
+            body=json.dumps({"action": "save", "text": "Furniture, Home, Living"}).encode("utf-8"),
+            headers=[(b"content-type", b"application/json")],
+        )
+    )
+    assert s_p1 == 200
+    assert json.loads(b_p1)["words"] == ["Furniture", "Home", "Living"]
+
+    s_def, b_def = asyncio.run(
+        _call_asgi(
+            "POST",
+            "/api/ignored-words",
+            body=json.dumps({"action": "default"}).encode("utf-8"),
+            headers=[(b"content-type", b"application/json")],
+        )
+    )
+    assert s_def == 200
+    assert json.loads(b_def)["words"] == ["Furniture"]

@@ -329,17 +329,16 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
         return _DETAIL_CACHE
 
 
-_CAT_PLACEHOLDER_CACHE: Dict[str, Any] = {"mtime_key": None, "map": {}}
+_CAT_PLACEHOLDER_CACHE: Dict[str, Any] = {"mtime_key": None, "map": {}, "tol_map": {}}
 _CAT_PLACEHOLDER_LOCK = threading.Lock()
 
 
-def _get_category_placeholder_map() -> Dict[str, Dict[str, str]]:
-    """Return cached {cat_lower: {target_attr_lower: placeholder_label}} from 1sb-category_attributes.xlsx."""
+def _get_category_attr_rules_meta() -> Tuple[Dict[str, Dict[str, str]], Dict[str, Dict[str, bool]]]:
+    """Return cached (placeholder_map, tolerate_map) from 1sb-category_attributes.xlsx."""
     _, cat_attr_path, _ = _find_detail_source_files()
     if cat_attr_path is None or not cat_attr_path.exists():
-        return {}
+        return {}, {}
     attr_idx = _get_attribute_options_index()
-    attr_mtime = None
     if attr_idx is not None:
         id_to_label: Dict[str, str] = attr_idx.get("id_to_label") or {}
     else:
@@ -347,9 +346,10 @@ def _get_category_placeholder_map() -> Dict[str, Dict[str, str]]:
     mtime_key = (str(cat_attr_path), cat_attr_path.stat().st_mtime, len(id_to_label))
     with _CAT_PLACEHOLDER_LOCK:
         if _CAT_PLACEHOLDER_CACHE["mtime_key"] == mtime_key:
-            return _CAT_PLACEHOLDER_CACHE["map"]
+            return _CAT_PLACEHOLDER_CACHE["map"], _CAT_PLACEHOLDER_CACHE["tol_map"]
 
         ph_map: Dict[str, Dict[str, str]] = {}
+        tol_map: Dict[str, Dict[str, bool]] = {}
         try:
             wb = openpyxl.load_workbook(cat_attr_path, read_only=True, data_only=True)
             try:
@@ -363,24 +363,14 @@ def _get_category_placeholder_map() -> Dict[str, Dict[str, str]]:
                     aname_i = hdr_low.get("attribute name", hdr_low.get("attribute_name"))
                     phid_i = hdr_low.get("placeholder id", hdr_low.get("placeholder_id"))
                     ph_i = hdr_low.get("placeholder")
-                    if cat_i is not None and phid_i is not None and ph_i is not None:
+                    tol_i = hdr_low.get("tolerate")
+                    if cat_i is not None:
                         for row in rows_iter:
-                            if not row or max(cat_i, phid_i, ph_i) >= len(row):
-                                continue
-                            raw_ph = row[ph_i]
-                            raw_phid = row[phid_i]
-                            if raw_ph is None or raw_phid is None:
-                                continue
-                            ph_s = str(raw_ph).strip()
-                            phid_s = str(raw_phid).strip()
-                            if phid_s.endswith(".0"):
-                                phid_s = phid_s[:-2]
-                            if not ph_s or ph_s.lower() == "nan" or not phid_s or phid_s.lower() == "nan":
+                            if not row or cat_i >= len(row):
                                 continue
                             cat_raw = "" if row[cat_i] is None else str(row[cat_i]).strip()
                             if not cat_raw or cat_raw.lower() == "nan":
                                 continue
-                            ph_label = id_to_label.get(phid_s, ph_s)
                             aid_s = ""
                             if aid_i is not None and aid_i < len(row) and row[aid_i] is not None:
                                 aid_s = str(row[aid_i]).strip()
@@ -399,21 +389,59 @@ def _get_category_placeholder_map() -> Dict[str, Dict[str, str]]:
                                     target_keys.add(mapped_lbl.lower())
                             if not target_keys:
                                 continue
+
                             cat_keys = {cat_raw.lower()}
                             if "/" in cat_raw:
                                 cat_keys.add(cat_raw.split("/")[-1].strip().lower())
-                            for ck in cat_keys:
-                                bucket = ph_map.setdefault(ck, {})
-                                for tk in target_keys:
-                                    bucket.setdefault(tk, ph_label)
+
+                            # Parse TOLERATE flag (1 / true / yes)
+                            tol_val = False
+                            if tol_i is not None and tol_i < len(row) and row[tol_i] is not None:
+                                raw_tol_s = str(row[tol_i]).strip().lower()
+                                tol_val = raw_tol_s in {"1", "1.0", "true", "yes"}
+                            if tol_val:
+                                for ck in cat_keys:
+                                    tb = tol_map.setdefault(ck, {})
+                                    for tk in target_keys:
+                                        tb[tk] = True
+
+                            # Parse PLACEHOLDER mapping when configured
+                            if phid_i is not None and ph_i is not None and max(phid_i, ph_i) < len(row):
+                                raw_ph = row[ph_i]
+                                raw_phid = row[phid_i]
+                                if raw_ph is not None and raw_phid is not None:
+                                    ph_s = str(raw_ph).strip()
+                                    phid_s = str(raw_phid).strip()
+                                    if phid_s.endswith(".0"):
+                                        phid_s = phid_s[:-2]
+                                    if ph_s and ph_s.lower() != "nan" and phid_s and phid_s.lower() != "nan":
+                                        ph_label = id_to_label.get(phid_s, ph_s)
+                                        for ck in cat_keys:
+                                            bucket = ph_map.setdefault(ck, {})
+                                            for tk in target_keys:
+                                                bucket.setdefault(tk, ph_label)
             finally:
                 wb.close()
         except Exception:
             ph_map = {}
+            tol_map = {}
 
         _CAT_PLACEHOLDER_CACHE["mtime_key"] = mtime_key
         _CAT_PLACEHOLDER_CACHE["map"] = ph_map
-        return ph_map
+        _CAT_PLACEHOLDER_CACHE["tol_map"] = tol_map
+        return ph_map, tol_map
+
+
+def _get_category_placeholder_map() -> Dict[str, Dict[str, str]]:
+    """Return cached {cat_lower: {target_attr_lower: placeholder_label}} from 1sb-category_attributes.xlsx."""
+    ph_map, _ = _get_category_attr_rules_meta()
+    return ph_map
+
+
+def _get_category_tolerate_map() -> Dict[str, Dict[str, bool]]:
+    """Return cached {cat_lower: {target_attr_lower: bool}} for TOLERATE=1 from 1sb-category_attributes.xlsx."""
+    _, tol_map = _get_category_attr_rules_meta()
+    return tol_map
 
 
 def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
@@ -599,16 +627,49 @@ _NUM_WORD_MAP: Dict[str, str] = {
 }
 
 
+_MATCH_GLUE_WORDS: FrozenSet[str] = frozenset(
+    {"and", "with", "in", "of", "for", "the", "a", "an", "on", "to", "by", "at", "or"}
+)
+
+
 def _normalize_match_phrase(text: str) -> str:
     """Normalize hyphens, number words (three -> 3), and trailing plurals (drawers -> drawer) for matching."""
-    cleaned = re.sub(r"[-_/]+", " ", str(text or "").strip().lower())
+    cleaned = re.sub(r"[-_/,&]+", " ", str(text or "").strip().lower())
     parts: List[str] = []
     for tok in cleaned.split():
-        t = _NUM_WORD_MAP.get(tok, tok)
+        t = tok.strip(".,;:()")
+        if not t:
+            continue
+        t = _NUM_WORD_MAP.get(t, t)
         if len(t) > 3 and t.endswith("s") and not t.endswith("ss"):
             t = t[:-1]
         parts.append(t)
     return " ".join(parts)
+
+
+def _extract_norm_words(text: str, canon_map: Dict[str, str]) -> Set[str]:
+    """Extract normalized content words (expanding phrase synonyms and dropping glue words like 'and'/'&')."""
+    segments = [seg.strip() for seg in re.split(r"[,/]+", str(text or "").strip()) if seg.strip()]
+    if not segments:
+        segments = [str(text or "").strip()]
+    expanded = " ".join(canon_map.get(seg.lower(), seg) if canon_map else seg for seg in segments)
+    cleaned = re.sub(r"[-_/,&]+", " ", expanded.lower())
+    all_toks: List[str] = []
+    for raw_tok in cleaned.split():
+        t = raw_tok.strip(".,;:()")
+        if not t:
+            continue
+        if canon_map:
+            mapped = canon_map.get(t, t)
+            if " " not in mapped:
+                t = mapped.lower()
+        t = _NUM_WORD_MAP.get(t, t)
+        if len(t) > 3 and t.endswith("s") and not t.endswith("ss"):
+            t = t[:-1]
+        if t:
+            all_toks.append(t)
+    content = {t for t in all_toks if t not in _MATCH_GLUE_WORDS}
+    return content if content else set(all_toks)
 
 
 def _values_match_with_synonyms(
@@ -616,8 +677,9 @@ def _values_match_with_synonyms(
     spec_val: Any,
     attr_key: str,
     canon_by_label: Dict[str, Dict[str, str]],
+    tolerate: bool = False,
 ) -> bool:
-    """Return True when any Identified value matches 1sb data (exact, synonym, or normalized numeric/plural form)."""
+    """Return True when Identified value matches 1sb data (exact, synonym, unordered same words, or word-overlap when tolerate=True)."""
     ident_s = str(ident_val or "").strip()
     spec_s = str(spec_val or "").strip()
     if not ident_s or not spec_s:
@@ -633,19 +695,37 @@ def _values_match_with_synonyms(
     if canon_map:
         if canon_map.get(ident_s.lower(), ident_s.lower()) == canon_map.get(spec_s.lower(), spec_s.lower()):
             return True
-    t_ident = {canon_map.get(p.strip().lower(), p.strip().lower()) for p in ident_s.split(",") if p.strip()}
-    t_spec = {canon_map.get(p.strip().lower(), p.strip().lower()) for p in spec_s.split(",") if p.strip()}
+    ident_parts = [p.strip() for p in ident_s.split(",") if p.strip()]
+    spec_parts = [p.strip() for p in spec_s.split(",") if p.strip()]
+    t_ident = {canon_map.get(p.lower(), p.lower()) for p in ident_parts}
+    t_spec = {canon_map.get(p.lower(), p.lower()) for p in spec_parts}
     if t_ident and t_spec and (t_ident & t_spec):
         return True
-    n_ident = {_normalize_match_phrase(p) for p in ident_s.split(",") if p.strip()}
-    n_spec = {_normalize_match_phrase(p) for p in spec_s.split(",") if p.strip()}
+    n_ident = {_normalize_match_phrase(p) for p in ident_parts}
+    n_spec = {_normalize_match_phrase(p) for p in spec_parts}
     n_ident.discard("")
     n_spec.discard("")
     if n_ident and n_spec and (n_ident & n_spec):
         return True
     c_ident = {x.replace(" ", "") for x in n_ident if x.replace(" ", "")}
     c_spec = {x.replace(" ", "") for x in n_spec if x.replace(" ", "")}
-    return bool(c_ident and c_spec and (c_ident & c_spec))
+    if c_ident and c_spec and (c_ident & c_spec):
+        return True
+
+    # Same words in any order (e.g. "White/Gold" <-> "Gold and White") matches regardless of tolerate
+    w_ident = _extract_norm_words(ident_s, canon_map)
+    w_spec = _extract_norm_words(spec_s, canon_map)
+    if w_ident and w_spec and w_ident == w_spec:
+        return True
+    wi_parts = [_extract_norm_words(p, canon_map) for p in ident_parts]
+    ws_parts = [_extract_norm_words(p, canon_map) for p in spec_parts]
+    if any(wi and ws and wi == ws for wi in wi_parts for ws in ws_parts):
+        return True
+
+    # When TOLERATE=1, matching any content word is sufficient (e.g. "Grey" <-> "Dark Grey")
+    if tolerate and w_ident and w_spec and bool(w_ident & w_spec):
+        return True
+    return False
 
 
 def _attach_category_paths(cat_records: List[Dict[str, Any]], master: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
@@ -735,8 +815,8 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
 
     df_all["_has_unidentified"] = df_all["UNIDENTIFIED"].astype(str).str.strip() != ""
 
-    placeholder_map = _get_category_placeholder_map()
-    ph_sig = json.dumps(placeholder_map, sort_keys=True, ensure_ascii=False)
+    placeholder_map, tolerate_map = _get_category_attr_rules_meta()
+    ph_sig = json.dumps({"v": 2, "ph": placeholder_map, "tol": tolerate_map}, sort_keys=True, ensure_ascii=False)
     ph_sig_file = persist_path.parent / ".placeholder_match_sig" if persist_path is not None else None
     stored_ph_sig = ""
     if ph_sig_file is not None and ph_sig_file.exists():
@@ -778,6 +858,7 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
             if cat_s and "category" not in spec_low:
                 spec_low["category"] = cat_s
             cat_ph_map = placeholder_map.get(cat_s.lower()) or {}
+            cat_tol_map = tolerate_map.get(cat_s.lower()) or {}
             try:
                 d_obj = json.loads(str(raw_d or "{}").strip() or "{}")
             except Exception:
@@ -792,6 +873,28 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
                 o_obj = {}
 
             d_keys_low = {str(dk or "").strip().lower() for dk in d_obj.keys() if str(dk or "").strip()}
+            def _match_attr_entry(k_s: str, v: Any) -> bool:
+                k_l = k_s.lower()
+                sv = spec_low.get(k_l)
+                if sv is None and k_l == "ptype":
+                    sv = spec_low.get("product type")
+                tol_flag = bool(
+                    cat_tol_map.get(k_l)
+                    or (cat_tol_map.get("product type") if k_l == "ptype" else False)
+                )
+                ph_label = cat_ph_map.get(k_l) or (cat_ph_map.get("product type") if k_l == "ptype" else None)
+                if ph_label and ph_label.strip().lower() not in d_keys_low:
+                    # Placeholder active (e.g. Bed Type missing in identifier) -> do not apply tolerate rule
+                    ph_val = spec_low.get(ph_label.strip().lower())
+                    if ph_val is not None and str(ph_val).strip():
+                        return (
+                            _values_match_with_synonyms(v, ph_val, ph_label, canon_by_label, tolerate=False)
+                            or _values_match_with_synonyms(v, ph_val, k_s, canon_by_label, tolerate=False)
+                        )
+                    return _values_match_with_synonyms(v, sv, k_s, canon_by_label, tolerate=False)
+                # No placeholder active (none configured OR placeholder attr already present in identifier) -> apply tolerate rule
+                return _values_match_with_synonyms(v, sv, k_s, canon_by_label, tolerate=tol_flag)
+
             m_map: Dict[str, bool] = {}
             m_cnt = 0
             m_tot = 0
@@ -799,26 +902,7 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
                 k_s = str(k or "").strip()
                 if not k_s:
                     continue
-                k_l = k_s.lower()
-                sv = spec_low.get(k_l)
-                if sv is None and k_l == "ptype":
-                    sv = spec_low.get("product type")
-
-                ph_label = cat_ph_map.get(k_l) or (cat_ph_map.get("product type") if k_l == "ptype" else None)
-                if ph_label and ph_label.strip().lower() not in d_keys_low:
-                    ph_val = spec_low.get(ph_label.strip().lower())
-                    if ph_val is not None and str(ph_val).strip():
-                        # (a) / (c): placeholder exists -> compare against placeholder first
-                        is_m = (
-                            _values_match_with_synonyms(v, ph_val, ph_label, canon_by_label)
-                            or _values_match_with_synonyms(v, ph_val, k_s, canon_by_label)
-                        )
-                    else:
-                        # (b) / (d) / (e): placeholder not present -> compare against 1sb data (red if missing)
-                        is_m = _values_match_with_synonyms(v, sv, k_s, canon_by_label)
-                else:
-                    # Exception: placeholder attribute already part of format, or no placeholder configured
-                    is_m = _values_match_with_synonyms(v, sv, k_s, canon_by_label)
+                is_m = _match_attr_entry(k_s, v)
 
                 m_map[k_s] = is_m
                 m_tot += 1
@@ -829,11 +913,7 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
                 k_s = str(k or "").strip()
                 if not k_s or k_s in m_map:
                     continue
-                k_l = k_s.lower()
-                sv = spec_low.get(k_l)
-                if sv is None and k_l == "ptype":
-                    sv = spec_low.get("product type")
-                m_map[k_s] = _values_match_with_synonyms(v, sv, k_s, canon_by_label)
+                m_map[k_s] = _match_attr_entry(k_s, v)
 
             sb_data_list.append(json.dumps(specs, ensure_ascii=False))
             match_map_list.append(json.dumps(m_map, ensure_ascii=False))
@@ -4063,6 +4143,53 @@ async def api_namegen_stop(request: Request) -> JSONResponse:
     return JSONResponse({"ok": True, "job_state": job_state})
 
 
+def _parse_missing_attr_rules(query_params) -> List[Tuple[str, str]]:
+    """Parse `missing_attr=AttrName:green|red` query params into (attr_lower, color) pairs."""
+    rules: List[Tuple[str, str]] = []
+    for raw in query_params.getlist("missing_attr"):
+        s = str(raw or "").strip()
+        if ":" not in s:
+            continue
+        attr_name, color = s.rsplit(":", 1)
+        attr_lower = attr_name.strip().lower()
+        color_norm = color.strip().lower()
+        if attr_lower and color_norm in ("green", "red"):
+            rules.append((attr_lower, color_norm))
+    return rules
+
+
+def _matches_missing_attr_rules(r: Optional[Dict[str, Any]], rules: List[Tuple[str, str]]) -> bool:
+    """Return True if product's run result `r` satisfies all Missing filter rules.
+
+    - If an attribute in `rules` was NOT in the product's applied format, return False.
+    - `green`: attribute was in format AND had a non-empty value.
+    - `red`: attribute was in format AND did NOT get a value (`status == 'empty'` / blank).
+    """
+    if not rules:
+        return True
+    if not r:
+        return False
+    attr_has_val: Dict[str, bool] = {}
+    for part in (r.get("placed") or []):
+        if part.get("type") != "attr":
+            continue
+        a_key = str(part.get("attribute") or "").strip().lower()
+        if not a_key:
+            continue
+        has_val = bool(str(part.get("value") or "").strip()) and part.get("status") != "empty"
+        # If attribute appears multiple times in format, consider it present if any slot got a value
+        attr_has_val[a_key] = attr_has_val.get(a_key, False) or has_val
+
+    for attr_lower, color in rules:
+        if attr_lower not in attr_has_val:
+            return False
+        if color == "green" and not attr_has_val[attr_lower]:
+            return False
+        if color == "red" and attr_has_val[attr_lower]:
+            return False
+    return True
+
+
 async def api_namegen_products(request: Request) -> JSONResponse:
     catalog = _get_namegen_catalog()
     if catalog is None:
@@ -4070,6 +4197,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
 
     category = request.query_params.get("category", "").strip()
     format_ids = [f.strip() for f in request.query_params.getlist("format_id") if f.strip()]
+    missing_rules = _parse_missing_attr_rules(request.query_params)
     q = request.query_params.get("q", "").strip().lower()
     limit = max(1, min(500, int(request.query_params.get("limit", "50"))))
 
@@ -4111,6 +4239,8 @@ async def api_namegen_products(request: Request) -> JSONResponse:
                     and q not in prod["name"].lower()
                 ):
                     continue
+            if missing_rules and not _matches_missing_attr_rules(r, missing_rules):
+                continue
             filtered.append(_serialize_namegen_product_row(prod, r))
 
         sliced = filtered[:limit]
@@ -4119,7 +4249,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
                 "ready": True,
                 "mode": "formats",
                 "has_run": True,
-                "format_not_run": (not any_fmt_ran) and (not matched_any_for_fmt) and (not q),
+                "format_not_run": (not any_fmt_ran) and (not matched_any_for_fmt) and (not q) and (not missing_rules),
                 "total_items": len(filtered),
                 "showing_items": len(sliced),
                 "total_products_in_scope": len(base_prods),
@@ -4133,6 +4263,8 @@ async def api_namegen_products(request: Request) -> JSONResponse:
     serialized_all: List[Dict[str, Any]] = []
     for prod in base_prods:
         r = res_map.get(prod["idx"]) if has_run else None
+        if missing_rules and not _matches_missing_attr_rules(r, missing_rules):
+            continue
         item = _serialize_namegen_product_row(prod, r)
         if q:
             if (
@@ -4185,6 +4317,7 @@ async def api_namegen_group_items(request: Request) -> JSONResponse:
 
     category = request.query_params.get("category", "").strip()
     group_key = request.query_params.get("group_key", "").strip()
+    missing_rules = _parse_missing_attr_rules(request.query_params)
     q = request.query_params.get("q", "").strip().lower()
     offset = max(0, int(request.query_params.get("offset", "0")))
     limit = max(1, min(500, int(request.query_params.get("limit", "100"))))
@@ -4196,6 +4329,8 @@ async def api_namegen_group_items(request: Request) -> JSONResponse:
     matched_items: List[Dict[str, Any]] = []
     for prod in base_prods:
         r = res_map.get(prod["idx"]) if has_run else None
+        if missing_rules and not _matches_missing_attr_rules(r, missing_rules):
+            continue
         item = _serialize_namegen_product_row(prod, r)
         if q:
             if (
@@ -4229,6 +4364,7 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
 
     category = request.query_params.get("category", "").strip()
     format_ids = [f.strip() for f in request.query_params.getlist("format_id") if f.strip()]
+    missing_rules = _parse_missing_attr_rules(request.query_params)
     q = request.query_params.get("q", "").strip().lower()
 
     base_prods = catalog["by_category"].get(category, []) if category else catalog["products"]
@@ -4288,6 +4424,8 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
             if fmt_set:
                 if not r or r["format_id"] not in fmt_set or not r["is_unique"]:
                     continue
+            if missing_rules and not _matches_missing_attr_rules(r, missing_rules):
+                continue
             gen_name = r["generated_name"] if r else ""
             disp_name = gen_name if r is not None else prod["name"]
             if q:

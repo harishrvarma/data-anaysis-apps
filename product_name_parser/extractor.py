@@ -268,19 +268,19 @@ class ProductAttributeExtractor:
         precedence over generic PType / Type Group when their percentages are virtually tied (<= 2.0%).
         """
         pct = cls._attr_pct(c, attr_priority_pcts)
-        if not attr_priority_pcts:
+        if not attr_priority_pcts or pct > 100.0:
             return pct
         if c.attribute_code in _SPECIFIC_TYPE_CODES:
             gen_pcts = [cls._attr_pct(g, attr_priority_pcts) for g in pool if g.attribute_code in _GENERIC_TYPE_CODES]
             if gen_pcts:
                 max_gen = max(gen_pcts)
-                if max_gen >= 0 and abs(max_gen - pct) <= 2.0:
+                if 0 <= max_gen <= 100.0 and abs(max_gen - pct) <= 2.0:
                     return max(pct, max_gen) + 0.01
         elif c.attribute_code == "ptype":
             tg_pcts = [cls._attr_pct(g, attr_priority_pcts) for g in pool if g.attribute_code == "type_group"]
             if tg_pcts:
                 max_tg = max(tg_pcts)
-                if max_tg >= 0 and abs(max_tg - pct) <= 1.0:
+                if 0 <= max_tg <= 100.0 and abs(max_tg - pct) <= 1.0:
                     return max(pct, max_tg) + 0.005
         return pct
 

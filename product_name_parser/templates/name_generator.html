@@ -29,53 +29,53 @@
   </header>
 
   <main class="ng-workspace">
-    <!-- COLUMN 1: ATTRIBUTES (NO COUNTS, NO INFO ICON, SEARCH BAR ONLY) -->
-    <section class="panel-card" aria-label="Attributes Panel">
+    <!-- COLUMN 1: CATEGORY (UNIQUE/TOTAL BLUE, FORMAT COUNT GREEN, TOTAL YELLOW) -->
+    <section class="panel-card" aria-label="Category Panel">
       <div class="panel-head">
         <div class="panel-head-left">
-          <span class="panel-title-text">Attributes</span>
+          <span class="panel-title-text">Category</span>
         </div>
         <div class="panel-head-right">
-          <button type="button" class="icon-reset-btn" id="btnNgClearAttr"
-            title="Clear attribute search" disabled>&#10005;</button>
+          <span id="ngCatCountPill" class="pill pill-slate" title="Categories displayed">0</span>
+          <button type="button" class="icon-reset-btn" id="btnNgResetCats"
+            title="Clear category selection &amp; search" disabled>&#10005;</button>
         </div>
       </div>
       <div class="panel-search-bar">
         <div class="search-input-wrap">
-          <input type="text" id="ngAttrSearchInput" placeholder="Search attribute..." autocomplete="off" />
-          <button type="button" class="search-clear-btn" id="btnNgClearAttrSearch" aria-label="Clear attribute search"
-            title="Clear attribute search">&times;</button>
+          <input type="text" id="ngCatSearchInput" placeholder="Search category..." autocomplete="off" />
+          <button type="button" class="search-clear-btn" id="btnNgClearCatSearch" aria-label="Clear category search"
+            title="Clear category search">&times;</button>
         </div>
       </div>
-      <div class="panel-scroll" id="ngAttrListBody">
-        <div class="empty-state">Loading attributes...</div>
+      <div class="panel-scroll" id="ngCatListBody">
+        <div class="empty-state">Loading categories...</div>
       </div>
     </section>
 
-    <!-- COLUMN 2 (CATEGORY) & COLUMN 3 (FORMATS) -->
-    <section class="panel-card" aria-label="Category and Formats Panel">
+    <!-- COLUMN 2 (ATTRIBUTES) & COLUMN 3 (FORMATS) -->
+    <section class="panel-card" aria-label="Attributes and Formats Panel">
       <div class="ng-dual-body">
-        <!-- COLUMN 2: CATEGORY (UNIQUE/TOTAL BLUE, FORMAT COUNT GREEN, TOTAL YELLOW) -->
+        <!-- COLUMN 2: ATTRIBUTES (NO COUNTS, NO INFO ICON, SEARCH BAR ONLY) -->
         <div class="sub-col">
           <div class="panel-head">
             <div class="panel-head-left">
-              <span class="panel-title-text">Category</span>
+              <span class="panel-title-text">Attributes</span>
             </div>
             <div class="panel-head-right">
-              <span id="ngCatCountPill" class="pill pill-slate" title="Categories displayed">0</span>
-              <button type="button" class="icon-reset-btn" id="btnNgResetCats"
-                title="Clear category selection &amp; search" disabled>&#10005;</button>
+              <button type="button" class="icon-reset-btn" id="btnNgClearAttr"
+                title="Clear attribute search" disabled>&#10005;</button>
             </div>
           </div>
           <div class="panel-search-bar">
             <div class="search-input-wrap">
-              <input type="text" id="ngCatSearchInput" placeholder="Search category..." autocomplete="off" />
-              <button type="button" class="search-clear-btn" id="btnNgClearCatSearch" aria-label="Clear category search"
-                title="Clear category search">&times;</button>
+              <input type="text" id="ngAttrSearchInput" placeholder="Search attribute..." autocomplete="off" />
+              <button type="button" class="search-clear-btn" id="btnNgClearAttrSearch" aria-label="Clear attribute search"
+                title="Clear attribute search">&times;</button>
             </div>
           </div>
-          <div class="panel-scroll" id="ngCatListBody">
-            <div class="empty-state">Loading categories...</div>
+          <div class="panel-scroll" id="ngAttrListBody">
+            <div class="empty-state">Loading attributes...</div>
           </div>
         </div>
 
@@ -147,6 +147,54 @@
           <span id="ngProdCountPill" class="pill pill-amber" title="Products / Unique Summary">0</span>
         </div>
         <div class="panel-head-right">
+          <div class="op-dd-wrap prod-filter-dd-wrap" id="ngMissingDdWrap">
+            <button type="button" class="op-select-btn prod-filter-dd-btn" id="ngMissingDdBtn"
+              aria-haspopup="true" aria-expanded="false" title="Filter products by Attribute status (Green / Red)">
+              <span>Attribute</span>
+              <span id="ngMissingEyeBtn" class="fmt-match-eye-btn" role="button" tabindex="0"
+                title="View selected Attribute rules" style="display:none;" aria-label="View selected Attribute rules">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </span>
+              <span class="op-dd-caret">&#9662;</span>
+            </button>
+            <div class="op-dd-menu fmt-match-summary-pop" id="ngMissingSummaryPop" role="dialog" aria-label="Selected Attribute rules"></div>
+            <div class="op-dd-menu fmt-match-dd-menu" id="ngMissingDdMenu" role="menu">
+              <div class="fmt-match-dd-top">
+                <div class="fmt-match-search-wrap">
+                  <input type="text" id="ngMissingAttrSearch" class="fmt-match-search-input" placeholder="Search attribute..." autocomplete="off" />
+                  <button type="button" class="fmt-match-search-clear" id="btnNgClearMissingSearch" aria-label="Clear attribute search"
+                    title="Clear" style="display:none;">&times;</button>
+                </div>
+                <button type="button" class="fmt-match-clear-btn" id="btnNgClearMissing" title="Clear Attribute filters">Clear</button>
+              </div>
+              <div class="fmt-match-table-wrap">
+                <table class="fmt-match-table">
+                  <thead>
+                    <tr>
+                      <th>Attribute</th>
+                      <th class="fmt-match-dot-th">
+                        <button type="button" id="ngMissingAllGreen" class="fmt-match-hdr-dot-btn"
+                          title="Select all visible as Green (present in format & has value)">
+                          <span class="match-dot matched" title="Present in format & has value"></span>
+                        </button>
+                      </th>
+                      <th class="fmt-match-dot-th">
+                        <button type="button" id="ngMissingAllRed" class="fmt-match-hdr-dot-btn"
+                          title="Select all visible as Red (present in format & missing value)">
+                          <span class="match-dot unmatched" title="Present in format & missing value"></span>
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="ngMissingTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
           <button type="button" id="btnNgExport" class="prod-export-btn"
             title="Export product details with generated names to XLSX" disabled>
             <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"
@@ -157,6 +205,8 @@
             </svg>
             <span>Export</span>
           </button>
+          <button type="button" class="icon-reset-btn" id="btnNgClearAttrFilter"
+            title="Reset Attribute filter selection" disabled>&#10005;</button>
         </div>
       </div>
       <div class="product-search-bar">
@@ -204,6 +254,9 @@
       jobState: { running: false, active_format_id: null, queued_format_ids: [], completed_format_ids: [] },
       toastMsg: "",
       dragTokenIdx: null,
+      dragCardFmtId: null,
+      missingMap: {}, // { [attrName]: "green" | "red" }
+      missingSearch: "",
       isExporting: false,
     };
 
@@ -494,6 +547,7 @@
           const cat = card.getAttribute("data-ng-cat") || "";
           state.selectedCategory = state.selectedCategory === cat ? "" : cat;
           state.checkedFormatIds.clear();
+          state.missingMap = {};
           state.editingDraft = null;
           state.openReportIds.clear();
           state.expandedGroups.clear();
@@ -746,10 +800,16 @@
           `
           : "";
 
+        const canDragCard = !inherited && formats.length > 1 && !isRunning;
+        const dragGripHtml = canDragCard
+          ? `<span class="ng-fmt-drag-grip" title="Drag to reorder format">&#8942;&#8942;</span>`
+          : "";
+
         html += `
-          <div class="ng-fmt-card ${isChecked ? "checked" : ""} ${f.is_global ? "is-global-marked" : ""}" data-fmt-card="${esc(f.id)}">
+          <div class="ng-fmt-card ${isChecked ? "checked" : ""} ${f.is_global ? "is-global-marked" : ""} ${canDragCard ? "card-draggable" : ""}" data-fmt-card="${esc(f.id)}" ${canDragCard ? 'draggable="true"' : ""}>
             <div class="ng-fmt-card-top">
               <div class="ng-fmt-card-left">
+                ${dragGripHtml}
                 <input type="checkbox" class="ng-fmt-check" data-fmt-check="${esc(f.id)}" ${isChecked ? "checked" : ""} ${isRunning ? "disabled" : ""} />
                 <span class="ng-fmt-seq">#${idx + 1}</span>
                 ${isGlobalView && f.is_global ? '<span class="ng-badge-global">Global</span>' : ""}
@@ -776,6 +836,7 @@
       container.innerHTML = html;
       container.scrollTop = prevScroll;
       bindFormatCardEvents(container);
+      syncMissingFilterUI();
     }
 
     function bindFormatCardEvents(container) {
@@ -866,6 +927,75 @@
           const tmp = ids[pos];
           ids[pos] = ids[swapWith];
           ids[swapWith] = tmp;
+          await mutateFormat({
+            action: "reorder",
+            scope: getActiveScope(),
+            category: state.selectedCategory,
+            format_ids: ids,
+          });
+        });
+      });
+
+      // Vertical drag-and-drop sorting for saved format cards
+      const clearCardDropClasses = () => {
+        container.querySelectorAll(".ng-fmt-card").forEach((el) => {
+          el.classList.remove("card-drop-before", "card-drop-after", "card-dragging");
+        });
+      };
+      container.querySelectorAll(".ng-fmt-card.card-draggable[data-fmt-card]").forEach((card) => {
+        const fid = card.getAttribute("data-fmt-card");
+        card.addEventListener("dragstart", (e) => {
+          if (state.jobState && state.jobState.running) {
+            e.preventDefault();
+            return;
+          }
+          if (e.target && e.target.closest && e.target.closest("button, input")) {
+            e.preventDefault();
+            return;
+          }
+          state.dragCardFmtId = fid;
+          card.classList.add("card-dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", fid);
+          }
+        });
+        card.addEventListener("dragover", (e) => {
+          if (!state.dragCardFmtId || state.dragCardFmtId === fid) return;
+          e.preventDefault();
+          if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+          container.querySelectorAll(".ng-fmt-card").forEach((el) => {
+            if (el !== card) el.classList.remove("card-drop-before", "card-drop-after");
+          });
+          const rect = card.getBoundingClientRect();
+          const before = e.clientY < rect.top + rect.height / 2;
+          card.classList.toggle("card-drop-before", before);
+          card.classList.toggle("card-drop-after", !before);
+        });
+        card.addEventListener("dragleave", () => {
+          card.classList.remove("card-drop-before", "card-drop-after");
+        });
+        card.addEventListener("dragend", () => {
+          state.dragCardFmtId = null;
+          clearCardDropClasses();
+        });
+        card.addEventListener("drop", async (e) => {
+          e.preventDefault();
+          const fromId = state.dragCardFmtId;
+          state.dragCardFmtId = null;
+          const rect = card.getBoundingClientRect();
+          const insertBefore = e.clientY < rect.top + rect.height / 2;
+          clearCardDropClasses();
+          if (!fromId || fromId === fid) return;
+          const { formats } = getActiveFormatsView();
+          const ids = formats.map((f) => f.id);
+          const fromIdx = ids.indexOf(fromId);
+          if (fromIdx === -1) return;
+          ids.splice(fromIdx, 1);
+          let toIdx = ids.indexOf(fid);
+          if (toIdx === -1) return;
+          if (!insertBefore) toIdx += 1;
+          ids.splice(toIdx, 0, fromId);
           await mutateFormat({
             action: "reorder",
             scope: getActiveScope(),
@@ -1203,6 +1333,7 @@
       renderAttributes();
       renderCategories();
       renderFormats();
+      syncMissingFilterUI();
       syncHeaderControls();
 
       if (state.jobState && state.jobState.running && !statusPollTimer) {
@@ -1333,11 +1464,121 @@
       }
     }
 
+    function getMissingFilterAttrs() {
+      const { formats } = getActiveFormatsView();
+      const targetFmts = state.checkedFormatIds.size > 0
+        ? formats.filter((f) => state.checkedFormatIds.has(f.id))
+        : formats;
+      const seen = new Set();
+      const attrs = [];
+      for (const f of targetFmts) {
+        for (const tok of (f.tokens || [])) {
+          if (tok && tok.type === "attr" && tok.value && !seen.has(tok.value)) {
+            seen.add(tok.value);
+            attrs.push(tok.value);
+          }
+        }
+      }
+      return attrs;
+    }
+
+    function syncMissingFilterUI() {
+      const tbody = document.getElementById("ngMissingTbody");
+      const btn = document.getElementById("ngMissingDdBtn");
+      const eyeBtn = document.getElementById("ngMissingEyeBtn");
+      const clearBtn = document.getElementById("btnNgClearMissing");
+      const hdrResetBtn = document.getElementById("btnNgClearAttrFilter");
+      const clearSearchBtn = document.getElementById("btnNgClearMissingSearch");
+      const summaryPop = document.getElementById("ngMissingSummaryPop");
+      if (!tbody || !btn) return;
+
+      const availableAttrs = getMissingFilterAttrs();
+      const availSet = new Set(availableAttrs);
+      for (const k of Object.keys(state.missingMap)) {
+        if (!availSet.has(k)) delete state.missingMap[k];
+      }
+
+      const activeEntries = Object.entries(state.missingMap);
+      const hasRules = activeEntries.length > 0;
+      btn.classList.toggle("active", hasRules);
+      if (eyeBtn) eyeBtn.style.display = hasRules ? "inline-flex" : "none";
+      if (clearBtn) clearBtn.disabled = !hasRules;
+      if (hdrResetBtn) hdrResetBtn.disabled = !hasRules;
+      if (!hasRules && summaryPop) summaryPop.classList.remove("open");
+
+      if (summaryPop && hasRules) {
+        let sHtml = '<table class="fmt-match-sum-table"><thead><tr><th>Attribute</th><th>Status</th></tr></thead><tbody>';
+        for (const [attrName, col] of activeEntries) {
+          const isGreen = col === "green";
+          sHtml += `
+            <tr>
+              <td class="fmt-sum-attr">${esc(attrName)}</td>
+              <td class="fmt-match-radio-cell"><span class="match-dot ${isGreen ? "matched" : "unmatched"}" title="${isGreen ? "Present" : "Missing"}"></span></td>
+            </tr>`;
+        }
+        sHtml += `</tbody></table><div class="fmt-match-sum-count">${activeEntries.length} selected</div>`;
+        summaryPop.innerHTML = sHtml;
+      }
+
+      const q = (state.missingSearch || "").trim().toLowerCase();
+      if (clearSearchBtn) clearSearchBtn.style.display = q ? "inline-flex" : "none";
+
+      const filteredAttrs = q
+        ? availableAttrs.filter((a) => a.toLowerCase().includes(q))
+        : availableAttrs;
+
+      if (availableAttrs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="fmt-match-empty">No attributes in formats</td></tr>';
+        return;
+      }
+      if (filteredAttrs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="fmt-match-empty">No matching attributes</td></tr>';
+        return;
+      }
+
+      let rowsHtml = "";
+      filteredAttrs.forEach((attrName, idx) => {
+        const cur = state.missingMap[attrName] || "";
+        const rName = `ng_miss_r_${idx}`;
+        rowsHtml += `
+          <tr>
+            <td class="fmt-match-attr-cell" title="${esc(attrName)}">${esc(attrName)}</td>
+            <td class="fmt-match-radio-cell">
+              <input type="radio" name="${rName}" value="green" data-miss-attr="${esc(attrName)}" ${cur === "green" ? "checked" : ""} title="Attribute in format & value present" />
+            </td>
+            <td class="fmt-match-radio-cell">
+              <input type="radio" name="${rName}" value="red" data-miss-attr="${esc(attrName)}" ${cur === "red" ? "checked" : ""} title="Attribute in format & value missing" />
+            </td>
+          </tr>`;
+      });
+      tbody.innerHTML = rowsHtml;
+
+      tbody.querySelectorAll('input[type="radio"][data-miss-attr]').forEach((radioEl) => {
+        radioEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const a = radioEl.getAttribute("data-miss-attr");
+          const col = radioEl.value;
+          if (!a || !col) return;
+          if (state.missingMap[a] === col) {
+            delete state.missingMap[a];
+          } else {
+            state.missingMap[a] = col;
+          }
+          state.limit = 50;
+          syncMissingFilterUI();
+          loadProducts();
+        });
+      });
+    }
+
     function buildProductQuery() {
       const params = new URLSearchParams();
       if (state.selectedCategory) params.set("category", state.selectedCategory);
       for (const fid of state.checkedFormatIds) {
         params.append("format_id", fid);
+      }
+      for (const [attrName, col] of Object.entries(state.missingMap || {})) {
+        params.append("missing_attr", `${attrName}:${col}`);
       }
       if (state.prodSearch.trim()) params.set("q", state.prodSearch.trim());
       params.set("limit", String(state.limit));
@@ -1654,6 +1895,9 @@
                 limit: "100",
               });
               if (state.prodSearch.trim()) params.set("q", state.prodSearch.trim());
+              for (const [attrName, col] of Object.entries(state.missingMap || {})) {
+                params.append("missing_attr", `${attrName}:${col}`);
+              }
               const res = await fetch("/api/name-gen/group-items?" + params.toString());
               const gd = await res.json();
               cur.loading = false;
@@ -1723,6 +1967,7 @@
       if (state.jobState && state.jobState.running) return;
       if (state.checkedFormatIds.size === 0) return;
       state.checkedFormatIds.clear();
+      state.missingMap = {};
       state.limit = 50;
       renderFormats();
       loadProducts();
@@ -1732,6 +1977,10 @@
       if (state.jobState && state.jobState.running) return;
       state.selectedCategory = "";
       state.checkedFormatIds.clear();
+      state.missingMap = {};
+      state.missingSearch = "";
+      const missInp = document.getElementById("ngMissingAttrSearch");
+      if (missInp) missInp.value = "";
       state.editingDraft = null;
       state.attrSearch = "";
       state.catSearch = "";
@@ -1766,6 +2015,7 @@
       document.getElementById("ngCatSearchInput").value = "";
       if (hadCat) {
         state.checkedFormatIds.clear();
+        state.missingMap = {};
         state.editingDraft = null;
         state.openReportIds.clear();
         state.expandedGroups.clear();
@@ -1814,6 +2064,98 @@
       });
       document.addEventListener("keydown", (e) => {
         if (e.key === "Escape") closeMenu();
+      });
+    })();
+
+    (function initMissingFilterDropdown() {
+      const wrap = document.getElementById("ngMissingDdWrap");
+      const btn = document.getElementById("ngMissingDdBtn");
+      const menu = document.getElementById("ngMissingDdMenu");
+      const eyeBtn = document.getElementById("ngMissingEyeBtn");
+      const summaryPop = document.getElementById("ngMissingSummaryPop");
+      const searchInp = document.getElementById("ngMissingAttrSearch");
+      const clearSearchBtn = document.getElementById("btnNgClearMissingSearch");
+      const clearBtn = document.getElementById("btnNgClearMissing");
+      const hdrResetBtn = document.getElementById("btnNgClearAttrFilter");
+      const allGreen = document.getElementById("ngMissingAllGreen");
+      const allRed = document.getElementById("ngMissingAllRed");
+      if (!wrap || !btn || !menu) return;
+
+      btn.addEventListener("click", (e) => {
+        if (e.target.closest("#ngMissingEyeBtn")) return;
+        e.stopPropagation();
+        if (summaryPop) summaryPop.classList.remove("open");
+        const isOpen = menu.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        if (isOpen) syncMissingFilterUI();
+      });
+
+      if (eyeBtn && summaryPop) {
+        eyeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          menu.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          summaryPop.classList.toggle("open");
+        });
+      }
+
+      if (searchInp) {
+        searchInp.addEventListener("input", (e) => {
+          state.missingSearch = e.target.value;
+          syncMissingFilterUI();
+        });
+      }
+      if (clearSearchBtn && searchInp) {
+        clearSearchBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          searchInp.value = "";
+          state.missingSearch = "";
+          syncMissingFilterUI();
+          searchInp.focus();
+        });
+      }
+      const resetMissingSelection = () => {
+        state.missingMap = {};
+        state.limit = 50;
+        syncMissingFilterUI();
+        loadProducts();
+      };
+      if (clearBtn) {
+        clearBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          resetMissingSelection();
+        });
+      }
+      if (hdrResetBtn) {
+        hdrResetBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          resetMissingSelection();
+        });
+      }
+
+      const selectAllColor = (col) => {
+        const q = (state.missingSearch || "").trim().toLowerCase();
+        const available = getMissingFilterAttrs().filter((a) => !q || a.toLowerCase().includes(q));
+        if (available.length === 0) return;
+        const allSame = available.every((a) => state.missingMap[a] === col);
+        for (const a of available) {
+          if (allSame) delete state.missingMap[a];
+          else state.missingMap[a] = col;
+        }
+        state.limit = 50;
+        syncMissingFilterUI();
+        loadProducts();
+      };
+      if (allGreen) allGreen.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("green"); });
+      if (allRed) allRed.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("red"); });
+
+      menu.addEventListener("click", (e) => e.stopPropagation());
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) {
+          menu.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          if (summaryPop) summaryPop.classList.remove("open");
+        }
       });
     })();
 

@@ -66,16 +66,19 @@ def build_category_attr_rules(
     Dict[str, Dict[str, float]],
 ]:
     """
-    Build mappings and ATTRIBUTE ITEM % priority maps from `1sb-category_attributes.xlsx`:
-      - cat_id_map / cat_id_pcts: CATEGORY ID -> allowed ATTRIBUTE IDs / pct
-      - cat_path_map / cat_path_pcts: CATEGORY.lower() -> allowed ATTRIBUTE IDs / pct
-      - cat_leaf_map / cat_leaf_pcts: leaf category lower -> allowed ATTRIBUTE IDs / pct
+    Build mappings and category priority maps from `1sb-category_attributes.xlsx`:
+      - cat_id_map / cat_id_pcts: CATEGORY ID -> allowed ATTRIBUTE IDs / priority score
+      - cat_path_map / cat_path_pcts: CATEGORY.lower() -> allowed ATTRIBUTE IDs / priority score
+      - cat_leaf_map / cat_leaf_pcts: leaf category lower -> allowed ATTRIBUTE IDs / priority score
+    Uses `POSITION` (smaller number = higher priority: `1_000_000 - position`) when present,
+    falling back to `ATTRIBUTE ITEM %` when `POSITION` is absent.
     """
     cols = {str(c).strip().lower(): str(c) for c in category_attrs_df.columns}
     cid_col = cols.get("category id") or cols.get("category_id")
     cat_col = cols.get("category") or cols.get("category path")
     aid_col = cols.get("attribute id") or cols.get("attribute_id")
     pct_col = cols.get("attribute item %") or cols.get("attribute_item_%") or cols.get("attribute item pct")
+    pos_col = cols.get("position")
 
     cat_id_map: Dict[str, Set[str]] = {}
     cat_path_map: Dict[str, Set[str]] = {}
@@ -91,40 +94,48 @@ def build_category_attr_rules(
     cats = category_attrs_df[cat_col].tolist() if cat_col else [""] * len(category_attrs_df)
     aids = category_attrs_df[aid_col].tolist()
     pcts = category_attrs_df[pct_col].tolist() if pct_col else [0.0] * len(category_attrs_df)
+    poss = category_attrs_df[pos_col].tolist() if pos_col else [None] * len(category_attrs_df)
 
-    for raw_cid, raw_cat, raw_aid, raw_pct in zip(cids, cats, aids, pcts):
+    for raw_cid, raw_cat, raw_aid, raw_pct, raw_pos in zip(cids, cats, aids, pcts, poss):
         if pd.isna(raw_aid):
             continue
         aid = str(raw_aid).strip()
         if not aid:
             continue
-        try:
-            pct_val = 0.0 if raw_pct is None or pd.isna(raw_pct) or str(raw_pct).strip() == "" else float(raw_pct)
-        except (TypeError, ValueError):
-            pct_val = 0.0
+        prio_val: Optional[float] = None
+        if pos_col is not None and raw_pos is not None and not pd.isna(raw_pos) and str(raw_pos).strip() != "":
+            try:
+                prio_val = 1_000_000.0 - float(raw_pos)
+            except (TypeError, ValueError):
+                prio_val = None
+        if prio_val is None:
+            try:
+                prio_val = 0.0 if raw_pct is None or pd.isna(raw_pct) or str(raw_pct).strip() == "" else float(raw_pct)
+            except (TypeError, ValueError):
+                prio_val = 0.0
 
         if raw_cid is not None and not pd.isna(raw_cid):
             cid_s = str(raw_cid).strip()
             if cid_s:
                 cat_id_map.setdefault(cid_s, set()).add(aid)
                 d_id = cat_id_pcts.setdefault(cid_s, {})
-                if aid not in d_id or pct_val > d_id[aid]:
-                    d_id[aid] = pct_val
+                if aid not in d_id or prio_val > d_id[aid]:
+                    d_id[aid] = prio_val
 
         if raw_cat is not None and not pd.isna(raw_cat):
             cat_s = str(raw_cat).strip().lower()
             if cat_s:
                 cat_path_map.setdefault(cat_s, set()).add(aid)
                 d_path = cat_path_pcts.setdefault(cat_s, {})
-                if aid not in d_path or pct_val > d_path[aid]:
-                    d_path[aid] = pct_val
+                if aid not in d_path or prio_val > d_path[aid]:
+                    d_path[aid] = prio_val
 
                 leaf = cat_s.split("/")[-1].strip()
                 if leaf:
                     cat_leaf_map.setdefault(leaf, set()).add(aid)
                     d_leaf = cat_leaf_pcts.setdefault(leaf, {})
-                    if aid not in d_leaf or pct_val > d_leaf[aid]:
-                        d_leaf[aid] = pct_val
+                    if aid not in d_leaf or prio_val > d_leaf[aid]:
+                        d_leaf[aid] = prio_val
 
     return cat_id_map, cat_path_map, cat_leaf_map, cat_id_pcts, cat_path_pcts, cat_leaf_pcts
 

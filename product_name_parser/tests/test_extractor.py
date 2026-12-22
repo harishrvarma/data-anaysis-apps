@@ -491,3 +491,58 @@ def test_hyphenated_fuzzy_partial_match_trims_to_matched_word() -> None:
     assert len(ptype) == 1
     assert ptype[0].extracted_value == "Trundle"
     assert name2[ptype[0].start_char : ptype[0].end_char] == "Trundle"
+
+
+def test_category_position_priority_sorts_small_to_large() -> None:
+    from product_name_parser.pipeline import run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("217", "ptype", "PType", "Accent Chair"),
+            ("467", "chair_type", "Chair Type", "Accent Chair"),
+            ("221", "color", "Color", "Azure"),
+            ("224", "collection_type", "Collection", "Azure"),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION"],
+    )
+    # Give Chair Type smaller POSITION (1 < 2), and Collection smaller POSITION (3 < 4) even though ITEM % is reversed
+    approved_df = pd.DataFrame(
+        [
+            ("10", "Living Room/Chairs", "467", "Chair Type", 50.0, 1),
+            ("10", "Living Room/Chairs", "217", "Product Type", 99.0, 2),
+            ("10", "Living Room/Chairs", "224", "Collection", 10.0, 3),
+            ("10", "Living Room/Chairs", "221", "Color", 99.0, 4),
+        ],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %", "POSITION"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "1",
+                "CATEGORY ID": "10",
+                "PRODUCT CATEGORY": "Chairs",
+                "PRODUCT CATEGORY PATH": "Living Room/Chairs",
+                "BRAND": "ACME",
+                "WEB ID": "qb_pos1",
+                "PRODUCT NAME": "Azure Accent Chair",
+            }
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=False),
+    )
+    d0 = json.loads(res.all_products_df.iloc[0]["Data"])
+    assert d0.get("Chair Type") == "Accent Chair"
+    assert "PType" not in d0
+    assert d0.get("Collection") == "Azure"
+    assert "Color" not in d0

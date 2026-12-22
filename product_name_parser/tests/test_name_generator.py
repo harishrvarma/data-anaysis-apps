@@ -492,6 +492,60 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert ws_ex.max_row == 6  # 1 header + 5 Beds products
     wb_ex.close()
 
+    # 8b. Missing attribute filter in products & export
+    # In Beds: qb103 has Collection="" (processed by cf1) -> red for Collection.
+    # qb101/qb102 (unique from cf2) & qb104/qb105 (grouped) have Collection -> green for Collection.
+    s_m_red, b_m_red = asyncio.run(_call_asgi(
+        "GET", "/api/name-gen/products",
+        urlencode([("category", "Beds"), ("missing_attr", "Collection:red"), ("limit", 50)]),
+    ))
+    assert s_m_red == 200
+    m_red_d = json.loads(b_m_red)
+    m_red_wids = [x["WebID"] for x in m_red_d["items"] if not x.get("is_group")]
+    assert m_red_wids == ["qb103"]
+
+    s_m_grn, b_m_grn = asyncio.run(_call_asgi(
+        "GET", "/api/name-gen/products",
+        urlencode([("category", "Beds"), ("format_id", cf2["id"]), ("missing_attr", "Collection:green"), ("limit", 50)]),
+    ))
+    assert s_m_grn == 200
+    m_grn_wids = sorted(x["WebID"] for x in json.loads(b_m_grn)["items"])
+    assert m_grn_wids == ["qb101", "qb102"]
+
+    # Attribute not in any applied format -> must not be visible
+    s_m_none, b_m_none = asyncio.run(_call_asgi(
+        "GET", "/api/name-gen/products",
+        urlencode([("category", "Beds"), ("missing_attr", "Material:red"), ("limit", 50)]),
+    ))
+    assert s_m_none == 200
+    assert json.loads(b_m_none)["total_items"] == 0
+
+    # Export respects missing_attr filter
+    s_ex_m, _, raw_ex_m = asyncio.run(_call_asgi_raw(
+        "GET", "/api/name-gen/export",
+        urlencode([("category", "Beds"), ("missing_attr", "Collection:red")]),
+    ))
+    assert s_ex_m == 200
+    wb_ex_m = openpyxl.load_workbook(io.BytesIO(raw_ex_m))
+    ws_ex_m = wb_ex_m.active
+    assert ws_ex_m.max_row == 2  # 1 header + 1 product (qb103)
+    wb_ex_m.close()
+
+    # 8c. HTML layout order (Category before Attributes, Missing dropdown, card-draggable) & CSS grey/black attr chip
+    s_pg_html, pg_txt = asyncio.run(_call_asgi("GET", "/product-name-generator"))
+    assert s_pg_html == 200
+    assert pg_txt.index('aria-label="Category Panel"') < pg_txt.index('aria-label="Attributes and Formats Panel"')
+    assert 'id="ngMissingDdBtn"' in pg_txt
+    assert 'id="btnNgClearAttrFilter"' in pg_txt
+    assert "fmt-match-sum-table" in pg_txt
+    assert "card-draggable" in pg_txt
+    s_css, css_txt = asyncio.run(_call_asgi("GET", "/static/style.css"))
+    assert s_css == 200
+    assert ".ng-tok-attr {" in css_txt
+    attr_rule_idx = css_txt.index(".ng-tok-attr {")
+    attr_rule_block = css_txt[attr_rule_idx:css_txt.index("}", attr_rule_idx)]
+    assert "#e2e8f0" in attr_rule_block and "#0f172a" in attr_rule_block
+
     # 9. Reorder formats in Beds
     s_reo, b_reo = asyncio.run(_call_asgi(
         "POST", "/api/name-gen/formats",

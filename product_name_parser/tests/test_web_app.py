@@ -945,3 +945,70 @@ def test_unidentified_filter_spans_and_word_export() -> None:
         assert mm.get("Number Of Drawers") is True
         assert mm.get("PType") is True
         assert mm.get("Brand") is True
+
+
+def test_tolerate_unordered_words_and_placeholder_rule(tmp_path: Path, monkeypatch) -> None:
+    import openpyxl
+
+    web_mod = importlib.import_module(f"{_PKG}.app")
+    _values_match_with_synonyms = web_mod._values_match_with_synonyms
+    ensure_fn = web_mod._ensure_missing_format_columns
+
+    # TOLERATE, unordered exact words, and PLACEHOLDER + TOLERATE interaction
+    assert _values_match_with_synonyms("White/Gold", "Gold and White", "Color", {}, tolerate=False) is True
+    assert _values_match_with_synonyms("Grey", "Dark Grey", "Color", {}, tolerate=False) is False
+    assert _values_match_with_synonyms("Grey", "Dark Grey", "Color", {}, tolerate=True) is True
+    assert _values_match_with_synonyms("Tray, Side Table", "Accent Table", "PType", {}, tolerate=True) is True
+    assert _values_match_with_synonyms("Brown", "Dark Grey", "Color", {}, tolerate=True) is False
+    ph_test_cat = tmp_path / "1sb-category_attributes.xlsx"
+    ph_wb = openpyxl.Workbook()
+    ph_ws = ph_wb.active
+    ph_ws.append(["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %", "POSITION", "TOLERATE", "PLACEHOLDER ID", "PLACEHOLDER"])
+    ph_ws.append([17, "Bedroom/Beds", 217, "Product Type", 99.96, 144, 1, 218, "Bed Type"])
+    ph_ws.append([17, "Bedroom/Beds", 218, "Bed Type", 99.94, 143, 0, None, None])
+    ph_ws.append([17, "Bedroom/Beds", 221, "Color", 99.92, 149, 1, None, None])
+    ph_wb.save(ph_test_cat)
+
+    ph_prod = tmp_path / "enabled_products.xlsx"
+    pr_wb = openpyxl.Workbook()
+    pr_ws = pr_wb.active
+    pr_ws.append(["PRODUCT ID", "PRODUCT NAME", "CATEGORY ID", "PRODUCT CATEGORY", "PRODUCT CATEGORY PATH", "BRAND", "WEB ID", "PRODUCT URL", "ptype", "bed_type", "color"])
+    pr_ws.append([1, "No BedType Product", 17, "Beds", "Bedroom/Beds", "ACME", "w_ph_active", "", "Storage Bed", "Panel Bed", "Dark Grey"])
+    pr_ws.append([2, "Has BedType Product", 17, "Beds", "Bedroom/Beds", "ACME", "w_ph_bypass", "", "Platform Bed", "Panel Bed", "Dark Grey"])
+    pr_wb.save(ph_prod)
+
+    ph_attr = tmp_path / "attribute-option.xlsx"
+    at_wb = openpyxl.Workbook()
+    at_ws = at_wb.active
+    at_ws.append(["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION"])
+    at_ws.append([217, "ptype", "PType", "Bed"])
+    at_ws.append([218, "bed_type", "Bed Type", "Panel Bed"])
+    at_ws.append([221, "color", "Color", "Grey"])
+    at_wb.save(ph_attr)
+
+    monkeypatch.setattr(web_mod, "_find_detail_source_files", lambda: (ph_attr, ph_test_cat, ph_prod))
+    monkeypatch.setitem(web_mod._PRODUCT_MASTER_CACHE, "mtime_key", None)
+    monkeypatch.setitem(web_mod._ATTR_OPTIONS_CACHE, "mtime_key", None)
+    monkeypatch.setitem(web_mod._CAT_PLACEHOLDER_CACHE, "mtime_key", None)
+
+    test_df = pd.DataFrame([
+        {
+            "product ID": "1", "WebID": "w_ph_active", "Brand": "ACME", "Category": "Beds",
+            "Format ID": "F1", "Attributes": "PType, Color", "Missing Format ID": "", "Missing Attributes": "",
+            "Unapproved Attributes": "", "Product Name": "No BedType Product",
+            "Data": json.dumps({"PType": "Bed", "Color": "Grey"}), "other_attributes": "{}",
+        },
+        {
+            "product ID": "2", "WebID": "w_ph_bypass", "Brand": "ACME", "Category": "Beds",
+            "Format ID": "F2", "Attributes": "Bed Type, PType, Color", "Missing Format ID": "", "Missing Attributes": "",
+            "Unapproved Attributes": "", "Product Name": "Has BedType Product",
+            "Data": json.dumps({"Bed Type": "Panel Bed", "PType": "Bed", "Color": "Grey"}), "other_attributes": "{}",
+        },
+    ])
+    res_df = ensure_fn(test_df)
+    mm0 = json.loads(res_df.iloc[0]["Match Map"])
+    mm1 = json.loads(res_df.iloc[1]["Match Map"])
+    assert mm0["Color"] is True   # Color has TOLERATE=1 -> Grey matches Dark Grey
+    assert mm0["PType"] is False  # Bed Type absent -> PType uses placeholder Bed Type with tolerate=False ("Bed" != "Panel Bed")
+    assert mm1["Bed Type"] is True
+    assert mm1["PType"] is True   # Bed Type present -> PType applies TOLERATE=1 against Product Type ("Bed" matches "Platform Bed")

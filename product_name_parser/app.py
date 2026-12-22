@@ -8,10 +8,12 @@ import html
 import json
 import os
 import re
+import sqlite3
 import sys
 import tempfile
 import threading
 import time
+import uuid
 from pathlib import Path
 from typing import Any, Dict, Iterable, List, Optional, Set, Tuple
 
@@ -51,6 +53,17 @@ from .config import (
 from .extractor import ProductAttributeExtractor, compute_unidentified_words_and_spans, find_value_spans_in_name
 from .file_handler import _sanitize_excel_cell, detect_product_columns, load_attribute_master, load_product_master
 from .format_identifier import _missing_format_id_from_index, sort_attributes_general_order
+from .name_generator import (
+    NameGenCancelledError,
+    build_grouped_products_view,
+    clean_attribute_value,
+    format_display_label,
+    format_signature,
+    generate_name_for_product,
+    normalize_name_key,
+    process_formats_sequence,
+    validate_format_tokens,
+)
 from .pipeline import (
     PipelineCancelledError,
     build_category_attr_rules,
@@ -72,6 +85,10 @@ _CACHE_LOCK = threading.Lock()
 _DETAIL_LOCK = threading.Lock()
 _ATTR_OPT_LOCK = threading.Lock()
 _PROD_MASTER_LOCK = threading.Lock()
+_NAMEGEN_CATALOG_LOCK = threading.Lock()
+_NAMEGEN_FORMATS_LOCK = threading.Lock()
+_NAMEGEN_DB_LOCK = threading.Lock()
+_NAMEGEN_JOB_LOCK = threading.Lock()
 _ATTR_OPTIONS_CACHE_FILE = DATA_DIR / "attr_options_cache.json"
 
 # Cached explorer DataFrames keyed by file mtimes so Page 2 stays instant
@@ -107,6 +124,31 @@ _ATTR_OPTIONS_CACHE: Dict[str, Any] = {
 _PRODUCT_MASTER_CACHE: Dict[str, Any] = {
     "mtime_key": None,
     "master": None,
+}
+
+# Cached lightweight Name Generator catalog indexed by category
+_NAMEGEN_CATALOG_CACHE: Dict[str, Any] = {
+    "mtime_key": None,
+    "catalog": None,
+}
+
+# Background job tracking for Name Generator batch execution
+_NAMEGEN_JOB_THREAD: Optional[threading.Thread] = None
+_NAMEGEN_STOP_EVENT: Optional[threading.Event] = None
+_NAMEGEN_JOB_ID: int = 0
+_NAMEGEN_JOB_STATE: Dict[str, Any] = {
+    "running": False,
+    "job_id": 0,
+    "scope": "global",
+    "category": "",
+    "active_format_id": None,
+    "queued_format_ids": [],
+    "completed_format_ids": [],
+    "processed": 0,
+    "total": 0,
+    "message": "Ready.",
+    "error": "",
+    "format_reports": [],
 }
 
 
@@ -163,6 +205,9 @@ def _invalidate_explorer_cache() -> None:
     with _PROD_MASTER_LOCK:
         _PRODUCT_MASTER_CACHE["mtime_key"] = None
         _PRODUCT_MASTER_CACHE["master"] = None
+    with _NAMEGEN_CATALOG_LOCK:
+        _NAMEGEN_CATALOG_CACHE["mtime_key"] = None
+        _NAMEGEN_CATALOG_CACHE["catalog"] = None
 
 
 def _find_detail_source_files() -> Tuple[Optional[Path], Optional[Path], Optional[Path]]:
@@ -390,8 +435,11 @@ def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
         pid_idx: Optional[int] = None
         cat_idx: Optional[int] = None
         cat_path_idx: Optional[int] = None
+        name_idx: Optional[int] = None
+        brand_idx: Optional[int] = None
         cat_to_paths: Dict[str, Set[str]] = {}
         spec_cols: List[Tuple[int, str]] = []
+        all_rows: List[Tuple[Any, ...]] = []
 
         try:
             wb = openpyxl.load_workbook(prod_path, read_only=True, data_only=True)
@@ -418,6 +466,14 @@ def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
                         if cand in hdr_lower:
                             cat_path_idx = hdr_lower[cand]
                             break
+                    for cand in ("product name", "product_name", "name", "title", "product title", "item name"):
+                        if cand in hdr_lower:
+                            name_idx = hdr_lower[cand]
+                            break
+                    for cand in ("brand", "brand name", "brand_name", "manufacturer", "vendor"):
+                        if cand in hdr_lower:
+                            brand_idx = hdr_lower[cand]
+                            break
                     for cand in ("product url", "product_url", "url", "product link", "link"):
                         if cand in hdr_lower:
                             url_idx = hdr_lower[cand]
@@ -432,12 +488,20 @@ def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
                             h_name = headers[idx]
                             if h_name and not h_name.startswith("Column_"):
                                 spec_cols.append((idx, h_name))
+                    else:
+                        meta_idxs = {wid_idx, pid_idx, cat_idx, cat_path_idx, name_idx, brand_idx}
+                        for idx, h_name in enumerate(headers):
+                            if idx in meta_idxs:
+                                continue
+                            if h_name and not h_name.startswith("Column_") and h_name.strip().lower() not in {"category id", "category_id"}:
+                                spec_cols.append((idx, h_name))
 
                     n_cols = len(headers)
                     for row in rows_iter:
                         if not row:
                             continue
                         row_t = tuple(row[:n_cols]) if len(row) >= n_cols else tuple(row) + (None,) * (n_cols - len(row))
+                        all_rows.append(row_t)
                         if wid_idx is not None and row_t[wid_idx] is not None:
                             wid_s = str(row_t[wid_idx]).strip()
                             if wid_s:
@@ -462,10 +526,17 @@ def _get_product_master_lookup() -> Optional[Dict[str, Any]]:
         master = {
             "headers": headers,
             "url_idx": url_idx,
+            "wid_idx": wid_idx,
+            "pid_idx": pid_idx,
+            "cat_idx": cat_idx,
+            "cat_path_idx": cat_path_idx,
+            "name_idx": name_idx,
+            "brand_idx": brand_idx,
             "spec_cols": spec_cols,
             "by_webid": by_webid,
             "by_pid": by_pid,
             "cat_to_path": cat_to_path,
+            "all_rows": all_rows,
         }
         _PRODUCT_MASTER_CACHE["mtime_key"] = mtime_key
         _PRODUCT_MASTER_CACHE["master"] = master
@@ -3042,10 +3113,1246 @@ async def download_output(request: Request) -> FileResponse | JSONResponse:
     return FileResponse(path=str(fpath), filename=fname)
 
 
+# ==============================================================================
+# PAGE 3: PRODUCT NAME GENERATOR (CUSTOM FORMATS + SEQUENTIAL UNIQUENESS)
+# ==============================================================================
+
+
+def _clean_cell_str(val: Any) -> str:
+    """Format a spreadsheet cell cleanly as string (stripping '.0' on whole floats)."""
+    if val is None:
+        return ""
+    if isinstance(val, bool):
+        return "Yes" if val else "No"
+    if isinstance(val, int):
+        return str(val)
+    if isinstance(val, float):
+        if pd.isna(val):
+            return ""
+        if val.is_integer():
+            return str(int(val))
+        return str(val)
+    s = str(val).strip()
+    if s.lower() in {"nan", "none", "null"}:
+        return ""
+    return s
+
+
+def _get_namegen_catalog() -> Optional[Dict[str, Any]]:
+    """
+    Build and cache normalized product records, category summaries, and full attribute list
+    directly from `enabled_products.xlsx` (plus attribute labels from `attribute-option.xlsx`).
+    """
+    master = _get_product_master_lookup()
+    if master is None:
+        return None
+
+    _, _, prod_path = _find_detail_source_files()
+    attr_idx = _get_attribute_options_index()
+    code_to_label: Dict[str, str] = (attr_idx.get("code_to_label") or {}) if attr_idx else {}
+    mtime_key = (
+        str(prod_path) if prod_path else "",
+        prod_path.stat().st_mtime if prod_path and prod_path.exists() else 0.0,
+        len(code_to_label),
+    )
+
+    with _NAMEGEN_CATALOG_LOCK:
+        if _NAMEGEN_CATALOG_CACHE["mtime_key"] == mtime_key and _NAMEGEN_CATALOG_CACHE["catalog"] is not None:
+            return _NAMEGEN_CATALOG_CACHE["catalog"]
+
+        all_rows: List[Tuple[Any, ...]] = master.get("all_rows") or []
+        spec_cols: List[Tuple[int, str]] = master.get("spec_cols") or []
+        wid_idx = master.get("wid_idx")
+        pid_idx = master.get("pid_idx")
+        cat_idx = master.get("cat_idx")
+        cat_path_idx = master.get("cat_path_idx")
+        name_idx = master.get("name_idx")
+        brand_idx = master.get("brand_idx")
+        url_idx = master.get("url_idx")
+        cat_to_path: Dict[str, str] = master.get("cat_to_path") or {}
+
+        products: List[Dict[str, Any]] = []
+        by_category: Dict[str, List[Dict[str, Any]]] = {}
+        seen_spec_labels: Set[str] = {"Brand"}
+        for lbl in code_to_label.values():
+            if lbl:
+                seen_spec_labels.add(lbl)
+        for _sidx, col_name in spec_cols:
+            lbl = code_to_label.get(col_name.strip().lower(), col_name.strip())
+            if lbl:
+                seen_spec_labels.add(lbl)
+
+        for idx, row_t in enumerate(all_rows):
+            n_len = len(row_t)
+            pid = _clean_cell_str(row_t[pid_idx]) if (pid_idx is not None and pid_idx < n_len) else str(idx + 1)
+            wid = _clean_cell_str(row_t[wid_idx]) if (wid_idx is not None and wid_idx < n_len) else ""
+            orig_name = _clean_cell_str(row_t[name_idx]) if (name_idx is not None and name_idx < n_len) else ""
+            cat = _clean_cell_str(row_t[cat_idx]) if (cat_idx is not None and cat_idx < n_len) else ""
+            if not cat:
+                cat = "(Uncategorized)"
+            cat_path = _clean_cell_str(row_t[cat_path_idx]) if (cat_path_idx is not None and cat_path_idx < n_len) else ""
+            if not cat_path:
+                cat_path = cat_to_path.get(cat, "") or cat
+            brand = _clean_cell_str(row_t[brand_idx]) if (brand_idx is not None and brand_idx < n_len) else ""
+            url = _clean_cell_str(row_t[url_idx]) if (url_idx is not None and url_idx < n_len) else ""
+
+            specs: Dict[str, str] = {}
+            specs_lower: Dict[str, Tuple[str, str]] = {}
+            if brand:
+                specs_lower["brand"] = ("Brand", brand)
+            if cat and cat != "(Uncategorized)":
+                specs_lower["category"] = ("Category", cat)
+
+            for s_idx, col_name in spec_cols:
+                if s_idx < n_len and row_t[s_idx] is not None:
+                    val_s = _clean_cell_str(row_t[s_idx])
+                    if val_s:
+                        lbl = code_to_label.get(col_name.strip().lower(), col_name)
+                        if lbl not in specs:
+                            specs[lbl] = val_s
+                        lbl_low = lbl.strip().lower()
+                        if lbl_low not in specs_lower:
+                            specs_lower[lbl_low] = (lbl, val_s)
+
+            rec = {
+                "idx": idx,
+                "pid": pid,
+                "wid": wid,
+                "name": orig_name,
+                "category": cat,
+                "category_path": cat_path,
+                "brand": brand,
+                "url": url,
+                "specs": specs,
+                "specs_lower": specs_lower,
+            }
+            products.append(rec)
+            by_category.setdefault(cat, []).append(rec)
+
+        categories: List[Dict[str, Any]] = []
+        for cat_name, plist in by_category.items():
+            c_path = cat_to_path.get(cat_name, "") or (plist[0]["category_path"] if plist else cat_name)
+            categories.append(
+                {
+                    "Category": cat_name,
+                    "Category Path": c_path,
+                    "Items": len(plist),
+                }
+            )
+        categories.sort(key=lambda r: (-r["Items"], r["Category"].lower()))
+
+        all_attributes = sort_attributes_general_order(list(seen_spec_labels))
+        catalog = {
+            "products": products,
+            "by_category": by_category,
+            "categories": categories,
+            "all_attributes": all_attributes,
+            "total_products": len(products),
+        }
+        _NAMEGEN_CATALOG_CACHE["mtime_key"] = mtime_key
+        _NAMEGEN_CATALOG_CACHE["catalog"] = catalog
+        return catalog
+
+
+def _namegen_formats_path() -> Path:
+    return OUTPUT_DIR / "name_gen_formats.json"
+
+
+def _namegen_db_path() -> Path:
+    return OUTPUT_DIR / "name_gen_results.db"
+
+
+def _load_namegen_formats() -> Dict[str, Any]:
+    fpath = _namegen_formats_path()
+    with _NAMEGEN_FORMATS_LOCK:
+        if fpath.exists():
+            try:
+                data = json.loads(fpath.read_text(encoding="utf-8"))
+                if isinstance(data, dict):
+                    return {
+                        "global_formats": list(data.get("global_formats") or []),
+                        "category_formats": dict(data.get("category_formats") or {}),
+                    }
+            except Exception:
+                pass
+    return {"global_formats": [], "category_formats": {}}
+
+
+def _save_namegen_formats(data: Dict[str, Any]) -> None:
+    fpath = _namegen_formats_path()
+    fpath.parent.mkdir(parents=True, exist_ok=True)
+    with _NAMEGEN_FORMATS_LOCK:
+        tmp = fpath.with_suffix(".tmp")
+        tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
+        tmp.replace(fpath)
+
+
+def _open_namegen_db() -> sqlite3.Connection:
+    db_path = _namegen_db_path()
+    db_path.parent.mkdir(parents=True, exist_ok=True)
+    conn = sqlite3.connect(str(db_path), timeout=30.0)
+    conn.row_factory = sqlite3.Row
+    conn.execute("PRAGMA journal_mode=WAL")
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS category_stats (
+            category TEXT PRIMARY KEY,
+            unique_count INTEGER NOT NULL,
+            total_products INTEGER NOT NULL,
+            last_scope TEXT NOT NULL,
+            updated_at TEXT NOT NULL
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS format_runs (
+            scope_key TEXT NOT NULL,
+            format_id TEXT NOT NULL,
+            format_label TEXT NOT NULL,
+            seq_order INTEGER NOT NULL,
+            came_for_process INTEGER NOT NULL,
+            unique_count INTEGER NOT NULL,
+            duplicates_count INTEGER NOT NULL,
+            same_names_count INTEGER NOT NULL,
+            cross_collisions_count INTEGER NOT NULL,
+            empty_count INTEGER NOT NULL,
+            cumulative_unique INTEGER NOT NULL,
+            total_products INTEGER NOT NULL,
+            status TEXT NOT NULL,
+            PRIMARY KEY (scope_key, format_id)
+        )
+        """
+    )
+    conn.execute(
+        """
+        CREATE TABLE IF NOT EXISTS product_results (
+            scope_key TEXT NOT NULL,
+            prod_idx INTEGER NOT NULL,
+            category TEXT NOT NULL,
+            web_id TEXT NOT NULL,
+            generated_name TEXT NOT NULL,
+            norm_name TEXT NOT NULL,
+            format_id TEXT NOT NULL,
+            format_label TEXT NOT NULL,
+            is_unique INTEGER NOT NULL,
+            duplicate_count INTEGER NOT NULL,
+            placed_json TEXT NOT NULL,
+            PRIMARY KEY (scope_key, prod_idx)
+        )
+        """
+    )
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_pr_scope_cat ON product_results(scope_key, category)")
+    conn.execute("CREATE INDEX IF NOT EXISTS idx_pr_scope_fmt ON product_results(scope_key, format_id, is_unique)")
+    return conn
+
+
+def _read_namegen_summary_state() -> Tuple[Dict[str, Dict[str, Any]], Dict[str, Dict[str, Dict[str, Any]]]]:
+    """Return `(category_stats_map, format_runs_by_scope)` from SQLite if present."""
+    db_path = _namegen_db_path()
+    if not db_path.exists():
+        return {}, {}
+    with _NAMEGEN_DB_LOCK:
+        conn = _open_namegen_db()
+        try:
+            cat_stats: Dict[str, Dict[str, Any]] = {}
+            for row in conn.execute("SELECT category, unique_count, total_products, last_scope, updated_at FROM category_stats"):
+                cat_stats[row["category"]] = {
+                    "unique_count": int(row["unique_count"]),
+                    "total_products": int(row["total_products"]),
+                    "last_scope": row["last_scope"],
+                    "updated_at": row["updated_at"],
+                }
+            fmt_runs: Dict[str, Dict[str, Dict[str, Any]]] = {}
+            for row in conn.execute(
+                """
+                SELECT scope_key, format_id, format_label, seq_order, came_for_process,
+                       unique_count, duplicates_count, same_names_count, cross_collisions_count,
+                       empty_count, cumulative_unique, total_products, status
+                FROM format_runs ORDER BY seq_order ASC
+                """
+            ):
+                fmt_runs.setdefault(row["scope_key"], {})[row["format_id"]] = {
+                    "format_id": row["format_id"],
+                    "format_label": row["format_label"],
+                    "seq_order": int(row["seq_order"]),
+                    "came_for_process": int(row["came_for_process"]),
+                    "unique_count": int(row["unique_count"]),
+                    "duplicates_count": int(row["duplicates_count"]),
+                    "same_names_count": int(row["same_names_count"]),
+                    "cross_collisions_count": int(row["cross_collisions_count"]),
+                    "empty_count": int(row["empty_count"]),
+                    "cumulative_unique": int(row["cumulative_unique"]),
+                    "total_products": int(row["total_products"]),
+                    "status": row["status"],
+                }
+            return cat_stats, fmt_runs
+        finally:
+            conn.close()
+
+
+def _clear_format_run_record(scope_key: str, format_id: str, clear_all_for_scope: bool = False, category: str = "") -> None:
+    db_path = _namegen_db_path()
+    if not db_path.exists():
+        return
+    with _NAMEGEN_DB_LOCK:
+        conn = _open_namegen_db()
+        try:
+            if clear_all_for_scope:
+                conn.execute("DELETE FROM format_runs WHERE scope_key = ?", (scope_key,))
+                conn.execute("DELETE FROM product_results WHERE scope_key = ?", (scope_key,))
+                if category:
+                    glob_row = conn.execute(
+                        "SELECT COUNT(*) AS u_cnt FROM product_results WHERE scope_key = 'global' AND category = ? AND is_unique = 1",
+                        (category,),
+                    ).fetchone()
+                    has_glob = conn.execute(
+                        "SELECT 1 FROM product_results WHERE scope_key = 'global' AND category = ? LIMIT 1",
+                        (category,),
+                    ).fetchone()
+                    if has_glob and glob_row:
+                        tot_row = conn.execute(
+                            "SELECT total_products FROM category_stats WHERE category = ?",
+                            (category,),
+                        ).fetchone()
+                        tot_c = int(tot_row["total_products"]) if tot_row else 0
+                        conn.execute(
+                            "UPDATE category_stats SET unique_count = ?, last_scope = 'global' WHERE category = ?",
+                            (int(glob_row["u_cnt"]), category),
+                        )
+                    else:
+                        conn.execute("DELETE FROM category_stats WHERE category = ?", (category,))
+            else:
+                conn.execute("DELETE FROM format_runs WHERE scope_key = ? AND format_id = ?", (scope_key, format_id))
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def _persist_namegen_run_results(
+    scope_key: str,
+    scope_type: str,
+    category: str,
+    catalog: Dict[str, Any],
+    products: List[Dict[str, Any]],
+    run_out: Dict[str, Any],
+) -> None:
+    now_str = time.strftime("%Y-%m-%d %H:%M:%S")
+    assignments: Dict[int, Dict[str, Any]] = run_out["assignments"]
+    format_reports: List[Dict[str, Any]] = run_out["format_reports"]
+    prod_lookup = {p["idx"]: p for p in products}
+
+    with _NAMEGEN_DB_LOCK:
+        conn = _open_namegen_db()
+        try:
+            conn.execute("DELETE FROM format_runs WHERE scope_key = ?", (scope_key,))
+            for seq_i, rep in enumerate(format_reports):
+                conn.execute(
+                    """
+                    INSERT INTO format_runs (
+                        scope_key, format_id, format_label, seq_order, came_for_process,
+                        unique_count, duplicates_count, same_names_count, cross_collisions_count,
+                        empty_count, cumulative_unique, total_products, status
+                    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                    """,
+                    (
+                        scope_key,
+                        rep["format_id"],
+                        rep["format_label"],
+                        seq_i,
+                        int(rep["came_for_process"]),
+                        int(rep["unique_count"]),
+                        int(rep["duplicates_count"]),
+                        int(rep["same_names_count"]),
+                        int(rep["cross_collisions_count"]),
+                        int(rep["empty_count"]),
+                        int(rep["cumulative_unique"]),
+                        int(rep["total_products"]),
+                        rep["status"],
+                    ),
+                )
+
+            conn.execute("DELETE FROM product_results WHERE scope_key = ?", (scope_key,))
+            rows_to_insert = []
+            cat_unique_counts: Dict[str, int] = {}
+            for p_idx, assn in assignments.items():
+                prod = prod_lookup[p_idx]
+                p_cat = prod["category"]
+                is_u = 1 if assn["is_unique"] else 0
+                if is_u:
+                    cat_unique_counts[p_cat] = cat_unique_counts.get(p_cat, 0) + 1
+                rows_to_insert.append(
+                    (
+                        scope_key,
+                        int(p_idx),
+                        p_cat,
+                        prod["wid"],
+                        assn["generated_name"],
+                        assn["norm_name"],
+                        assn["format_id"],
+                        assn["format_label"],
+                        is_u,
+                        int(assn["duplicate_count"]),
+                        json.dumps(assn["placed"], ensure_ascii=False),
+                    )
+                )
+            conn.executemany(
+                """
+                INSERT INTO product_results (
+                    scope_key, prod_idx, category, web_id, generated_name, norm_name,
+                    format_id, format_label, is_unique, duplicate_count, placed_json
+                ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+                """,
+                rows_to_insert,
+            )
+
+            if scope_type == "global":
+                for c_info in catalog["categories"]:
+                    c_name = c_info["Category"]
+                    u_cnt = cat_unique_counts.get(c_name, 0)
+                    tot_c = int(c_info["Items"])
+                    conn.execute(
+                        """
+                        INSERT INTO category_stats (category, unique_count, total_products, last_scope, updated_at)
+                        VALUES (?, ?, ?, 'global', ?)
+                        ON CONFLICT(category) DO UPDATE SET
+                            unique_count=excluded.unique_count,
+                            total_products=excluded.total_products,
+                            last_scope=excluded.last_scope,
+                            updated_at=excluded.updated_at
+                        """,
+                        (c_name, u_cnt, tot_c, now_str),
+                    )
+            else:
+                conn.execute(
+                    """
+                    INSERT INTO category_stats (category, unique_count, total_products, last_scope, updated_at)
+                    VALUES (?, ?, ?, 'category', ?)
+                    ON CONFLICT(category) DO UPDATE SET
+                        unique_count=excluded.unique_count,
+                        total_products=excluded.total_products,
+                        last_scope=excluded.last_scope,
+                        updated_at=excluded.updated_at
+                    """,
+                    (category, int(run_out["unique_count"]), len(products), now_str),
+                )
+            conn.commit()
+        finally:
+            conn.close()
+
+
+def _resolve_scope_run_results(category: str) -> Tuple[Optional[str], Dict[int, Dict[str, Any]]]:
+    """
+    Resolve persisted generated results for a category (or global view) as `{prod_idx: result_dict}`.
+    Prefers `cat:<category>` when present, falling back to `global`.
+    """
+    db_path = _namegen_db_path()
+    if not db_path.exists():
+        return None, {}
+    with _NAMEGEN_DB_LOCK:
+        conn = _open_namegen_db()
+        try:
+            used_scope: Optional[str] = None
+            if category:
+                cat_scope = f"cat:{category}"
+                has_cat = conn.execute(
+                    "SELECT 1 FROM product_results WHERE scope_key = ? LIMIT 1", (cat_scope,)
+                ).fetchone()
+                if has_cat:
+                    used_scope = cat_scope
+                else:
+                    has_glob = conn.execute(
+                        "SELECT 1 FROM product_results WHERE scope_key = 'global' AND category = ? LIMIT 1",
+                        (category,),
+                    ).fetchone()
+                    if has_glob:
+                        used_scope = "global"
+            else:
+                has_glob = conn.execute(
+                    "SELECT 1 FROM product_results WHERE scope_key = 'global' LIMIT 1"
+                ).fetchone()
+                if has_glob:
+                    used_scope = "global"
+
+            if not used_scope:
+                return None, {}
+
+            if category and used_scope == "global":
+                cur = conn.execute(
+                    """
+                    SELECT prod_idx, generated_name, norm_name, format_id, format_label, is_unique, duplicate_count, placed_json
+                    FROM product_results WHERE scope_key = ? AND category = ?
+                    """,
+                    (used_scope, category),
+                )
+            else:
+                cur = conn.execute(
+                    """
+                    SELECT prod_idx, generated_name, norm_name, format_id, format_label, is_unique, duplicate_count, placed_json
+                    FROM product_results WHERE scope_key = ?
+                    """,
+                    (used_scope,),
+                )
+
+            out: Dict[int, Dict[str, Any]] = {}
+            for row in cur:
+                try:
+                    placed = json.loads(row["placed_json"] or "[]")
+                except Exception:
+                    placed = []
+                out[int(row["prod_idx"])] = {
+                    "generated_name": row["generated_name"],
+                    "norm_name": row["norm_name"],
+                    "format_id": row["format_id"],
+                    "format_label": row["format_label"],
+                    "is_unique": bool(row["is_unique"]),
+                    "duplicate_count": int(row["duplicate_count"]),
+                    "placed": placed if isinstance(placed, list) else [],
+                }
+            return used_scope, out
+        finally:
+            conn.close()
+
+
+def _namegen_effective_formats(formats_data: Dict[str, Any], category: str) -> Tuple[List[Dict[str, Any]], bool]:
+    """
+    Return `(formats_list, is_inherited_global)` for the given category (or global view).
+    When a category has no custom formats yet, it inherits the Global Format(s).
+    """
+    global_list: List[Dict[str, Any]] = list(formats_data.get("global_formats") or [])
+    if not category:
+        return global_list, False
+    cat_list: List[Dict[str, Any]] = list((formats_data.get("category_formats") or {}).get(category) or [])
+    if cat_list:
+        return cat_list, False
+    inherited = [dict(f, inherited_global=True) for f in global_list if f.get("is_global")]
+    return inherited, True
+
+
+def _serialize_namegen_product_row(prod: Dict[str, Any], res_entry: Optional[Dict[str, Any]]) -> Dict[str, Any]:
+    gen_name = res_entry["generated_name"] if res_entry else ""
+    disp_name = gen_name if res_entry is not None else prod["name"]
+    return {
+        "idx": prod["idx"],
+        "product_id": prod["pid"],
+        "WebID": prod["wid"],
+        "Category": prod["category"],
+        "Brand": prod["brand"],
+        "Product URL": prod["url"],
+        "Original Name": prod["name"],
+        "Generated Name": gen_name,
+        "display_name": disp_name or prod["name"],
+        "is_unique": res_entry["is_unique"] if res_entry else False,
+        "duplicate_count": res_entry["duplicate_count"] if res_entry else 1,
+        "format_id": res_entry["format_id"] if res_entry else "",
+        "format_label": res_entry["format_label"] if res_entry else "",
+        "placed": res_entry["placed"] if res_entry else [],
+        "Product Specs": prod["specs"],
+        "has_generated": res_entry is not None,
+    }
+
+
+def _namegen_is_job_active(job_id: int, stop_event: threading.Event) -> bool:
+    return (not stop_event.is_set()) and (job_id == _NAMEGEN_JOB_ID)
+
+
+def _run_namegen_job_thread(
+    job_id: int,
+    stop_event: threading.Event,
+    scope_type: str,
+    category: str,
+    ordered_formats: List[Dict[str, Any]],
+) -> None:
+    global _NAMEGEN_JOB_THREAD, _NAMEGEN_STOP_EVENT
+    try:
+        catalog = _get_namegen_catalog()
+        if catalog is None:
+            raise RuntimeError("enabled_products.xlsx not found.")
+        if not _namegen_is_job_active(job_id, stop_event):
+            raise NameGenCancelledError("Stopped by user.")
+
+        products = catalog["products"] if scope_type == "global" else list(catalog["by_category"].get(category, []))
+        scope_key = "global" if scope_type == "global" else f"cat:{category}"
+        all_fmt_ids = [str(f["id"]) for f in ordered_formats]
+
+        def on_progress(info: Dict[str, Any]) -> None:
+            if not _namegen_is_job_active(job_id, stop_event):
+                return
+            active_id = info.get("active_format_id")
+            completed_reps = list(info.get("format_reports") or [])
+            completed_ids = [r["format_id"] for r in completed_reps]
+            queued_ids = [fid for fid in all_fmt_ids if fid != active_id and fid not in completed_ids]
+            with _NAMEGEN_JOB_LOCK:
+                if not _namegen_is_job_active(job_id, stop_event):
+                    return
+                _NAMEGEN_JOB_STATE.update(
+                    {
+                        "running": True,
+                        "job_id": job_id,
+                        "scope": scope_type,
+                        "category": category,
+                        "active_format_id": active_id,
+                        "queued_format_ids": queued_ids,
+                        "completed_format_ids": completed_ids,
+                        "processed": int(info.get("processed", 0)),
+                        "total": int(info.get("total", len(products))),
+                        "message": str(info.get("message") or "Processing..."),
+                        "error": "",
+                        "format_reports": completed_reps,
+                    }
+                )
+
+        run_out = process_formats_sequence(
+            products=products,
+            formats=ordered_formats,
+            cancel_check=lambda: not _namegen_is_job_active(job_id, stop_event),
+            progress_callback=on_progress,
+        )
+
+        if not _namegen_is_job_active(job_id, stop_event):
+            raise NameGenCancelledError("Stopped by user.")
+
+        _persist_namegen_run_results(
+            scope_key=scope_key,
+            scope_type=scope_type,
+            category=category,
+            catalog=catalog,
+            products=products,
+            run_out=run_out,
+        )
+
+        with _NAMEGEN_JOB_LOCK:
+            if _namegen_is_job_active(job_id, stop_event):
+                _NAMEGEN_JOB_STATE.update(
+                    {
+                        "running": False,
+                        "job_id": job_id,
+                        "scope": scope_type,
+                        "category": category,
+                        "active_format_id": None,
+                        "queued_format_ids": [],
+                        "completed_format_ids": all_fmt_ids,
+                        "processed": len(products),
+                        "total": len(products),
+                        "message": f"Completed {run_out['unique_count']:,} / {len(products):,} unique names.",
+                        "error": "",
+                        "format_reports": run_out["format_reports"],
+                    }
+                )
+    except NameGenCancelledError:
+        with _NAMEGEN_JOB_LOCK:
+            _NAMEGEN_JOB_STATE.update(
+                {
+                    "running": False,
+                    "active_format_id": None,
+                    "queued_format_ids": [],
+                    "message": "Processing stopped by user.",
+                }
+            )
+    except Exception as exc:
+        with _NAMEGEN_JOB_LOCK:
+            _NAMEGEN_JOB_STATE.update(
+                {
+                    "running": False,
+                    "active_format_id": None,
+                    "queued_format_ids": [],
+                    "error": str(exc),
+                    "message": f"Error: {exc}",
+                }
+            )
+    finally:
+        with _NAMEGEN_JOB_LOCK:
+            if job_id == _NAMEGEN_JOB_ID:
+                _NAMEGEN_JOB_THREAD = None
+                _NAMEGEN_STOP_EVENT = None
+
+
+async def page_name_generator(request: Request) -> HTMLResponse:
+    return _TEMPLATES.TemplateResponse(
+        request,
+        "name_generator.html",
+        {"active_page": "name_generator"},
+    )
+
+
+def _build_namegen_init_payload() -> Dict[str, Any]:
+    catalog = _get_namegen_catalog()
+    formats_data = _load_namegen_formats()
+    cat_stats, fmt_runs = _read_namegen_summary_state()
+
+    if catalog is None:
+        return {
+            "ready": False,
+            "attributes": [],
+            "categories": [],
+            "global_formats": formats_data["global_formats"],
+            "category_formats": formats_data["category_formats"],
+            "format_runs": fmt_runs,
+            "total_products": 0,
+        }
+
+    cat_fmts_map = formats_data["category_formats"]
+    cat_rows = []
+    for c in catalog["categories"]:
+        c_name = c["Category"]
+        tot = int(c["Items"])
+        custom_cnt = len(cat_fmts_map.get(c_name) or [])
+        st = cat_stats.get(c_name)
+        unique_cnt = int(st["unique_count"]) if st else 0
+        cat_rows.append(
+            {
+                "Category": c_name,
+                "Category Path": c["Category Path"],
+                "Items": tot,
+                "format_count": custom_cnt,
+                "unique_count": min(unique_cnt, tot),
+                "has_run": st is not None,
+            }
+        )
+
+    with _NAMEGEN_JOB_LOCK:
+        job_state = dict(_NAMEGEN_JOB_STATE)
+
+    return {
+        "ready": True,
+        "attributes": catalog["all_attributes"],
+        "categories": cat_rows,
+        "global_formats": formats_data["global_formats"],
+        "category_formats": cat_fmts_map,
+        "format_runs": fmt_runs,
+        "total_products": catalog["total_products"],
+        "job_state": job_state,
+    }
+
+
+async def api_namegen_init(request: Request) -> JSONResponse:
+    return JSONResponse(_build_namegen_init_payload())
+
+
+async def api_namegen_formats(request: Request) -> JSONResponse:
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+
+    action = str((payload or {}).get("action") or "").strip().lower()
+    scope = str((payload or {}).get("scope") or "global").strip().lower()
+    category = str((payload or {}).get("category") or "").strip()
+
+    if scope not in {"global", "category"}:
+        return JSONResponse({"ok": False, "error": "Invalid scope."}, status_code=400)
+    if scope == "category" and not category:
+        return JSONResponse({"ok": False, "error": "Category is required for category scope."}, status_code=400)
+
+    formats_data = _load_namegen_formats()
+    now_str = time.strftime("%Y-%m-%d %H:%M:%S")
+    scope_key = "global" if scope == "global" else f"cat:{category}"
+
+    if scope == "global":
+        target_list: List[Dict[str, Any]] = formats_data["global_formats"]
+    else:
+        target_list = formats_data["category_formats"].setdefault(category, [])
+
+    if action == "create":
+        ok, err_msg, norm_tokens = validate_format_tokens(payload.get("tokens"))
+        if not ok:
+            return JSONResponse({"ok": False, "error": err_msg}, status_code=400)
+        sig = format_signature(norm_tokens)
+        if any(f.get("signature") == sig for f in target_list):
+            return JSONResponse({"ok": False, "error": "Duplicate format: this exact format already exists."}, status_code=400)
+        new_id = f"fmt_{uuid.uuid4().hex[:10]}"
+        new_fmt: Dict[str, Any] = {
+            "id": new_id,
+            "tokens": norm_tokens,
+            "label": format_display_label(norm_tokens),
+            "signature": sig,
+            "is_global": bool(payload.get("is_global")) if scope == "global" else False,
+            "created_at": now_str,
+            "updated_at": now_str,
+        }
+        target_list.append(new_fmt)
+        _save_namegen_formats(formats_data)
+        return JSONResponse({"ok": True, "format": new_fmt, "state": _build_namegen_init_payload()})
+
+    if action == "update":
+        fmt_id = str(payload.get("format_id") or "").strip()
+        ok, err_msg, norm_tokens = validate_format_tokens(payload.get("tokens"))
+        if not ok:
+            return JSONResponse({"ok": False, "error": err_msg}, status_code=400)
+        sig = format_signature(norm_tokens)
+
+        existing = next((f for f in target_list if f.get("id") == fmt_id), None)
+        if existing is None:
+            # Editing an inherited global template from inside a category clones it into a category format
+            if scope == "category" and len(target_list) == 0 and any(
+                gf.get("id") == fmt_id for gf in formats_data["global_formats"]
+            ):
+                new_id = f"fmt_{uuid.uuid4().hex[:10]}"
+                cloned_fmt: Dict[str, Any] = {
+                    "id": new_id,
+                    "tokens": norm_tokens,
+                    "label": format_display_label(norm_tokens),
+                    "signature": sig,
+                    "is_global": False,
+                    "created_at": now_str,
+                    "updated_at": now_str,
+                }
+                target_list.append(cloned_fmt)
+                _save_namegen_formats(formats_data)
+                return JSONResponse({"ok": True, "format": cloned_fmt, "state": _build_namegen_init_payload()})
+            return JSONResponse({"ok": False, "error": "Format not found."}, status_code=404)
+
+        if any(f.get("id") != fmt_id and f.get("signature") == sig for f in target_list):
+            return JSONResponse({"ok": False, "error": "Duplicate format: this exact format already exists."}, status_code=400)
+
+        existing["tokens"] = norm_tokens
+        existing["label"] = format_display_label(norm_tokens)
+        existing["signature"] = sig
+        existing["updated_at"] = now_str
+        _save_namegen_formats(formats_data)
+        _clear_format_run_record(scope_key, fmt_id)
+        return JSONResponse({"ok": True, "format": existing, "state": _build_namegen_init_payload()})
+
+    if action == "delete":
+        fmt_id = str(payload.get("format_id") or "").strip()
+        before_len = len(target_list)
+        remaining_list = [f for f in target_list if f.get("id") != fmt_id]
+        if len(remaining_list) == before_len:
+            return JSONResponse({"ok": False, "error": "Format not found."}, status_code=404)
+        if scope == "global":
+            formats_data["global_formats"] = remaining_list
+            _save_namegen_formats(formats_data)
+            _clear_format_run_record(scope_key, fmt_id, clear_all_for_scope=(len(remaining_list) == 0))
+        else:
+            if remaining_list:
+                formats_data["category_formats"][category] = remaining_list
+                _save_namegen_formats(formats_data)
+                _clear_format_run_record(scope_key, fmt_id)
+            else:
+                formats_data["category_formats"].pop(category, None)
+                _save_namegen_formats(formats_data)
+                _clear_format_run_record(scope_key, fmt_id, clear_all_for_scope=True, category=category)
+        return JSONResponse({"ok": True, "state": _build_namegen_init_payload()})
+
+    if action == "set_global":
+        if scope != "global":
+            return JSONResponse(
+                {"ok": False, "error": "Cannot make a format global from a category view."},
+                status_code=400,
+            )
+        req_ids = [str(fid).strip() for fid in (payload.get("format_ids") or []) if str(fid).strip()]
+        if not req_ids:
+            return JSONResponse({"ok": False, "error": "Select at least one format to set as Global."}, status_code=400)
+        req_set = set(req_ids)
+        if not any(f.get("id") in req_set for f in target_list):
+            return JSONResponse({"ok": False, "error": "Selected format not found."}, status_code=404)
+        for f in target_list:
+            f["is_global"] = f.get("id") in req_set
+        _save_namegen_formats(formats_data)
+        return JSONResponse({"ok": True, "state": _build_namegen_init_payload()})
+
+    if action == "reorder":
+        req_ids = [str(fid).strip() for fid in (payload.get("format_ids") or []) if str(fid).strip()]
+        by_id = {f["id"]: f for f in target_list}
+        reordered = [by_id[fid] for fid in req_ids if fid in by_id]
+        for f in target_list:
+            if f["id"] not in req_ids:
+                reordered.append(f)
+        if scope == "global":
+            formats_data["global_formats"] = reordered
+        else:
+            formats_data["category_formats"][category] = reordered
+        _save_namegen_formats(formats_data)
+        return JSONResponse({"ok": True, "state": _build_namegen_init_payload()})
+
+    return JSONResponse({"ok": False, "error": f"Unknown action: {action}"}, status_code=400)
+
+
+async def api_namegen_run(request: Request) -> JSONResponse:
+    global _NAMEGEN_JOB_THREAD, _NAMEGEN_STOP_EVENT, _NAMEGEN_JOB_ID
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+
+    scope = str((payload or {}).get("scope") or "global").strip().lower()
+    category = str((payload or {}).get("category") or "").strip()
+    selected_ids = [str(fid).strip() for fid in ((payload or {}).get("format_ids") or []) if str(fid).strip()]
+
+    if scope not in {"global", "category"}:
+        return JSONResponse({"ok": False, "error": "Invalid scope."}, status_code=400)
+    if scope == "category" and not category:
+        return JSONResponse({"ok": False, "error": "Missing category."}, status_code=400)
+    if not selected_ids:
+        return JSONResponse({"ok": False, "error": "Please select at least one format to run."}, status_code=400)
+
+    formats_data = _load_namegen_formats()
+    avail_formats, _ = _namegen_effective_formats(formats_data, "" if scope == "global" else category)
+    # Preserve container sequence order (first come, first serve) filtered to selected IDs
+    selected_set = set(selected_ids)
+    ordered_formats = [f for f in avail_formats if f.get("id") in selected_set]
+    if not ordered_formats:
+        return JSONResponse({"ok": False, "error": "Selected formats were not found."}, status_code=404)
+
+    with _NAMEGEN_JOB_LOCK:
+        if _NAMEGEN_JOB_THREAD is not None and _NAMEGEN_JOB_THREAD.is_alive():
+            return JSONResponse({"ok": False, "error": "A name generation process is already running."}, status_code=409)
+        _NAMEGEN_JOB_ID += 1
+        job_id = _NAMEGEN_JOB_ID
+        stop_event = threading.Event()
+        _NAMEGEN_STOP_EVENT = stop_event
+        ordered_ids = [str(f["id"]) for f in ordered_formats]
+        _NAMEGEN_JOB_STATE.update(
+            {
+                "running": True,
+                "job_id": job_id,
+                "scope": scope,
+                "category": category,
+                "active_format_id": ordered_ids[0],
+                "queued_format_ids": ordered_ids[1:],
+                "completed_format_ids": [],
+                "processed": 0,
+                "total": 0,
+                "message": "Loading product data...",
+                "error": "",
+                "format_reports": [],
+            }
+        )
+        t = threading.Thread(
+            target=_run_namegen_job_thread,
+            args=(job_id, stop_event, scope, category, ordered_formats),
+            daemon=True,
+        )
+        _NAMEGEN_JOB_THREAD = t
+        t.start()
+
+    return JSONResponse({"ok": True, "job_id": job_id})
+
+
+async def api_namegen_status(request: Request) -> JSONResponse:
+    with _NAMEGEN_JOB_LOCK:
+        job_state = dict(_NAMEGEN_JOB_STATE)
+    cat_stats, fmt_runs = _read_namegen_summary_state()
+    return JSONResponse(
+        {
+            "ok": True,
+            "job_state": job_state,
+            "category_stats": cat_stats,
+            "format_runs": fmt_runs,
+        }
+    )
+
+
+async def api_namegen_stop(request: Request) -> JSONResponse:
+    global _NAMEGEN_JOB_THREAD, _NAMEGEN_STOP_EVENT, _NAMEGEN_JOB_ID
+    with _NAMEGEN_JOB_LOCK:
+        if _NAMEGEN_STOP_EVENT is not None:
+            _NAMEGEN_STOP_EVENT.set()
+        _NAMEGEN_JOB_ID += 1
+        _NAMEGEN_JOB_THREAD = None
+        _NAMEGEN_STOP_EVENT = None
+        _NAMEGEN_JOB_STATE.update(
+            {
+                "running": False,
+                "active_format_id": None,
+                "queued_format_ids": [],
+                "message": "Processing stopped by user.",
+            }
+        )
+        job_state = dict(_NAMEGEN_JOB_STATE)
+    return JSONResponse({"ok": True, "job_state": job_state})
+
+
+async def api_namegen_products(request: Request) -> JSONResponse:
+    catalog = _get_namegen_catalog()
+    if catalog is None:
+        return JSONResponse({"ready": False, "items": []})
+
+    category = request.query_params.get("category", "").strip()
+    format_ids = [f.strip() for f in request.query_params.getlist("format_id") if f.strip()]
+    q = request.query_params.get("q", "").strip().lower()
+    limit = max(1, min(500, int(request.query_params.get("limit", "50"))))
+
+    base_prods = catalog["by_category"].get(category, []) if category else catalog["products"]
+    used_scope, res_map = _resolve_scope_run_results(category)
+    has_run = used_scope is not None
+
+    if format_ids:
+        if not has_run:
+            return JSONResponse(
+                {
+                    "ready": True,
+                    "mode": "formats",
+                    "has_run": False,
+                    "format_not_run": True,
+                    "total_items": 0,
+                    "showing_items": 0,
+                    "total_products_in_scope": len(base_prods),
+                    "items": [],
+                }
+            )
+        fmt_set = set(format_ids)
+        _, all_fmt_runs = _read_namegen_summary_state()
+        scope_ran_ids = set((all_fmt_runs.get(used_scope) or {}).keys())
+        any_fmt_ran = bool(fmt_set & scope_ran_ids)
+        filtered: List[Dict[str, Any]] = []
+        matched_any_for_fmt = False
+        for prod in base_prods:
+            r = res_map.get(prod["idx"])
+            if not r or r["format_id"] not in fmt_set:
+                continue
+            matched_any_for_fmt = True
+            if not r["is_unique"]:
+                continue
+            if q:
+                if (
+                    q not in prod["wid"].lower()
+                    and q not in r["generated_name"].lower()
+                    and q not in prod["name"].lower()
+                ):
+                    continue
+            filtered.append(_serialize_namegen_product_row(prod, r))
+
+        sliced = filtered[:limit]
+        return JSONResponse(
+            {
+                "ready": True,
+                "mode": "formats",
+                "has_run": True,
+                "format_not_run": (not any_fmt_ran) and (not matched_any_for_fmt) and (not q),
+                "total_items": len(filtered),
+                "showing_items": len(sliced),
+                "total_products_in_scope": len(base_prods),
+                "unique_count": len(filtered),
+                "duplicate_group_count": 0,
+                "items": sliced,
+            }
+        )
+
+    # No format selected
+    serialized_all: List[Dict[str, Any]] = []
+    for prod in base_prods:
+        r = res_map.get(prod["idx"]) if has_run else None
+        item = _serialize_namegen_product_row(prod, r)
+        if q:
+            if (
+                q not in prod["wid"].lower()
+                and q not in item["display_name"].lower()
+                and q not in prod["name"].lower()
+            ):
+                continue
+        serialized_all.append(item)
+
+    if category:
+        entries, unique_cnt, dup_group_cnt = build_grouped_products_view(serialized_all, children_preview_limit=50)
+        sliced_entries = entries[:limit]
+        return JSONResponse(
+            {
+                "ready": True,
+                "mode": "grouped",
+                "has_run": has_run,
+                "total_items": len(entries),
+                "showing_items": len(sliced_entries),
+                "total_products_in_scope": len(base_prods),
+                "unique_count": unique_cnt,
+                "duplicate_group_count": dup_group_cnt,
+                "items": sliced_entries,
+            }
+        )
+
+    sliced_glob = serialized_all[:limit]
+    unique_glob = sum(1 for x in serialized_all if x["is_unique"]) if has_run else 0
+    return JSONResponse(
+        {
+            "ready": True,
+            "mode": "global",
+            "has_run": has_run,
+            "total_items": len(serialized_all),
+            "showing_items": len(sliced_glob),
+            "total_products_in_scope": len(base_prods),
+            "unique_count": unique_glob,
+            "duplicate_group_count": 0,
+            "items": sliced_glob,
+        }
+    )
+
+
+async def api_namegen_group_items(request: Request) -> JSONResponse:
+    """Return paginated items inside a specific duplicate name group for a category."""
+    catalog = _get_namegen_catalog()
+    if catalog is None:
+        return JSONResponse({"ok": False, "items": []}, status_code=404)
+
+    category = request.query_params.get("category", "").strip()
+    group_key = request.query_params.get("group_key", "").strip()
+    q = request.query_params.get("q", "").strip().lower()
+    offset = max(0, int(request.query_params.get("offset", "0")))
+    limit = max(1, min(500, int(request.query_params.get("limit", "100"))))
+
+    base_prods = catalog["by_category"].get(category, [])
+    used_scope, res_map = _resolve_scope_run_results(category)
+    has_run = used_scope is not None
+
+    matched_items: List[Dict[str, Any]] = []
+    for prod in base_prods:
+        r = res_map.get(prod["idx"]) if has_run else None
+        item = _serialize_namegen_product_row(prod, r)
+        if q:
+            if (
+                q not in prod["wid"].lower()
+                and q not in item["display_name"].lower()
+                and q not in prod["name"].lower()
+            ):
+                continue
+        disp = str(item.get("display_name") or "").strip()
+        item_gkey = normalize_name_key(disp) if disp else "__empty__"
+        if item_gkey == group_key:
+            matched_items.append(item)
+
+    sliced = matched_items[offset : offset + limit]
+    return JSONResponse(
+        {
+            "ok": True,
+            "total": len(matched_items),
+            "offset": offset,
+            "items": sliced,
+            "has_more": (offset + len(sliced)) < len(matched_items),
+        }
+    )
+
+
+async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
+    """Export products with generated names, uniqueness, format used, and all enabled_products fields to XLSX."""
+    catalog = _get_namegen_catalog()
+    if catalog is None:
+        return JSONResponse({"ok": False, "error": "enabled_products.xlsx not found."}, status_code=404)
+
+    category = request.query_params.get("category", "").strip()
+    format_ids = [f.strip() for f in request.query_params.getlist("format_id") if f.strip()]
+    q = request.query_params.get("q", "").strip().lower()
+
+    base_prods = catalog["by_category"].get(category, []) if category else catalog["products"]
+    used_scope, res_map = _resolve_scope_run_results(category)
+    has_run = used_scope is not None
+    fmt_set = set(format_ids)
+
+    master = _get_product_master_lookup()
+    if master is not None and master["headers"]:
+        raw_master_headers = list(master["headers"])
+        valid_master_indices = [
+            i for i, h in enumerate(raw_master_headers)
+            if h and not str(h).strip().startswith("Column_")
+        ]
+        master_headers = [raw_master_headers[i] for i in valid_master_indices]
+        all_rows = master.get("all_rows") or []
+    else:
+        master_headers = ["PRODUCT ID", "PRODUCT NAME", "PRODUCT CATEGORY", "BRAND", "WEB ID"]
+        valid_master_indices = list(range(len(master_headers)))
+        all_rows = []
+
+    gen_headers = [
+        "GENERATED PRODUCT NAME",
+        "IS UNIQUE",
+        "DUPLICATE COUNT",
+        "FORMAT USED",
+        "FORMAT ATTRIBUTES USED",
+    ]
+    all_headers = master_headers + [h for h in gen_headers if h not in master_headers]
+
+    cat_slug = _slugify_part(category, 32) if category else "global"
+    ts = time.strftime("%Y%m%d_%H%M%S")
+    export_filename = f"name_gen_{cat_slug}_{ts}.xlsx"
+
+    fd, tmp_name = tempfile.mkstemp(prefix="namegen_export_", suffix=".xlsx")
+    os.close(fd)
+    tmp_path = Path(tmp_name)
+
+    try:
+        wb = openpyxl.Workbook(write_only=True)
+        ws = wb.create_sheet(title="Generated Product Names")
+        header_fill = PatternFill(start_color="1F4E78", end_color="1F4E78", fill_type="solid")
+        header_font = Font(bold=True, color="FFFFFF")
+        header_align = Alignment(horizontal="left", vertical="center")
+
+        header_cells = []
+        for h in all_headers:
+            cell = WriteOnlyCell(ws, value=h)
+            cell.fill = header_fill
+            cell.font = header_font
+            cell.alignment = header_align
+            header_cells.append(cell)
+        ws.append(header_cells)
+
+        for prod in base_prods:
+            r = res_map.get(prod["idx"]) if has_run else None
+            if fmt_set:
+                if not r or r["format_id"] not in fmt_set or not r["is_unique"]:
+                    continue
+            gen_name = r["generated_name"] if r else ""
+            disp_name = gen_name if r is not None else prod["name"]
+            if q:
+                if (
+                    q not in prod["wid"].lower()
+                    and q not in disp_name.lower()
+                    and q not in prod["name"].lower()
+                ):
+                    continue
+
+            p_idx = prod["idx"]
+            if all_rows and p_idx < len(all_rows):
+                m_row = all_rows[p_idx]
+                base_vals = [
+                    _sanitize_excel_cell(m_row[i] if i < len(m_row) else None)
+                    for i in valid_master_indices
+                ]
+            else:
+                base_vals = [
+                    _sanitize_excel_cell(prod["pid"]),
+                    _sanitize_excel_cell(prod["name"]),
+                    _sanitize_excel_cell(prod["category"]),
+                    _sanitize_excel_cell(prod["brand"]),
+                    _sanitize_excel_cell(prod["wid"]),
+                ]
+
+            placed_str = ""
+            if r and r["placed"]:
+                placed_parts = []
+                for p_item in r["placed"]:
+                    st = p_item.get("status")
+                    if st in {"used", "fallback_used"}:
+                        placed_parts.append(f"{p_item.get('attribute')}: {p_item.get('value')}")
+                    elif st == "fixed":
+                        placed_parts.append(f"[{p_item.get('value')}]")
+                placed_str = " | ".join(placed_parts)
+
+            extra_map = {
+                "GENERATED PRODUCT NAME": _sanitize_excel_cell(gen_name),
+                "IS UNIQUE": "Yes" if (r and r["is_unique"]) else ("No" if r else ""),
+                "DUPLICATE COUNT": int(r["duplicate_count"]) if r else None,
+                "FORMAT USED": _sanitize_excel_cell(r["format_label"] if r else ""),
+                "FORMAT ATTRIBUTES USED": _sanitize_excel_cell(placed_str),
+            }
+            extra_vals = [extra_map[h] for h in gen_headers if h not in master_headers]
+            ws.append(base_vals + extra_vals)
+
+        wb.save(tmp_path)
+    except Exception:
+        _cleanup_temp_file(tmp_path)
+        raise
+
+    return FileResponse(
+        path=str(tmp_path),
+        filename=export_filename,
+        media_type="application/vnd.openxmlformats-officedocument.spreadsheetml.sheet",
+        background=BackgroundTask(_cleanup_temp_file, tmp_path),
+    )
+
+
 routes = [
     Route("/", page_explorer, methods=["GET"]),
     Route("/upload", page_upload, methods=["GET"]),
     Route("/explorer", page_explorer, methods=["GET"]),
+    Route("/product-name-generator", page_name_generator, methods=["GET"]),
     Route("/api/status", api_status, methods=["GET"]),
     Route("/api/local-data-files", api_local_data_files, methods=["GET"]),
     Route("/api/local-data-file/{slot}", api_local_data_file, methods=["GET"]),
@@ -3061,6 +4368,14 @@ routes = [
     Route("/api/attribute-options", api_attribute_options, methods=["GET"]),
     Route("/api/attribute-option-search", api_attribute_option_search, methods=["GET"]),
     Route("/api/attribute-option-synonyms", api_update_option_synonyms, methods=["POST"]),
+    Route("/api/name-gen/init", api_namegen_init, methods=["GET"]),
+    Route("/api/name-gen/formats", api_namegen_formats, methods=["POST"]),
+    Route("/api/name-gen/run", api_namegen_run, methods=["POST"]),
+    Route("/api/name-gen/status", api_namegen_status, methods=["GET"]),
+    Route("/api/name-gen/stop", api_namegen_stop, methods=["POST"]),
+    Route("/api/name-gen/products", api_namegen_products, methods=["GET"]),
+    Route("/api/name-gen/group-items", api_namegen_group_items, methods=["GET"]),
+    Route("/api/name-gen/export", api_namegen_export, methods=["GET"]),
     Route("/download/{filename}", download_output, methods=["GET"]),
     Mount("/static", StaticFiles(directory=str(_STATIC_DIR)), name="static"),
 ]

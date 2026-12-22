@@ -1,0 +1,209 @@
+{
+  "global_formats": [
+    {
+      "id": "fmt_681d5025d6",
+      "tokens": [
+        {
+          "type": "attr",
+          "value": "Collection"
+        },
+        {
+          "type": "priority"
+        },
+        {
+          "type": "attr",
+          "value": "Brand"
+        },
+        {
+          "type": "connector",
+          "value": "in"
+        },
+        {
+          "type": "attr",
+          "value": "Color"
+        }
+      ],
+      "label": "Collection [Priority] Brand + in + Color",
+      "signature": "[[\"attr\", \"collection\"], [\"priority\", \"\"], [\"attr\", \"brand\"], [\"connector\", \"in\"], [\"attr\", \"color\"]]",
+      "is_global": true,
+      "created_at": "2026-12-21 18:48:50",
+      "updated_at": "2026-12-21 18:48:50"
+    }
+  ],
+  "category_formats": {
+    "Beds": [
+      {
+        "id": "fmt_e2986d21f1",
+        "tokens": [
+          {
+            "type": "attr",
+            "value": "Collection"
+          },
+          {
+            "type": "priority"
+          },
+          {
+            "type": "attr",
+            "value": "Brand"
+          },
+          {
+            "type": "attr",
+            "value": "Bed Size"
+          },
+          {
+            "type": "attr",
+            "value": "Bed Type"
+          },
+          {
+            "type": "connector",
+            "value": "in"
+          },
+          {
+            "type": "attr",
+            "value": "Color"
+          }
+        ],
+        "label": "Collection [Priority] Brand + Bed Size + Bed Type + in + Color",
+        "signature": "[[\"attr\", \"collection\"], [\"priority\", \"\"], [\"attr\", \"brand\"], [\"attr\", \"bed size\"], [\"attr\", \"bed type\"], [\"connector\", \"in\"], [\"attr\", \"color\"]]",
+        "is_global": false,
+        "created_at": "2026-12-21 18:49:28",
+        "updated_at": "2026-12-21 19:05:19"
+      },
+      {
+        "id": "fmt_83fd76dfba",
+        "tokens": [
+          {
+            "type": "attr",
+            "value": "Collection"
+          },
+          {
+            "type": "priority"
+          },
+          {
+            "type": "attr",
+            "value": "Brand"
+          },
+          {
+            "type": "attr",
+            "value": "Material"
+          },
+          {
+            "type": "attr",
+            "value": "Bed Size"
+          },
+          {
+            "type": "attr",
+            "value": "Bed Type"
+          },
+          {
+            "type": "connector",
+            "value": "in"
+          },
+          {
+            "type": "attr",
+            "value": "Color"
+          }
+        ],
+        "label": "Collection [Priority] Brand + Material + Bed Size + Bed Type + in + Color",
+        "signature": "[[\"attr\", \"collection\"], [\"priority\", \"\"], [\"attr\", \"brand\"], [\"attr\", \"material\"], [\"attr\", \"bed size\"], [\"attr\", \"bed type\"], [\"connector\", \"in\"], [\"attr\", \"color\"]]",
+        "is_global": false,
+        "created_at": "2026-12-21 19:06:08",
+        "updated_at": "2026-12-21 19:06:08"
+      },
+      {
+        "id": "fmt_32e756a954",
+        "tokens": [
+          {
+            "type": "attr",
+            "value": "Collection"
+          },
+          {
+            "type": "priority"
+          },
+          {
+            "type": "attr",
+            "value": "Brand"
+          },
+          {
+            "type": "attr",
+            "value": "Style"
+          },
+          {
+            "type": "attr",
+            "value": "Material"
+          },
+          {
+            "type": "attr",
+            "value": "Bed Size"
+          },
+          {
+            "type": "attr",
+            "value": "Bed Type"
+          },
+          {
+            "type": "connector",
+            "value": "in"
+          },
+          {
+            "type": "attr",
+            "value": "Color"
+          }
+        ],
+        "label": "Collection [Priority] Brand + Style + Material + Bed Size + Bed Type + in + Color",
+        "signature": "[[\"attr\", \"collection\"], [\"priority\", \"\"], [\"attr\", \"brand\"], [\"attr\", \"style\"], [\"attr\", \"material\"], [\"attr\", \"bed size\"], [\"attr\", \"bed type\"], [\"connector\", \"in\"], [\"attr\", \"color\"]]",
+        "is_global": false,
+        "created_at": "2026-12-21 19:07:33",
+        "updated_at": "2026-12-21 19:07:33"
+      },
+      {
+        "id": "fmt_cc9fef988e",
+        "tokens": [
+          {
+            "type": "attr",
+            "value": "Collection"
+          },
+          {
+            "type": "priority"
+          },
+          {
+            "type": "attr",
+            "value": "Brand"
+          },
+          {
+            "type": "attr",
+            "value": "Style"
+          },
+          {
+            "type": "attr",
+            "value": "Material"
+          },
+          {
+            "type": "attr",
+            "value": "Bed Size"
+          },
+          {
+            "type": "attr",
+            "value": "Bed Type"
+          },
+          {
+            "type": "attr",
+            "value": "Number Of Drawers"
+          },
+          {
+            "type": "connector",
+            "value": "in"
+          },
+          {
+            "type": "attr",
+            "value": "Color"
+          }
+        ],
+        "label": "Collection [Priority] Brand + Style + Material + Bed Size + Bed Type + Number Of Drawers + in + Color",
+        "signature": "[[\"attr\", \"collection\"], [\"priority\", \"\"], [\"attr\", \"brand\"], [\"attr\", \"style\"], [\"attr\", \"material\"], [\"attr\", \"bed size\"], [\"attr\", \"bed type\"], [\"attr\", \"number of drawers\"], [\"connector\", \"in\"], [\"attr\", \"color\"]]",
+        "is_global": false,
+        "created_at": "2026-12-21 19:16:00",
+        "updated_at": "2026-12-21 19:16:00"
+      }
+    ]
+  }
+}

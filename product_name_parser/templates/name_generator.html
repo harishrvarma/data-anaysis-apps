@@ -1,0 +1,1906 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Name Generator - Product Name Attribute System</title>
+  <link rel="stylesheet" href="/static/style.css?v=20261221a" />
+</head>
+
+<body class="explorer-body">
+  <header class="topbar">
+    <div class="topbar-brand">
+      <span class="brand-badge">1SB NameGen</span>
+      <div>
+        <h1>Product Name Generation</h1>
+      </div>
+    </div>
+    <div class="topbar-right">
+      <span id="ngGlobalSummary" style="display:flex;gap:6px;align-items:center;"></span>
+      <button id="btnNgResetView" class="btn" title="Reset view to Global (keeps saved formats)"
+        style="padding:5px 10px;font-size:12px;">&#10005; Reset View</button>
+      <nav class="nav-links">
+        <a href="/upload">Upload &amp; Outputs</a>
+        <a href="/">Data Explorer</a>
+        <a href="/product-name-generator" class="active">Product Name Generator</a>
+      </nav>
+    </div>
+  </header>
+
+  <main class="ng-workspace">
+    <!-- COLUMN 1: ATTRIBUTES (NO COUNTS, NO INFO ICON, SEARCH BAR ONLY) -->
+    <section class="panel-card" aria-label="Attributes Panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="panel-title-text">Attributes</span>
+        </div>
+        <div class="panel-head-right">
+          <button type="button" class="icon-reset-btn" id="btnNgClearAttr"
+            title="Clear attribute search" disabled>&#10005;</button>
+        </div>
+      </div>
+      <div class="panel-search-bar">
+        <div class="search-input-wrap">
+          <input type="text" id="ngAttrSearchInput" placeholder="Search attribute..." autocomplete="off" />
+          <button type="button" class="search-clear-btn" id="btnNgClearAttrSearch" aria-label="Clear attribute search"
+            title="Clear attribute search">&times;</button>
+        </div>
+      </div>
+      <div class="panel-scroll" id="ngAttrListBody">
+        <div class="empty-state">Loading attributes...</div>
+      </div>
+    </section>
+
+    <!-- COLUMN 2 (CATEGORY) & COLUMN 3 (FORMATS) -->
+    <section class="panel-card" aria-label="Category and Formats Panel">
+      <div class="ng-dual-body">
+        <!-- COLUMN 2: CATEGORY (UNIQUE/TOTAL BLUE, FORMAT COUNT GREEN, TOTAL YELLOW) -->
+        <div class="sub-col">
+          <div class="panel-head">
+            <div class="panel-head-left">
+              <span class="panel-title-text">Category</span>
+            </div>
+            <div class="panel-head-right">
+              <span id="ngCatCountPill" class="pill pill-slate" title="Categories displayed">0</span>
+              <button type="button" class="icon-reset-btn" id="btnNgResetCats"
+                title="Clear category selection &amp; search" disabled>&#10005;</button>
+            </div>
+          </div>
+          <div class="panel-search-bar">
+            <div class="search-input-wrap">
+              <input type="text" id="ngCatSearchInput" placeholder="Search category..." autocomplete="off" />
+              <button type="button" class="search-clear-btn" id="btnNgClearCatSearch" aria-label="Clear category search"
+                title="Clear category search">&times;</button>
+            </div>
+          </div>
+          <div class="panel-scroll" id="ngCatListBody">
+            <div class="empty-state">Loading categories...</div>
+          </div>
+        </div>
+
+        <!-- COLUMN 3: FORMATS BUILDER & SEQUENTIAL RUNNER -->
+        <div class="sub-col">
+          <div class="panel-head ng-fmt-head">
+            <div class="panel-head-left">
+              <span class="panel-title-text">Formats</span>
+              <span id="ngFmtCountPill" class="pill pill-green" title="Formats in current scope">0</span>
+              <button type="button" id="btnNgAddFormat" class="ng-icon-btn"
+                title="Add new format container">+</button>
+              <div class="op-dd-wrap" id="ngOptsDdWrap">
+                <button type="button" id="ngOptsDdBtn" class="op-select-btn"
+                  title="Insert Priority, Connector (in/with/and), or Custom Text into active format"
+                  aria-haspopup="listbox" aria-expanded="false">
+                  <span>Options</span>
+                  <span class="caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="op-dd-menu" id="ngOptsDdMenu" role="listbox" aria-label="Format element options">
+                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="priority"
+                    title="Place between two attributes: uses left attribute if present, else right attribute">
+                    <span>Priority</span>
+                    <span class="ng-opt-tag priority">Priority</span>
+                  </button>
+                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="in"
+                    title="Insert fixed word 'in' (e.g. Bed in White)">
+                    <span>in</span>
+                    <span class="ng-opt-tag conn">in</span>
+                  </button>
+                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="with"
+                    title="Insert fixed word 'with' (e.g. Bed with Storage)">
+                    <span>with</span>
+                    <span class="ng-opt-tag conn">with</span>
+                  </button>
+                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="and"
+                    title="Insert fixed word 'and' (e.g. Wood and Glass)">
+                    <span>and</span>
+                    <span class="ng-opt-tag conn">and</span>
+                  </button>
+                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="custom"
+                    title="Add custom text box where you can type and save fixed text">
+                    <span>Custom Text</span>
+                    <span class="ng-opt-tag custom">Text</span>
+                  </button>
+                </div>
+              </div>
+            </div>
+            <div class="panel-head-right">
+              <button type="button" id="btnNgSetGlobal" class="ng-global-btn"
+                title="Set selected format as Global Format (only available in Global View)" disabled>Global</button>
+              <button type="button" id="btnNgRunStop" class="ng-run-btn"
+                title="Run selected formats in sequence" disabled>&#9654; Run</button>
+              <button type="button" class="icon-reset-btn" id="btnNgClearFormats"
+                title="Clear selected formats" disabled>&#10005;</button>
+            </div>
+          </div>
+          <div class="panel-scroll" id="ngFmtListBody">
+            <div class="empty-state">Loading formats...</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- COLUMN 4: PRODUCTS (NO FILTER DROPDOWNS, UNIQUE OR GROUPED SAME-NAME, TWO VIEW DROPDOWNS, EXPORT) -->
+    <section class="panel-card" aria-label="Products Panel">
+      <div class="panel-head">
+        <div class="panel-head-left">
+          <span class="panel-title-text">Products</span>
+          <span id="ngProdCountPill" class="pill pill-amber" title="Products / Unique Summary">0</span>
+        </div>
+        <div class="panel-head-right">
+          <button type="button" id="btnNgExport" class="prod-export-btn"
+            title="Export product details with generated names to XLSX" disabled>
+            <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.2"
+              stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+              <path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4" />
+              <polyline points="7 10 12 15 17 10" />
+              <line x1="12" y1="15" x2="12" y2="3" />
+            </svg>
+            <span>Export</span>
+          </button>
+        </div>
+      </div>
+      <div class="product-search-bar">
+        <div class="search-input-wrap">
+          <input type="text" id="ngProdSearchInput" placeholder="Search WebID or Product Name..." autocomplete="off" />
+          <button type="button" class="search-clear-btn" id="btnNgClearProdSearch" aria-label="Clear product search"
+            title="Clear product search">&times;</button>
+        </div>
+      </div>
+      <div class="panel-scroll" id="ngProdListBody">
+        <div class="empty-state">Loading products...</div>
+      </div>
+    </section>
+  </main>
+
+  <script>
+    const PROD_EYE_SVG = '<svg viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"/><circle cx="12" cy="12" r="3"/></svg>';
+    const FMT_INFO_SVG = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
+    const FMT_PEN_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>';
+    const FMT_DEL_SVG = '<svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg>';
+
+    const state = {
+      ready: false,
+      attributes: [],
+      categories: [],
+      globalFormats: [],
+      categoryFormats: {},
+      formatRuns: {},
+      totalCatalogProducts: 0,
+
+      selectedCategory: "",
+      checkedFormatIds: new Set(),
+      attrSearch: "",
+      catSearch: "",
+      prodSearch: "",
+      limit: 50,
+
+      editingDraft: null, // { mode: "create"|"edit", scope: "global"|"category", category, formatId, tokens: [...], error: "" }
+      openReportIds: new Set(),
+      expandedGroups: new Map(), // groupKey -> { extraItems: [...], loading: false }
+      expandedProdIdx: null,
+      expandedSpecIdx: null,
+      productsData: null,
+
+      jobState: { running: false, active_format_id: null, queued_format_ids: [], completed_format_ids: [] },
+      toastMsg: "",
+      dragTokenIdx: null,
+      isExporting: false,
+    };
+
+    let statusPollTimer = null;
+    let prodFetchSeq = 0;
+    let prodDebounce = null;
+    let toastTimer = null;
+
+    // Prevent drag-selecting text from triggering click handlers
+    let pointerDownPos = null;
+    let pointerDragged = false;
+    document.addEventListener("mousedown", (e) => {
+      if (e.button !== 0) return;
+      pointerDownPos = { x: e.clientX, y: e.clientY };
+      pointerDragged = false;
+    }, true);
+    document.addEventListener("mousemove", (e) => {
+      if (!pointerDownPos || pointerDragged) return;
+      if (Math.abs(e.clientX - pointerDownPos.x) > 4 || Math.abs(e.clientY - pointerDownPos.y) > 4) {
+        pointerDragged = true;
+      }
+    }, true);
+    document.addEventListener("mouseup", () => { pointerDownPos = null; }, true);
+
+    function shouldIgnoreClickForSelection() {
+      if (pointerDragged) {
+        pointerDragged = false;
+        return true;
+      }
+      const sel = window.getSelection ? window.getSelection() : null;
+      return Boolean(sel && !sel.isCollapsed && sel.toString().trim().length > 0);
+    }
+
+    function esc(str) {
+      return String(str ?? "")
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;");
+    }
+
+    function fmtNum(n) {
+      return Number(n || 0).toLocaleString();
+    }
+
+    function showToast(msg) {
+      state.toastMsg = msg;
+      clearTimeout(toastTimer);
+      renderFormats();
+      toastTimer = setTimeout(() => {
+        state.toastMsg = "";
+        renderFormats();
+      }, 3500);
+    }
+
+    function getActiveScope() {
+      return state.selectedCategory ? "category" : "global";
+    }
+
+    function getActiveFormatsView() {
+      if (!state.selectedCategory) {
+        return { formats: state.globalFormats || [], inherited: false };
+      }
+      const catList = (state.categoryFormats && state.categoryFormats[state.selectedCategory]) || [];
+      if (catList.length > 0) {
+        return { formats: catList, inherited: false };
+      }
+      const inherited = (state.globalFormats || [])
+        .filter((f) => f.is_global)
+        .map((f) => ({ ...f, inherited_global: true }));
+      return { formats: inherited, inherited: true };
+    }
+
+    function getPrimaryGlobalTemplateTokens() {
+      const globs = state.globalFormats || [];
+      const marked = globs.find((f) => f.is_global);
+      const source = marked || globs[0] || null;
+      if (!source || !Array.isArray(source.tokens)) return [];
+      return source.tokens.map((t) => ({ ...t }));
+    }
+
+    function getScopeRunMap() {
+      if (!state.selectedCategory) {
+        return (state.formatRuns && state.formatRuns["global"]) || {};
+      }
+      const catKey = `cat:${state.selectedCategory}`;
+      return (state.formatRuns && state.formatRuns[catKey]) || {};
+    }
+
+    function syncSearchClear(inpId, btnId) {
+      const inp = document.getElementById(inpId);
+      const btn = document.getElementById(btnId);
+      if (inp && btn) btn.classList.toggle("visible", String(inp.value || "").length > 0);
+    }
+
+    function syncHeaderControls() {
+      const isRunning = Boolean(state.jobState && state.jobState.running);
+      const isCategory = Boolean(state.selectedCategory);
+      const { formats } = getActiveFormatsView();
+      const validIds = new Set(formats.map((f) => f.id));
+      for (const fid of Array.from(state.checkedFormatIds)) {
+        if (!validIds.has(fid)) state.checkedFormatIds.delete(fid);
+      }
+
+      const btnGlobal = document.getElementById("btnNgSetGlobal");
+      if (btnGlobal) {
+        // Disabled whenever any category is selected OR running OR no format checked
+        btnGlobal.disabled = isCategory || isRunning || state.checkedFormatIds.size === 0;
+        btnGlobal.title = isCategory
+          ? "Disabled in Category View (formats can only be made Global from Global View)"
+          : "Set selected format as the Global Format";
+      }
+
+      const btnRunStop = document.getElementById("btnNgRunStop");
+      if (btnRunStop) {
+        if (isRunning) {
+          btnRunStop.disabled = false;
+          btnRunStop.classList.add("is-running");
+          btnRunStop.innerHTML = "&#9632; Stop";
+          btnRunStop.title = "Stop running process";
+        } else {
+          btnRunStop.classList.remove("is-running");
+          btnRunStop.innerHTML = "&#9654; Run";
+          btnRunStop.disabled = state.checkedFormatIds.size === 0;
+          btnRunStop.title = state.checkedFormatIds.size === 0
+            ? "Select one or more formats to run"
+            : "Process selected formats in sequence";
+        }
+      }
+
+      const btnAdd = document.getElementById("btnNgAddFormat");
+      if (btnAdd) btnAdd.disabled = isRunning;
+
+      const btnClearFmts = document.getElementById("btnNgClearFormats");
+      if (btnClearFmts) btnClearFmts.disabled = isRunning || state.checkedFormatIds.size === 0;
+
+      const btnClearAttr = document.getElementById("btnNgClearAttr");
+      if (btnClearAttr) btnClearAttr.disabled = !state.attrSearch.trim();
+
+      const btnResetCats = document.getElementById("btnNgResetCats");
+      if (btnResetCats) btnResetCats.disabled = !state.selectedCategory && !state.catSearch.trim();
+
+      syncSearchClear("ngAttrSearchInput", "btnNgClearAttrSearch");
+      syncSearchClear("ngCatSearchInput", "btnNgClearCatSearch");
+      syncSearchClear("ngProdSearchInput", "btnNgClearProdSearch");
+    }
+
+    function renderGlobalSummary() {
+      const el = document.getElementById("ngGlobalSummary");
+      if (!el) return;
+      if (!state.ready) {
+        el.innerHTML = "";
+        return;
+      }
+      const totalUniqueAll = (state.categories || []).reduce((acc, c) => acc + Number(c.unique_count || 0), 0);
+      const scopeBadge = state.selectedCategory
+        ? `<span class="selected-cat-pill" title="${esc(state.selectedCategory)}">${esc(state.selectedCategory)}</span>`
+        : `<span class="pill pill-blue">Global View</span>`;
+      el.innerHTML = `
+        ${scopeBadge}
+        <span class="pill pill-amber" title="Total unique generated names across catalog">${fmtNum(totalUniqueAll)} / ${fmtNum(state.totalCatalogProducts)} unique</span>
+      `;
+    }
+
+    function renderAttributes() {
+      const container = document.getElementById("ngAttrListBody");
+      if (!container) return;
+      const prevScroll = container.scrollTop;
+      if (!state.ready) {
+        container.innerHTML = '<div class="empty-state">No enabled_products.xlsx found.</div>';
+        return;
+      }
+
+      const q = state.attrSearch.trim().toLowerCase();
+      const attrs = q
+        ? (state.attributes || []).filter((a) => a.toLowerCase().includes(q))
+        : (state.attributes || []);
+
+      if (!attrs.length) {
+        container.innerHTML = '<div class="empty-state">No matching attributes found.</div>';
+        return;
+      }
+
+      const activeDraftAttrs = new Set(
+        state.editingDraft
+          ? state.editingDraft.tokens.filter((t) => t.type === "attr").map((t) => t.value.toLowerCase())
+          : []
+      );
+
+      // Strictly attribute names only: no count, no i icon
+      container.innerHTML = attrs.map((attrName) => {
+        const isSel = activeDraftAttrs.has(attrName.toLowerCase());
+        return `
+          <div class="item-card ${isSel ? "selected-blue" : ""}" data-ng-attr="${esc(attrName)}" title="Click to add '${esc(attrName)}' to format">
+            <span class="item-title">${esc(attrName)}</span>
+          </div>
+        `;
+      }).join("");
+      container.scrollTop = prevScroll;
+
+      container.querySelectorAll(".item-card[data-ng-attr]").forEach((card) => {
+        card.addEventListener("click", () => {
+          if (shouldIgnoreClickForSelection()) return;
+          const attrName = card.getAttribute("data-ng-attr");
+          if (!attrName) return;
+          handleAttributeClick(attrName);
+        });
+      });
+    }
+
+    function handleAttributeClick(attrName) {
+      if (state.jobState && state.jobState.running) return;
+      if (!state.editingDraft) {
+        // Convenience: if Global View has 0 formats, clicking an attribute opens the Global draft automatically
+        if (!state.selectedCategory && (state.globalFormats || []).length === 0) {
+          startCreateFormatDraft();
+        } else {
+          showToast("Click '+' or Edit (pen) on a format box to select attributes.");
+          return;
+        }
+      }
+      const tokens = state.editingDraft.tokens;
+      const existingIdx = tokens.findIndex(
+        (t) => t.type === "attr" && t.value.toLowerCase() === attrName.toLowerCase()
+      );
+      if (existingIdx !== -1) {
+        tokens.splice(existingIdx, 1);
+      } else {
+        tokens.push({ type: "attr", value: attrName });
+      }
+      state.editingDraft.error = "";
+      renderAttributes();
+      renderFormats();
+    }
+
+    function renderCategories() {
+      const container = document.getElementById("ngCatListBody");
+      if (!container) return;
+      const prevScroll = container.scrollTop;
+      if (!state.ready) {
+        container.innerHTML = '<div class="empty-state">No enabled_products.xlsx found.</div>';
+        return;
+      }
+      const allCats = state.categories || [];
+      const q = state.catSearch.trim().toLowerCase();
+      const cats = q
+        ? allCats.filter((c) => {
+            const cName = String(c.Category || "").toLowerCase();
+            const cPath = String(c["Category Path"] || "").toLowerCase();
+            return cPath.includes(q) || cName.includes(q);
+          })
+        : allCats;
+
+      document.getElementById("ngCatCountPill").textContent = q
+        ? `${cats.length}/${allCats.length}`
+        : `${allCats.length}`;
+
+      if (!cats.length) {
+        container.innerHTML = '<div class="empty-state">No matching categories found.</div>';
+        return;
+      }
+
+      container.innerHTML = cats.map((c) => {
+        const isSel = state.selectedCategory === c.Category;
+        const catPath = String(c["Category Path"] || c.Category || "");
+        const totalItems = Number(c.Items || 0);
+        const fmtCnt = Number(c.format_count || 0);
+        const uniqCnt = Number(c.unique_count || 0);
+        return `
+          <div class="item-card ${isSel ? "selected" : ""}" data-ng-cat="${esc(c.Category)}"
+            title="${esc(catPath)}: ${fmtNum(uniqCnt)}/${fmtNum(totalItems)} unique names, ${fmtNum(fmtCnt)} formats, ${fmtNum(totalItems)} total products">
+            <span class="item-title">${esc(catPath)}</span>
+            <span class="item-pills">
+              <span class="pill pill-blue" title="Unique Generated Names: ${fmtNum(uniqCnt)} / ${fmtNum(totalItems)}">${uniqCnt}/${totalItems}</span>
+              <span class="pill pill-green" title="Category Formats: ${fmtNum(fmtCnt)}">${fmtCnt}</span>
+              <span class="pill pill-amber" title="Total Products: ${fmtNum(totalItems)}">${totalItems}</span>
+            </span>
+          </div>
+        `;
+      }).join("");
+      container.scrollTop = prevScroll;
+
+      container.querySelectorAll(".item-card[data-ng-cat]").forEach((card) => {
+        card.addEventListener("click", () => {
+          if (shouldIgnoreClickForSelection()) return;
+          if (state.jobState && state.jobState.running) return;
+          const cat = card.getAttribute("data-ng-cat") || "";
+          state.selectedCategory = state.selectedCategory === cat ? "" : cat;
+          state.checkedFormatIds.clear();
+          state.editingDraft = null;
+          state.openReportIds.clear();
+          state.expandedGroups.clear();
+          state.expandedProdIdx = null;
+          state.expandedSpecIdx = null;
+          state.limit = 50;
+          syncHeaderControls();
+          renderGlobalSummary();
+          renderAttributes();
+          renderCategories();
+          renderFormats();
+          loadProducts();
+        });
+      });
+    }
+
+    function describeTokensPreview(tokens) {
+      if (!tokens || !tokens.length) return "Empty format";
+      const parts = [];
+      let i = 0;
+      while (i < tokens.length) {
+        const t = tokens[i];
+        if (t.type === "attr") {
+          const chain = [t.value];
+          while (i + 2 < tokens.length && tokens[i + 1].type === "priority" && tokens[i + 2].type === "attr") {
+            chain.push(tokens[i + 2].value);
+            i += 2;
+          }
+          parts.push(chain.join(" (else "));
+          if (chain.length > 1) parts[parts.length - 1] += ")".repeat(chain.length - 1);
+        } else if (t.type === "priority") {
+          parts.push("[Priority]");
+        } else if (t.type === "connector") {
+          parts.push(t.value);
+        } else if (t.type === "custom") {
+          parts.push(`"${t.value || "..."}"`);
+        }
+        i += 1;
+      }
+      return parts.join(" ");
+    }
+
+    function renderSavedTokensHtml(tokens) {
+      return (tokens || []).map((t) => {
+        if (t.type === "attr") {
+          return `<span class="ng-tok-chip ng-tok-attr">${esc(t.value)}</span>`;
+        }
+        if (t.type === "priority") {
+          return `<span class="ng-tok-chip ng-tok-priority" title="Priority: uses left attribute if present, else right attribute">Priority</span>`;
+        }
+        if (t.type === "connector") {
+          return `<span class="ng-tok-chip ng-tok-conn">${esc(t.value)}</span>`;
+        }
+        if (t.type === "custom") {
+          return `<span class="ng-tok-chip ng-tok-custom">${esc(t.value)}</span>`;
+        }
+        return "";
+      }).join("");
+    }
+
+    function renderDraftCardHtml() {
+      const draft = state.editingDraft;
+      if (!draft) return "";
+      const tokens = draft.tokens || [];
+      let tokensHtml = "";
+      if (!tokens.length) {
+        tokensHtml = '<div class="ng-edit-placeholder">Select attributes to make format</div>';
+      } else {
+        tokensHtml = tokens.map((t, idx) => {
+          if (t.type === "attr") {
+            return `
+              <span class="ng-tok-chip ng-tok-attr draggable" draggable="true" data-tok-idx="${idx}" title="Drag to reorder">
+                <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+                <span>${esc(t.value)}</span>
+                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+              </span>
+            `;
+          }
+          if (t.type === "priority") {
+            return `
+              <span class="ng-tok-chip ng-tok-priority draggable" draggable="true" data-tok-idx="${idx}" title="Drag between two attributes">
+                <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+                <span>Priority</span>
+                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+              </span>
+            `;
+          }
+          if (t.type === "connector") {
+            return `
+              <span class="ng-tok-chip ng-tok-conn draggable" draggable="true" data-tok-idx="${idx}" title="Drag to reorder">
+                <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+                <span>${esc(t.value)}</span>
+                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+              </span>
+            `;
+          }
+          if (t.type === "custom") {
+            if (t._editing) {
+              return `
+                <span class="ng-custom-inline" data-tok-idx="${idx}">
+                  <input type="text" class="ng-custom-input" data-custom-input="${idx}" value="${esc(t.value || "")}" placeholder="Custom text..." autocomplete="off" />
+                  <button type="button" class="ng-custom-save-btn" data-custom-save="${idx}" title="Save custom text">&#10003;</button>
+                  <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+                </span>
+              `;
+            }
+            return `
+              <span class="ng-tok-chip ng-tok-custom draggable" draggable="true" data-tok-idx="${idx}" title="Drag to reorder or click text to edit">
+                <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+                <span class="ng-tok-custom-text" data-custom-reedit="${idx}">${esc(t.value)}</span>
+                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+              </span>
+            `;
+          }
+          return "";
+        }).join("");
+      }
+
+      return `
+        <div class="ng-fmt-card editing-active" id="ngEditingDraftCard">
+          <div class="ng-fmt-card-top">
+            <div class="ng-fmt-card-left">
+              <span class="pill pill-blue">${draft.mode === "edit" ? "Edit Format" : "New Format"}</span>
+              <span style="font-size:11px;color:var(--muted);">Click attributes on left &bull; Drag boxes to sort</span>
+            </div>
+          </div>
+          <div class="ng-edit-tokens" id="ngEditTokensZone">
+            ${tokensHtml}
+          </div>
+          ${tokens.length ? `<div class="ng-edit-preview"><strong>Pattern:</strong> ${esc(describeTokensPreview(tokens))}</div>` : ""}
+          ${draft.error ? `<div class="ng-edit-error">${esc(draft.error)}</div>` : ""}
+          <div class="ng-edit-footer">
+            <button type="button" class="btn" id="btnNgCancelDraft">Cancel</button>
+            <button type="button" class="btn primary" id="btnNgSaveDraft">Save Format</button>
+          </div>
+        </div>
+      `;
+    }
+
+    function renderFormats() {
+      const container = document.getElementById("ngFmtListBody");
+      if (!container) return;
+      const prevScroll = container.scrollTop;
+      const { formats, inherited } = getActiveFormatsView();
+      const runMap = getScopeRunMap();
+      const isGlobalView = !state.selectedCategory;
+      const isRunning = Boolean(state.jobState && state.jobState.running);
+      const activeFmtId = isRunning ? state.jobState.active_format_id : null;
+      const queuedSet = new Set(isRunning ? (state.jobState.queued_format_ids || []) : []);
+
+      document.getElementById("ngFmtCountPill").textContent = String(formats.length);
+      syncHeaderControls();
+
+      // Global View empty state -> centered "Make Global Format" CTA
+      if (isGlobalView && formats.length === 0 && !state.editingDraft) {
+        container.innerHTML = `
+          ${state.toastMsg ? `<div class="ng-toast-bar">${esc(state.toastMsg)}</div>` : ""}
+          <div class="ng-empty-center">
+            <button type="button" class="ng-make-global-btn" id="btnNgMakeGlobal">+ Make Global Format</button>
+            <div class="ng-empty-hint">Create a global name format for all categories, or select a category to customize.</div>
+          </div>
+        `;
+        const mkBtn = document.getElementById("btnNgMakeGlobal");
+        if (mkBtn) {
+          mkBtn.addEventListener("click", () => {
+            startCreateFormatDraft();
+          });
+        }
+        return;
+      }
+
+      // Category View with no custom formats and no global format marked yet
+      if (!isGlobalView && formats.length === 0 && !state.editingDraft) {
+        container.innerHTML = `
+          ${state.toastMsg ? `<div class="ng-toast-bar">${esc(state.toastMsg)}</div>` : ""}
+          <div class="ng-empty-center">
+            <button type="button" class="ng-make-global-btn" id="btnNgCatCreateEmpty">+ Create Format</button>
+            <div class="ng-empty-hint">No Global Format is active yet. Click + to build a format for ${esc(state.selectedCategory)}.</div>
+          </div>
+        `;
+        const catBtn = document.getElementById("btnNgCatCreateEmpty");
+        if (catBtn) {
+          catBtn.addEventListener("click", () => startCreateFormatDraft());
+        }
+        return;
+      }
+
+      let html = "";
+      if (state.toastMsg) {
+        html += `<div class="ng-toast-bar">${esc(state.toastMsg)}</div>`;
+      }
+      if (isGlobalView && formats.length > 0 && !formats.some((f) => f.is_global)) {
+        html += `<div class="ng-banner-hint">Select a format checkbox and click <strong>Global</strong> on top to make it the Global Format for all categories.</div>`;
+      }
+      if (!isGlobalView && inherited && formats.length > 0) {
+        html += `<div class="ng-banner-hint">Using Global Format (0 custom formats in this category). Click <strong>+</strong> or the Pen icon to customize.</div>`;
+      }
+
+      for (let idx = 0; idx < formats.length; idx++) {
+        const f = formats[idx];
+        if (state.editingDraft && state.editingDraft.mode === "edit" && state.editingDraft.formatId === f.id) {
+          html += renderDraftCardHtml();
+          continue;
+        }
+        const isChecked = state.checkedFormatIds.has(f.id);
+        const rep = runMap[f.id] || null;
+        const isThisProcessing = activeFmtId === f.id;
+        const isThisQueued = queuedSet.has(f.id);
+        const reportOpen = state.openReportIds.has(f.id);
+
+        let statusHtml = "";
+        if (isThisProcessing) {
+          statusHtml = `<span class="ng-status-processing"><span class="ng-spinner"></span>Processing...</span>`;
+        } else if (isThisQueued) {
+          statusHtml = `<span class="ng-status-queued">Queued...</span>`;
+        } else if (rep) {
+          const allUniq = rep.cumulative_unique >= rep.total_products && rep.total_products > 0;
+          statusHtml = `<span class="pill ${allUniq ? "pill-green" : "pill-blue"}" title="Cumulative unique names after this format">${rep.cumulative_unique}/${rep.total_products}</span>`;
+        }
+
+        const reorderBtns = (!inherited && formats.length > 1 && !isRunning)
+          ? `
+            <button type="button" class="ng-fmt-action-btn" data-fmt-move="up" data-fmt-id="${esc(f.id)}" title="Move Up (run earlier)" ${idx === 0 ? "disabled" : ""}>&#9650;</button>
+            <button type="button" class="ng-fmt-action-btn" data-fmt-move="down" data-fmt-id="${esc(f.id)}" title="Move Down (run later)" ${idx === formats.length - 1 ? "disabled" : ""}>&#9660;</button>
+          `
+          : "";
+
+        const infoBtn = rep
+          ? `<button type="button" class="ng-fmt-action-btn info ${reportOpen ? "active" : ""}" data-fmt-info="${esc(f.id)}" title="View format processing report">${FMT_INFO_SVG}</button>`
+          : "";
+
+        const delBtn = (!inherited)
+          ? `<button type="button" class="ng-fmt-action-btn del" data-fmt-del="${esc(f.id)}" title="Delete format" ${isRunning ? "disabled" : ""}>${FMT_DEL_SVG}</button>`
+          : "";
+
+        const reportHtml = (rep && reportOpen)
+          ? `
+            <div class="ng-fmt-report-box">
+              <div class="ng-rep-item"><span class="ng-rep-lbl">Came for Process</span><span class="ng-rep-val">${fmtNum(rep.came_for_process)}</span></div>
+              <div class="ng-rep-item"><span class="ng-rep-lbl">Got Unique</span><span class="ng-rep-val green">${fmtNum(rep.unique_count)}</span></div>
+              <div class="ng-rep-item"><span class="ng-rep-lbl">Duplicates</span><span class="ng-rep-val red">${fmtNum(rep.duplicates_count)}</span></div>
+              <div class="ng-rep-item"><span class="ng-rep-lbl">Same Names Exists</span><span class="ng-rep-val amber">${fmtNum(rep.same_names_count)}</span></div>
+              ${rep.cross_collisions_count > 0 ? `<div class="ng-rep-item"><span class="ng-rep-lbl">Cross-Format Collisions</span><span class="ng-rep-val amber">${fmtNum(rep.cross_collisions_count)}</span></div>` : ""}
+              ${rep.empty_count > 0 ? `<div class="ng-rep-item"><span class="ng-rep-lbl">Empty / Missing Attrs</span><span class="ng-rep-val">${fmtNum(rep.empty_count)}</span></div>` : ""}
+              <div class="ng-rep-item" style="grid-column:1 / -1;border-top:1px dashed var(--border);padding-top:4px;margin-top:2px;">
+                <span class="ng-rep-lbl">Total Unique (Cumulative)</span>
+                <span class="ng-rep-val blue">${fmtNum(rep.cumulative_unique)} / ${fmtNum(rep.total_products)}</span>
+              </div>
+            </div>
+          `
+          : "";
+
+        html += `
+          <div class="ng-fmt-card ${isChecked ? "checked" : ""} ${f.is_global ? "is-global-marked" : ""}" data-fmt-card="${esc(f.id)}">
+            <div class="ng-fmt-card-top">
+              <div class="ng-fmt-card-left">
+                <input type="checkbox" class="ng-fmt-check" data-fmt-check="${esc(f.id)}" ${isChecked ? "checked" : ""} ${isRunning ? "disabled" : ""} />
+                <span class="ng-fmt-seq">#${idx + 1}</span>
+                ${isGlobalView && f.is_global ? '<span class="ng-badge-global">Global</span>' : ""}
+                ${!isGlobalView && inherited ? '<span class="ng-badge-inherited">Global Template</span>' : ""}
+              </div>
+              <div class="ng-fmt-card-right">
+                ${statusHtml}
+                ${reorderBtns}
+                ${infoBtn}
+                <button type="button" class="ng-fmt-action-btn" data-fmt-edit="${esc(f.id)}" title="Edit format" ${isRunning ? "disabled" : ""}>${FMT_PEN_SVG}</button>
+                ${delBtn}
+              </div>
+            </div>
+            <div class="ng-tokens-preview">${renderSavedTokensHtml(f.tokens)}</div>
+            ${reportHtml}
+          </div>
+        `;
+      }
+
+      if (state.editingDraft && state.editingDraft.mode === "create") {
+        html += renderDraftCardHtml();
+      }
+
+      container.innerHTML = html;
+      container.scrollTop = prevScroll;
+      bindFormatCardEvents(container);
+    }
+
+    function bindFormatCardEvents(container) {
+      // Saved card checkbox & click selection
+      container.querySelectorAll(".ng-fmt-card[data-fmt-card]").forEach((card) => {
+        const fid = card.getAttribute("data-fmt-card");
+        const cb = card.querySelector(".ng-fmt-check");
+        const toggleCheck = (checkedVal) => {
+          if (state.jobState && state.jobState.running) return;
+          if (checkedVal) state.checkedFormatIds.add(fid);
+          else state.checkedFormatIds.delete(fid);
+          state.limit = 50;
+          renderFormats();
+          loadProducts();
+        };
+        if (cb) {
+          cb.addEventListener("click", (e) => e.stopPropagation());
+          cb.addEventListener("change", () => toggleCheck(cb.checked));
+        }
+        card.addEventListener("click", (e) => {
+          if (shouldIgnoreClickForSelection()) return;
+          if (e.target.closest("button") || e.target.closest("input")) return;
+          toggleCheck(!state.checkedFormatIds.has(fid));
+        });
+      });
+
+      // Info button
+      container.querySelectorAll("[data-fmt-info]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const fid = btn.getAttribute("data-fmt-info");
+          if (state.openReportIds.has(fid)) state.openReportIds.delete(fid);
+          else state.openReportIds.add(fid);
+          renderFormats();
+        });
+      });
+
+      // Edit pen button
+      container.querySelectorAll("[data-fmt-edit]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.jobState && state.jobState.running) return;
+          const fid = btn.getAttribute("data-fmt-edit");
+          const { formats } = getActiveFormatsView();
+          const target = formats.find((f) => f.id === fid);
+          if (!target) return;
+          state.editingDraft = {
+            mode: "edit",
+            scope: getActiveScope(),
+            category: state.selectedCategory,
+            formatId: fid,
+            tokens: (target.tokens || []).map((t) => ({ ...t })),
+            error: "",
+          };
+          renderAttributes();
+          renderFormats();
+        });
+      });
+
+      // Delete button
+      container.querySelectorAll("[data-fmt-del]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (state.jobState && state.jobState.running) return;
+          const fid = btn.getAttribute("data-fmt-del");
+          await mutateFormat({
+            action: "delete",
+            scope: getActiveScope(),
+            category: state.selectedCategory,
+            format_id: fid,
+          });
+        });
+      });
+
+      // Move Up / Down buttons
+      container.querySelectorAll("[data-fmt-move]").forEach((btn) => {
+        btn.addEventListener("click", async (e) => {
+          e.stopPropagation();
+          if (state.jobState && state.jobState.running) return;
+          const dir = btn.getAttribute("data-fmt-move");
+          const fid = btn.getAttribute("data-fmt-id");
+          const { formats } = getActiveFormatsView();
+          const ids = formats.map((f) => f.id);
+          const pos = ids.indexOf(fid);
+          if (pos === -1) return;
+          const swapWith = dir === "up" ? pos - 1 : pos + 1;
+          if (swapWith < 0 || swapWith >= ids.length) return;
+          const tmp = ids[pos];
+          ids[pos] = ids[swapWith];
+          ids[swapWith] = tmp;
+          await mutateFormat({
+            action: "reorder",
+            scope: getActiveScope(),
+            category: state.selectedCategory,
+            format_ids: ids,
+          });
+        });
+      });
+
+      // Editing Draft events
+      const draftCard = document.getElementById("ngEditingDraftCard");
+      if (!draftCard || !state.editingDraft) return;
+      draftCard.addEventListener("click", (e) => e.stopPropagation());
+
+      // Remove token X
+      draftCard.querySelectorAll("[data-tok-del]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.getAttribute("data-tok-del"));
+          state.editingDraft.tokens.splice(idx, 1);
+          state.editingDraft.error = "";
+          renderAttributes();
+          renderFormats();
+        });
+      });
+
+      // Custom text save & enter & re-edit
+      draftCard.querySelectorAll("[data-custom-save]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = Number(btn.getAttribute("data-custom-save"));
+          const inp = draftCard.querySelector(`[data-custom-input="${idx}"]`);
+          const val = inp ? inp.value.trim() : "";
+          if (!val) {
+            state.editingDraft.error = "Please type custom text before saving, or remove the box.";
+            renderFormats();
+            return;
+          }
+          state.editingDraft.tokens[idx] = { type: "custom", value: val };
+          state.editingDraft.error = "";
+          renderFormats();
+        });
+      });
+      draftCard.querySelectorAll("[data-custom-input]").forEach((inp) => {
+        inp.addEventListener("input", () => {
+          const idx = Number(inp.getAttribute("data-custom-input"));
+          if (state.editingDraft && state.editingDraft.tokens[idx]) {
+            state.editingDraft.tokens[idx].value = inp.value;
+          }
+        });
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            const idx = Number(inp.getAttribute("data-custom-input"));
+            const val = inp.value.trim();
+            if (!val) {
+              state.editingDraft.error = "Please type custom text before saving, or remove the box.";
+              renderFormats();
+              return;
+            }
+            state.editingDraft.tokens[idx] = { type: "custom", value: val };
+            state.editingDraft.error = "";
+            renderFormats();
+          }
+        });
+      });
+      draftCard.querySelectorAll("[data-custom-reedit]").forEach((sp) => {
+        sp.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const idx = Number(sp.getAttribute("data-custom-reedit"));
+          if (state.editingDraft && state.editingDraft.tokens[idx]) {
+            state.editingDraft.tokens[idx]._editing = true;
+            renderFormats();
+            const inp = document.querySelector(`[data-custom-input="${idx}"]`);
+            if (inp) inp.focus();
+          }
+        });
+      });
+
+      // Drag & Drop Reorder inside editing tokens zone
+      const zone = document.getElementById("ngEditTokensZone");
+      if (zone) {
+        zone.querySelectorAll(".ng-tok-chip.draggable[data-tok-idx]").forEach((chip) => {
+          chip.addEventListener("dragstart", (e) => {
+            state.dragTokenIdx = Number(chip.getAttribute("data-tok-idx"));
+            chip.classList.add("dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", String(state.dragTokenIdx));
+            }
+          });
+          chip.addEventListener("dragend", () => {
+            state.dragTokenIdx = null;
+            zone.querySelectorAll(".ng-tok-chip").forEach((c) => c.classList.remove("dragging", "drop-over"));
+          });
+          chip.addEventListener("dragover", (e) => {
+            e.preventDefault();
+            if (state.dragTokenIdx === null) return;
+            const targetIdx = Number(chip.getAttribute("data-tok-idx"));
+            if (targetIdx !== state.dragTokenIdx) chip.classList.add("drop-over");
+          });
+          chip.addEventListener("dragleave", () => {
+            chip.classList.remove("drop-over");
+          });
+          chip.addEventListener("drop", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const fromIdx = state.dragTokenIdx;
+            const toIdx = Number(chip.getAttribute("data-tok-idx"));
+            state.dragTokenIdx = null;
+            if (fromIdx === null || isNaN(toIdx) || fromIdx === toIdx) return;
+            const arr = state.editingDraft.tokens;
+            const [moved] = arr.splice(fromIdx, 1);
+            arr.splice(toIdx, 0, moved);
+            state.editingDraft.error = "";
+            renderFormats();
+          });
+        });
+
+        zone.addEventListener("dragover", (e) => {
+          if (state.dragTokenIdx !== null) e.preventDefault();
+        });
+        zone.addEventListener("drop", (e) => {
+          if (state.dragTokenIdx === null) return;
+          if (e.target.closest(".ng-tok-chip.draggable[data-tok-idx]")) return;
+          e.preventDefault();
+          const fromIdx = state.dragTokenIdx;
+          state.dragTokenIdx = null;
+          const arr = state.editingDraft.tokens;
+          if (fromIdx >= 0 && fromIdx < arr.length) {
+            const [moved] = arr.splice(fromIdx, 1);
+            arr.push(moved);
+            state.editingDraft.error = "";
+            renderFormats();
+          }
+        });
+      }
+
+      const btnCancel = document.getElementById("btnNgCancelDraft");
+      if (btnCancel) {
+        btnCancel.addEventListener("click", () => {
+          state.editingDraft = null;
+          renderAttributes();
+          renderFormats();
+        });
+      }
+
+      const btnSave = document.getElementById("btnNgSaveDraft");
+      if (btnSave) {
+        btnSave.addEventListener("click", saveEditingDraft);
+      }
+    }
+
+    function startCreateFormatDraft() {
+      if (state.jobState && state.jobState.running) return;
+      if (state.editingDraft) {
+        if (state.editingDraft.tokens && state.editingDraft.tokens.length > 0) {
+          showToast("Save or cancel the current editing format first.");
+        }
+        return;
+      }
+      const isCat = Boolean(state.selectedCategory);
+      let initialTokens = [];
+      if (state.checkedFormatIds.size > 0) {
+        const { formats } = getActiveFormatsView();
+        const firstSelected = formats.find((f) => state.checkedFormatIds.has(f.id));
+        if (firstSelected && Array.isArray(firstSelected.tokens)) {
+          initialTokens = firstSelected.tokens.map((t) => ({ ...t }));
+        }
+      }
+      if (!initialTokens.length && isCat) {
+        initialTokens = getPrimaryGlobalTemplateTokens();
+      }
+      state.editingDraft = {
+        mode: "create",
+        scope: getActiveScope(),
+        category: state.selectedCategory,
+        formatId: null,
+        tokens: initialTokens,
+        error: "",
+      };
+      renderAttributes();
+      renderFormats();
+    }
+
+    function insertElementIntoDraft(elemKind) {
+      if (state.jobState && state.jobState.running) return;
+      if (!state.editingDraft) {
+        startCreateFormatDraft();
+      }
+      const tokens = state.editingDraft.tokens;
+      if (elemKind === "priority") {
+        tokens.push({ type: "priority" });
+      } else if (elemKind === "in" || elemKind === "with" || elemKind === "and") {
+        tokens.push({ type: "connector", value: elemKind });
+      } else if (elemKind === "custom") {
+        tokens.push({ type: "custom", value: "", _editing: true });
+      }
+      state.editingDraft.error = "";
+      renderFormats();
+      if (elemKind === "custom") {
+        const lastIdx = tokens.length - 1;
+        const inp = document.querySelector(`[data-custom-input="${lastIdx}"]`);
+        if (inp) inp.focus();
+      }
+    }
+
+    function validateDraftLocally(tokens) {
+      if (!tokens.length) return "Select attributes to make format.";
+      if (!tokens.some((t) => t.type === "attr")) return "Select at least one attribute to make a format.";
+      for (let i = 0; i < tokens.length; i++) {
+        const t = tokens[i];
+        if (t.type === "custom" && !String(t.value || "").trim()) {
+          return "Custom text box cannot be empty. Type text and save or remove it.";
+        }
+        if (t.type === "priority") {
+          if (i === 0 || i === tokens.length - 1) {
+            return "Priority must be placed between two attributes (not at the start or end).";
+          }
+          const left = tokens[i - 1];
+          const right = tokens[i + 1];
+          if (left.type !== "attr" || right.type !== "attr") {
+            return "Priority can only be placed between two attributes, not next to 'in', 'with', 'and', or custom text.";
+          }
+          if (left.value.toLowerCase() === right.value.toLowerCase()) {
+            return "Priority must connect two different attributes.";
+          }
+        }
+      }
+      return "";
+    }
+
+    async function saveEditingDraft() {
+      const draft = state.editingDraft;
+      if (!draft) return;
+
+      // Auto-commit any open custom text box with typed content
+      const cleanTokens = [];
+      for (let i = 0; i < draft.tokens.length; i++) {
+        const t = draft.tokens[i];
+        if (t.type === "custom") {
+          const domInp = document.querySelector(`[data-custom-input="${i}"]`);
+          const val = (domInp ? domInp.value : t.value || "").trim();
+          cleanTokens.push({ type: "custom", value: val });
+        } else if (t.type === "attr") {
+          cleanTokens.push({ type: "attr", value: t.value });
+        } else if (t.type === "connector") {
+          cleanTokens.push({ type: "connector", value: t.value });
+        } else if (t.type === "priority") {
+          cleanTokens.push({ type: "priority" });
+        }
+      }
+
+      const localErr = validateDraftLocally(cleanTokens);
+      if (localErr) {
+        draft.error = localErr;
+        renderFormats();
+        return;
+      }
+
+      const body = draft.mode === "edit"
+        ? {
+            action: "update",
+            scope: draft.scope,
+            category: draft.category,
+            format_id: draft.formatId,
+            tokens: cleanTokens,
+          }
+        : {
+            action: "create",
+            scope: draft.scope,
+            category: draft.category,
+            tokens: cleanTokens,
+          };
+
+      const res = await mutateFormat(body, true);
+      if (res && res.ok) {
+        if (res.format && res.format.id) {
+          state.checkedFormatIds.add(res.format.id);
+        }
+        state.editingDraft = null;
+        renderAttributes();
+        renderFormats();
+        loadProducts();
+      } else if (res && res.error) {
+        draft.error = res.error;
+        renderFormats();
+      }
+    }
+
+    async function mutateFormat(payload, returnResult = false) {
+      try {
+        const res = await fetch("/api/name-gen/formats", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          if (returnResult) return { ok: false, error: (data && data.error) || "Failed to save format." };
+          showToast((data && data.error) || "Action failed.");
+          return null;
+        }
+        if (data.state) {
+          applyInitPayload(data.state, false);
+        }
+        if (payload.action === "delete") {
+          state.checkedFormatIds.delete(payload.format_id);
+          state.openReportIds.delete(payload.format_id);
+          renderFormats();
+          loadProducts();
+        } else if (payload.action === "reorder" || payload.action === "set_global") {
+          renderFormats();
+        }
+        return data;
+      } catch (err) {
+        if (returnResult) return { ok: false, error: err && err.message ? err.message : "Network error." };
+        return null;
+      }
+    }
+
+    function applyInitPayload(data, reloadProds = true) {
+      state.ready = Boolean(data && data.ready);
+      state.attributes = (data && data.attributes) || [];
+      state.categories = (data && data.categories) || [];
+      state.globalFormats = (data && data.global_formats) || [];
+      state.categoryFormats = (data && data.category_formats) || {};
+      state.formatRuns = (data && data.format_runs) || {};
+      state.totalCatalogProducts = Number((data && data.total_products) || 0);
+      if (data && data.job_state) {
+        state.jobState = data.job_state;
+      }
+
+      renderGlobalSummary();
+      renderAttributes();
+      renderCategories();
+      renderFormats();
+      syncHeaderControls();
+
+      if (state.jobState && state.jobState.running && !statusPollTimer) {
+        statusPollTimer = setInterval(pollRunStatus, 280);
+      }
+      if (reloadProds) {
+        loadProducts();
+      }
+    }
+
+    async function loadInitState() {
+      try {
+        const res = await fetch("/api/name-gen/init");
+        const data = await res.json();
+        applyInitPayload(data, true);
+      } catch (err) {
+        console.error("Failed to load Name Generator init state:", err);
+      }
+    }
+
+    async function startOrStopRun() {
+      if (state.jobState && state.jobState.running) {
+        try {
+          const res = await fetch("/api/name-gen/stop", { method: "POST" });
+          const data = await res.json();
+          if (data && data.job_state) state.jobState = data.job_state;
+          clearInterval(statusPollTimer);
+          statusPollTimer = null;
+          renderFormats();
+          syncHeaderControls();
+          loadProducts();
+        } catch (err) {
+          console.error("Stop failed:", err);
+        }
+        return;
+      }
+
+      const { formats } = getActiveFormatsView();
+      const orderedSelectedIds = formats
+        .filter((f) => state.checkedFormatIds.has(f.id))
+        .map((f) => f.id);
+      if (!orderedSelectedIds.length) return;
+
+      state.jobState = {
+        running: true,
+        scope: getActiveScope(),
+        category: state.selectedCategory,
+        active_format_id: orderedSelectedIds[0],
+        queued_format_ids: orderedSelectedIds.slice(1),
+        completed_format_ids: [],
+      };
+      renderFormats();
+      syncHeaderControls();
+
+      try {
+        const res = await fetch("/api/name-gen/run", {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            scope: getActiveScope(),
+            category: state.selectedCategory,
+            format_ids: orderedSelectedIds,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok || !data.ok) {
+          state.jobState.running = false;
+          showToast((data && data.error) || "Failed to start processing.");
+          syncHeaderControls();
+          renderFormats();
+          return;
+        }
+        if (!statusPollTimer) {
+          statusPollTimer = setInterval(pollRunStatus, 250);
+        }
+        pollRunStatus();
+      } catch (err) {
+        state.jobState.running = false;
+        showToast("Unable to start processing.");
+        syncHeaderControls();
+        renderFormats();
+      }
+    }
+
+    async function pollRunStatus() {
+      try {
+        const res = await fetch("/api/name-gen/status");
+        const data = await res.json();
+        if (!data || !data.ok) return;
+
+        state.jobState = data.job_state || { running: false };
+        if (data.format_runs) state.formatRuns = data.format_runs;
+        if (data.category_stats) {
+          for (const c of state.categories) {
+            const st = data.category_stats[c.Category];
+            if (st) {
+              c.unique_count = Math.min(Number(st.unique_count || 0), Number(c.Items || 0));
+              c.has_run = true;
+            }
+          }
+        }
+
+        renderGlobalSummary();
+        renderCategories();
+
+        if (!state.jobState.running) {
+          clearInterval(statusPollTimer);
+          statusPollTimer = null;
+          if (!state.jobState.error) {
+            const ranIds = (state.jobState.format_reports || []).map((r) => r.format_id).filter(Boolean);
+            const fallbackIds = Array.isArray(state.jobState.completed_format_ids) ? state.jobState.completed_format_ids : [];
+            const toOpen = ranIds.length ? ranIds : fallbackIds;
+            for (const fid of toOpen) {
+              state.openReportIds.add(fid);
+            }
+          } else {
+            showToast(state.jobState.error);
+          }
+          renderFormats();
+          syncHeaderControls();
+          loadProducts();
+        } else {
+          renderFormats();
+          syncHeaderControls();
+        }
+      } catch (_err) {
+        /* keep polling gently on transient hiccup */
+      }
+    }
+
+    function buildProductQuery() {
+      const params = new URLSearchParams();
+      if (state.selectedCategory) params.set("category", state.selectedCategory);
+      for (const fid of state.checkedFormatIds) {
+        params.append("format_id", fid);
+      }
+      if (state.prodSearch.trim()) params.set("q", state.prodSearch.trim());
+      params.set("limit", String(state.limit));
+      return params.toString();
+    }
+
+    async function loadProducts() {
+      const seq = ++prodFetchSeq;
+      try {
+        const res = await fetch("/api/name-gen/products?" + buildProductQuery());
+        const data = await res.json();
+        if (seq !== prodFetchSeq) return;
+        state.productsData = data;
+        renderProducts(data);
+      } catch (err) {
+        if (seq !== prodFetchSeq) return;
+        console.error("Failed to fetch products:", err);
+      }
+    }
+
+    function renderWebIdBadge(p) {
+      const wid = esc(p.WebID || "-");
+      const url = String(p["Product URL"] || "").trim();
+      const uniqCls = p.is_unique ? " webid-matched" : "";
+      if (/^https?:\/\//i.test(url)) {
+        return `<a class="webid-pill webid-link${uniqCls}" href="${esc(url)}" target="_blank" rel="noopener noreferrer" title="Open product URL">${wid}</a>`;
+      }
+      return `<span class="webid-pill webid-muted${uniqCls}" title="WebID">${wid}</span>`;
+    }
+
+    function renderPlacementDrawerHtml(p) {
+      const origName = String(p["Original Name"] || "");
+      const fmtLabel = String(p.format_label || "");
+      const placed = Array.isArray(p.placed) ? p.placed : [];
+
+      const badgeMap = {
+        used: ["Used", "used"],
+        fallback_used: ["Fallback Used", "fallback"],
+        skipped_priority: ["Skipped (Priority)", "skipped"],
+        deduplicated: ["Deduplicated", "dedup"],
+        empty: ["Empty", "empty"],
+        fixed: ["Fixed", "fixed"],
+      };
+
+      const rowsHtml = placed.length
+        ? placed.map((item) => {
+            const [lbl, cls] = badgeMap[item.status] || [item.status || "", "empty"];
+            const valText = item.value ? esc(item.value) : '<span class="cmp-empty-dash">&mdash;</span>';
+            return `
+              <tr>
+                <td class="cmp-td-key">${esc(item.attribute || "")}</td>
+                <td class="cmp-td-ident">${valText}</td>
+                <td><span class="ng-status-badge ${cls}">${esc(lbl)}</span></td>
+              </tr>
+            `;
+          }).join("")
+        : `<tr><td colspan="3" class="kv-empty">No format applied yet. Run a format to generate attribute mappings.</td></tr>`;
+
+      return `
+        <div class="product-detail-drawer">
+          <div class="ng-orig-box"><strong>Original Name:</strong> ${esc(origName)}</div>
+          ${fmtLabel ? `<div class="ng-orig-box"><strong>Format:</strong> ${esc(fmtLabel)}</div>` : ""}
+          <table class="prod-compare-table">
+            <thead>
+              <tr>
+                <th>Format Attribute</th>
+                <th>Placed Value</th>
+                <th>Status</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
+    function renderSpecDrawerHtml(p) {
+      const origName = String(p["Original Name"] || "");
+      const fmtLabel = String(p.format_label || "");
+      const rows = [];
+      if (origName) rows.push(["Original Name", origName]);
+      if (p.Category) rows.push(["Category", String(p.Category).trim()]);
+      if (p.Brand) rows.push(["Brand", String(p.Brand).trim()]);
+      const specs = (p && p["Product Specs"] && typeof p["Product Specs"] === "object") ? p["Product Specs"] : {};
+      for (const [k, v] of Object.entries(specs)) {
+        const val = String(v ?? "").trim();
+        if (val) rows.push([k, val]);
+      }
+
+      const kvHtml = rows.length
+        ? `<div class="spec-table-wrap">
+            <table class="spec-table">
+              <thead><tr><th>Key</th><th>1sb data</th></tr></thead>
+              <tbody>
+                ${rows.map(([k, v]) => `
+                  <tr class="spec-kv-row" data-spec-text="${esc((k + " " + v).toLowerCase())}">
+                    <td class="spec-td-key">${esc(k)}</td>
+                    <td class="spec-td-val">${esc(v)}</td>
+                  </tr>
+                `).join("")}
+              </tbody>
+            </table>
+          </div>
+          <div class="kv-empty" data-spec-empty="1" style="display:none;">No matching specifications.</div>`
+        : '<div class="kv-empty">No specification fields found in enabled_products.xlsx.</div>';
+
+      return `
+        <div class="product-detail-drawer product-spec-drawer">
+          <div class="spec-drawer-header">
+            <div class="spec-drawer-title">Specification</div>
+            ${rows.length ? `
+              <div class="spec-search-wrap">
+                <input type="text" class="spec-search-input" data-spec-search="1" placeholder="Search key or value..." autocomplete="off" />
+                <button type="button" class="spec-search-clear" data-spec-clear="1" style="display:none;">&times;</button>
+              </div>
+            ` : ""}
+          </div>
+          ${fmtLabel ? `<div class="ng-orig-box"><strong>Format:</strong> ${esc(fmtLabel)}</div>` : ""}
+          ${kvHtml}
+        </div>
+      `;
+    }
+
+    function wireSpecSearch(containerEl) {
+      if (!containerEl) return;
+      const input = containerEl.querySelector('[data-spec-search="1"]');
+      if (!input) return;
+      const clearBtn = containerEl.querySelector('[data-spec-clear="1"]');
+      const rows = Array.from(containerEl.querySelectorAll(".spec-kv-row"));
+      const emptyEl = containerEl.querySelector('[data-spec-empty="1"]');
+      const applyFilter = () => {
+        const q = input.value.trim().toLowerCase();
+        if (clearBtn) clearBtn.style.display = input.value ? "" : "none";
+        let visible = 0;
+        for (const r of rows) {
+          const match = !q || (r.getAttribute("data-spec-text") || "").includes(q);
+          r.hidden = !match;
+          if (match) visible += 1;
+        }
+        if (emptyEl) emptyEl.style.display = visible === 0 && rows.length > 0 ? "" : "none";
+      };
+      input.addEventListener("click", (e) => e.stopPropagation());
+      input.addEventListener("input", applyFilter);
+      if (clearBtn) {
+        clearBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          input.value = "";
+          applyFilter();
+          input.focus();
+        });
+      }
+    }
+
+    function renderSingleProductItemHtml(p) {
+      const pIdx = Number(p.idx);
+      const isOpen = state.expandedProdIdx === pIdx;
+      const isSpecOpen = state.expandedSpecIdx === pIdx;
+      const fmtTag = p.format_label
+        ? `<span class="ng-prod-fmt-tag" title="Format: ${esc(p.format_label)}">${esc(p.format_label)}</span>`
+        : "";
+      return `
+        <div class="product-item-wrap" data-ng-prod-idx="${pIdx}">
+          <div class="product-row ${isOpen || isSpecOpen ? "active" : ""}" title="Click to inspect placed attribute values">
+            ${renderWebIdBadge(p)}
+            <span class="product-name-text">${esc(p.display_name || p["Original Name"] || "(Empty)")}</span>
+            ${fmtTag}
+            <button type="button" class="prod-spec-btn ${isSpecOpen ? "active" : ""}" data-ng-spec="1"
+              title="View original 1sb Specification" aria-expanded="${isSpecOpen ? "true" : "false"}">${PROD_EYE_SVG}</button>
+          </div>
+          ${isSpecOpen ? renderSpecDrawerHtml(p) : (isOpen ? renderPlacementDrawerHtml(p) : "")}
+        </div>
+      `;
+    }
+
+    function renderProducts(data) {
+      const container = document.getElementById("ngProdListBody");
+      const pill = document.getElementById("ngProdCountPill");
+      const exportBtn = document.getElementById("btnNgExport");
+      if (!container) return;
+
+      const prevScroll = container.scrollTop;
+      if (!data || !data.ready) {
+        container.innerHTML = '<div class="empty-state">No enabled_products.xlsx found.</div>';
+        if (pill) pill.textContent = "0";
+        if (exportBtn) exportBtn.disabled = true;
+        return;
+      }
+
+      const items = data.items || [];
+      const totalItems = Number(data.total_items || 0);
+      const showingItems = Number(data.showing_items || items.length);
+      const scopeTotal = Number(data.total_products_in_scope || 0);
+
+      if (pill) {
+        if (data.mode === "grouped") {
+          pill.textContent = `${fmtNum(data.unique_count || 0)} unique · ${fmtNum(data.duplicate_group_count || 0)} groups`;
+          pill.title = `${fmtNum(scopeTotal)} total products in category`;
+        } else {
+          pill.textContent = totalItems !== scopeTotal ? `${fmtNum(totalItems)} / ${fmtNum(scopeTotal)}` : fmtNum(totalItems);
+        }
+      }
+
+      if (exportBtn && !state.isExporting) {
+        exportBtn.disabled = scopeTotal === 0;
+      }
+
+      if (data.format_not_run) {
+        container.innerHTML = '<div class="empty-state">Selected format(s) have not been run yet. Click <strong>&#9654; Run</strong> to generate unique names.</div>';
+        return;
+      }
+
+      if (!items.length) {
+        container.innerHTML = '<div class="empty-state">No products match the current view.</div>';
+        return;
+      }
+
+      const productByIdx = new Map();
+      let html = "";
+
+      for (const entry of items) {
+        if (entry.is_group) {
+          const gKey = entry.group_key;
+          const isExp = state.expandedGroups.has(gKey);
+          const extraState = state.expandedGroups.get(gKey);
+          const allChildren = [
+            ...(entry.children || []),
+            ...((extraState && extraState.extraItems) || []),
+          ];
+          for (const ch of allChildren) productByIdx.set(Number(ch.idx), ch);
+
+          let childrenHtml = "";
+          if (isExp) {
+            childrenHtml = allChildren.map((ch) => renderSingleProductItemHtml(ch)).join("");
+            if (entry.has_more_children && (!extraState || !extraState.loadedAll)) {
+              childrenHtml += `
+                <button type="button" class="show-more-btn" data-ng-group-more="${esc(gKey)}" style="margin-top:4px;">
+                  ${extraState && extraState.loading ? "Loading..." : `Load more in group (${fmtNum(entry.count - allChildren.length)} remaining)`}
+                </button>
+              `;
+            }
+          }
+
+          html += `
+            <div class="ng-group-wrap" data-ng-group="${esc(gKey)}">
+              <div class="ng-group-row ${isExp ? "expanded" : ""}" title="Click to ${isExp ? "collapse" : "expand"} ${entry.count} products with this name">
+                <span class="pill pill-red">${fmtNum(entry.count)}</span>
+                <span class="product-name-text" style="font-weight:600;">${esc(entry.group_name)}</span>
+                <button type="button" class="ng-group-toggle-btn" data-ng-group-btn="${esc(gKey)}"
+                  title="${isExp ? "Collapse group" : "Expand group"}">${isExp ? "&minus;" : "+"}</button>
+              </div>
+              ${isExp ? `<div class="ng-group-children">${childrenHtml}</div>` : ""}
+            </div>
+          `;
+        } else {
+          productByIdx.set(Number(entry.idx), entry);
+          html += renderSingleProductItemHtml(entry);
+        }
+      }
+
+      if (showingItems < totalItems) {
+        const remaining = totalItems - showingItems;
+        const nextAdd = Math.min(50, remaining);
+        html += `
+          <div class="show-more-wrap">
+            <button type="button" class="show-more-btn" id="btnNgShowMore">
+              Show More (+${nextAdd}) &middot; ${fmtNum(remaining)} remaining
+            </button>
+          </div>
+        `;
+      }
+
+      container.innerHTML = html;
+      container.scrollTop = prevScroll;
+
+      // Wire webid links
+      container.querySelectorAll(".webid-link").forEach((a) => {
+        a.addEventListener("click", (e) => e.stopPropagation());
+      });
+
+      // Wire group expand/collapse
+      container.querySelectorAll(".ng-group-wrap[data-ng-group]").forEach((gWrap) => {
+        const gKey = gWrap.getAttribute("data-ng-group");
+        const row = gWrap.querySelector(".ng-group-row");
+        const toggleGroup = () => {
+          if (state.expandedGroups.has(gKey)) {
+            state.expandedGroups.delete(gKey);
+          } else {
+            state.expandedGroups.set(gKey, { extraItems: [], loading: false, loadedAll: false });
+          }
+          renderProducts(state.productsData);
+        };
+        if (row) {
+          row.addEventListener("click", () => {
+            if (shouldIgnoreClickForSelection()) return;
+            toggleGroup();
+          });
+        }
+        const moreBtn = gWrap.querySelector(`[data-ng-group-more="${CSS.escape(gKey)}"]`);
+        if (moreBtn) {
+          moreBtn.addEventListener("click", async (e) => {
+            e.stopPropagation();
+            const cur = state.expandedGroups.get(gKey) || { extraItems: [], loading: false, loadedAll: false };
+            if (cur.loading) return;
+            cur.loading = true;
+            state.expandedGroups.set(gKey, cur);
+            renderProducts(state.productsData);
+            try {
+              const entry = (data.items || []).find((it) => it.is_group && it.group_key === gKey);
+              const offset = ((entry && entry.children ? entry.children.length : 0) + cur.extraItems.length);
+              const params = new URLSearchParams({
+                category: state.selectedCategory,
+                group_key: gKey,
+                offset: String(offset),
+                limit: "100",
+              });
+              if (state.prodSearch.trim()) params.set("q", state.prodSearch.trim());
+              const res = await fetch("/api/name-gen/group-items?" + params.toString());
+              const gd = await res.json();
+              cur.loading = false;
+              if (gd && gd.ok && Array.isArray(gd.items)) {
+                cur.extraItems = [...cur.extraItems, ...gd.items];
+                cur.loadedAll = !gd.has_more;
+              }
+              renderProducts(state.productsData);
+            } catch (_err) {
+              cur.loading = false;
+              renderProducts(state.productsData);
+            }
+          });
+        }
+      });
+
+      // Wire individual product rows & eye buttons
+      container.querySelectorAll(".product-item-wrap[data-ng-prod-idx]").forEach((wrap) => {
+        const pIdx = Number(wrap.getAttribute("data-ng-prod-idx"));
+        const row = wrap.querySelector(".product-row");
+        if (row) {
+          row.addEventListener("click", () => {
+            if (shouldIgnoreClickForSelection()) return;
+            state.expandedProdIdx = state.expandedProdIdx === pIdx ? null : pIdx;
+            if (state.expandedProdIdx === pIdx) state.expandedSpecIdx = null;
+            renderProducts(state.productsData);
+          });
+        }
+        const specBtn = wrap.querySelector('[data-ng-spec="1"]');
+        if (specBtn) {
+          specBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.expandedSpecIdx = state.expandedSpecIdx === pIdx ? null : pIdx;
+            if (state.expandedSpecIdx === pIdx) state.expandedProdIdx = null;
+            renderProducts(state.productsData);
+          });
+        }
+        wireSpecSearch(wrap);
+      });
+
+      const showMoreBtn = document.getElementById("btnNgShowMore");
+      if (showMoreBtn) {
+        showMoreBtn.addEventListener("click", () => {
+          state.limit += 50;
+          loadProducts();
+        });
+      }
+    }
+
+    // Header Actions & Search Bindings
+    document.getElementById("btnNgAddFormat").addEventListener("click", () => {
+      startCreateFormatDraft();
+    });
+
+    document.getElementById("btnNgSetGlobal").addEventListener("click", async () => {
+      if (state.selectedCategory || state.checkedFormatIds.size === 0) return;
+      await mutateFormat({
+        action: "set_global",
+        scope: "global",
+        format_ids: Array.from(state.checkedFormatIds),
+      });
+    });
+
+    document.getElementById("btnNgRunStop").addEventListener("click", startOrStopRun);
+
+    document.getElementById("btnNgClearFormats").addEventListener("click", () => {
+      if (state.jobState && state.jobState.running) return;
+      if (state.checkedFormatIds.size === 0) return;
+      state.checkedFormatIds.clear();
+      state.limit = 50;
+      renderFormats();
+      loadProducts();
+    });
+
+    document.getElementById("btnNgResetView").addEventListener("click", () => {
+      if (state.jobState && state.jobState.running) return;
+      state.selectedCategory = "";
+      state.checkedFormatIds.clear();
+      state.editingDraft = null;
+      state.attrSearch = "";
+      state.catSearch = "";
+      state.prodSearch = "";
+      state.expandedGroups.clear();
+      state.expandedProdIdx = null;
+      state.expandedSpecIdx = null;
+      state.limit = 50;
+      document.getElementById("ngAttrSearchInput").value = "";
+      document.getElementById("ngCatSearchInput").value = "";
+      document.getElementById("ngProdSearchInput").value = "";
+      syncHeaderControls();
+      renderGlobalSummary();
+      renderAttributes();
+      renderCategories();
+      renderFormats();
+      loadProducts();
+    });
+
+    document.getElementById("btnNgClearAttr").addEventListener("click", () => {
+      state.attrSearch = "";
+      document.getElementById("ngAttrSearchInput").value = "";
+      syncHeaderControls();
+      renderAttributes();
+    });
+
+    document.getElementById("btnNgResetCats").addEventListener("click", () => {
+      if (state.jobState && state.jobState.running) return;
+      const hadCat = Boolean(state.selectedCategory);
+      state.selectedCategory = "";
+      state.catSearch = "";
+      document.getElementById("ngCatSearchInput").value = "";
+      if (hadCat) {
+        state.checkedFormatIds.clear();
+        state.editingDraft = null;
+        state.openReportIds.clear();
+        state.expandedGroups.clear();
+        state.limit = 50;
+        loadProducts();
+      }
+      syncHeaderControls();
+      renderGlobalSummary();
+      renderAttributes();
+      renderCategories();
+      renderFormats();
+    });
+
+    // Options Dropdown (priority, in, with, and, custom text)
+    (function initOptionsDropdown() {
+      const wrap = document.getElementById("ngOptsDdWrap");
+      const btn = document.getElementById("ngOptsDdBtn");
+      const menu = document.getElementById("ngOptsDdMenu");
+      if (!wrap || !btn || !menu) return;
+
+      const closeMenu = () => {
+        menu.classList.remove("open");
+        btn.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      };
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        btn.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
+      });
+
+      menu.querySelectorAll("[data-ng-elem]").forEach((item) => {
+        item.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const elem = item.getAttribute("data-ng-elem");
+          closeMenu();
+          insertElementIntoDraft(elem);
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) closeMenu();
+      });
+      document.addEventListener("keydown", (e) => {
+        if (e.key === "Escape") closeMenu();
+      });
+    })();
+
+    // Search inputs
+    const attrSearchInp = document.getElementById("ngAttrSearchInput");
+    attrSearchInp.addEventListener("input", (e) => {
+      state.attrSearch = e.target.value;
+      syncHeaderControls();
+      renderAttributes();
+    });
+    document.getElementById("btnNgClearAttrSearch").addEventListener("click", () => {
+      attrSearchInp.value = "";
+      state.attrSearch = "";
+      syncHeaderControls();
+      renderAttributes();
+      attrSearchInp.focus();
+    });
+
+    const catSearchInp = document.getElementById("ngCatSearchInput");
+    catSearchInp.addEventListener("input", (e) => {
+      state.catSearch = e.target.value;
+      syncHeaderControls();
+      renderCategories();
+    });
+    document.getElementById("btnNgClearCatSearch").addEventListener("click", () => {
+      catSearchInp.value = "";
+      state.catSearch = "";
+      syncHeaderControls();
+      renderCategories();
+      catSearchInp.focus();
+    });
+
+    const prodSearchInp = document.getElementById("ngProdSearchInput");
+    prodSearchInp.addEventListener("input", (e) => {
+      state.prodSearch = e.target.value;
+      state.limit = 50;
+      syncHeaderControls();
+      clearTimeout(prodDebounce);
+      prodDebounce = setTimeout(loadProducts, 220);
+    });
+    document.getElementById("btnNgClearProdSearch").addEventListener("click", () => {
+      prodSearchInp.value = "";
+      state.prodSearch = "";
+      state.limit = 50;
+      clearTimeout(prodDebounce);
+      syncHeaderControls();
+      loadProducts();
+      prodSearchInp.focus();
+    });
+
+    // Export button
+    document.getElementById("btnNgExport").addEventListener("click", async () => {
+      const btn = document.getElementById("btnNgExport");
+      if (!btn || state.isExporting) return;
+      state.isExporting = true;
+      btn.disabled = true;
+      btn.classList.add("is-exporting");
+      try {
+        const params = new URLSearchParams(buildProductQuery());
+        params.delete("limit");
+        const res = await fetch("/api/name-gen/export?" + params.toString());
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        const disp = res.headers.get("Content-Disposition") || "";
+        const m = disp.match(/filename\*?=(?:UTF-8'')?["']?([^"';]+)["']?/i);
+        const fname = m && m[1] ? decodeURIComponent(m[1].trim()) : "generated_product_names.xlsx";
+        const blob = await res.blob();
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement("a");
+        a.href = url;
+        a.download = fname;
+        document.body.appendChild(a);
+        a.click();
+        a.remove();
+        URL.revokeObjectURL(url);
+      } catch (err) {
+        console.error("Export failed:", err);
+        alert("Unable to export generated names XLSX.");
+      } finally {
+        state.isExporting = false;
+        btn.classList.remove("is-exporting");
+        const scopeTotal = Number((state.productsData && state.productsData.total_products_in_scope) || 0);
+        btn.disabled = scopeTotal === 0;
+      }
+    });
+
+    loadInitState();
+  </script>
+</body>
+
+</html>

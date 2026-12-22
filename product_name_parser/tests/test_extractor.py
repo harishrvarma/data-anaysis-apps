@@ -773,3 +773,172 @@ def test_ignored_derived_words_ignores_furniture_unless_exact_collection() -> No
     # Full exact "Furniture Collection" still matches
     r2 = ext.extract("Glory Furniture Collection Chest in White", ref_brand="Glory", ref_category="Media Chests")
     assert r2.attributes_dict["Collection"] == "Furniture Collection"
+
+
+def test_allow_single_resolves_with_1sb_and_cascades_metal_bunk_bed() -> None:
+    from product_name_parser.pipeline import run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("224", "collection_type", "Collection", "Clapton Collection", "Clapton"),
+            ("224", "collection_type", "Collection", "Metal Collection", "Metal"),
+            ("240", "bed_size_measure", "Bed Size", "Twin Over Full", "Twin-Full"),
+            ("218", "bed_type", "Bed Type", "Metal Bed", "Metal"),
+            ("218", "bed_type", "Bed Type", "Bunk Bed", "Bunk"),
+            ("217", "ptype", "PType", "Bunk Bed", ""),
+            ("220", "material_type", "Material", "Metal", ""),
+            ("221", "color", "Color", "Metal", ""),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION", "SYNONYMS"],
+    )
+    approved_df = pd.DataFrame(
+        [
+            ("17", "Bedroom/Beds", "218", "Bed Type", 99.9, 3, 0, 1),
+            ("17", "Bedroom/Beds", "240", "Bed Size", 99.9, 4, 0, 0),
+            ("17", "Bedroom/Beds", "217", "Product Type", 99.9, 5, 1, 1),
+            ("17", "Bedroom/Beds", "224", "Collection", 95.0, 7, 0, 1),
+            ("17", "Bedroom/Beds", "220", "Material", 99.0, 9, 0, 0),
+            ("17", "Bedroom/Beds", "221", "Color", 99.0, 11, 1, 0),
+        ],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %", "POSITION", "TOLERATE", "ALLOW SINGLE"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "1",
+                "CATEGORY ID": "17",
+                "PRODUCT CATEGORY": "Beds",
+                "PRODUCT CATEGORY PATH": "Bedroom/Beds",
+                "BRAND": "Furniture of America",
+                "WEB ID": "qb1164296",
+                "PRODUCT NAME": "Clapton Twin Over Full Metal Bunk Bed",
+                "collection_type": "Clapton Collection",
+                "bed_size_measure": "Twin Over Full",
+                "bed_type": "Bunk Bed",
+                "ptype": "Bunk Bed",
+                "material_type": "Metal",
+                "color": "",
+            },
+            {
+                "PRODUCT ID": "2",
+                "CATEGORY ID": "17",
+                "PRODUCT CATEGORY": "Beds",
+                "PRODUCT CATEGORY PATH": "Bedroom/Beds",
+                "BRAND": "Furniture of America",
+                "WEB ID": "qb_fallback_first",
+                "PRODUCT NAME": "Clapton Twin Over Full Metal Bunk Bed",
+                "collection_type": "Clapton Collection",
+                "bed_size_measure": "Twin Over Full",
+                "bed_type": "Panel Bed",  # Neither Metal nor Bunk Bed matches -> keep first ("Metal") on Bed Type, cascade Bunk Bed to PType
+                "ptype": "Bunk Bed",
+                "material_type": "Wood",
+                "color": "",
+            },
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=False),
+    )
+    d0 = json.loads(res.all_products_df.iloc[0]["Data"])
+    assert d0["Collection"] == "Clapton"
+    assert d0["Bed Size"] == "Twin Over Full"
+    assert d0["Bed Type"] == "Bunk Bed"
+    assert d0["Material"] == "Metal"
+
+    d1 = json.loads(res.all_products_df.iloc[1]["Data"])
+    assert d1["Bed Type"] == "Metal"
+    assert d1["PType"] == "Bunk Bed"
+
+
+def test_material_runtime_color_fallback_and_existing_color_guard() -> None:
+    from product_name_parser.pipeline import run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("217", "ptype", "PType", "Chest", ""),
+            ("220", "material_type", "Material", "Cherry", ""),
+            ("220", "material_type", "Material", "Wood", ""),
+            ("221", "color", "Color", "White", ""),
+            ("221", "color", "Color", "Black", ""),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION", "SYNONYMS"],
+    )
+    approved_df = pd.DataFrame(
+        [
+            ("38", "Bedroom/Chests", "217", "Product Type", 99.0, 2, 1, 1),
+            ("38", "Bedroom/Chests", "220", "Material", 98.0, 5, 0, 0),
+            ("38", "Bedroom/Chests", "221", "Color", 99.0, 8, 1, 0),
+        ],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %", "POSITION", "TOLERATE", "ALLOW SINGLE"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "1",
+                "CATEGORY ID": "38",
+                "PRODUCT CATEGORY": "Chests",
+                "PRODUCT CATEGORY PATH": "Bedroom/Chests",
+                "BRAND": "",
+                "WEB ID": "qb_m1",
+                "PRODUCT NAME": "Chest in Cherry",
+                "material_type": "Wood",
+                "color": "Cherry",  # Mismatches Material, matches Color, Color not already matched -> move Cherry to Color
+            },
+            {
+                "PRODUCT ID": "2",
+                "CATEGORY ID": "38",
+                "PRODUCT CATEGORY": "Chests",
+                "PRODUCT CATEGORY PATH": "Bedroom/Chests",
+                "BRAND": "",
+                "WEB ID": "qb_m2",
+                "PRODUCT NAME": "White Chest in Cherry",
+                "material_type": "Wood",
+                "color": "White",  # Color already has "White" matching 1SB Color -> keep Cherry in Material
+            },
+            {
+                "PRODUCT ID": "3",
+                "CATEGORY ID": "38",
+                "PRODUCT CATEGORY": "Chests",
+                "PRODUCT CATEGORY PATH": "Bedroom/Chests",
+                "BRAND": "",
+                "WEB ID": "qb_m3",
+                "PRODUCT NAME": "Wood Chest in Black",
+                "material_type": "",
+                "color": "Black",  # Wood doesn't match Color -> keep Wood in Material
+            },
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=False),
+    )
+    d0 = json.loads(res.all_products_df.iloc[0]["Data"])
+    assert "Material" not in d0
+    assert d0["Color"] == "Cherry"
+
+    d1 = json.loads(res.all_products_df.iloc[1]["Data"])
+    assert d1["Material"] == "Cherry"
+    assert d1["Color"] == "White"
+
+    d2 = json.loads(res.all_products_df.iloc[2]["Data"])
+    assert d2["Material"] == "Wood"
+    assert d2["Color"] == "Black"

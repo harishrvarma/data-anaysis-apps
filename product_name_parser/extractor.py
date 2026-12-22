@@ -13,6 +13,7 @@ from rapidfuzz import fuzz, process
 
 from .attribute_analyser import AttributeCandidate, AttributeDictionary, normalize_phrase
 from .config import DEFAULT_STOPWORDS, ExtractionConfig
+from .matching import values_match_with_synonyms
 
 logger = logging.getLogger(__name__)
 
@@ -596,6 +597,8 @@ class ProductAttributeExtractor:
         attr_priority_pcts: Optional[Dict[str, float]] = None,
         scope_key: str = "",
         single_value_attr_ids: Optional[Set[str]] = None,
+        ref_specs: Optional[Dict[str, str]] = None,
+        tolerate_attr_ids: Optional[Set[str]] = None,
     ) -> ExtractionResult:
         """Extract structured attributes and ordered format signature from a single product name."""
         raw_name = "" if product_name is None else str(product_name)
@@ -604,9 +607,19 @@ class ProductAttributeExtractor:
         brand_str = "" if ref_brand is None or str(ref_brand).lower() == "nan" else str(ref_brand).strip()
         cat_str = "" if ref_category is None or str(ref_category).lower() == "nan" else str(ref_category).strip()
 
+        ref_specs_low: Dict[str, str] = {}
+        if ref_specs:
+            for rk, rv in ref_specs.items():
+                rks = str(rk or "").strip().lower()
+                rvs = str(rv or "").strip()
+                if rks and rvs and rvs.lower() not in {"nan", "none"}:
+                    ref_specs_low[rks] = rvs
+
         pct_sig: Any = scope_key or (tuple(sorted(attr_priority_pcts.items())) if attr_priority_pcts else "")
         single_sig: Any = tuple(sorted(single_value_attr_ids)) if single_value_attr_ids else ()
-        cache_key = (raw_name, brand_str, cat_str, pct_sig, single_sig)
+        tol_sig: Any = tuple(sorted(tolerate_attr_ids)) if tolerate_attr_ids else ()
+        specs_sig: Any = tuple(sorted(ref_specs_low.items())) if ref_specs_low else ()
+        cache_key = (raw_name, brand_str, cat_str, pct_sig, single_sig, tol_sig, specs_sig)
         if cache_key in self._product_cache:
             return self._product_cache[cache_key]
 
@@ -845,13 +858,13 @@ class ProductAttributeExtractor:
             if not item[8]
         )
 
-        # Pass 3: Disambiguate Mapped spans left-to-right, and route Not-Mapped spans to other_attributes_dict
-        matches: List[ExtractedMatch] = []
+        # Pass 3A: Provisional Mapped assignment in POSITION priority order (without immediate ALLOW SINGLE lock-out)
+        # so multi-candidate ALLOW SINGLE=1 conflicts can be resolved cleanly against 1SB Data before cascading.
         unapproved_items: List[Tuple[int, int, int, int, str, List[AttributeCandidate], str, float]] = []
+        prov_items: List[Dict[str, Any]] = []
         collections_matched = 0
         past_collection_zone = False
         review_reasons: List[str] = []
-        assigned_single_values: Dict[str, str] = {}
 
         _post_coll_codes = {
             "ptype",
@@ -877,13 +890,45 @@ class ProductAttributeExtractor:
             "product_design",
         }
 
+        def _spec_lookup(attr_name: str, attr_code: str = "") -> str:
+            if not ref_specs_low:
+                return ""
+            an_l = attr_name.strip().lower()
+            v = ref_specs_low.get(an_l, "")
+            if not v and (an_l == "ptype" or attr_code == "ptype"):
+                v = ref_specs_low.get("product type", "")
+            elif not v and an_l == "product type":
+                v = ref_specs_low.get("ptype", "")
+            return v
+
+        def _filter_cascade_cands(raw_cands: List[AttributeCandidate], s_clean_val: str, blocked_single_keys: Set[str]) -> List[AttributeCandidate]:
+            out_c: List[AttributeCandidate] = []
+            s_n1 = normalize_phrase(s_clean_val, hyphen_to_space=False)
+            s_n2 = normalize_phrase(s_clean_val, hyphen_to_space=True)
+            is_direct_non_coll = (s_n1 in self._direct_non_collection_norms) or (s_n2 in self._direct_non_collection_norms)
+            is_ign_der = (s_n1 in self._ignored_derived_norms) or (s_n2 in self._ignored_derived_norms)
+            for c in raw_cands:
+                sk = c.attribute_id or c.attribute_name.lower()
+                if sk in blocked_single_keys:
+                    continue
+                if c.is_derived_alias and c.attribute_code == "collection_type" and (is_direct_non_coll or is_ign_der):
+                    continue
+                out_c.append(c)
+            return out_c
+
         for item_idx, (s_char, e_char, i, j, s_clean, cands, m_type, conf, is_unapp) in enumerate(all_items):
             if is_unapp:
                 unapproved_items.append((s_char, e_char, i, j, s_clean, cands, m_type, conf))
                 continue
 
-            # Enforce collection limit AND disallow derived Collection aliases once descriptive/product attributes have started
-            if collections_matched >= self.config.max_collections_per_product or (collections_matched > 0 and past_collection_zone):
+            # When ALLOW SINGLE is not governing Collection, preserve existing derived Collection zone guard
+            coll_single_managed = bool(
+                single_value_attr_ids
+                and any(c.attribute_code == "collection_type" and c.attribute_id in single_value_attr_ids for c in cands)
+            )
+            if not coll_single_managed and (
+                collections_matched >= self.config.max_collections_per_product or (collections_matched > 0 and past_collection_zone)
+            ):
                 non_derived_coll = [c for c in cands if not (c.is_derived_alias and c.attribute_code == "collection_type")]
                 if not non_derived_coll:
                     for k in range(i, j):
@@ -892,50 +937,7 @@ class ProductAttributeExtractor:
                 cands = non_derived_coll
 
             span_norm = normalize_phrase(s_clean)
-            if single_value_attr_ids:
-                non_single_blocked = [
-                    c for c in cands
-                    if not (
-                        c.attribute_id in single_value_attr_ids
-                        and (c.attribute_id or c.attribute_name.lower()) in assigned_single_values
-                    )
-                ]
-                if not non_single_blocked:
-                    same_dup = all(
-                        assigned_single_values.get(c.attribute_id or c.attribute_name.lower()) == span_norm
-                        for c in cands
-                    )
-                    if not same_dup:
-                        # Fallback to Not-Mapped attributes if allowed_attr_ids is scoped
-                        fb_cands: List[AttributeCandidate] = []
-                        fb_mtype = ""
-                        fb_conf = conf
-                        if allowed_attr_ids is not None:
-                            fb_cands, fb_mtype = self._find_exact_candidates(
-                                s_clean, brand_str, ref_brand_lower, allowed_attr_ids=None, exclude_attr_ids=allowed_attr_ids
-                            )
-                            fb_conf = 100.0
-                            if not fb_cands and self.config.enable_fuzzy:
-                                fb_res = self._fuzzy_lookup_all(
-                                    normalize_phrase(s_clean, hyphen_to_space=True),
-                                    ref_cat_lower,
-                                    allowed_attr_ids=None,
-                                    attr_priority_pcts=None,
-                                    exclude_attr_ids=allowed_attr_ids,
-                                )
-                                if fb_res is not None:
-                                    fb_cands, fb_conf = fb_res
-                                    fb_mtype = "Fuzzy"
-                        if fb_cands:
-                            unapproved_items.append((s_char, e_char, i, j, s_clean, fb_cands, fb_mtype, fb_conf))
-                        else:
-                            for k in range(i, j):
-                                claimed[k] = False
-                    continue
-                cands = non_single_blocked
-
             in_clause_active = i > first_in_idx
-            # Check if adjacent matched span is strongly Material
             has_adj_mat = False
             for adj_offset in (-1, 1):
                 adj_i = item_idx + adj_offset
@@ -951,20 +953,202 @@ class ProductAttributeExtractor:
                 in_clause_active=in_clause_active,
                 has_later_in_color=has_later_in_color,
                 has_adjacent_material=has_adj_mat,
-                collection_already_found=collections_matched > 0,
+                collection_already_found=(not coll_single_managed and collections_matched > 0),
                 span_norm=span_norm,
                 attr_priority_pcts=attr_priority_pcts,
             )
-
-            if single_value_attr_ids and chosen.attribute_id in single_value_attr_ids:
-                assigned_single_values.setdefault(
-                    chosen.attribute_id or chosen.attribute_name.lower(), span_norm
-                )
 
             if chosen.attribute_code == "collection_type" or chosen.attribute_name.lower() == "collection":
                 collections_matched += 1
             elif chosen.attribute_code in _post_coll_codes:
                 past_collection_zone = True
+
+            prov_items.append(
+                {
+                    "item_idx": item_idx,
+                    "s_char": s_char,
+                    "e_char": e_char,
+                    "i": i,
+                    "j": j,
+                    "s_clean": s_clean,
+                    "span_norm": span_norm,
+                    "m_type": m_type,
+                    "conf": conf,
+                    "orig_cands": list(cands),
+                    "chosen": chosen,
+                    "is_ambig": is_ambig,
+                    "competing": competing,
+                    "in_clause_active": in_clause_active,
+                    "has_adj_mat": has_adj_mat,
+                }
+            )
+
+        # Pass 3B: Iteratively resolve ALLOW SINGLE=1 attributes holding >1 distinct candidate values against 1SB Data,
+        # cascading rejected values to remaining attributes until every ALLOW SINGLE=1 attribute has at most 1 value.
+        canon_by_label = self.attr_dict.canon_by_label
+        locked_single_keys: Set[str] = set()
+        if single_value_attr_ids:
+            max_iters = len(prov_items) + 10
+            for _iter in range(max_iters):
+                by_single_key: Dict[str, List[Dict[str, Any]]] = {}
+                for it in prov_items:
+                    c = it["chosen"]
+                    if c.attribute_id in single_value_attr_ids:
+                        sk = c.attribute_id or c.attribute_name.lower()
+                        by_single_key.setdefault(sk, []).append(it)
+
+                conflict_key: Optional[str] = None
+                best_conflict_prio = float("-inf")
+                for sk, sk_items in by_single_key.items():
+                    distinct_norms = list(dict.fromkeys(it["span_norm"] for it in sk_items))
+                    if len(distinct_norms) > 1:
+                        prio_v = self._attr_pct(sk_items[0]["chosen"], attr_priority_pcts) if attr_priority_pcts else float(sk_items[0]["chosen"].priority)
+                        if prio_v > best_conflict_prio:
+                            best_conflict_prio = prio_v
+                            conflict_key = sk
+                if conflict_key is None:
+                    break
+
+                locked_single_keys.add(conflict_key)
+                sk_items = by_single_key[conflict_key]
+                rep_c = sk_items[0]["chosen"]
+                spec_val = _spec_lookup(rep_c.attribute_name, rep_c.attribute_code)
+                is_tol = bool(tolerate_attr_ids and rep_c.attribute_id in tolerate_attr_ids)
+
+                win_norm: Optional[str] = None
+                if spec_val:
+                    for it in sk_items:
+                        if values_match_with_synonyms(
+                            it["s_clean"], spec_val, rep_c.attribute_name, canon_by_label, tolerate=is_tol
+                        ):
+                            win_norm = it["span_norm"]
+                            break
+                # Fallback when none matched 1SB Data (or no 1SB Data): keep the first value assigned
+                if win_norm is None:
+                    win_norm = sk_items[0]["span_norm"]
+
+                rejected = [it for it in sk_items if it["span_norm"] != win_norm]
+                to_remove_ids: Set[int] = set()
+                for rej in rejected:
+                    rem_cands = _filter_cascade_cands(rej["orig_cands"], rej["s_clean"], locked_single_keys)
+                    if rem_cands:
+                        new_chosen, new_ambig, new_comp = self._disambiguate(
+                            candidates=rem_cands,
+                            ref_brand_lower=ref_brand_lower,
+                            ref_cat_lower=ref_cat_lower,
+                            in_clause_active=rej["in_clause_active"],
+                            has_later_in_color=has_later_in_color,
+                            has_adjacent_material=rej["has_adj_mat"],
+                            collection_already_found=False,
+                            span_norm=rej["span_norm"],
+                            attr_priority_pcts=attr_priority_pcts,
+                        )
+                        rej["chosen"] = new_chosen
+                        rej["is_ambig"] = new_ambig
+                        rej["competing"] = new_comp
+                    else:
+                        to_remove_ids.add(id(rej))
+                        fb_cands: List[AttributeCandidate] = []
+                        fb_mtype = ""
+                        fb_conf = rej["conf"]
+                        if allowed_attr_ids is not None:
+                            fb_cands, fb_mtype = self._find_exact_candidates(
+                                rej["s_clean"], brand_str, ref_brand_lower, allowed_attr_ids=None, exclude_attr_ids=allowed_attr_ids
+                            )
+                            fb_conf = 100.0
+                            if not fb_cands and self.config.enable_fuzzy:
+                                fb_res = self._fuzzy_lookup_all(
+                                    normalize_phrase(rej["s_clean"], hyphen_to_space=True),
+                                    ref_cat_lower,
+                                    allowed_attr_ids=None,
+                                    attr_priority_pcts=None,
+                                    exclude_attr_ids=allowed_attr_ids,
+                                )
+                                if fb_res is not None:
+                                    fb_cands, fb_conf = fb_res
+                                    fb_mtype = "Fuzzy"
+                        if fb_cands:
+                            unapproved_items.append(
+                                (rej["s_char"], rej["e_char"], rej["i"], rej["j"], rej["s_clean"], fb_cands, fb_mtype, fb_conf)
+                            )
+                        else:
+                            for k in range(rej["i"], rej["j"]):
+                                claimed[k] = False
+
+                if to_remove_ids:
+                    prov_items = [it for it in prov_items if id(it) not in to_remove_ids]
+
+        # Pass 3C: Special case for Material -> Color runtime fallback:
+        # When Material holds 1 value that does NOT match 1SB Material (or no 1SB Material), check 1SB Color:
+        # only move to Color if it matches 1SB Color AND Color does not already hold a value matching 1SB Color.
+        if ref_specs_low:
+            mat_items = [
+                it for it in prov_items
+                if it["chosen"].attribute_code == "material_type" or it["chosen"].attribute_name.strip().lower() == "material"
+            ]
+            distinct_mat_norms = list(dict.fromkeys(it["span_norm"] for it in mat_items))
+            if len(distinct_mat_norms) == 1 and mat_items:
+                mat_it = mat_items[0]
+                mat_c = mat_it["chosen"]
+                mat_tol = bool(tolerate_attr_ids and mat_c.attribute_id in tolerate_attr_ids)
+                sb_mat = _spec_lookup("Material", "material_type")
+                mat_matches_sb = bool(sb_mat) and values_match_with_synonyms(
+                    mat_it["s_clean"], sb_mat, "Material", canon_by_label, tolerate=mat_tol
+                )
+                if not mat_matches_sb:
+                    sb_color = _spec_lookup("Color", "color")
+                    if sb_color:
+                        color_ids = self.attr_dict.label_to_ids.get("color", set())
+                        color_tol = bool(tolerate_attr_ids and color_ids and bool(tolerate_attr_ids & color_ids))
+                        color_items = [
+                            it for it in prov_items
+                            if it["chosen"].attribute_code in {"color", "color_gen"} or it["chosen"].attribute_name.strip().lower() == "color"
+                        ]
+                        color_already_matched = any(
+                            values_match_with_synonyms(cit["s_clean"], sb_color, "Color", canon_by_label, tolerate=color_tol)
+                            for cit in color_items
+                        )
+                        if not color_already_matched and values_match_with_synonyms(
+                            mat_it["s_clean"], sb_color, "Color", canon_by_label, tolerate=color_tol
+                        ):
+                            cand_color = next(
+                                (c for c in mat_it["orig_cands"] if c.attribute_code in {"color", "color_gen"} or c.attribute_name.strip().lower() == "color"),
+                                None,
+                            )
+                            color_aid = next(iter(color_ids), "") if color_ids else "221"
+                            if cand_color is None:
+                                cand_color = AttributeCandidate(
+                                    attribute_name="Color",
+                                    attribute_code="color",
+                                    canonical_option=mat_it["s_clean"],
+                                    attribute_id=color_aid,
+                                    is_derived_alias=False,
+                                    priority=self.config.attribute_priority.get("color", 80),
+                                )
+                            color_allowed = allowed_attr_ids is None or (color_ids and bool(color_ids & allowed_attr_ids)) or (cand_color.attribute_id in allowed_attr_ids)
+                            moved_ids: Set[int] = set()
+                            for mit in mat_items:
+                                if color_allowed:
+                                    mit["chosen"] = cand_color
+                                    mit["is_ambig"] = False
+                                    mit["competing"] = []
+                                else:
+                                    moved_ids.add(id(mit))
+                                    unapproved_items.append(
+                                        (mit["s_char"], mit["e_char"], mit["i"], mit["j"], mit["s_clean"], [cand_color], mit["m_type"], mit["conf"])
+                                    )
+                            if moved_ids:
+                                prov_items = [it for it in prov_items if id(it) not in moved_ids]
+
+        # Build final ExtractedMatch objects from resolved provisional Mapped items
+        matches: List[ExtractedMatch] = []
+        for it in prov_items:
+            s_char, e_char = it["s_char"], it["e_char"]
+            s_clean = it["s_clean"]
+            i, j = it["i"], it["j"]
+            m_type, conf = it["m_type"], it["conf"]
+            chosen = it["chosen"]
+            is_ambig, competing = it["is_ambig"], it["competing"]
 
             if m_type == "Fuzzy" and "-" in s_clean:
                 canon_low = chosen.canonical_option.strip().lower()

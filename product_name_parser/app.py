@@ -54,6 +54,14 @@ from .config import (
 from .extractor import ProductAttributeExtractor, compute_unidentified_words_and_spans, find_value_spans_in_name
 from .file_handler import _sanitize_excel_cell, detect_product_columns, load_attribute_master, load_product_master
 from .format_identifier import _missing_format_id_from_index, sort_attributes_general_order
+from .matching import (
+    _MATCH_GLUE_WORDS,
+    _NUM_WORD_MAP,
+    canon_norm_key as _canon_norm_key,
+    extract_norm_words as _extract_norm_words,
+    normalize_match_phrase as _normalize_match_phrase,
+    values_match_with_synonyms as _values_match_with_synonyms,
+)
 from .name_generator import (
     NameGenCancelledError,
     build_grouped_products_view,
@@ -69,8 +77,10 @@ from .pipeline import (
     PipelineCancelledError,
     build_category_attr_rules,
     build_category_single_attr_rules,
+    build_category_tolerate_attr_rules,
     compute_other_attributes_map,
     resolve_category_scope,
+    resolve_category_tolerate_ids,
     run_extraction_pipeline,
     save_all_outputs,
 )
@@ -341,6 +351,7 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
             cat_attrs_df
         )
         cat_id_singles, cat_path_singles, cat_leaf_singles = build_category_single_attr_rules(cat_attrs_df)
+        cat_id_tol, cat_path_tol, cat_leaf_tol = build_category_tolerate_attr_rules(cat_attrs_df)
 
         webid_meta: Dict[str, Tuple[str, str]] = {}
         if prod_path and prod_path.exists():
@@ -380,6 +391,10 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
         _DETAIL_CACHE["cat_id_singles"] = cat_id_singles
         _DETAIL_CACHE["cat_path_singles"] = cat_path_singles
         _DETAIL_CACHE["cat_leaf_singles"] = cat_leaf_singles
+        _DETAIL_CACHE["cat_id_tol"] = cat_id_tol
+        _DETAIL_CACHE["cat_path_tol"] = cat_path_tol
+        _DETAIL_CACHE["cat_leaf_tol"] = cat_leaf_tol
+        _DETAIL_CACHE["master"] = _get_product_master_lookup()
         _DETAIL_CACHE["webid_meta"] = webid_meta
         return _DETAIL_CACHE
 
@@ -671,140 +686,6 @@ def _lookup_product_specs(
                 if label not in specs:
                     specs[label] = val_s
     return specs
-
-
-_NUM_WORD_MAP: Dict[str, str] = {
-    "zero": "0", "one": "1", "two": "2", "three": "3", "four": "4",
-    "five": "5", "six": "6", "seven": "7", "eight": "8", "nine": "9",
-    "ten": "10", "eleven": "11", "twelve": "12", "thirteen": "13", "fourteen": "14",
-    "fifteen": "15", "sixteen": "16", "seventeen": "17", "eighteen": "18", "nineteen": "19",
-    "twenty": "20", "thirty": "30", "forty": "40", "fifty": "50",
-}
-
-
-_MATCH_GLUE_WORDS: FrozenSet[str] = frozenset(
-    {"and", "with", "in", "of", "for", "the", "a", "an", "on", "to", "by", "at", "or"}
-)
-
-
-def _canon_norm_key(text: str) -> str:
-    """Normalize special characters (periods, apostrophes, punctuation) for internal option/synonym comparison."""
-    s = str(text or "").strip().lower()
-    if not s:
-        return ""
-    s = re.sub(r"(?<!\d)['’]", "", s)
-    s = re.sub(r"(?<!\d)\.|\.(?!\d)", " ", s)
-    s = re.sub(r'(?<!\d)"', " ", s)
-    s = re.sub(r"[-_/,&:;!?*()\[\]{}`~@#$%^*+=|\\]+", " ", s)
-    return " ".join(s.split())
-
-
-def _normalize_match_phrase(text: str) -> str:
-    """Normalize punctuation, number words (three -> 3), and trailing plurals (drawers -> drawer) for matching."""
-    cleaned = _canon_norm_key(text)
-    parts: List[str] = []
-    for tok in cleaned.split():
-        t = _NUM_WORD_MAP.get(tok, tok)
-        if len(t) > 3 and t.endswith("s") and not t.endswith("ss"):
-            t = t[:-1]
-        parts.append(t)
-    return " ".join(parts)
-
-
-def _extract_norm_words(text: str, canon_map: Dict[str, str]) -> Set[str]:
-    """Extract normalized content words (expanding phrase synonyms, ignoring special chars and glue words)."""
-    segments = [seg.strip() for seg in re.split(r"[,/]+", str(text or "").strip()) if seg.strip()]
-    if not segments:
-        segments = [str(text or "").strip()]
-    expanded_segs: List[str] = []
-    for seg in segments:
-        seg_k = _canon_norm_key(seg)
-        mapped = canon_map.get(seg.lower()) or canon_map.get(seg_k) if canon_map else None
-        expanded_segs.append(mapped or seg)
-    cleaned = _canon_norm_key(" ".join(expanded_segs))
-    all_toks: List[str] = []
-    for t in cleaned.split():
-        if canon_map:
-            mapped = canon_map.get(t, t)
-            if " " not in mapped:
-                t = mapped.lower()
-        t = _NUM_WORD_MAP.get(t, t)
-        if len(t) > 3 and t.endswith("s") and not t.endswith("ss"):
-            t = t[:-1]
-        if t:
-            all_toks.append(t)
-    content = {t for t in all_toks if t not in _MATCH_GLUE_WORDS}
-    return content if content else set(all_toks)
-
-
-def _values_match_with_synonyms(
-    ident_val: Any,
-    spec_val: Any,
-    attr_key: str,
-    canon_by_label: Dict[str, Dict[str, str]],
-    tolerate: bool = False,
-) -> bool:
-    """Return True when Identified value matches 1sb data (exact, synonym, special-char normalized, unordered same words, or tolerate overlap)."""
-    ident_s = str(ident_val or "").strip()
-    spec_s = str(spec_val or "").strip()
-    if not ident_s or not spec_s:
-        return False
-    if ident_s.lower() == spec_s.lower():
-        return True
-    ident_ck = _canon_norm_key(ident_s)
-    spec_ck = _canon_norm_key(spec_s)
-    if ident_ck and ident_ck == spec_ck:
-        return True
-    k_low = str(attr_key or "").strip().lower()
-    canon_map = (
-        canon_by_label.get(k_low)
-        or (canon_by_label.get("product type") if k_low == "ptype" else None)
-        or {}
-    )
-    if canon_map:
-        c_ident_v = canon_map.get(ident_s.lower()) or canon_map.get(ident_ck) or ident_ck
-        c_spec_v = canon_map.get(spec_s.lower()) or canon_map.get(spec_ck) or spec_ck
-        if _canon_norm_key(c_ident_v) == _canon_norm_key(c_spec_v):
-            return True
-    ident_parts = [p.strip() for p in ident_s.split(",") if p.strip()]
-    spec_parts = [p.strip() for p in spec_s.split(",") if p.strip()]
-    t_ident = {
-        _canon_norm_key(canon_map.get(p.lower()) or canon_map.get(_canon_norm_key(p)) or p)
-        for p in ident_parts
-    }
-    t_spec = {
-        _canon_norm_key(canon_map.get(p.lower()) or canon_map.get(_canon_norm_key(p)) or p)
-        for p in spec_parts
-    }
-    t_ident.discard("")
-    t_spec.discard("")
-    if t_ident and t_spec and (t_ident & t_spec):
-        return True
-    n_ident = {_normalize_match_phrase(p) for p in ident_parts}
-    n_spec = {_normalize_match_phrase(p) for p in spec_parts}
-    n_ident.discard("")
-    n_spec.discard("")
-    if n_ident and n_spec and (n_ident & n_spec):
-        return True
-    c_ident = {x.replace(" ", "") for x in n_ident if x.replace(" ", "")}
-    c_spec = {x.replace(" ", "") for x in n_spec if x.replace(" ", "")}
-    if c_ident and c_spec and (c_ident & c_spec):
-        return True
-
-    # Same words in any order (e.g. "White/Gold" <-> "Gold and White") matches regardless of tolerate
-    w_ident = _extract_norm_words(ident_s, canon_map)
-    w_spec = _extract_norm_words(spec_s, canon_map)
-    if w_ident and w_spec and w_ident == w_spec:
-        return True
-    wi_parts = [_extract_norm_words(p, canon_map) for p in ident_parts]
-    ws_parts = [_extract_norm_words(p, canon_map) for p in spec_parts]
-    if any(wi and ws and wi == ws for wi in wi_parts for ws in ws_parts):
-        return True
-
-    # When TOLERATE=1, matching any content word is sufficient (e.g. "Grey" <-> "Dark Grey")
-    if tolerate and w_ident and w_spec and bool(w_ident & w_spec):
-        return True
-    return False
 
 
 def _attach_category_paths(cat_records: List[Dict[str, Any]], master: Optional[Dict[str, Any]] = None) -> List[Dict[str, Any]]:
@@ -2615,6 +2496,9 @@ async def api_product_detail(request: Request) -> JSONResponse:
     cat_id_singles: Dict[str, Set[str]] = matcher.get("cat_id_singles") or {}
     cat_path_singles: Dict[str, Set[str]] = matcher.get("cat_path_singles") or {}
     cat_leaf_singles: Dict[str, Set[str]] = matcher.get("cat_leaf_singles") or {}
+    cat_id_tol: Dict[str, Set[str]] = matcher.get("cat_id_tol") or {}
+    cat_path_tol: Dict[str, Set[str]] = matcher.get("cat_path_tol") or {}
+    cat_leaf_tol: Dict[str, Set[str]] = matcher.get("cat_leaf_tol") or {}
     webid_meta: Dict[str, Tuple[str, str]] = matcher["webid_meta"]
 
     cid_s, path_s = webid_meta.get(web_id, ("", ""))
@@ -2626,6 +2510,9 @@ async def api_product_detail(request: Request) -> JSONResponse:
         cat_id_pcts, cat_path_pcts, cat_leaf_pcts,
         cat_id_singles, cat_path_singles, cat_leaf_singles,
     )
+    tol_ids = resolve_category_tolerate_ids(cid_s, path_s, cat_s, cat_id_tol, cat_path_tol, cat_leaf_tol)
+    row_specs = _lookup_product_specs(matcher.get("master") or _get_product_master_lookup(), web_id)
+    row_specs_low = {k.strip().lower(): v for k, v in row_specs.items()} if row_specs else None
 
     res_scoped = extractor.extract(
         product_name,
@@ -2635,6 +2522,8 @@ async def api_product_detail(request: Request) -> JSONResponse:
         attr_priority_pcts=allowed_pcts,
         scope_key=scope_key,
         single_value_attr_ids=single_ids,
+        ref_specs=row_specs_low,
+        tolerate_attr_ids=tol_ids,
     )
     filtered_out = res_scoped.other_attributes_dict or {}
     return JSONResponse({"ok": True, "filtered_out": filtered_out})

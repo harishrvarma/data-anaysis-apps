@@ -18,6 +18,7 @@ from .config import (
     ATTR_SYNONYM_CANDIDATES,
     ExtractionConfig,
 )
+from .matching import canon_norm_key
 
 logger = logging.getLogger(__name__)
 
@@ -240,6 +241,8 @@ class AttributeDictionary:
     material_norms: Set[str]
     max_ngram_tokens: int
     equivalent_code_groups: List[Set[str]] = field(default_factory=list)
+    canon_by_label: Dict[str, Dict[str, str]] = field(default_factory=dict)
+    label_to_ids: Dict[str, Set[str]] = field(default_factory=dict)
 
 
 def detect_csv_schema(df: pd.DataFrame) -> CsvSchema:
@@ -520,6 +523,8 @@ def build_attribute_dictionary(
     known_ptype_ci: Dict[str, str] = {}
     generic_color_norms: Set[str] = set()
     material_norms: Set[str] = set()
+    canon_by_label: Dict[str, Dict[str, str]] = {}
+    label_to_ids: Dict[str, Set[str]] = defaultdict(set)
     seen_entry: Set[Tuple[str, str, str, bool]] = set()
     max_tokens = 1
 
@@ -539,8 +544,17 @@ def build_attribute_dictionary(
         attr_name = lbl or code
         code_to_label[code] = attr_name
         label_to_codes[attr_name].add(code)
+        if aid:
+            label_to_ids[attr_name.lower()].add(aid)
         if not opt:
             continue
+        lbl_low = attr_name.lower()
+        cmap = canon_by_label.setdefault(lbl_low, {})
+        opt_low = opt.lower()
+        opt_ck = canon_norm_key(opt)
+        cmap.setdefault(opt_low, opt_low)
+        if opt_ck:
+            cmap.setdefault(opt_ck, opt_ck)
         prio = cfg.attribute_priority.get(code, 50)
 
         if code == "brand" or attr_name.lower() == "brand":
@@ -640,6 +654,15 @@ def build_attribute_dictionary(
             syn_prio = prio
 
             for syn_str in _parse_synonyms(syn_raw):
+                syn_low = syn_str.strip().lower()
+                if syn_low:
+                    cmap_s = canon_by_label.setdefault(attr_name.lower(), {})
+                    opt_low_s = opt.strip().lower() if opt else syn_low
+                    opt_ck_s = canon_norm_key(opt) if opt else canon_norm_key(syn_str)
+                    cmap_s.setdefault(syn_low, opt_low_s)
+                    syn_ck_s = canon_norm_key(syn_str)
+                    if syn_ck_s:
+                        cmap_s.setdefault(syn_ck_s, opt_ck_s or opt_low_s)
                 syn_norm = normalize_phrase(syn_str, hyphen_to_space=False)
                 if not syn_norm:
                     continue
@@ -728,4 +751,6 @@ def build_attribute_dictionary(
         material_norms=material_norms,
         max_ngram_tokens=min(max_tokens, cfg.max_ngram_size),
         equivalent_code_groups=equivalent_groups,
+        canon_by_label=canon_by_label,
+        label_to_ids={k: set(v) for k, v in label_to_ids.items()},
     )

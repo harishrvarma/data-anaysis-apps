@@ -140,54 +140,92 @@ def build_category_attr_rules(
     return cat_id_map, cat_path_map, cat_leaf_map, cat_id_pcts, cat_path_pcts, cat_leaf_pcts
 
 
-def build_category_single_attr_rules(
+def _build_flag_attr_rules(
     category_attrs_df: pd.DataFrame,
+    flag_candidates: Tuple[str, ...],
 ) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]], Dict[str, Set[str]]]:
-    """
-    Build mappings of `{category_key: set_of_allow_single_attr_ids}` from `1sb-category_attributes.xlsx`
-    where `ALLOW SINGLE` == 1.
-    """
+    """Build `{category_key: set_of_attr_ids}` where any candidate boolean column equals 1/true."""
     cols = {str(c).strip().lower(): str(c) for c in category_attrs_df.columns}
     cid_col = cols.get("category id") or cols.get("category_id")
     cat_col = cols.get("category") or cols.get("category path")
     aid_col = cols.get("attribute id") or cols.get("attribute_id")
-    single_col = cols.get("allow single") or cols.get("allow_single")
+    flag_col: Optional[str] = None
+    for cand in flag_candidates:
+        if cand in cols:
+            flag_col = cols[cand]
+            break
 
-    cat_id_singles: Dict[str, Set[str]] = {}
-    cat_path_singles: Dict[str, Set[str]] = {}
-    cat_leaf_singles: Dict[str, Set[str]] = {}
+    cat_id_flags: Dict[str, Set[str]] = {}
+    cat_path_flags: Dict[str, Set[str]] = {}
+    cat_leaf_flags: Dict[str, Set[str]] = {}
 
-    if not aid_col or not single_col:
-        return cat_id_singles, cat_path_singles, cat_leaf_singles
+    if not aid_col or not flag_col:
+        return cat_id_flags, cat_path_flags, cat_leaf_flags
 
     cids = category_attrs_df[cid_col].tolist() if cid_col else [""] * len(category_attrs_df)
     cats = category_attrs_df[cat_col].tolist() if cat_col else [""] * len(category_attrs_df)
     aids = category_attrs_df[aid_col].tolist()
-    singles = category_attrs_df[single_col].tolist()
+    flags = category_attrs_df[flag_col].tolist()
 
-    for raw_cid, raw_cat, raw_aid, raw_single in zip(cids, cats, aids, singles):
-        if pd.isna(raw_aid) or raw_single is None or pd.isna(raw_single):
+    for raw_cid, raw_cat, raw_aid, raw_flag in zip(cids, cats, aids, flags):
+        if pd.isna(raw_aid) or raw_flag is None or pd.isna(raw_flag):
             continue
         aid = str(raw_aid).strip()
         if not aid:
             continue
-        if str(raw_single).strip().lower() not in {"1", "1.0", "true", "yes"}:
+        if str(raw_flag).strip().lower() not in {"1", "1.0", "true", "yes"}:
             continue
 
         if raw_cid is not None and not pd.isna(raw_cid):
             cid_s = str(raw_cid).strip()
             if cid_s:
-                cat_id_singles.setdefault(cid_s, set()).add(aid)
+                cat_id_flags.setdefault(cid_s, set()).add(aid)
 
         if raw_cat is not None and not pd.isna(raw_cat):
             cat_s = str(raw_cat).strip().lower()
             if cat_s:
-                cat_path_singles.setdefault(cat_s, set()).add(aid)
+                cat_path_flags.setdefault(cat_s, set()).add(aid)
                 leaf = cat_s.split("/")[-1].strip()
                 if leaf:
-                    cat_leaf_singles.setdefault(leaf, set()).add(aid)
+                    cat_leaf_flags.setdefault(leaf, set()).add(aid)
 
-    return cat_id_singles, cat_path_singles, cat_leaf_singles
+    return cat_id_flags, cat_path_flags, cat_leaf_flags
+
+
+def build_category_single_attr_rules(
+    category_attrs_df: pd.DataFrame,
+) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]], Dict[str, Set[str]]]:
+    """Build `{category_key: set_of_allow_single_attr_ids}` where `ALLOW SINGLE` == 1."""
+    return _build_flag_attr_rules(category_attrs_df, ("allow single", "allow_single"))
+
+
+def build_category_tolerate_attr_rules(
+    category_attrs_df: pd.DataFrame,
+) -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]], Dict[str, Set[str]]]:
+    """Build `{category_key: set_of_tolerate_attr_ids}` where `TOLERATE` == 1."""
+    return _build_flag_attr_rules(category_attrs_df, ("tolerate",))
+
+
+def resolve_category_tolerate_ids(
+    cid_s: str,
+    path_s: str,
+    cat_s: str,
+    cat_id_tol: Dict[str, Set[str]],
+    cat_path_tol: Dict[str, Set[str]],
+    cat_leaf_tol: Dict[str, Set[str]],
+) -> Set[str]:
+    """Resolve tolerate_attr_ids for a product category matching resolve_category_scope order."""
+    cid_parts = [p.strip() for p in cid_s.split("|") if p.strip() in cat_id_tol] if cid_s else []
+    if cid_parts:
+        return set().union(*(cat_id_tol[p] for p in cid_parts))
+    path_parts = [p.strip() for p in path_s.split("|") if p.strip() in cat_path_tol] if path_s else []
+    if path_parts:
+        return set().union(*(cat_path_tol[p] for p in path_parts))
+    if cat_s and cat_s in cat_path_tol:
+        return cat_path_tol[cat_s]
+    if cat_s and cat_s in cat_leaf_tol:
+        return cat_leaf_tol[cat_s]
+    return set()
 
 
 def resolve_category_scope(
@@ -366,10 +404,14 @@ def run_extraction_pipeline(
     cat_id_singles: Dict[str, Set[str]] = {}
     cat_path_singles: Dict[str, Set[str]] = {}
     cat_leaf_singles: Dict[str, Set[str]] = {}
+    cat_id_tol: Dict[str, Set[str]] = {}
+    cat_path_tol: Dict[str, Set[str]] = {}
+    cat_leaf_tol: Dict[str, Set[str]] = {}
     has_category_scope = approved_df is not None and not approved_df.empty
     if has_category_scope and approved_df is not None:
         cat_id_map, cat_path_map, cat_leaf_map, cat_id_pcts, cat_path_pcts, cat_leaf_pcts = build_category_attr_rules(approved_df)
         cat_id_singles, cat_path_singles, cat_leaf_singles = build_category_single_attr_rules(approved_df)
+        cat_id_tol, cat_path_tol, cat_leaf_tol = build_category_tolerate_attr_rules(approved_df)
 
     if product_id_col is None:
         product_id_col = _detect_col(products_df, ["product id", "product_id", "id"])
@@ -384,6 +426,21 @@ def run_extraction_pipeline(
     cat_paths_list = products_df[category_path_col].tolist() if (category_path_col and category_path_col in products_df.columns) else [""] * total
     cat_ids_list = products_df[category_id_col].tolist() if (category_id_col and category_id_col in products_df.columns) else [""] * total
     web_ids_list = products_df[web_id_col].tolist() if (web_id_col and web_id_col in products_df.columns) else [""] * total
+
+    # Pre-extract 1SB spec columns (mapped via ATTRIBUTE_CODE -> FRONTEND_LABEL) for ALLOW SINGLE & Material->Color resolution
+    meta_cols_lower = {
+        str(c).strip().lower()
+        for c in (name_col, brand_col, category_col, category_path_col, category_id_col, product_id_col, web_id_col)
+        if c
+    } | {"product id", "product_id", "id", "category id", "category_id", "web id", "web_id", "webid", "sku", "product url", "product_url", "url", "product link", "link"}
+    spec_col_entries: List[Tuple[str, List[Any]]] = []
+    for col_name in products_df.columns:
+        col_low = str(col_name).strip().lower()
+        if not col_low or col_low in meta_cols_lower or col_low.startswith("column_"):
+            continue
+        label_low = attr_dict.code_to_label.get(col_low, str(col_name).strip()).strip().lower()
+        if label_low:
+            spec_col_entries.append((label_low, products_df[col_name].tolist()))
 
     extraction_results: List[ExtractionResult] = []
     other_maps_list: List[Dict[str, str]] = []
@@ -406,10 +463,11 @@ def run_extraction_pipeline(
         ppath = cat_paths_list[idx]
         pcid = cat_ids_list[idx]
 
-        # Determine allowed ATTRIBUTE_IDs, priority map, and ALLOW SINGLE attr IDs for this product's category
+        # Determine allowed ATTRIBUTE_IDs, priority map, ALLOW SINGLE, and TOLERATE attr IDs for this product's category
         allowed_ids: Optional[Set[str]] = None
         allowed_pcts: Optional[Dict[str, float]] = None
         single_ids: Optional[Set[str]] = None
+        tol_ids: Optional[Set[str]] = None
         scope_key = ""
         if has_category_scope:
             cid_s = "" if pcid is None or str(pcid).lower() == "nan" else str(pcid).strip()
@@ -421,6 +479,19 @@ def run_extraction_pipeline(
                 cat_id_pcts, cat_path_pcts, cat_leaf_pcts,
                 cat_id_singles, cat_path_singles, cat_leaf_singles,
             )
+            tol_ids = resolve_category_tolerate_ids(cid_s, path_s, cat_s, cat_id_tol, cat_path_tol, cat_leaf_tol)
+
+        row_specs: Dict[str, str] = {}
+        for s_lbl, s_vals in spec_col_entries:
+            rv = s_vals[idx]
+            if rv is not None and not pd.isna(rv):
+                sv = str(rv).strip()
+                if sv and sv.lower() not in {"nan", "none"} and s_lbl not in row_specs:
+                    row_specs[s_lbl] = sv
+        if pbrand is not None and not pd.isna(pbrand):
+            bs = str(pbrand).strip()
+            if bs and bs.lower() != "nan" and "brand" not in row_specs:
+                row_specs["brand"] = bs
 
         try:
             res = extractor.extract(
@@ -431,6 +502,8 @@ def run_extraction_pipeline(
                 attr_priority_pcts=allowed_pcts,
                 scope_key=scope_key,
                 single_value_attr_ids=single_ids,
+                ref_specs=row_specs or None,
+                tolerate_attr_ids=tol_ids,
             )
             if has_category_scope and allowed_ids is not None:
                 other_map = res.other_attributes_dict or {}

@@ -3725,112 +3725,145 @@ def _get_explorer_namegen_lookup() -> Tuple[Dict[str, Tuple[str, str]], Dict[str
         return by_wid, by_name
 
 
-def _attach_explorer_compare_fields(items: List[Dict[str, Any]]) -> None:
-    """Attach `explorer_original_format` and `explorer_original_data` to serialized items (and group children)."""
-    if not items:
-        return
+def _build_explorer_compare_ctx() -> Dict[str, Any]:
     by_wid, by_name = _get_explorer_namegen_lookup()
-    if not by_wid and not by_name:
-        return
-
     attr_idx = _get_attribute_options_index()
     canon_by_label: Dict[str, Dict[str, str]] = (attr_idx.get("canon_by_label") or {}) if attr_idx else {}
     tol_map = _get_category_tolerate_map()
+    return {
+        "by_wid": by_wid,
+        "by_name": by_name,
+        "has_explorer": bool(by_wid or by_name),
+        "canon_by_label": canon_by_label,
+        "tol_map": tol_map,
+    }
+
+
+def _compute_product_compare_rows(
+    wid: str,
+    orig_name: str,
+    cat_str: str,
+    placed: List[Dict[str, Any]],
+    ctx: Dict[str, Any],
+) -> Tuple[str, Dict[str, str], List[Dict[str, str]]]:
+    by_wid = ctx["by_wid"]
+    by_name = ctx["by_name"]
+    canon_by_label = ctx["canon_by_label"]
+    tol_map = ctx["tol_map"]
+
+    wid_s = str(wid or "").strip()
+    orig_name_low = str(orig_name or "").strip().lower()
+    pair = by_wid.get(wid_s) if wid_s else None
+    if pair is None and orig_name_low:
+        pair = by_name.get(orig_name_low)
+    if pair is None:
+        return "", {}, []
+
+    data_raw, other_raw = pair
+    combined: Dict[str, str] = {}
+    try:
+        d_obj = json.loads(data_raw) if data_raw else {}
+        if isinstance(d_obj, dict):
+            for k, v in d_obj.items():
+                ks = str(k or "").strip()
+                vs = str(v or "").strip()
+                if ks and vs:
+                    combined[ks] = vs
+    except Exception:
+        pass
+    try:
+        o_obj = json.loads(other_raw) if other_raw else {}
+        if isinstance(o_obj, dict):
+            for k, v in o_obj.items():
+                ks = str(k or "").strip()
+                vs = str(v or "").strip()
+                if ks and vs and ks not in combined:
+                    combined[ks] = vs
+    except Exception:
+        pass
+
+    ordered_attrs: List[str] = []
+    seen_keys: Set[str] = set()
+    new_val_by_key: Dict[str, str] = {}
+    orig_val_by_key: Dict[str, str] = {}
+
+    def _add_key(raw_k: str) -> None:
+        ks = str(raw_k or "").strip()
+        if not ks:
+            return
+        kl = ks.lower()
+        if kl not in seen_keys:
+            seen_keys.add(kl)
+            ordered_attrs.append(ks)
+
+    for item in placed:
+        if not isinstance(item, dict) or item.get("status") == "fixed":
+            continue
+        attr_s = str(item.get("attribute") or "").strip()
+        if not attr_s:
+            continue
+        _add_key(attr_s)
+        if item.get("status") in {"used", "fallback_used"} and item.get("value"):
+            kl = attr_s.lower()
+            if kl not in new_val_by_key:
+                new_val_by_key[kl] = str(item["value"]).strip()
+
+    for k_s, v_s in combined.items():
+        _add_key(k_s)
+        orig_val_by_key[k_s.lower()] = v_s
+
+    cat_s = str(cat_str or "").strip().lower()
+    cat_leaf = cat_s.split("/")[-1].strip() if "/" in cat_s else cat_s
+    cat_tol_map = tol_map.get(cat_s) or tol_map.get(cat_leaf) or {}
+
+    compare_rows: List[Dict[str, str]] = []
+    for attr_lbl in ordered_attrs:
+        kl = attr_lbl.lower()
+        nv = new_val_by_key.get(kl, "")
+        ov = orig_val_by_key.get(kl, "")
+        if not nv and not ov:
+            continue
+        if not nv or not ov:
+            st = "missing"
+        else:
+            tol_flag = bool(
+                cat_tol_map.get(kl)
+                or (cat_tol_map.get("product type") if kl == "ptype" else False)
+            )
+            matched = _values_match_with_synonyms(nv, ov, attr_lbl, canon_by_label, tolerate=tol_flag)
+            st = "matched" if matched else "unmatched"
+        compare_rows.append(
+            {
+                "attribute": attr_lbl,
+                "new_val": nv,
+                "orig_val": ov,
+                "status": st,
+            }
+        )
+    return " + ".join(combined.keys()), combined, compare_rows
+
+
+def _attach_explorer_compare_fields(items: List[Dict[str, Any]]) -> None:
+    """Attach `explorer_original_format`, `explorer_original_data`, and `explorer_compare_rows` to serialized items."""
+    if not items:
+        return
+    ctx = _build_explorer_compare_ctx()
+    if not ctx["has_explorer"]:
+        return
 
     def _populate_one(row: Dict[str, Any]) -> None:
-        wid = str(row.get("WebID") or "").strip()
-        orig_name_low = str(row.get("Original Name") or "").strip().lower()
-        pair = by_wid.get(wid) if wid else None
-        if pair is None and orig_name_low:
-            pair = by_name.get(orig_name_low)
-        if pair is None:
-            return
-        data_raw, other_raw = pair
-        combined: Dict[str, str] = {}
-        try:
-            d_obj = json.loads(data_raw) if data_raw else {}
-            if isinstance(d_obj, dict):
-                for k, v in d_obj.items():
-                    ks = str(k or "").strip()
-                    vs = str(v or "").strip()
-                    if ks and vs:
-                        combined[ks] = vs
-        except Exception:
-            pass
-        try:
-            o_obj = json.loads(other_raw) if other_raw else {}
-            if isinstance(o_obj, dict):
-                for k, v in o_obj.items():
-                    ks = str(k or "").strip()
-                    vs = str(v or "").strip()
-                    if ks and vs and ks not in combined:
-                        combined[ks] = vs
-        except Exception:
-            pass
-        row["explorer_original_format"] = " + ".join(combined.keys())
-        row["explorer_original_data"] = combined
-
-        # Compute comparison rows using the same Identified vs 1SB matching logic
         placed = row.get("placed") if isinstance(row.get("placed"), list) else []
-        ordered_attrs: List[str] = []
-        seen_keys: Set[str] = set()
-        new_val_by_key: Dict[str, str] = {}
-        orig_val_by_key: Dict[str, str] = {}
-
-        def _add_key(raw_k: str) -> None:
-            ks = str(raw_k or "").strip()
-            if not ks:
-                return
-            kl = ks.lower()
-            if kl not in seen_keys:
-                seen_keys.add(kl)
-                ordered_attrs.append(ks)
-
-        for item in placed:
-            if not isinstance(item, dict) or item.get("status") == "fixed":
-                continue
-            attr_s = str(item.get("attribute") or "").strip()
-            if not attr_s:
-                continue
-            _add_key(attr_s)
-            if item.get("status") in {"used", "fallback_used"} and item.get("value"):
-                kl = attr_s.lower()
-                if kl not in new_val_by_key:
-                    new_val_by_key[kl] = str(item["value"]).strip()
-
-        for k_s, v_s in combined.items():
-            _add_key(k_s)
-            orig_val_by_key[k_s.lower()] = v_s
-
-        cat_s = str(row.get("Category") or "").strip().lower()
-        cat_leaf = cat_s.split("/")[-1].strip() if "/" in cat_s else cat_s
-        cat_tol_map = tol_map.get(cat_s) or tol_map.get(cat_leaf) or {}
-
-        compare_rows: List[Dict[str, str]] = []
-        for attr_lbl in ordered_attrs:
-            kl = attr_lbl.lower()
-            nv = new_val_by_key.get(kl, "")
-            ov = orig_val_by_key.get(kl, "")
-            if not nv and not ov:
-                continue
-            if not nv or not ov:
-                st = "missing"
-            else:
-                tol_flag = bool(
-                    cat_tol_map.get(kl)
-                    or (cat_tol_map.get("product type") if kl == "ptype" else False)
-                )
-                matched = _values_match_with_synonyms(nv, ov, attr_lbl, canon_by_label, tolerate=tol_flag)
-                st = "matched" if matched else "unmatched"
-            compare_rows.append(
-                {
-                    "attribute": attr_lbl,
-                    "new_val": nv,
-                    "orig_val": ov,
-                    "status": st,
-                }
-            )
-        row["explorer_compare_rows"] = compare_rows
+        orig_fmt, combined, compare_rows = _compute_product_compare_rows(
+            wid=str(row.get("WebID") or ""),
+            orig_name=str(row.get("Original Name") or ""),
+            cat_str=str(row.get("Category") or ""),
+            placed=placed,
+            ctx=ctx,
+        )
+        if combined or orig_fmt:
+            row["explorer_original_format"] = orig_fmt
+            row["explorer_original_data"] = combined
+            row["explorer_compare_rows"] = compare_rows
 
     for entry in items:
         if entry.get("is_group"):
@@ -4292,7 +4325,7 @@ async def api_namegen_stop(request: Request) -> JSONResponse:
 
 
 def _parse_missing_attr_rules(query_params) -> List[Tuple[str, str]]:
-    """Parse `missing_attr=AttrName:green|red` query params into (attr_lower, color) pairs."""
+    """Parse `missing_attr=AttrName:green|red|grey` query params into (attr_lower, color) pairs."""
     rules: List[Tuple[str, str]] = []
     for raw in query_params.getlist("missing_attr"):
         s = str(raw or "").strip()
@@ -4301,22 +4334,48 @@ def _parse_missing_attr_rules(query_params) -> List[Tuple[str, str]]:
         attr_name, color = s.rsplit(":", 1)
         attr_lower = attr_name.strip().lower()
         color_norm = color.strip().lower()
-        if attr_lower and color_norm in ("green", "red"):
+        if attr_lower and color_norm in ("green", "red", "grey"):
             rules.append((attr_lower, color_norm))
     return rules
 
 
-def _matches_missing_attr_rules(r: Optional[Dict[str, Any]], rules: List[Tuple[str, str]]) -> bool:
-    """Return True if product's run result `r` satisfies all Missing filter rules.
-
-    - If an attribute in `rules` was NOT in the product's applied format, return False.
-    - `green`: attribute was in format AND had a non-empty value.
-    - `red`: attribute was in format AND did NOT get a value (`status == 'empty'` / blank).
-    """
+def _matches_missing_attr_rules(
+    r: Optional[Dict[str, Any]],
+    rules: List[Tuple[str, str]],
+    prod: Optional[Dict[str, Any]] = None,
+    compare_ctx: Optional[Dict[str, Any]] = None,
+) -> bool:
+    """Return True if product matches Attribute filter rules (`green` matched, `red` unmatched, `grey` missing)."""
     if not rules:
         return True
     if not r:
         return False
+
+    if prod is not None and compare_ctx is not None and compare_ctx.get("has_explorer"):
+        placed = r.get("placed") if isinstance(r.get("placed"), list) else []
+        _, _, compare_rows = _compute_product_compare_rows(
+            wid=str(prod.get("wid") or ""),
+            orig_name=str(prod.get("name") or ""),
+            cat_str=str(prod.get("category") or ""),
+            placed=placed,
+            ctx=compare_ctx,
+        )
+        if compare_rows:
+            status_map: Dict[str, str] = {}
+            for cr in compare_rows:
+                kl = str(cr.get("attribute") or "").strip().lower()
+                st = cr.get("status")
+                if st == "matched":
+                    status_map[kl] = "green"
+                elif st == "unmatched":
+                    status_map[kl] = "red"
+                elif st == "missing":
+                    status_map[kl] = "grey"
+            for attr_lower, color in rules:
+                if status_map.get(attr_lower) != color:
+                    return False
+            return True
+
     attr_has_val: Dict[str, bool] = {}
     for part in (r.get("placed") or []):
         if part.get("type") != "attr":
@@ -4325,7 +4384,6 @@ def _matches_missing_attr_rules(r: Optional[Dict[str, Any]], rules: List[Tuple[s
         if not a_key:
             continue
         has_val = bool(str(part.get("value") or "").strip()) and part.get("status") != "empty"
-        # If attribute appears multiple times in format, consider it present if any slot got a value
         attr_has_val[a_key] = attr_has_val.get(a_key, False) or has_val
 
     for attr_lower, color in rules:
@@ -4333,7 +4391,7 @@ def _matches_missing_attr_rules(r: Optional[Dict[str, Any]], rules: List[Tuple[s
             return False
         if color == "green" and not attr_has_val[attr_lower]:
             return False
-        if color == "red" and attr_has_val[attr_lower]:
+        if color in ("red", "grey") and attr_has_val[attr_lower]:
             return False
     return True
 
@@ -4355,6 +4413,41 @@ async def api_namegen_products(request: Request) -> JSONResponse:
     base_prods = catalog["by_category"].get(category, []) if category else catalog["products"]
     used_scope, res_map = _resolve_scope_run_results(category)
     has_run = used_scope is not None
+    compare_ctx = _build_explorer_compare_ctx() if (missing_rules or has_run) else None
+
+    used_attr_names: List[str] = []
+    used_attr_seen: Set[str] = set()
+
+    def _track_used_attrs(r_obj: Optional[Dict[str, Any]], prod_obj: Optional[Dict[str, Any]] = None) -> None:
+        if r_obj:
+            for part in (r_obj.get("placed") or []):
+                if part.get("type") != "attr":
+                    continue
+                if part.get("status") in {"used", "fallback_used"} and str(part.get("value") or "").strip():
+                    al = str(part.get("attribute") or "").strip()
+                    if al and al.lower() not in used_attr_seen:
+                        used_attr_seen.add(al.lower())
+                        used_attr_names.append(al)
+        if prod_obj is not None and compare_ctx is not None and compare_ctx.get("has_explorer"):
+            wid_s = str(prod_obj.get("wid") or "").strip()
+            orig_low = str(prod_obj.get("name") or "").strip().lower()
+            pair = compare_ctx["by_wid"].get(wid_s) if wid_s else None
+            if pair is None and orig_low:
+                pair = compare_ctx["by_name"].get(orig_low)
+            if pair is not None:
+                for raw_json in pair:
+                    if not raw_json or raw_json == "{}":
+                        continue
+                    try:
+                        obj = json.loads(raw_json)
+                        if isinstance(obj, dict):
+                            for k, v in obj.items():
+                                ks = str(k or "").strip()
+                                if ks and str(v or "").strip() and ks.lower() not in used_attr_seen:
+                                    used_attr_seen.add(ks.lower())
+                                    used_attr_names.append(ks)
+                    except Exception:
+                        pass
 
     if format_ids:
         if not has_run:
@@ -4390,7 +4483,8 @@ async def api_namegen_products(request: Request) -> JSONResponse:
                     and q not in prod["name"].lower()
                 ):
                     continue
-            if missing_rules and not _matches_missing_attr_rules(r, missing_rules):
+            _track_used_attrs(r, prod)
+            if missing_rules and not _matches_missing_attr_rules(r, missing_rules, prod=prod, compare_ctx=compare_ctx):
                 continue
             filtered.append(_serialize_namegen_product_row(prod, r))
 
@@ -4410,6 +4504,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
                 "duplicate_products_count": 0,
                 "duplicate_group_count": 0,
                 "dup_view": "unique",
+                "used_filter_attributes": used_attr_names,
                 "items": sliced,
             }
         )
@@ -4418,7 +4513,9 @@ async def api_namegen_products(request: Request) -> JSONResponse:
     serialized_all: List[Dict[str, Any]] = []
     for prod in base_prods:
         r = res_map.get(prod["idx"]) if has_run else None
-        if missing_rules and not _matches_missing_attr_rules(r, missing_rules):
+        if has_run and (category or len(base_prods) <= 20000):
+            _track_used_attrs(r, prod)
+        if missing_rules and not _matches_missing_attr_rules(r, missing_rules, prod=prod, compare_ctx=compare_ctx):
             continue
         item = _serialize_namegen_product_row(prod, r)
         if q:
@@ -4458,6 +4555,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
                 "duplicate_products_count": dup_prod_cnt,
                 "duplicate_group_count": dup_group_cnt,
                 "dup_view": dup_view,
+                "used_filter_attributes": used_attr_names,
                 "items": sliced_entries,
             }
         )
@@ -4492,6 +4590,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
             "duplicate_products_count": dup_prod_glob,
             "duplicate_group_count": dup_grp_glob,
             "dup_view": dup_view,
+            "used_filter_attributes": used_attr_names,
             "items": sliced_glob,
         }
     )
@@ -4513,11 +4612,12 @@ async def api_namegen_group_items(request: Request) -> JSONResponse:
     base_prods = catalog["by_category"].get(category, [])
     used_scope, res_map = _resolve_scope_run_results(category)
     has_run = used_scope is not None
+    compare_ctx = _build_explorer_compare_ctx() if missing_rules else None
 
     matched_items: List[Dict[str, Any]] = []
     for prod in base_prods:
         r = res_map.get(prod["idx"]) if has_run else None
-        if missing_rules and not _matches_missing_attr_rules(r, missing_rules):
+        if missing_rules and not _matches_missing_attr_rules(r, missing_rules, prod=prod, compare_ctx=compare_ctx):
             continue
         item = _serialize_namegen_product_row(prod, r)
         if q:
@@ -4563,29 +4663,32 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
     used_scope, res_map = _resolve_scope_run_results(category)
     has_run = used_scope is not None
     fmt_set = set(format_ids)
+    compare_ctx = _build_explorer_compare_ctx() if missing_rules else None
 
     master = _get_product_master_lookup()
+    cat_id_idx: Optional[int] = None
+    all_rows: List[Tuple[Any, ...]] = []
     if master is not None and master["headers"]:
-        raw_master_headers = list(master["headers"])
-        valid_master_indices = [
-            i for i, h in enumerate(raw_master_headers)
-            if h and not str(h).strip().startswith("Column_")
-        ]
-        master_headers = [raw_master_headers[i] for i in valid_master_indices]
+        hdr_low = {str(h).strip().lower(): i for i, h in enumerate(master["headers"]) if h}
+        cat_id_idx = hdr_low.get("category id") if hdr_low.get("category id") is not None else hdr_low.get("category_id")
         all_rows = master.get("all_rows") or []
-    else:
-        master_headers = ["PRODUCT ID", "PRODUCT NAME", "PRODUCT CATEGORY", "BRAND", "WEB ID"]
-        valid_master_indices = list(range(len(master_headers)))
-        all_rows = []
 
-    gen_headers = [
+    all_headers = [
+        "PRODUCT ID",
+        "PRODUCT NAME",
+        "CATEGORY ID",
+        "PRODUCT CATEGORY",
+        "PRODUCT CATEGORY PATH",
+        "BRAND",
+        "WEB ID",
+        "PRODUCT URL",
         "GENERATED PRODUCT NAME",
         "IS UNIQUE",
         "DUPLICATE COUNT",
         "FORMAT USED",
         "FORMAT ATTRIBUTES USED",
+        "DUPLICATE ID",
     ]
-    all_headers = master_headers + [h for h in gen_headers if h not in master_headers]
 
     cat_slug = _slugify_part(category, 32) if category else "global"
     ts = time.strftime("%Y%m%d_%H%M%S")
@@ -4601,6 +4704,8 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
         header_fill = PatternFill(start_color="1F4E78", end_color="1F4E78", fill_type="solid")
         header_font = Font(bold=True, color="FFFFFF")
         header_align = Alignment(horizontal="left", vertical="center")
+        grey_fill = PatternFill(start_color="E2E8F0", end_color="E2E8F0", fill_type="solid")
+        white_fill = PatternFill(start_color="FFFFFF", end_color="FFFFFF", fill_type="solid")
 
         header_cells = []
         for h in all_headers:
@@ -4611,15 +4716,14 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
             header_cells.append(cell)
         ws.append(header_cells)
 
-        export_candidates: List[Tuple[Dict[str, Any], Optional[Dict[str, Any]], str]] = []
-        dup_key_cnts: Dict[str, int] = {}
-        need_dup_counts = (not fmt_set) and (dup_view != "all")
+        groups_by_key: Dict[str, List[Tuple[Dict[str, Any], Optional[Dict[str, Any]]]]] = {}
+        order_keys: List[str] = []
         for prod in base_prods:
             r = res_map.get(prod["idx"]) if has_run else None
             if fmt_set:
                 if not r or r["format_id"] not in fmt_set or not r["is_unique"]:
                     continue
-            if missing_rules and not _matches_missing_attr_rules(r, missing_rules):
+            if missing_rules and not _matches_missing_attr_rules(r, missing_rules, prod=prod, compare_ctx=compare_ctx):
                 continue
             gen_name = r["generated_name"] if r else ""
             disp_name = gen_name if r is not None else prod["name"]
@@ -4630,58 +4734,64 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
                     and q not in prod["name"].lower()
                 ):
                     continue
-            gk = ""
-            if need_dup_counts:
-                ds = str(disp_name or "").strip()
-                gk = normalize_name_key(ds) if ds else "__empty__"
-                dup_key_cnts[gk] = dup_key_cnts.get(gk, 0) + 1
-            export_candidates.append((prod, r, gk))
+            ds = str(disp_name or "").strip()
+            gk = normalize_name_key(ds) if ds else "__empty__"
+            if gk not in groups_by_key:
+                groups_by_key[gk] = []
+                order_keys.append(gk)
+            groups_by_key[gk].append((prod, r))
 
-        for prod, r, gk in export_candidates:
-            if need_dup_counts:
-                cnt_k = dup_key_cnts.get(gk, 1)
-                if dup_view == "unique" and cnt_k > 1:
+        dup_id_seq = 0
+        for gk in order_keys:
+            bucket = groups_by_key[gk]
+            if not fmt_set:
+                if dup_view == "unique" and len(bucket) > 1:
                     continue
-                if dup_view in {"duplicate", "duplicate_group"} and cnt_k <= 1:
+                if dup_view in {"duplicate", "duplicate_group"} and len(bucket) <= 1:
                     continue
-            gen_name = r["generated_name"] if r else ""
+            dup_id_seq += 1
+            row_fill = grey_fill if (dup_id_seq % 2 == 1) else white_fill
 
-            p_idx = prod["idx"]
-            if all_rows and p_idx < len(all_rows):
-                m_row = all_rows[p_idx]
-                base_vals = [
-                    _sanitize_excel_cell(m_row[i] if i < len(m_row) else None)
-                    for i in valid_master_indices
-                ]
-            else:
-                base_vals = [
+            for prod, r in bucket:
+                gen_name = r["generated_name"] if r else ""
+                p_idx = prod["idx"]
+                cat_id_val = ""
+                if cat_id_idx is not None and all_rows and p_idx < len(all_rows) and cat_id_idx < len(all_rows[p_idx]):
+                    cat_id_val = _clean_cell_str(all_rows[p_idx][cat_id_idx])
+
+                placed_str = ""
+                if r and r["placed"]:
+                    placed_parts = []
+                    for p_item in r["placed"]:
+                        st = p_item.get("status")
+                        if st in {"used", "fallback_used"}:
+                            placed_parts.append(f"{p_item.get('attribute')}: {p_item.get('value')}")
+                        elif st == "fixed":
+                            placed_parts.append(f"[{p_item.get('value')}]")
+                    placed_str = " | ".join(placed_parts)
+
+                row_vals = [
                     _sanitize_excel_cell(prod["pid"]),
                     _sanitize_excel_cell(prod["name"]),
-                    _sanitize_excel_cell(prod["category"]),
+                    _sanitize_excel_cell(cat_id_val),
+                    _sanitize_excel_cell("" if prod["category"] == "(Uncategorized)" else prod["category"]),
+                    _sanitize_excel_cell(prod["category_path"]),
                     _sanitize_excel_cell(prod["brand"]),
                     _sanitize_excel_cell(prod["wid"]),
+                    _sanitize_excel_cell(prod["url"]),
+                    _sanitize_excel_cell(gen_name),
+                    "Yes" if (r and r["is_unique"]) else ("No" if r else ""),
+                    int(r["duplicate_count"]) if r else len(bucket),
+                    _sanitize_excel_cell(r["format_label"] if r else ""),
+                    _sanitize_excel_cell(placed_str),
+                    dup_id_seq,
                 ]
-
-            placed_str = ""
-            if r and r["placed"]:
-                placed_parts = []
-                for p_item in r["placed"]:
-                    st = p_item.get("status")
-                    if st in {"used", "fallback_used"}:
-                        placed_parts.append(f"{p_item.get('attribute')}: {p_item.get('value')}")
-                    elif st == "fixed":
-                        placed_parts.append(f"[{p_item.get('value')}]")
-                placed_str = " | ".join(placed_parts)
-
-            extra_map = {
-                "GENERATED PRODUCT NAME": _sanitize_excel_cell(gen_name),
-                "IS UNIQUE": "Yes" if (r and r["is_unique"]) else ("No" if r else ""),
-                "DUPLICATE COUNT": int(r["duplicate_count"]) if r else None,
-                "FORMAT USED": _sanitize_excel_cell(r["format_label"] if r else ""),
-                "FORMAT ATTRIBUTES USED": _sanitize_excel_cell(placed_str),
-            }
-            extra_vals = [extra_map[h] for h in gen_headers if h not in master_headers]
-            ws.append(base_vals + extra_vals)
+                styled_row = []
+                for v in row_vals:
+                    c = WriteOnlyCell(ws, value=v)
+                    c.fill = row_fill
+                    styled_row.append(c)
+                ws.append(styled_row)
 
         wb.save(tmp_path)
     except Exception:

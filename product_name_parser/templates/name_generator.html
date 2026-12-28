@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Name Generator - Product Name Attribute System</title>
-  <link rel="stylesheet" href="/static/style.css?v=20261228j" />
+  <link rel="stylesheet" href="/static/style.css?v=20261228k" />
 </head>
 
 <body class="explorer-body">
@@ -207,14 +207,20 @@
                       <th>Attribute</th>
                       <th class="fmt-match-dot-th">
                         <button type="button" id="ngMissingAllGreen" class="fmt-match-hdr-dot-btn"
-                          title="Select all visible as Green (present in format & has value)">
-                          <span class="match-dot matched" title="Present in format & has value"></span>
+                          title="Select all visible as Green (Matched)">
+                          <span class="match-dot matched" title="Matched between New &amp; Original"></span>
                         </button>
                       </th>
                       <th class="fmt-match-dot-th">
                         <button type="button" id="ngMissingAllRed" class="fmt-match-hdr-dot-btn"
-                          title="Select all visible as Red (present in format & missing value)">
-                          <span class="match-dot unmatched" title="Present in format & missing value"></span>
+                          title="Select all visible as Red (Not Matched)">
+                          <span class="match-dot unmatched" title="Not Matched between New &amp; Original"></span>
+                        </button>
+                      </th>
+                      <th class="fmt-match-dot-th">
+                        <button type="button" id="ngMissingAllGrey" class="fmt-match-hdr-dot-btn"
+                          title="Select all visible as Grey (Missing in New or Original)">
+                          <span class="match-dot ng-cmp-dot-missing" title="Missing in New or Original"></span>
                         </button>
                       </th>
                     </tr>
@@ -457,6 +463,7 @@
       syncSearchClear("ngCatSearchInput", "btnNgClearCatSearch");
       syncSearchClear("ngProdSearchInput", "btnNgClearProdSearch");
       syncProdViewFilterUI();
+      syncMissingFilterUI();
     }
 
     const NG_DUP_VIEW_LABELS = {
@@ -986,6 +993,7 @@
       bindFormatCardEvents(container);
       syncMissingFilterUI();
       syncProdViewFilterUI();
+      syncMissingFilterUI();
     }
 
     function bindFormatCardEvents(container) {
@@ -1594,8 +1602,8 @@
     }
 
     function getMissingFilterAttrs() {
-      const { formats, inherited } = getActiveFormatsView();
-      const targetFmts = state.checkedFormatIds.size > 0
+      const { formats } = getActiveFormatsView();
+      const targetFmts = isPartialFormatFilter()
         ? formats.filter((f) => state.checkedFormatIds.has(f.id))
         : formats;
       const seen = new Set();
@@ -1608,7 +1616,17 @@
           }
         }
       }
-      return attrs;
+      const usedFromServer = (state.productsData && Array.isArray(state.productsData.used_filter_attributes))
+        ? state.productsData.used_filter_attributes
+        : [];
+      const baseList = usedFromServer.length > 0 ? usedFromServer : attrs;
+      if (state.selectedCategory && state.hasCategoryAttrRules) {
+        return [
+          ...baseList.filter((a) => isAttrAssignedToSelectedCat(a)),
+          ...baseList.filter((a) => !isAttrAssignedToSelectedCat(a)),
+        ];
+      }
+      return baseList;
     }
 
     function syncMissingFilterUI() {
@@ -1638,11 +1656,13 @@
       if (summaryPop && hasRules) {
         let sHtml = '<table class="fmt-match-sum-table"><thead><tr><th>Attribute</th><th>Status</th></tr></thead><tbody>';
         for (const [attrName, col] of activeEntries) {
-          const isGreen = col === "green";
+          const dotCls = col === "green" ? "matched" : (col === "grey" ? "ng-cmp-dot-missing" : "unmatched");
+          const dotTitle = col === "green" ? "Matched" : (col === "grey" ? "Missing" : "Not Matched");
+          const isUnapp = !isAttrAssignedToSelectedCat(attrName);
           sHtml += `
             <tr>
-              <td class="fmt-sum-attr">${esc(attrName)}</td>
-              <td class="fmt-match-radio-cell"><span class="match-dot ${isGreen ? "matched" : "unmatched"}" title="${isGreen ? "Present" : "Missing"}"></span></td>
+              <td class="fmt-sum-attr ${isUnapp ? "ng-miss-attr-unapproved" : ""}">${esc(attrName)}</td>
+              <td class="fmt-match-radio-cell"><span class="match-dot ${dotCls}" title="${dotTitle}"></span></td>
             </tr>`;
         }
         sHtml += `</tbody></table><div class="fmt-match-sum-count">${activeEntries.length} selected</div>`;
@@ -1657,11 +1677,11 @@
         : availableAttrs;
 
       if (availableAttrs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="fmt-match-empty">No attributes in formats</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="fmt-match-empty">No used attributes in formats</td></tr>';
         return;
       }
       if (filteredAttrs.length === 0) {
-        tbody.innerHTML = '<tr><td colspan="3" class="fmt-match-empty">No matching attributes</td></tr>';
+        tbody.innerHTML = '<tr><td colspan="4" class="fmt-match-empty">No matching attributes</td></tr>';
         return;
       }
 
@@ -1669,14 +1689,18 @@
       filteredAttrs.forEach((attrName, idx) => {
         const cur = state.missingMap[attrName] || "";
         const rName = `ng_miss_r_${idx}`;
+        const isUnapp = !isAttrAssignedToSelectedCat(attrName);
         rowsHtml += `
           <tr>
-            <td class="fmt-match-attr-cell" title="${esc(attrName)}">${esc(attrName)}</td>
+            <td class="fmt-match-attr-cell ${isUnapp ? "ng-miss-attr-unapproved" : ""}" title="${esc(attrName)}${isUnapp ? " (Not approved for this category)" : ""}">${esc(attrName)}</td>
             <td class="fmt-match-radio-cell">
-              <input type="radio" name="${rName}" value="green" data-miss-attr="${esc(attrName)}" ${cur === "green" ? "checked" : ""} title="Attribute in format & value present" />
+              <input type="radio" name="${rName}" value="green" data-miss-attr="${esc(attrName)}" ${cur === "green" ? "checked" : ""} title="Matched between New &amp; Original" />
             </td>
             <td class="fmt-match-radio-cell">
-              <input type="radio" name="${rName}" value="red" data-miss-attr="${esc(attrName)}" ${cur === "red" ? "checked" : ""} title="Attribute in format & value missing" />
+              <input type="radio" name="${rName}" value="red" data-miss-attr="${esc(attrName)}" ${cur === "red" ? "checked" : ""} title="Not Matched between New &amp; Original" />
+            </td>
+            <td class="fmt-match-radio-cell">
+              <input type="radio" name="${rName}" value="grey" data-miss-attr="${esc(attrName)}" ${cur === "grey" ? "checked" : ""} title="Missing in New or Original" />
             </td>
           </tr>`;
       });
@@ -1786,6 +1810,15 @@
       return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
     }
 
+    function isAttrApprovedForProduct(attrLabel, p) {
+      if (!state.hasCategoryAttrRules) return true;
+      const cat = (p && p.Category) ? String(p.Category) : state.selectedCategory;
+      if (!cat) return true;
+      const list = state.categoryAssignedAttrs && state.categoryAssignedAttrs[cat];
+      if (!Array.isArray(list)) return true;
+      return list.includes(String(attrLabel || "").trim().toLowerCase());
+    }
+
     function renderCompareDrawerHtml(p) {
       const origName = String(p["Original Name"] || "");
       const newName = p.has_generated ? String(p.display_name || p["Generated Name"] || "") : "";
@@ -1803,14 +1836,16 @@
       const visibleRows = [];
       if (Array.isArray(p.explorer_compare_rows)) {
         for (const cr of p.explorer_compare_rows) {
+          const attrLbl = String(cr.attribute || "");
           const newVal = String(cr.new_val || "").trim();
           const origVal = String(cr.orig_val || "").trim();
           if (!newVal && !origVal) continue;
+          const isUnapproved = !isAttrApprovedForProduct(attrLbl, p);
           visibleRows.push(`
-            <tr>
-              <td class="cmp-td-key">${esc(cr.attribute || "")}</td>
-              <td class="cmp-td-ident">${newVal ? esc(newVal) : '<span class="cmp-empty-dash">-</span>'}</td>
-              <td class="cmp-td-sb">${origVal ? esc(origVal) : '<span class="cmp-empty-dash">-</span>'}</td>
+            <tr class="${isUnapproved ? "ng-cmp-unapproved-row" : ""}">
+              <td class="cmp-td-key ${isUnapproved ? "cmp-key-filtered" : ""}"${isUnapproved ? ' title="Not approved for this category"' : ""}>${esc(attrLbl)}</td>
+              <td class="cmp-td-ident ${isUnapproved ? "cmp-val-filtered" : ""}">${newVal ? esc(newVal) : '<span class="cmp-empty-dash">-</span>'}</td>
+              <td class="cmp-td-sb ${isUnapproved ? "cmp-val-filtered" : ""}">${origVal ? esc(origVal) : '<span class="cmp-empty-dash">-</span>'}</td>
               <td class="ng-cmp-match-cell">${dotForStatus(cr.status)}</td>
             </tr>
           `);
@@ -1863,11 +1898,12 @@
           const st = (hasBoth && normCmpVal(newVal) === normCmpVal(origVal))
             ? "matched"
             : (!hasBoth ? "missing" : "unmatched");
+          const isUnapproved = !isAttrApprovedForProduct(attrLabel, p);
           visibleRows.push(`
-            <tr>
-              <td class="cmp-td-key">${esc(attrLabel)}</td>
-              <td class="cmp-td-ident">${newVal ? esc(newVal) : '<span class="cmp-empty-dash">-</span>'}</td>
-              <td class="cmp-td-sb">${origVal ? esc(origVal) : '<span class="cmp-empty-dash">-</span>'}</td>
+            <tr class="${isUnapproved ? "ng-cmp-unapproved-row" : ""}">
+              <td class="cmp-td-key ${isUnapproved ? "cmp-key-filtered" : ""}"${isUnapproved ? ' title="Not approved for this category"' : ""}>${esc(attrLabel)}</td>
+              <td class="cmp-td-ident ${isUnapproved ? "cmp-val-filtered" : ""}">${newVal ? esc(newVal) : '<span class="cmp-empty-dash">-</span>'}</td>
+              <td class="cmp-td-sb ${isUnapproved ? "cmp-val-filtered" : ""}">${origVal ? esc(origVal) : '<span class="cmp-empty-dash">-</span>'}</td>
               <td class="ng-cmp-match-cell">${dotForStatus(st)}</td>
             </tr>
           `);
@@ -2111,6 +2147,7 @@
         }
       }
       syncProdViewFilterUI();
+      syncMissingFilterUI();
 
       if (exportBtn && !state.isExporting) {
         exportBtn.disabled = scopeTotal === 0;
@@ -2482,6 +2519,7 @@
       const hdrResetBtn = document.getElementById("btnNgClearAttrFilter");
       const allGreen = document.getElementById("ngMissingAllGreen");
       const allRed = document.getElementById("ngMissingAllRed");
+      const allGrey = document.getElementById("ngMissingAllGrey");
       if (!wrap || !btn || !menu) return;
 
       btn.addEventListener("click", (e) => {
@@ -2551,6 +2589,7 @@
       };
       if (allGreen) allGreen.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("green"); });
       if (allRed) allRed.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("red"); });
+      if (allGrey) allGrey.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("grey"); });
 
       menu.addEventListener("click", (e) => e.stopPropagation());
       document.addEventListener("click", (e) => {
@@ -2588,6 +2627,7 @@
           menu.classList.remove("open");
           btn.setAttribute("aria-expanded", "false");
           syncProdViewFilterUI();
+      syncMissingFilterUI();
           loadProducts();
         });
       });

@@ -521,16 +521,32 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert s_gi == 200
     assert json.loads(b_gi)["total"] == 2
 
-    # 8. Export XLSX endpoint
+    # 8. Export XLSX endpoint (exact 14 columns, DUPLICATE ID grouping, alternating grey/white fills)
     s_ex, hdrs_ex, raw_ex = asyncio.run(_call_asgi_raw("GET", "/api/name-gen/export", urlencode({"category": "Beds"})))
     assert s_ex == 200
     assert ".xlsx" in hdrs_ex.get("content-disposition", "")
     wb_ex = openpyxl.load_workbook(io.BytesIO(raw_ex))
     ws_ex = wb_ex["Generated Product Names"]
     hdr_ex = [c.value for c in ws_ex[1]]
-    for col in ("PRODUCT NAME", "WEB ID", "GENERATED PRODUCT NAME", "IS UNIQUE", "DUPLICATE COUNT", "FORMAT USED", "FORMAT ATTRIBUTES USED"):
-        assert col in hdr_ex
+    assert hdr_ex == [
+        "PRODUCT ID", "PRODUCT NAME", "CATEGORY ID", "PRODUCT CATEGORY",
+        "PRODUCT CATEGORY PATH", "BRAND", "WEB ID", "PRODUCT URL",
+        "GENERATED PRODUCT NAME", "IS UNIQUE", "DUPLICATE COUNT",
+        "FORMAT USED", "FORMAT ATTRIBUTES USED", "DUPLICATE ID",
+    ]
     assert ws_ex.max_row == 6  # 1 header + 5 Beds products
+    wid_col_i = hdr_ex.index("WEB ID") + 1
+    did_col_i = hdr_ex.index("DUPLICATE ID") + 1
+    row_dids = {ws_ex.cell(r_i, wid_col_i).value: ws_ex.cell(r_i, did_col_i).value for r_i in range(2, 7)}
+    # Duplicate products qb104 & qb105 share the same DUPLICATE ID; unique products have distinct IDs
+    assert row_dids["qb104"] == row_dids["qb105"]
+    assert len({row_dids["qb101"], row_dids["qb102"], row_dids["qb103"], row_dids["qb104"]}) == 4
+    # Duplicate group rows are contiguous and alternating grey/white fills match DUPLICATE ID parity
+    for r_i in range(2, 7):
+        did_val = ws_ex.cell(r_i, did_col_i).value
+        fill_rgb = str(ws_ex.cell(r_i, 1).fill.start_color.rgb or "")
+        expected_rgb = "00E2E8F0" if (did_val % 2 == 1) else "00FFFFFF"
+        assert fill_rgb == expected_rgb
     wb_ex.close()
 
     # 8b. Missing attribute filter in products & export
@@ -595,6 +611,7 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert s_pg_html == 200
     assert pg_txt.index('aria-label="Category Panel"') < pg_txt.index('aria-label="Attributes and Formats Panel"')
     assert 'id="ngMissingDdBtn"' in pg_txt
+    assert 'id="ngMissingAllGrey"' in pg_txt
     assert 'id="ngProdViewDdBtn"' in pg_txt
     assert 'id="ngViewCntAll"' in pg_txt
     assert 'id="ngViewCntUnique"' in pg_txt
@@ -615,6 +632,9 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert "renderCompareDrawerHtml" in pg_txt
     assert "explorer_compare_rows" in pg_txt
     assert "ng-cmp-dot-missing" in pg_txt
+    assert "isAttrApprovedForProduct" in pg_txt
+    assert "ng-miss-attr-unapproved" in pg_txt
+    assert "baseList.filter((a) => isAttrAssignedToSelectedCat(a))" in pg_txt
     assert "Format Attributes" in pg_txt
     assert "fmt-match-sum-table" in pg_txt
     assert "card-draggable" in pg_txt

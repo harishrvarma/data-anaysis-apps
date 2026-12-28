@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Name Generator - Product Name Attribute System</title>
-  <link rel="stylesheet" href="/static/style.css?v=20261221a" />
+  <link rel="stylesheet" href="/static/style.css?v=20261228a" />
 </head>
 
 <body class="explorer-body">
@@ -124,6 +124,8 @@
               </div>
             </div>
             <div class="panel-head-right">
+              <button type="button" id="btnNgSelectAllFormats" class="ng-select-all-btn"
+                title="Select all formats" disabled>Select All</button>
               <button type="button" id="btnNgSetGlobal" class="ng-global-btn"
                 title="Set selected format as Global Format (only available in Global View)" disabled>Global</button>
               <button type="button" id="btnNgRunStop" class="ng-run-btn"
@@ -147,6 +149,31 @@
           <span id="ngProdCountPill" class="pill pill-amber" title="Products / Unique Summary">0</span>
         </div>
         <div class="panel-head-right">
+          <div class="op-dd-wrap ng-view-dd-wrap" id="ngProdViewDdWrap" title="Filter products by All, Unique, Duplicate, or Duplicate Group">
+            <button type="button" class="op-select-btn ng-view-dd-btn" id="ngProdViewDdBtn"
+              aria-haspopup="true" aria-expanded="false" title="Filter products by All, Unique, Duplicate, or Duplicate Group">
+              <span id="ngProdViewLabel">All</span>
+              <span class="op-dd-caret">&#9662;</span>
+            </button>
+            <div class="op-dd-menu ng-view-dd-menu" id="ngProdViewDdMenu" role="menu">
+              <button type="button" class="ng-view-opt-btn is-active" data-ng-view="all" role="menuitem">
+                <span>All</span>
+                <span class="ng-view-opt-cnt" id="ngViewCntAll">0</span>
+              </button>
+              <button type="button" class="ng-view-opt-btn" data-ng-view="unique" role="menuitem">
+                <span>Unique</span>
+                <span class="ng-view-opt-cnt" id="ngViewCntUnique">0</span>
+              </button>
+              <button type="button" class="ng-view-opt-btn" data-ng-view="duplicate" role="menuitem">
+                <span>Duplicate</span>
+                <span class="ng-view-opt-cnt" id="ngViewCntDup">0</span>
+              </button>
+              <button type="button" class="ng-view-opt-btn" data-ng-view="duplicate_group" role="menuitem">
+                <span>Duplicate Group</span>
+                <span class="ng-view-opt-cnt" id="ngViewCntDupGrp">0</span>
+              </button>
+            </div>
+          </div>
           <div class="op-dd-wrap prod-filter-dd-wrap" id="ngMissingDdWrap">
             <button type="button" class="op-select-btn prod-filter-dd-btn" id="ngMissingDdBtn"
               aria-haspopup="true" aria-expanded="false" title="Filter products by Attribute status (Green / Red)">
@@ -232,6 +259,8 @@
       ready: false,
       attributes: [],
       categories: [],
+      categoryAssignedAttrs: {},
+      hasCategoryAttrRules: false,
       globalFormats: [],
       categoryFormats: {},
       formatRuns: {},
@@ -239,6 +268,8 @@
 
       selectedCategory: "",
       checkedFormatIds: new Set(),
+      dupView: "all",
+      collapsedInDupView: new Set(),
       attrSearch: "",
       catSearch: "",
       prodSearch: "",
@@ -391,6 +422,15 @@
       const btnAdd = document.getElementById("btnNgAddFormat");
       if (btnAdd) btnAdd.disabled = isRunning;
 
+      const btnSelectAll = document.getElementById("btnNgSelectAllFormats");
+      if (btnSelectAll) {
+        const allSelected = formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id));
+        btnSelectAll.disabled = isRunning || formats.length === 0;
+        btnSelectAll.textContent = allSelected ? "Deselect All" : "Select All";
+        btnSelectAll.classList.toggle("is-deselect", allSelected);
+        btnSelectAll.title = allSelected ? "Deselect all formats" : "Select all formats";
+      }
+
       const btnClearFmts = document.getElementById("btnNgClearFormats");
       if (btnClearFmts) btnClearFmts.disabled = isRunning || state.checkedFormatIds.size === 0;
 
@@ -403,6 +443,68 @@
       syncSearchClear("ngAttrSearchInput", "btnNgClearAttrSearch");
       syncSearchClear("ngCatSearchInput", "btnNgClearCatSearch");
       syncSearchClear("ngProdSearchInput", "btnNgClearProdSearch");
+      syncProdViewFilterUI();
+    }
+
+    const NG_DUP_VIEW_LABELS = {
+      all: "All",
+      unique: "Unique",
+      duplicate: "Duplicate",
+      duplicate_group: "Duplicate Group",
+    };
+
+    function syncProdViewFilterUI() {
+      const wrap = document.getElementById("ngProdViewDdWrap");
+      const btn = document.getElementById("ngProdViewDdBtn");
+      const lbl = document.getElementById("ngProdViewLabel");
+      const menu = document.getElementById("ngProdViewDdMenu");
+      if (!wrap || !btn || !lbl) return;
+
+      const fmtFiltered = state.checkedFormatIds.size > 0;
+      const effView = fmtFiltered ? "unique" : (state.dupView || "all");
+      lbl.textContent = NG_DUP_VIEW_LABELS[effView] || "All";
+      btn.disabled = fmtFiltered;
+
+      const msg = fmtFiltered
+        ? "Clear format filter to use this filter"
+        : "Filter products by All, Unique, Duplicate, or Duplicate Group";
+      wrap.title = msg;
+      btn.title = msg;
+
+      if (fmtFiltered && menu) {
+        menu.classList.remove("open");
+        btn.setAttribute("aria-expanded", "false");
+      }
+
+      const d = state.productsData || {};
+      const cntAll = Number(d.all_count !== undefined ? d.all_count : (d.total_products_in_scope || 0));
+      const cntUniq = Number(d.unique_count || 0);
+      const cntDup = Number(d.duplicate_products_count !== undefined ? d.duplicate_products_count : 0);
+      const cntDupGrp = Number(d.duplicate_group_count || 0);
+
+      const elAll = document.getElementById("ngViewCntAll");
+      const elUniq = document.getElementById("ngViewCntUnique");
+      const elDup = document.getElementById("ngViewCntDup");
+      const elDupGrp = document.getElementById("ngViewCntDupGrp");
+      if (elAll) elAll.textContent = fmtNum(cntAll);
+      if (elUniq) elUniq.textContent = fmtNum(cntUniq);
+      if (elDup) elDup.textContent = fmtNum(cntDup);
+      if (elDupGrp) elDupGrp.textContent = fmtNum(cntDupGrp);
+
+      if (menu) {
+        menu.querySelectorAll(".ng-view-opt-btn[data-ng-view]").forEach((optBtn) => {
+          const val = optBtn.getAttribute("data-ng-view");
+          optBtn.classList.toggle("is-active", val === effView);
+        });
+      }
+    }
+
+    function isAttrAssignedToSelectedCat(attrName) {
+      if (!state.selectedCategory || !state.hasCategoryAttrRules) return true;
+      const list = state.categoryAssignedAttrs && state.categoryAssignedAttrs[state.selectedCategory];
+      if (!Array.isArray(list)) return true;
+      const target = String(attrName || "").trim().toLowerCase();
+      return list.includes(target);
     }
 
     function renderGlobalSummary() {
@@ -432,9 +534,15 @@
       }
 
       const q = state.attrSearch.trim().toLowerCase();
-      const attrs = q
+      const filteredAttrs = q
         ? (state.attributes || []).filter((a) => a.toLowerCase().includes(q))
         : (state.attributes || []);
+      const attrs = (state.selectedCategory && state.hasCategoryAttrRules)
+        ? [
+            ...filteredAttrs.filter((a) => isAttrAssignedToSelectedCat(a)),
+            ...filteredAttrs.filter((a) => !isAttrAssignedToSelectedCat(a)),
+          ]
+        : filteredAttrs;
 
       if (!attrs.length) {
         container.innerHTML = '<div class="empty-state">No matching attributes found.</div>';
@@ -450,8 +558,9 @@
       // Strictly attribute names only: no count, no i icon
       container.innerHTML = attrs.map((attrName) => {
         const isSel = activeDraftAttrs.has(attrName.toLowerCase());
+        const isUnassigned = !isAttrAssignedToSelectedCat(attrName);
         return `
-          <div class="item-card ${isSel ? "selected-blue" : ""}" data-ng-attr="${esc(attrName)}" title="Click to add '${esc(attrName)}' to format">
+          <div class="item-card ${isSel ? "selected-blue" : ""} ${isUnassigned ? "ng-attr-unassigned" : ""}" data-ng-attr="${esc(attrName)}" title="${isUnassigned ? `Not assigned to '${esc(state.selectedCategory)}' in category attributes — click to add` : `Click to add '${esc(attrName)}' to format`}">
             <span class="item-title">${esc(attrName)}</span>
           </div>
         `;
@@ -551,6 +660,7 @@
           state.editingDraft = null;
           state.openReportIds.clear();
           state.expandedGroups.clear();
+          state.collapsedInDupView.clear();
           state.expandedProdIdx = null;
           state.expandedSpecIdx = null;
           state.limit = 50;
@@ -593,7 +703,8 @@
     function renderSavedTokensHtml(tokens) {
       return (tokens || []).map((t) => {
         if (t.type === "attr") {
-          return `<span class="ng-tok-chip ng-tok-attr">${esc(t.value)}</span>`;
+          const isUnassigned = !isAttrAssignedToSelectedCat(t.value);
+          return `<span class="ng-tok-chip ng-tok-attr ${isUnassigned ? "ng-attr-unassigned" : ""}"${isUnassigned ? ` title="Not assigned to ${esc(state.selectedCategory)}"` : ""}>${esc(t.value)}</span>`;
         }
         if (t.type === "priority") {
           return `<span class="ng-tok-chip ng-tok-priority" title="Priority: uses left attribute if present, else right attribute">Priority</span>`;
@@ -618,8 +729,9 @@
       } else {
         tokensHtml = tokens.map((t, idx) => {
           if (t.type === "attr") {
+            const isUnassigned = !isAttrAssignedToSelectedCat(t.value);
             return `
-              <span class="ng-tok-chip ng-tok-attr draggable" draggable="true" data-tok-idx="${idx}" title="Drag to reorder">
+              <span class="ng-tok-chip ng-tok-attr ${isUnassigned ? "ng-attr-unassigned" : ""} draggable" draggable="true" data-tok-idx="${idx}" title="${isUnassigned ? `Not assigned to ${esc(state.selectedCategory)} — drag to reorder` : "Drag to reorder"}">
                 <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
                 <span>${esc(t.value)}</span>
                 <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
@@ -768,13 +880,6 @@
           statusHtml = `<span class="pill ${allUniq ? "pill-green" : "pill-blue"}" title="Cumulative unique names after this format">${rep.cumulative_unique}/${rep.total_products}</span>`;
         }
 
-        const reorderBtns = (!inherited && formats.length > 1 && !isRunning)
-          ? `
-            <button type="button" class="ng-fmt-action-btn" data-fmt-move="up" data-fmt-id="${esc(f.id)}" title="Move Up (run earlier)" ${idx === 0 ? "disabled" : ""}>&#9650;</button>
-            <button type="button" class="ng-fmt-action-btn" data-fmt-move="down" data-fmt-id="${esc(f.id)}" title="Move Down (run later)" ${idx === formats.length - 1 ? "disabled" : ""}>&#9660;</button>
-          `
-          : "";
-
         const infoBtn = rep
           ? `<button type="button" class="ng-fmt-action-btn info ${reportOpen ? "active" : ""}" data-fmt-info="${esc(f.id)}" title="View format processing report">${FMT_INFO_SVG}</button>`
           : "";
@@ -817,7 +922,6 @@
               </div>
               <div class="ng-fmt-card-right">
                 ${statusHtml}
-                ${reorderBtns}
                 ${infoBtn}
                 <button type="button" class="ng-fmt-action-btn" data-fmt-edit="${esc(f.id)}" title="Edit format" ${isRunning ? "disabled" : ""}>${FMT_PEN_SVG}</button>
                 ${delBtn}
@@ -837,6 +941,7 @@
       container.scrollTop = prevScroll;
       bindFormatCardEvents(container);
       syncMissingFilterUI();
+      syncProdViewFilterUI();
     }
 
     function bindFormatCardEvents(container) {
@@ -849,6 +954,7 @@
           if (checkedVal) state.checkedFormatIds.add(fid);
           else state.checkedFormatIds.delete(fid);
           state.limit = 50;
+          syncHeaderControls();
           renderFormats();
           loadProducts();
         };
@@ -907,31 +1013,6 @@
             scope: getActiveScope(),
             category: state.selectedCategory,
             format_id: fid,
-          });
-        });
-      });
-
-      // Move Up / Down buttons
-      container.querySelectorAll("[data-fmt-move]").forEach((btn) => {
-        btn.addEventListener("click", async (e) => {
-          e.stopPropagation();
-          if (state.jobState && state.jobState.running) return;
-          const dir = btn.getAttribute("data-fmt-move");
-          const fid = btn.getAttribute("data-fmt-id");
-          const { formats } = getActiveFormatsView();
-          const ids = formats.map((f) => f.id);
-          const pos = ids.indexOf(fid);
-          if (pos === -1) return;
-          const swapWith = dir === "up" ? pos - 1 : pos + 1;
-          if (swapWith < 0 || swapWith >= ids.length) return;
-          const tmp = ids[pos];
-          ids[pos] = ids[swapWith];
-          ids[swapWith] = tmp;
-          await mutateFormat({
-            action: "reorder",
-            scope: getActiveScope(),
-            category: state.selectedCategory,
-            format_ids: ids,
           });
         });
       });
@@ -1321,6 +1402,8 @@
       state.ready = Boolean(data && data.ready);
       state.attributes = (data && data.attributes) || [];
       state.categories = (data && data.categories) || [];
+      state.categoryAssignedAttrs = (data && data.category_assigned_attributes) || {};
+      state.hasCategoryAttrRules = Boolean(data && data.has_category_attr_rules);
       state.globalFormats = (data && data.global_formats) || [];
       state.categoryFormats = (data && data.category_formats) || {};
       state.formatRuns = (data && data.format_runs) || {};
@@ -1580,6 +1663,9 @@
       for (const [attrName, col] of Object.entries(state.missingMap || {})) {
         params.append("missing_attr", `${attrName}:${col}`);
       }
+      if (state.checkedFormatIds.size === 0 && state.dupView && state.dupView !== "all") {
+        params.set("dup_view", state.dupView);
+      }
       if (state.prodSearch.trim()) params.set("q", state.prodSearch.trim());
       params.set("limit", String(state.limit));
       return params.toString();
@@ -1773,13 +1859,32 @@
       const scopeTotal = Number(data.total_products_in_scope || 0);
 
       if (pill) {
-        if (data.mode === "grouped") {
-          pill.textContent = `${fmtNum(data.unique_count || 0)} unique · ${fmtNum(data.duplicate_group_count || 0)} groups`;
-          pill.title = `${fmtNum(scopeTotal)} total products in category`;
+        if (data.mode === "formats") {
+          const uniqShowing = Number(data.unique_count !== undefined ? data.unique_count : totalItems);
+          pill.textContent = `${fmtNum(uniqShowing)} / ${fmtNum(scopeTotal)}`;
+          pill.title = `${fmtNum(uniqShowing)} unique showing out of ${fmtNum(scopeTotal)} total products`;
+        } else if (data.has_run || data.mode === "grouped") {
+          const allCnt = Number(data.all_count !== undefined ? data.all_count : scopeTotal);
+          const uniqCnt = Number(data.unique_count || 0);
+          const dupCnt = Number(data.duplicate_products_count !== undefined ? data.duplicate_products_count : 0);
+          const dupGrpCnt = Number(data.duplicate_group_count || 0);
+          const dv = state.checkedFormatIds.size > 0 ? "unique" : (state.dupView || data.dup_view || "all");
+          if (dv === "unique") {
+            pill.textContent = `${fmtNum(uniqCnt)} Unique`;
+          } else if (dv === "duplicate") {
+            pill.textContent = `${fmtNum(dupCnt)} Duplicate`;
+          } else if (dv === "duplicate_group") {
+            pill.textContent = `${fmtNum(dupCnt)} Duplicate · ${fmtNum(dupGrpCnt)} Duplicate Group`;
+          } else {
+            pill.textContent = `${fmtNum(allCnt)} Total · ${fmtNum(uniqCnt)} Unique · ${fmtNum(dupCnt)} Duplicate`;
+          }
+          pill.title = `${fmtNum(allCnt)} Total | ${fmtNum(uniqCnt)} Unique | ${fmtNum(dupCnt)} Duplicate | ${fmtNum(dupGrpCnt)} Duplicate Group`;
         } else {
           pill.textContent = totalItems !== scopeTotal ? `${fmtNum(totalItems)} / ${fmtNum(scopeTotal)}` : fmtNum(totalItems);
+          pill.title = `${fmtNum(scopeTotal)} total products in scope`;
         }
       }
+      syncProdViewFilterUI();
 
       if (exportBtn && !state.isExporting) {
         exportBtn.disabled = scopeTotal === 0;
@@ -1801,7 +1906,9 @@
       for (const entry of items) {
         if (entry.is_group) {
           const gKey = entry.group_key;
-          const isExp = state.expandedGroups.has(gKey);
+          const isExp = (state.dupView === "duplicate" && data.mode !== "formats")
+            ? !state.collapsedInDupView.has(gKey)
+            : state.expandedGroups.has(gKey);
           const extraState = state.expandedGroups.get(gKey);
           const allChildren = [
             ...(entry.children || []),
@@ -1863,10 +1970,18 @@
         const gKey = gWrap.getAttribute("data-ng-group");
         const row = gWrap.querySelector(".ng-group-row");
         const toggleGroup = () => {
-          if (state.expandedGroups.has(gKey)) {
-            state.expandedGroups.delete(gKey);
+          if (state.dupView === "duplicate" && data.mode !== "formats") {
+            if (state.collapsedInDupView.has(gKey)) {
+              state.collapsedInDupView.delete(gKey);
+            } else {
+              state.collapsedInDupView.add(gKey);
+            }
           } else {
-            state.expandedGroups.set(gKey, { extraItems: [], loading: false, loadedAll: false });
+            if (state.expandedGroups.has(gKey)) {
+              state.expandedGroups.delete(gKey);
+            } else {
+              state.expandedGroups.set(gKey, { extraItems: [], loading: false, loadedAll: false });
+            }
           }
           renderProducts(state.productsData);
         };
@@ -1963,12 +2078,32 @@
 
     document.getElementById("btnNgRunStop").addEventListener("click", startOrStopRun);
 
+    document.getElementById("btnNgSelectAllFormats").addEventListener("click", () => {
+      if (state.jobState && state.jobState.running) return;
+      const { formats } = getActiveFormatsView();
+      if (!formats.length) return;
+      const allSelected = formats.every((f) => state.checkedFormatIds.has(f.id));
+      if (allSelected) {
+        state.checkedFormatIds.clear();
+        state.missingMap = {};
+      } else {
+        for (const f of formats) {
+          state.checkedFormatIds.add(f.id);
+        }
+      }
+      state.limit = 50;
+      syncHeaderControls();
+      renderFormats();
+      loadProducts();
+    });
+
     document.getElementById("btnNgClearFormats").addEventListener("click", () => {
       if (state.jobState && state.jobState.running) return;
       if (state.checkedFormatIds.size === 0) return;
       state.checkedFormatIds.clear();
       state.missingMap = {};
       state.limit = 50;
+      syncHeaderControls();
       renderFormats();
       loadProducts();
     });
@@ -1977,6 +2112,8 @@
       if (state.jobState && state.jobState.running) return;
       state.selectedCategory = "";
       state.checkedFormatIds.clear();
+      state.dupView = "all";
+      state.collapsedInDupView.clear();
       state.missingMap = {};
       state.missingSearch = "";
       const missInp = document.getElementById("ngMissingAttrSearch");
@@ -2019,6 +2156,7 @@
         state.editingDraft = null;
         state.openReportIds.clear();
         state.expandedGroups.clear();
+        state.collapsedInDupView.clear();
         state.limit = 50;
         loadProducts();
       }
@@ -2155,6 +2293,44 @@
           menu.classList.remove("open");
           btn.setAttribute("aria-expanded", "false");
           if (summaryPop) summaryPop.classList.remove("open");
+        }
+      });
+    })();
+
+    // Products View Mode Dropdown (All / Unique / Duplicate / Duplicate Group)
+    (function initProdViewFilterDropdown() {
+      const wrap = document.getElementById("ngProdViewDdWrap");
+      const btn = document.getElementById("ngProdViewDdBtn");
+      const menu = document.getElementById("ngProdViewDdMenu");
+      if (!wrap || !btn || !menu) return;
+
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        if (btn.disabled) return;
+        const willOpen = !menu.classList.contains("open");
+        menu.classList.toggle("open", willOpen);
+        btn.setAttribute("aria-expanded", String(willOpen));
+      });
+
+      menu.querySelectorAll(".ng-view-opt-btn[data-ng-view]").forEach((optBtn) => {
+        optBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          if (state.checkedFormatIds.size > 0) return;
+          const nextView = optBtn.getAttribute("data-ng-view") || "all";
+          state.dupView = nextView;
+          state.collapsedInDupView.clear();
+          state.limit = 50;
+          menu.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          syncProdViewFilterUI();
+          loadProducts();
+        });
+      });
+
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) {
+          menu.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
         }
       });
     })();

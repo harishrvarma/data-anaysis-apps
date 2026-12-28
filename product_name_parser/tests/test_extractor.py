@@ -942,3 +942,75 @@ def test_material_runtime_color_fallback_and_existing_color_guard() -> None:
     d2 = json.loads(res.all_products_df.iloc[2]["Data"])
     assert d2["Material"] == "Wood"
     assert d2["Color"] == "Black"
+
+
+def test_reference_brand_first_prevents_collection_swallow() -> None:
+    from product_name_parser.pipeline import run_extraction_pipeline
+
+    attr_df = pd.DataFrame(
+        [
+            ("133", "brand", "Brand", "ACME", ""),
+            ("224", "collection_type", "Collection", "ACME Madison Collection", ""),
+            ("224", "collection_type", "Collection", "Madison Collection", ""),
+            ("218", "bed_type", "Bed Type", "Panel Bed", "Panel"),
+            ("217", "ptype", "PType", "Bedroom Set", ""),
+            ("221", "color", "Color", "Espresso", ""),
+        ],
+        columns=["ATTRIBUTE_ID", "ATTRIBUTE_CODE", "FRONTEND_LABEL", "OPTION", "SYNONYMS"],
+    )
+    approved_df = pd.DataFrame(
+        [
+            ("10", "Bedroom/Bedroom Sets", "133", "Brand", 100.0, 1, 1),
+            ("10", "Bedroom/Bedroom Sets", "224", "Collection", 99.8, 2, 1),
+            ("10", "Bedroom/Bedroom Sets", "218", "Bed Type", 99.8, 3, 1),
+            ("10", "Bedroom/Bedroom Sets", "217", "PType", 100.0, 4, 1),
+            ("10", "Bedroom/Bedroom Sets", "221", "Color", 100.0, 5, 0),
+        ],
+        columns=["CATEGORY ID", "CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME", "ATTRIBUTE ITEM %", "POSITION", "ALLOW SINGLE"],
+    )
+    products_df = pd.DataFrame(
+        [
+            {
+                "PRODUCT ID": "16657",
+                "CATEGORY ID": "10",
+                "PRODUCT CATEGORY": "Bedroom Sets",
+                "PRODUCT CATEGORY PATH": "Bedroom/Bedroom Sets",
+                "BRAND": "ACME",
+                "WEB ID": "qb16657",
+                "PRODUCT NAME": "Acme Madison Panel Bedroom Set in Espresso",
+            },
+            {
+                "PRODUCT ID": "16658",
+                "CATEGORY ID": "10",
+                "PRODUCT CATEGORY": "Bedroom Sets",
+                "PRODUCT CATEGORY PATH": "Bedroom/Bedroom Sets",
+                "BRAND": "Ashley",
+                "WEB ID": "qb16658",
+                "PRODUCT NAME": "Acme Madison Panel Bedroom Set in Espresso",
+            },
+        ]
+    )
+    res = run_extraction_pipeline(
+        products_df=products_df,
+        attributes_df=attr_df,
+        name_col="PRODUCT NAME",
+        brand_col="BRAND",
+        category_col="PRODUCT CATEGORY",
+        category_path_col="PRODUCT CATEGORY PATH",
+        category_id_col="CATEGORY ID",
+        product_id_col="PRODUCT ID",
+        web_id_col="WEB ID",
+        approved_df=approved_df,
+        config=ExtractionConfig(enable_fuzzy=False, include_ref_brand_in_json=False),
+    )
+    # Row 0: BRAND=ACME -> Reference-Brand-First claims "Acme" as Brand, leaving "Madison" for Collection
+    d0 = json.loads(res.all_products_df.iloc[0]["Data"])
+    assert d0["Brand"] == "Acme"
+    assert d0["Collection"] == "Madison"
+    assert d0["Bed Type"] == "Panel"
+    assert d0["PType"] == "Bedroom Set"
+    assert d0["Color"] == "Espresso"
+
+    # Row 1: BRAND=Ashley -> "Acme" is not ref_brand, so longest-match fallback still works without stealing unrelated words
+    d1 = json.loads(res.all_products_df.iloc[1]["Data"])
+    assert d1["Collection"] == "Acme Madison"

@@ -711,6 +711,74 @@ class ProductAttributeExtractor:
                     return span_len, cands, m_type
             return 0, [], ""
 
+        # Stage 0: Reference-Brand-First pre-pass.
+        # Claim the product's own reference brand (ref_brand) before longest-gram matching
+        # so compound options like "<Brand> <Collection>" (e.g. "ACME Madison Collection")
+        # do not swallow the Brand token into Collection or another attribute.
+        brand_allowed_for_cat = (
+            allowed_attr_ids is None
+            or not self._brand_attr_ids
+            or bool(self._brand_attr_ids & allowed_attr_ids)
+        )
+        if ref_brand_lower and brand_allowed_for_cat:
+            ref_brand_words = ref_brand_lower.split()
+            ref_brand_prefixes = {ref_brand_words[0]} if ref_brand_words else set()
+            if len(ref_brand_words) >= 3:
+                ref_brand_prefixes.add(" ".join(ref_brand_words[:2]))
+            ref_brand_collapsed = ref_brand_lower.replace(" ", "")
+            max_brand_n = min(max(len(ref_brand_words), 1), n_tok)
+            brand_aid = next(iter(self._brand_attr_ids), "")
+            brand_claimed = False
+            for bi in range(n_tok):
+                if brand_claimed:
+                    break
+                if claimed[bi] or tokens[bi].is_stopword:
+                    continue
+                for b_len in range(min(max_brand_n, n_tok - bi), 0, -1):
+                    bj = bi + b_len
+                    if any(claimed[bi:bj]):
+                        continue
+                    if b_len > 1 and tokens[bj - 1].is_stopword:
+                        continue
+                    b_span_clean = " ".join(t.clean for t in tokens[bi:bj])
+                    b_norm = normalize_phrase(b_span_clean)
+                    if not b_norm:
+                        continue
+                    is_exact_ref = (
+                        b_norm == ref_brand_lower
+                        or (len(ref_brand_collapsed) >= 4 and b_norm.replace(" ", "") == ref_brand_collapsed)
+                    )
+                    existing_brand_cands = [
+                        c for c in self.attr_dict.exact_lookup.get(b_norm, [])
+                        if c.attribute_code == "brand" or c.attribute_name.lower() == "brand"
+                    ]
+                    is_prefix_ref = (
+                        b_norm in ref_brand_prefixes
+                        and len(b_norm) >= 4
+                        and (bool(existing_brand_cands) or b_norm not in self.attr_dict.exact_lookup)
+                    )
+                    if is_exact_ref or is_prefix_ref:
+                        if existing_brand_cands:
+                            chosen_cands = existing_brand_cands
+                            m_type_brand = "Exact"
+                        else:
+                            chosen_cands = [
+                                AttributeCandidate(
+                                    attribute_name="Brand",
+                                    attribute_code="brand",
+                                    canonical_option=brand_str,
+                                    attribute_id=brand_aid,
+                                    is_derived_alias=False,
+                                    priority=100 if is_exact_ref else 95,
+                                )
+                            ]
+                            m_type_brand = "Reference"
+                        for bk in range(bi, bj):
+                            claimed[bk] = True
+                        raw_spans.append((bi, bj, b_span_clean, chosen_cands, m_type_brand, 100.0, False))
+                        brand_claimed = True
+                        break
+
         # Scan left-to-right picking the longest exact match starting at each unclaimed token:
         # Mapped first, with strictly longer Not-Mapped phrases (e.g. "Slat Back" over "Slat") taking precedence.
         i = 0
@@ -738,6 +806,8 @@ class ProductAttributeExtractor:
                 i = j
             else:
                 i += 1
+
+        raw_spans.sort(key=lambda sp: sp[0])
 
         # Stage 3: Partial matching (Slash '/' and Hyphen '-' splits) on remaining unclaimed tokens
         # Tuple: (i, j, s_clean, cands, m_type, conf, s_char, e_char, is_unapproved)

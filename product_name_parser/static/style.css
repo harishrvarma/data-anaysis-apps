@@ -3482,7 +3482,7 @@ section[aria-label="Products Panel"] #prodCountPill {
 }
 
 .ng-tok-attr {
-  background: #e2e8f0;
+  background: #ffffff;
   color: #0f172a;
   border-color: #cbd5e1;
 }
@@ -3841,4 +3841,146 @@ section[aria-label="Products Panel"] #prodCountPill {
 .ignore-word-remove:hover {
   background: var(--red-soft);
   color: var(--red);
+}
+
+/* Unassigned attributes (not in 1sb-category_attributes.xlsx for selected category) */
+.item-card.ng-attr-unassigned {
+  background: var(--red-soft);
+  border-color: var(--red-border);
+  color: var(--red);
+}
+
+.item-card.ng-attr-unassigned .item-title {
+  color: var(--red);
+}
+
+.item-card.ng-attr-unassigned:hover {
+  background: #fee2e2;
+  border-color: #f87171;
+}
+
+.item-card.ng-attr-unassigned.selected-blue {
+  background: #fee2e2;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 1px rgba(37, 99, 235, 0.25);
+}
+
+.ng-tok-chip.ng-tok-attr.ng-attr-unassigned {
+  background: var(--red-soft);
+  border-color: var(--red-border);
+  color: var(--red);
+}
+
+/* Products View Mode Dropdown Filter (All / Unique / Duplicate / Duplicate Group) */
+section[aria-label="Products Panel"] .panel-head {
+  flex-wrap: wrap;
+  gap: 6px 8px;
+}
+
+section[aria-label="Products Panel"] .panel-head-left {
+  flex: 1 1 auto;
+  flex-wrap: wrap;
+}
+
+#ngProdCountPill {
+  white-space: nowrap;
+  font-size: 11px;
+}
+
+.ng-view-dd-wrap {
+  position: relative;
+}
+
+.ng-view-dd-btn:disabled {
+  opacity: 0.52;
+  cursor: not-allowed;
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #cbd5e1;
+}
+
+.ng-view-dd-menu {
+  min-width: 230px;
+  padding: 5px;
+  right: 0;
+  left: auto;
+}
+
+.ng-view-opt-btn {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  width: 100%;
+  padding: 6px 9px;
+  border: none;
+  border-radius: 6px;
+  background: transparent;
+  color: var(--text);
+  font-size: 12px;
+  font-weight: 500;
+  text-align: left;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.ng-view-opt-btn:hover {
+  background: #f1f5f9;
+}
+
+.ng-view-opt-btn.is-active {
+  background: var(--primary-soft);
+  color: var(--primary);
+  font-weight: 700;
+}
+
+.ng-view-opt-cnt {
+  display: inline-flex;
+  align-items: center;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  background: #f1f5f9;
+  color: #475569;
+  font-variant-numeric: tabular-nums;
+}
+
+.ng-view-opt-btn.is-active .ng-view-opt-cnt {
+  background: rgba(37, 99, 235, 0.14);
+  color: var(--primary);
+}
+
+.ng-select-all-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: 4px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.ng-select-all-btn:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.ng-select-all-btn.is-deselect {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.ng-select-all-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
 }

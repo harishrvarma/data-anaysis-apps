@@ -287,13 +287,25 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     ws_a.append(["221", "color", "Color", "White"])
     wb_a.save(attr_path)
 
+    cat_attr_path = tmp_path / "1sb-category_attributes.xlsx"
+    wb_ca = openpyxl.Workbook()
+    ws_ca = wb_ca.active
+    ws_ca.append(["CATEGORY", "ATTRIBUTE ID", "ATTRIBUTE NAME"])
+    ws_ca.append(["Beds", "224", "Collection"])
+    ws_ca.append(["Beds", "240", "Bed Size"])
+    ws_ca.append(["Beds", "218", "Bed Type"])
+    ws_ca.append(["Beds", "221", "Color"])
+    ws_ca.append(["Chests", "217", "PType"])
+    wb_ca.save(cat_attr_path)
+
     out_dir = tmp_path / "output"
     out_dir.mkdir(parents=True, exist_ok=True)
 
     monkeypatch.setattr(web_mod, "OUTPUT_DIR", out_dir)
     monkeypatch.setattr(web_mod, "DATA_DIR", tmp_path)
     monkeypatch.setattr(web_mod, "_ATTR_OPTIONS_CACHE_FILE", tmp_path / "attr_options_cache.json")
-    monkeypatch.setattr(web_mod, "_find_detail_source_files", lambda: (attr_path, None, prod_path))
+    monkeypatch.setattr(web_mod, "_find_detail_source_files", lambda: (attr_path, cat_attr_path, prod_path))
+    monkeypatch.setitem(web_mod._CAT_PLACEHOLDER_CACHE, "mtime_key", None)
     monkeypatch.setitem(web_mod._PRODUCT_MASTER_CACHE, "mtime_key", None)
     monkeypatch.setitem(web_mod._PRODUCT_MASTER_CACHE, "master", None)
     monkeypatch.setitem(web_mod._NAMEGEN_CATALOG_CACHE, "mtime_key", None)
@@ -334,6 +346,10 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert beds_cat["Items"] == 5
     assert beds_cat["format_count"] == 0
     assert beds_cat["unique_count"] == 0
+    assert init_d["has_category_attr_rules"] is True
+    assert "bed size" in init_d["category_assigned_attributes"]["Beds"]
+    assert "ptype" not in init_d["category_assigned_attributes"]["Beds"]
+    assert "ptype" in init_d["category_assigned_attributes"]["Chests"]
 
     json_hdr = [(b"content-type", b"application/json")]
 
@@ -468,12 +484,32 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert s_pg == 200
     pg = json.loads(b_pg)
     assert pg["mode"] == "grouped"
+    assert pg["all_count"] == 5
     assert pg["unique_count"] == 3
+    assert pg["duplicate_products_count"] == 2
     assert pg["duplicate_group_count"] == 1
     grp = next(x for x in pg["items"] if x["is_group"])
     assert grp["count"] == 2
     assert grp["group_name"] == "Dupe King Platform Bed in Brown"
     assert {c["WebID"] for c in grp["children"]} == {"qb104", "qb105"}
+
+    # Products endpoint dup_view filter modes: unique, duplicate, duplicate_group
+    s_pu, b_pu = asyncio.run(_call_asgi("GET", "/api/name-gen/products", urlencode([("category", "Beds"), ("dup_view", "unique")])))
+    assert s_pu == 200
+    pu = json.loads(b_pu)
+    assert pu["total_items"] == 3
+    assert all(not x.get("is_group") for x in pu["items"])
+    assert pu["duplicate_products_count"] == 2
+
+    for dv in ("duplicate", "duplicate_group"):
+        s_pd, b_pd = asyncio.run(_call_asgi("GET", "/api/name-gen/products", urlencode([("category", "Beds"), ("dup_view", dv)])))
+        assert s_pd == 200
+        pd_data = json.loads(b_pd)
+        assert pd_data["dup_view"] == dv
+        assert pd_data["total_items"] == 1
+        assert len(pd_data["items"]) == 1
+        assert pd_data["items"][0]["is_group"] is True
+        assert pd_data["items"][0]["count"] == 2
 
     # Group items endpoint
     s_gi, b_gi = asyncio.run(_call_asgi("GET", "/api/name-gen/group-items", urlencode({"category": "Beds", "group_key": grp["group_key"]})))
@@ -520,7 +556,7 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert s_m_none == 200
     assert json.loads(b_m_none)["total_items"] == 0
 
-    # Export respects missing_attr filter
+    # Export respects missing_attr filter & dup_view filter
     s_ex_m, _, raw_ex_m = asyncio.run(_call_asgi_raw(
         "GET", "/api/name-gen/export",
         urlencode([("category", "Beds"), ("missing_attr", "Collection:red")]),
@@ -531,20 +567,52 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert ws_ex_m.max_row == 2  # 1 header + 1 product (qb103)
     wb_ex_m.close()
 
-    # 8c. HTML layout order (Category before Attributes, Missing dropdown, card-draggable) & CSS grey/black attr chip
+    s_ex_u, _, raw_ex_u = asyncio.run(_call_asgi_raw(
+        "GET", "/api/name-gen/export",
+        urlencode([("category", "Beds"), ("dup_view", "unique")]),
+    ))
+    assert s_ex_u == 200
+    wb_ex_u = openpyxl.load_workbook(io.BytesIO(raw_ex_u))
+    assert wb_ex_u.active.max_row == 4  # 1 header + 3 unique products
+    wb_ex_u.close()
+
+    s_ex_d, _, raw_ex_d = asyncio.run(_call_asgi_raw(
+        "GET", "/api/name-gen/export",
+        urlencode([("category", "Beds"), ("dup_view", "duplicate")]),
+    ))
+    assert s_ex_d == 200
+    wb_ex_d = openpyxl.load_workbook(io.BytesIO(raw_ex_d))
+    assert wb_ex_d.active.max_row == 3  # 1 header + 2 duplicate products
+    wb_ex_d.close()
+
+    # 8c. HTML layout order, view dropdown, unassigned attribute & chip CSS (white attr chip, red unassigned container)
     s_pg_html, pg_txt = asyncio.run(_call_asgi("GET", "/product-name-generator"))
     assert s_pg_html == 200
     assert pg_txt.index('aria-label="Category Panel"') < pg_txt.index('aria-label="Attributes and Formats Panel"')
     assert 'id="ngMissingDdBtn"' in pg_txt
+    assert 'id="ngProdViewDdBtn"' in pg_txt
+    assert 'id="ngViewCntAll"' in pg_txt
+    assert 'id="ngViewCntUnique"' in pg_txt
+    assert 'id="ngViewCntDup"' in pg_txt
+    assert 'id="ngViewCntDupGrp"' in pg_txt
     assert 'id="btnNgClearAttrFilter"' in pg_txt
+    assert 'id="btnNgSelectAllFormats"' in pg_txt
+    assert "Deselect All" in pg_txt
+    assert "data-fmt-move" not in pg_txt
     assert "fmt-match-sum-table" in pg_txt
     assert "card-draggable" in pg_txt
+    assert "filteredAttrs.filter((a) => isAttrAssignedToSelectedCat(a))" in pg_txt
+    assert "Duplicate Group`" in pg_txt
+    assert "Total ·" in pg_txt
     s_css, css_txt = asyncio.run(_call_asgi("GET", "/static/style.css"))
     assert s_css == 200
     assert ".ng-tok-attr {" in css_txt
     attr_rule_idx = css_txt.index(".ng-tok-attr {")
     attr_rule_block = css_txt[attr_rule_idx:css_txt.index("}", attr_rule_idx)]
-    assert "#e2e8f0" in attr_rule_block and "#0f172a" in attr_rule_block
+    assert "#ffffff" in attr_rule_block and "#0f172a" in attr_rule_block
+    assert "#e2e8f0" not in attr_rule_block
+    assert ".item-card.ng-attr-unassigned" in css_txt
+    assert ".ng-tok-chip.ng-tok-attr.ng-attr-unassigned" in css_txt
 
     # 9. Reorder formats in Beds
     s_reo, b_reo = asyncio.run(_call_asgi(

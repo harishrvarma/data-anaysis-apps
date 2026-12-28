@@ -399,7 +399,7 @@ def _get_detail_matcher() -> Optional[Dict[str, Any]]:
         return _DETAIL_CACHE
 
 
-_CAT_PLACEHOLDER_CACHE: Dict[str, Any] = {"mtime_key": None, "map": {}, "tol_map": {}}
+_CAT_PLACEHOLDER_CACHE: Dict[str, Any] = {"mtime_key": None, "map": {}, "tol_map": {}, "assigned_exact": {}, "assigned_leaf": {}}
 _CAT_PLACEHOLDER_LOCK = threading.Lock()
 
 
@@ -420,6 +420,8 @@ def _get_category_attr_rules_meta() -> Tuple[Dict[str, Dict[str, str]], Dict[str
 
         ph_map: Dict[str, Dict[str, str]] = {}
         tol_map: Dict[str, Dict[str, bool]] = {}
+        assigned_exact: Dict[str, Set[str]] = {}
+        assigned_leaf: Dict[str, Set[str]] = {}
         try:
             wb = openpyxl.load_workbook(cat_attr_path, read_only=True, data_only=True)
             try:
@@ -460,9 +462,14 @@ def _get_category_attr_rules_meta() -> Tuple[Dict[str, Dict[str, str]], Dict[str
                             if not target_keys:
                                 continue
 
-                            cat_keys = {cat_raw.lower()}
+                            cat_low = cat_raw.lower()
+                            cat_leaf = cat_raw.split("/")[-1].strip().lower() if "/" in cat_raw else cat_low
+                            assigned_exact.setdefault(cat_low, set()).update(target_keys)
+                            assigned_leaf.setdefault(cat_leaf, set()).update(target_keys)
+
+                            cat_keys = {cat_low}
                             if "/" in cat_raw:
-                                cat_keys.add(cat_raw.split("/")[-1].strip().lower())
+                                cat_keys.add(cat_leaf)
 
                             # Parse TOLERATE flag (1 / true / yes)
                             tol_val = False
@@ -495,11 +502,25 @@ def _get_category_attr_rules_meta() -> Tuple[Dict[str, Dict[str, str]], Dict[str
         except Exception:
             ph_map = {}
             tol_map = {}
+            assigned_exact = {}
+            assigned_leaf = {}
 
         _CAT_PLACEHOLDER_CACHE["mtime_key"] = mtime_key
         _CAT_PLACEHOLDER_CACHE["map"] = ph_map
         _CAT_PLACEHOLDER_CACHE["tol_map"] = tol_map
+        _CAT_PLACEHOLDER_CACHE["assigned_exact"] = assigned_exact
+        _CAT_PLACEHOLDER_CACHE["assigned_leaf"] = assigned_leaf
         return ph_map, tol_map
+
+
+def _get_category_assigned_attrs_map() -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
+    """Return cached (assigned_exact, assigned_leaf) attribute sets per category."""
+    _get_category_attr_rules_meta()
+    with _CAT_PLACEHOLDER_LOCK:
+        return (
+            dict(_CAT_PLACEHOLDER_CACHE.get("assigned_exact") or {}),
+            dict(_CAT_PLACEHOLDER_CACHE.get("assigned_leaf") or {}),
+        )
 
 
 def _get_category_placeholder_map() -> Dict[str, Dict[str, str]]:
@@ -3842,10 +3863,25 @@ def _build_namegen_init_payload() -> Dict[str, Any]:
     with _NAMEGEN_JOB_LOCK:
         job_state = dict(_NAMEGEN_JOB_STATE)
 
+    assigned_exact, assigned_leaf = _get_category_assigned_attrs_map()
+    cat_assigned_out: Dict[str, List[str]] = {}
+    if assigned_exact:
+        for c in catalog["categories"]:
+            c_name = c["Category"]
+            c_path = str(c.get("Category Path") or "").strip().lower()
+            matched_set = (
+                assigned_exact.get(c_name.lower())
+                or (assigned_exact.get(c_path) if c_path else None)
+                or assigned_leaf.get(c_name.split("/")[-1].strip().lower())
+            )
+            cat_assigned_out[c_name] = sorted(matched_set) if matched_set else []
+
     return {
         "ready": True,
         "attributes": catalog["all_attributes"],
         "categories": cat_rows,
+        "category_assigned_attributes": cat_assigned_out,
+        "has_category_attr_rules": bool(assigned_exact),
         "global_formats": formats_data["global_formats"],
         "category_formats": cat_fmts_map,
         "format_runs": fmt_runs,
@@ -4147,6 +4183,9 @@ async def api_namegen_products(request: Request) -> JSONResponse:
     category = request.query_params.get("category", "").strip()
     format_ids = [f.strip() for f in request.query_params.getlist("format_id") if f.strip()]
     missing_rules = _parse_missing_attr_rules(request.query_params)
+    dup_view = request.query_params.get("dup_view", "all").strip().lower()
+    if dup_view not in {"all", "unique", "duplicate", "duplicate_group"}:
+        dup_view = "all"
     q = request.query_params.get("q", "").strip().lower()
     limit = max(1, min(500, int(request.query_params.get("limit", "50"))))
 
@@ -4202,8 +4241,11 @@ async def api_namegen_products(request: Request) -> JSONResponse:
                 "total_items": len(filtered),
                 "showing_items": len(sliced),
                 "total_products_in_scope": len(base_prods),
+                "all_count": len(filtered),
                 "unique_count": len(filtered),
+                "duplicate_products_count": 0,
                 "duplicate_group_count": 0,
+                "dup_view": "unique",
                 "items": sliced,
             }
         )
@@ -4224,35 +4266,66 @@ async def api_namegen_products(request: Request) -> JSONResponse:
                 continue
         serialized_all.append(item)
 
-    if category:
+    all_count = len(serialized_all)
+
+    def _filter_grouped_entries(entries_list: List[Dict[str, Any]]) -> List[Dict[str, Any]]:
+        if dup_view == "unique":
+            return [e for e in entries_list if not e.get("is_group")]
+        if dup_view in {"duplicate", "duplicate_group"}:
+            return [e for e in entries_list if e.get("is_group")]
+        return entries_list
+
+    if category or dup_view != "all":
         entries, unique_cnt, dup_group_cnt = build_grouped_products_view(serialized_all, children_preview_limit=50)
-        sliced_entries = entries[:limit]
+        dup_prod_cnt = sum(int(e.get("count") or 0) for e in entries if e.get("is_group"))
+        visible_entries = _filter_grouped_entries(entries)
+        sliced_entries = visible_entries[:limit]
         return JSONResponse(
             {
                 "ready": True,
                 "mode": "grouped",
                 "has_run": has_run,
-                "total_items": len(entries),
+                "total_items": len(visible_entries),
                 "showing_items": len(sliced_entries),
                 "total_products_in_scope": len(base_prods),
+                "all_count": all_count,
                 "unique_count": unique_cnt,
+                "duplicate_products_count": dup_prod_cnt,
                 "duplicate_group_count": dup_group_cnt,
+                "dup_view": dup_view,
                 "items": sliced_entries,
             }
         )
 
     sliced_glob = serialized_all[:limit]
-    unique_glob = sum(1 for x in serialized_all if x["is_unique"]) if has_run else 0
+    unique_glob = 0
+    dup_prod_glob = 0
+    dup_grp_glob = 0
+    if has_run:
+        key_cnts: Dict[str, int] = {}
+        for x in serialized_all:
+            disp_s = str(x.get("display_name") or "").strip()
+            gk = normalize_name_key(disp_s) if disp_s else "__empty__"
+            key_cnts[gk] = key_cnts.get(gk, 0) + 1
+        for cnt_v in key_cnts.values():
+            if cnt_v == 1:
+                unique_glob += 1
+            else:
+                dup_grp_glob += 1
+                dup_prod_glob += cnt_v
     return JSONResponse(
         {
             "ready": True,
             "mode": "global",
             "has_run": has_run,
-            "total_items": len(serialized_all),
+            "total_items": all_count,
             "showing_items": len(sliced_glob),
             "total_products_in_scope": len(base_prods),
+            "all_count": all_count,
             "unique_count": unique_glob,
-            "duplicate_group_count": 0,
+            "duplicate_products_count": dup_prod_glob,
+            "duplicate_group_count": dup_grp_glob,
+            "dup_view": dup_view,
             "items": sliced_glob,
         }
     )
@@ -4314,6 +4387,9 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
     category = request.query_params.get("category", "").strip()
     format_ids = [f.strip() for f in request.query_params.getlist("format_id") if f.strip()]
     missing_rules = _parse_missing_attr_rules(request.query_params)
+    dup_view = request.query_params.get("dup_view", "all").strip().lower()
+    if dup_view not in {"all", "unique", "duplicate", "duplicate_group"}:
+        dup_view = "all"
     q = request.query_params.get("q", "").strip().lower()
 
     base_prods = catalog["by_category"].get(category, []) if category else catalog["products"]
@@ -4368,6 +4444,9 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
             header_cells.append(cell)
         ws.append(header_cells)
 
+        export_candidates: List[Tuple[Dict[str, Any], Optional[Dict[str, Any]], str]] = []
+        dup_key_cnts: Dict[str, int] = {}
+        need_dup_counts = (not fmt_set) and (dup_view != "all")
         for prod in base_prods:
             r = res_map.get(prod["idx"]) if has_run else None
             if fmt_set:
@@ -4384,6 +4463,21 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
                     and q not in prod["name"].lower()
                 ):
                     continue
+            gk = ""
+            if need_dup_counts:
+                ds = str(disp_name or "").strip()
+                gk = normalize_name_key(ds) if ds else "__empty__"
+                dup_key_cnts[gk] = dup_key_cnts.get(gk, 0) + 1
+            export_candidates.append((prod, r, gk))
+
+        for prod, r, gk in export_candidates:
+            if need_dup_counts:
+                cnt_k = dup_key_cnts.get(gk, 1)
+                if dup_view == "unique" and cnt_k > 1:
+                    continue
+                if dup_view in {"duplicate", "duplicate_group"} and cnt_k <= 1:
+                    continue
+            gen_name = r["generated_name"] if r else ""
 
             p_idx = prod["idx"]
             if all_rows and p_idx < len(all_rows):

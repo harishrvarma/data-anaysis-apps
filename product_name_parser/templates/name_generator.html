@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Name Generator - Product Name Attribute System</title>
-  <link rel="stylesheet" href="/static/style.css?v=20261228a" />
+  <link rel="stylesheet" href="/static/style.css?v=20261228j" />
 </head>
 
 <body class="explorer-body">
@@ -124,6 +124,8 @@
               </div>
             </div>
             <div class="panel-head-right">
+              <button type="button" id="btnNgSortFormats" class="ng-sort-fmts-btn"
+                title="Sort formats by attribute count (low to high)" disabled>&#8593;&#8595; Sort</button>
               <button type="button" id="btnNgSelectAllFormats" class="ng-select-all-btn"
                 title="Select all formats" disabled>Select All</button>
               <button type="button" id="btnNgSetGlobal" class="ng-global-btn"
@@ -258,6 +260,8 @@
     const state = {
       ready: false,
       attributes: [],
+      globalAttrCounts: {},
+      categoryAttrCounts: {},
       categories: [],
       categoryAssignedAttrs: {},
       hasCategoryAttrRules: false,
@@ -280,6 +284,7 @@
       expandedGroups: new Map(), // groupKey -> { extraItems: [...], loading: false }
       expandedProdIdx: null,
       expandedSpecIdx: null,
+      expandedCompareIdx: null,
       productsData: null,
 
       jobState: { running: false, active_format_id: null, queued_format_ids: [], completed_format_ids: [] },
@@ -387,7 +392,7 @@
     function syncHeaderControls() {
       const isRunning = Boolean(state.jobState && state.jobState.running);
       const isCategory = Boolean(state.selectedCategory);
-      const { formats } = getActiveFormatsView();
+      const { formats, inherited } = getActiveFormatsView();
       const validIds = new Set(formats.map((f) => f.id));
       for (const fid of Array.from(state.checkedFormatIds)) {
         if (!validIds.has(fid)) state.checkedFormatIds.delete(fid);
@@ -422,6 +427,14 @@
       const btnAdd = document.getElementById("btnNgAddFormat");
       if (btnAdd) btnAdd.disabled = isRunning;
 
+      const btnSortFmts = document.getElementById("btnNgSortFormats");
+      if (btnSortFmts) {
+        btnSortFmts.disabled = isRunning || inherited || formats.length < 2;
+        btnSortFmts.title = inherited
+          ? "Customize formats in this category to sort"
+          : "Sort formats by attribute count (low to high)";
+      }
+
       const btnSelectAll = document.getElementById("btnNgSelectAllFormats");
       if (btnSelectAll) {
         const allSelected = formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id));
@@ -453,6 +466,15 @@
       duplicate_group: "Duplicate Group",
     };
 
+    function isAllFormatsSelected() {
+      const { formats } = getActiveFormatsView();
+      return formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id));
+    }
+
+    function isPartialFormatFilter() {
+      return state.checkedFormatIds.size > 0 && !isAllFormatsSelected();
+    }
+
     function syncProdViewFilterUI() {
       const wrap = document.getElementById("ngProdViewDdWrap");
       const btn = document.getElementById("ngProdViewDdBtn");
@@ -460,7 +482,7 @@
       const menu = document.getElementById("ngProdViewDdMenu");
       if (!wrap || !btn || !lbl) return;
 
-      const fmtFiltered = state.checkedFormatIds.size > 0;
+      const fmtFiltered = isPartialFormatFilter();
       const effView = fmtFiltered ? "unique" : (state.dupView || "all");
       lbl.textContent = NG_DUP_VIEW_LABELS[effView] || "All";
       btn.disabled = fmtFiltered;
@@ -537,17 +559,30 @@
       const filteredAttrs = q
         ? (state.attributes || []).filter((a) => a.toLowerCase().includes(q))
         : (state.attributes || []);
-      const attrs = (state.selectedCategory && state.hasCategoryAttrRules)
-        ? [
-            ...filteredAttrs.filter((a) => isAttrAssignedToSelectedCat(a)),
-            ...filteredAttrs.filter((a) => !isAttrAssignedToSelectedCat(a)),
-          ]
-        : filteredAttrs;
 
-      if (!attrs.length) {
+      if (!filteredAttrs.length) {
         container.innerHTML = '<div class="empty-state">No matching attributes found.</div>';
         return;
       }
+
+      const selCatObj = state.selectedCategory
+        ? (state.categories || []).find((c) => c.Category === state.selectedCategory)
+        : null;
+      const scopeTotal = state.selectedCategory
+        ? Number((selCatObj && selCatObj.Items) || 0)
+        : Number(state.totalCatalogProducts || 0);
+      const attrCountsMap = state.selectedCategory
+        ? ((state.categoryAttrCounts && state.categoryAttrCounts[state.selectedCategory]) || {})
+        : (state.globalAttrCounts || {});
+
+      const attrs = [...filteredAttrs].sort((a, b) => {
+        const aUnassigned = isAttrAssignedToSelectedCat(a) ? 0 : 1;
+        const bUnassigned = isAttrAssignedToSelectedCat(b) ? 0 : 1;
+        if (aUnassigned !== bUnassigned) return aUnassigned - bUnassigned;
+        const aCnt = Number(attrCountsMap[a.toLowerCase()] || 0);
+        const bCnt = Number(attrCountsMap[b.toLowerCase()] || 0);
+        return bCnt - aCnt;
+      });
 
       const activeDraftAttrs = new Set(
         state.editingDraft
@@ -555,13 +590,21 @@
           : []
       );
 
-      // Strictly attribute names only: no count, no i icon
       container.innerHTML = attrs.map((attrName) => {
         const isSel = activeDraftAttrs.has(attrName.toLowerCase());
         const isUnassigned = !isAttrAssignedToSelectedCat(attrName);
+        const cnt = Number(attrCountsMap[attrName.toLowerCase()] || 0);
+        const pct = scopeTotal > 0 ? (cnt * 100) / scopeTotal : 0;
+        const pctStr = `${Number(pct.toFixed(2))}%`;
+        const pctCls = cnt === 0 ? "is-zero" : (pct >= 80 ? "is-high" : "");
+        const countHover = `${fmtNum(cnt)} / ${fmtNum(scopeTotal)} products have ${attrName} (${pctStr})`;
+        const cardTitle = isUnassigned
+          ? `${countHover} — Not assigned to '${state.selectedCategory}'`
+          : `${countHover} — Click to add '${attrName}' to format`;
         return `
-          <div class="item-card ${isSel ? "selected-blue" : ""} ${isUnassigned ? "ng-attr-unassigned" : ""}" data-ng-attr="${esc(attrName)}" title="${isUnassigned ? `Not assigned to '${esc(state.selectedCategory)}' in category attributes — click to add` : `Click to add '${esc(attrName)}' to format`}">
+          <div class="item-card ${isSel ? "selected-blue" : ""} ${isUnassigned ? "ng-attr-unassigned" : ""}" data-ng-attr="${esc(attrName)}" title="${esc(cardTitle)}">
             <span class="item-title">${esc(attrName)}</span>
+            <span class="ng-attr-pct ${pctCls}" title="${esc(countHover)}">${pctStr}</span>
           </div>
         `;
       }).join("");
@@ -663,6 +706,7 @@
           state.collapsedInDupView.clear();
           state.expandedProdIdx = null;
           state.expandedSpecIdx = null;
+          state.expandedCompareIdx = null;
           state.limit = 50;
           syncHeaderControls();
           renderGlobalSummary();
@@ -986,7 +1030,7 @@
           e.stopPropagation();
           if (state.jobState && state.jobState.running) return;
           const fid = btn.getAttribute("data-fmt-edit");
-          const { formats } = getActiveFormatsView();
+          const { formats, inherited } = getActiveFormatsView();
           const target = formats.find((f) => f.id === fid);
           if (!target) return;
           state.editingDraft = {
@@ -1068,7 +1112,7 @@
           const insertBefore = e.clientY < rect.top + rect.height / 2;
           clearCardDropClasses();
           if (!fromId || fromId === fid) return;
-          const { formats } = getActiveFormatsView();
+          const { formats, inherited } = getActiveFormatsView();
           const ids = formats.map((f) => f.id);
           const fromIdx = ids.indexOf(fromId);
           if (fromIdx === -1) return;
@@ -1241,7 +1285,7 @@
       const isCat = Boolean(state.selectedCategory);
       let initialTokens = [];
       if (state.checkedFormatIds.size > 0) {
-        const { formats } = getActiveFormatsView();
+        const { formats, inherited } = getActiveFormatsView();
         const firstSelected = formats.find((f) => state.checkedFormatIds.has(f.id));
         if (firstSelected && Array.isArray(firstSelected.tokens)) {
           initialTokens = firstSelected.tokens.map((t) => ({ ...t }));
@@ -1401,6 +1445,8 @@
     function applyInitPayload(data, reloadProds = true) {
       state.ready = Boolean(data && data.ready);
       state.attributes = (data && data.attributes) || [];
+      state.globalAttrCounts = (data && data.global_attr_counts) || {};
+      state.categoryAttrCounts = (data && data.category_attr_counts) || {};
       state.categories = (data && data.categories) || [];
       state.categoryAssignedAttrs = (data && data.category_assigned_attributes) || {};
       state.hasCategoryAttrRules = Boolean(data && data.has_category_attr_rules);
@@ -1454,7 +1500,7 @@
         return;
       }
 
-      const { formats } = getActiveFormatsView();
+      const { formats, inherited } = getActiveFormatsView();
       const orderedSelectedIds = formats
         .filter((f) => state.checkedFormatIds.has(f.id))
         .map((f) => f.id);
@@ -1548,7 +1594,7 @@
     }
 
     function getMissingFilterAttrs() {
-      const { formats } = getActiveFormatsView();
+      const { formats, inherited } = getActiveFormatsView();
       const targetFmts = state.checkedFormatIds.size > 0
         ? formats.filter((f) => state.checkedFormatIds.has(f.id))
         : formats;
@@ -1657,13 +1703,15 @@
     function buildProductQuery() {
       const params = new URLSearchParams();
       if (state.selectedCategory) params.set("category", state.selectedCategory);
-      for (const fid of state.checkedFormatIds) {
-        params.append("format_id", fid);
+      if (isPartialFormatFilter()) {
+        for (const fid of state.checkedFormatIds) {
+          params.append("format_id", fid);
+        }
       }
       for (const [attrName, col] of Object.entries(state.missingMap || {})) {
         params.append("missing_attr", `${attrName}:${col}`);
       }
-      if (state.checkedFormatIds.size === 0 && state.dupView && state.dupView !== "all") {
+      if (!isPartialFormatFilter() && state.dupView && state.dupView !== "all") {
         params.set("dup_view", state.dupView);
       }
       if (state.prodSearch.trim()) params.set("q", state.prodSearch.trim());
@@ -1695,10 +1743,168 @@
       return `<span class="webid-pill webid-muted${uniqCls}" title="WebID">${wid}</span>`;
     }
 
+    function normDiffWord(w) {
+      return String(w || "").toLowerCase().replace(/^[^a-z0-9]+|[^a-z0-9]+$/g, "");
+    }
+
+    function getFixedConnectorWordSet(p) {
+      const fixedSet = new Set(["in", "with", "and"]);
+      const placed = Array.isArray(p && p.placed) ? p.placed : [];
+      for (const item of placed) {
+        if (item && item.status === "fixed" && item.value) {
+          for (const part of String(item.value).trim().split(/\s+/)) {
+            const nw = normDiffWord(part);
+            if (nw) fixedSet.add(nw);
+          }
+        }
+      }
+      return fixedSet;
+    }
+
+    function renderWordDiffHtml(text, otherText, fixedSet) {
+      const raw = String(text || "");
+      const otherRaw = String(otherText || "");
+      if (!raw || !otherRaw) return esc(raw);
+
+      const otherWords = new Set();
+      for (const part of otherRaw.trim().split(/\s+/)) {
+        const nw = normDiffWord(part);
+        if (nw && !fixedSet.has(nw)) otherWords.add(nw);
+      }
+
+      return raw.split(/(\s+)/).map((tok) => {
+        if (!tok || /^\s+$/.test(tok)) return esc(tok);
+        const nw = normDiffWord(tok);
+        if (nw && !fixedSet.has(nw) && !otherWords.has(nw)) {
+          return `<span class="ng-word-diff">${esc(tok)}</span>`;
+        }
+        return esc(tok);
+      }).join("");
+    }
+
+    function normCmpVal(v) {
+      return String(v || "").trim().toLowerCase().replace(/\s+/g, " ");
+    }
+
+    function renderCompareDrawerHtml(p) {
+      const origName = String(p["Original Name"] || "");
+      const newName = p.has_generated ? String(p.display_name || p["Generated Name"] || "") : "";
+      const fixedSet = getFixedConnectorWordSet(p);
+      const origHtml = (p.has_generated && origName && newName)
+        ? renderWordDiffHtml(origName, newName, fixedSet)
+        : esc(origName);
+
+      const dotForStatus = (st) => {
+        if (st === "matched") return '<span class="match-dot matched" title="Matched"></span>';
+        if (st === "missing") return '<span class="match-dot ng-cmp-dot-missing" title="Missing in New or Original"></span>';
+        return '<span class="match-dot unmatched" title="Not matched"></span>';
+      };
+
+      const visibleRows = [];
+      if (Array.isArray(p.explorer_compare_rows)) {
+        for (const cr of p.explorer_compare_rows) {
+          const newVal = String(cr.new_val || "").trim();
+          const origVal = String(cr.orig_val || "").trim();
+          if (!newVal && !origVal) continue;
+          visibleRows.push(`
+            <tr>
+              <td class="cmp-td-key">${esc(cr.attribute || "")}</td>
+              <td class="cmp-td-ident">${newVal ? esc(newVal) : '<span class="cmp-empty-dash">-</span>'}</td>
+              <td class="cmp-td-sb">${origVal ? esc(origVal) : '<span class="cmp-empty-dash">-</span>'}</td>
+              <td class="ng-cmp-match-cell">${dotForStatus(cr.status)}</td>
+            </tr>
+          `);
+        }
+      } else {
+        const origData = (p && p.explorer_original_data && typeof p.explorer_original_data === "object")
+          ? p.explorer_original_data
+          : {};
+        const placed = Array.isArray(p.placed) ? p.placed : [];
+        const newValByKey = new Map();
+        const orderedAttrKeys = [];
+        const seenKeys = new Set();
+
+        const addAttrKey = (rawKey) => {
+          const k = String(rawKey || "").trim();
+          if (!k) return;
+          const kl = k.toLowerCase();
+          if (!seenKeys.has(kl)) {
+            seenKeys.add(kl);
+            orderedAttrKeys.push(k);
+          }
+        };
+
+        for (const item of placed) {
+          if (!item || item.status === "fixed") continue;
+          const attr = String(item.attribute || "").trim();
+          if (!attr) continue;
+          addAttrKey(attr);
+          if ((item.status === "used" || item.status === "fallback_used") && item.value) {
+            const kl = attr.toLowerCase();
+            if (!newValByKey.has(kl)) newValByKey.set(kl, String(item.value).trim());
+          }
+        }
+
+        const origValByKey = new Map();
+        for (const [k, v] of Object.entries(origData)) {
+          const ks = String(k || "").trim();
+          const vs = String(v || "").trim();
+          if (!ks) continue;
+          addAttrKey(ks);
+          if (vs) origValByKey.set(ks.toLowerCase(), vs);
+        }
+
+        for (const attrLabel of orderedAttrKeys) {
+          const kl = attrLabel.toLowerCase();
+          const newVal = newValByKey.get(kl) || "";
+          const origVal = origValByKey.get(kl) || "";
+          if (!newVal && !origVal) continue;
+          const hasBoth = Boolean(newVal && origVal);
+          const st = (hasBoth && normCmpVal(newVal) === normCmpVal(origVal))
+            ? "matched"
+            : (!hasBoth ? "missing" : "unmatched");
+          visibleRows.push(`
+            <tr>
+              <td class="cmp-td-key">${esc(attrLabel)}</td>
+              <td class="cmp-td-ident">${newVal ? esc(newVal) : '<span class="cmp-empty-dash">-</span>'}</td>
+              <td class="cmp-td-sb">${origVal ? esc(origVal) : '<span class="cmp-empty-dash">-</span>'}</td>
+              <td class="ng-cmp-match-cell">${dotForStatus(st)}</td>
+            </tr>
+          `);
+        }
+      }
+
+      const rowsHtml = visibleRows.length
+        ? visibleRows.join("")
+        : '<tr><td colspan="4" class="kv-empty">No attribute data available for comparison.</td></tr>';
+
+      return `
+        <div class="product-detail-drawer">
+          <div class="ng-orig-box ng-orig-name-box"><strong>Name:</strong> <span class="ng-orig-name-val">${origHtml}</span></div>
+          <table class="prod-compare-table">
+            <thead>
+              <tr>
+                <th>Format Attributes</th>
+                <th>New</th>
+                <th>Original</th>
+                <th class="ng-cmp-match-cell">Match</th>
+              </tr>
+            </thead>
+            <tbody>${rowsHtml}</tbody>
+          </table>
+        </div>
+      `;
+    }
+
     function renderPlacementDrawerHtml(p) {
       const origName = String(p["Original Name"] || "");
       const fmtLabel = String(p.format_label || "");
       const placed = Array.isArray(p.placed) ? p.placed : [];
+      const newName = p.has_generated ? String(p.display_name || p["Generated Name"] || "") : "";
+      const fixedSet = getFixedConnectorWordSet(p);
+      const origHtml = (p.has_generated && origName && newName)
+        ? renderWordDiffHtml(origName, newName, fixedSet)
+        : esc(origName);
 
       const badgeMap = {
         used: ["Used", "used"],
@@ -1725,7 +1931,7 @@
 
       return `
         <div class="product-detail-drawer">
-          <div class="ng-orig-box"><strong>Original Name:</strong> ${esc(origName)}</div>
+          <div class="ng-orig-box ng-orig-name-box"><strong>Name:</strong> <span class="ng-orig-name-val">${origHtml}</span></div>
           ${fmtLabel ? `<div class="ng-orig-box"><strong>Format:</strong> ${esc(fmtLabel)}</div>` : ""}
           <table class="prod-compare-table">
             <thead>
@@ -1818,23 +2024,43 @@
       }
     }
 
+    function getFormatPosLabel(p) {
+      if (!p || !p.format_id) return "";
+      const { formats } = getActiveFormatsView();
+      const idx = formats.findIndex((f) => f.id === p.format_id);
+      if (idx !== -1) return `#${idx + 1}`;
+      const runInfo = getActiveFormatRuns()[p.format_id];
+      if (runInfo && runInfo.seq_order) return `#${runInfo.seq_order}`;
+      return p.format_label || "";
+    }
+
     function renderSingleProductItemHtml(p) {
       const pIdx = Number(p.idx);
       const isOpen = state.expandedProdIdx === pIdx;
       const isSpecOpen = state.expandedSpecIdx === pIdx;
-      const fmtTag = p.format_label
-        ? `<span class="ng-prod-fmt-tag" title="Format: ${esc(p.format_label)}">${esc(p.format_label)}</span>`
+      const isCompareOpen = state.expandedCompareIdx === pIdx;
+      const fmtPos = getFormatPosLabel(p);
+      const fmtTag = fmtPos
+        ? `<span class="ng-prod-fmt-tag" title="Format ${esc(fmtPos)}${p.format_label ? `: ${esc(p.format_label)}` : ""}">${esc(fmtPos)}</span>`
         : "";
+      const dispName = String(p.display_name || p["Original Name"] || "(Empty)");
+      const origName = String(p["Original Name"] || "");
+      const fixedSet = getFixedConnectorWordSet(p);
+      const dispHtml = (p.has_generated && origName && dispName !== "(Empty)")
+        ? renderWordDiffHtml(dispName, origName, fixedSet)
+        : esc(dispName);
       return `
         <div class="product-item-wrap" data-ng-prod-idx="${pIdx}">
-          <div class="product-row ${isOpen || isSpecOpen ? "active" : ""}" title="Click to inspect placed attribute values">
+          <div class="product-row ${isOpen || isSpecOpen || isCompareOpen ? "active" : ""}" title="Click to compare New vs Original format attributes">
             ${renderWebIdBadge(p)}
-            <span class="product-name-text">${esc(p.display_name || p["Original Name"] || "(Empty)")}</span>
+            <span class="product-name-text">${dispHtml}</span>
             ${fmtTag}
             <button type="button" class="prod-spec-btn ${isSpecOpen ? "active" : ""}" data-ng-spec="1"
               title="View original 1sb Specification" aria-expanded="${isSpecOpen ? "true" : "false"}">${PROD_EYE_SVG}</button>
+            <button type="button" class="prod-spec-btn ${isOpen ? "active" : ""}" data-ng-info="1"
+              title="Inspect placed attribute values" aria-expanded="${isOpen ? "true" : "false"}">${FMT_INFO_SVG}</button>
           </div>
-          ${isSpecOpen ? renderSpecDrawerHtml(p) : (isOpen ? renderPlacementDrawerHtml(p) : "")}
+          ${isSpecOpen ? renderSpecDrawerHtml(p) : (isOpen ? renderPlacementDrawerHtml(p) : (isCompareOpen ? renderCompareDrawerHtml(p) : ""))}
         </div>
       `;
     }
@@ -1868,7 +2094,7 @@
           const uniqCnt = Number(data.unique_count || 0);
           const dupCnt = Number(data.duplicate_products_count !== undefined ? data.duplicate_products_count : 0);
           const dupGrpCnt = Number(data.duplicate_group_count || 0);
-          const dv = state.checkedFormatIds.size > 0 ? "unique" : (state.dupView || data.dup_view || "all");
+          const dv = isPartialFormatFilter() ? "unique" : (state.dupView || data.dup_view || "all");
           if (dv === "unique") {
             pill.textContent = `${fmtNum(uniqCnt)} Unique`;
           } else if (dv === "duplicate") {
@@ -2036,8 +2262,11 @@
         if (row) {
           row.addEventListener("click", () => {
             if (shouldIgnoreClickForSelection()) return;
-            state.expandedProdIdx = state.expandedProdIdx === pIdx ? null : pIdx;
-            if (state.expandedProdIdx === pIdx) state.expandedSpecIdx = null;
+            state.expandedCompareIdx = state.expandedCompareIdx === pIdx ? null : pIdx;
+            if (state.expandedCompareIdx === pIdx) {
+              state.expandedProdIdx = null;
+              state.expandedSpecIdx = null;
+            }
             renderProducts(state.productsData);
           });
         }
@@ -2046,7 +2275,22 @@
           specBtn.addEventListener("click", (e) => {
             e.stopPropagation();
             state.expandedSpecIdx = state.expandedSpecIdx === pIdx ? null : pIdx;
-            if (state.expandedSpecIdx === pIdx) state.expandedProdIdx = null;
+            if (state.expandedSpecIdx === pIdx) {
+              state.expandedProdIdx = null;
+              state.expandedCompareIdx = null;
+            }
+            renderProducts(state.productsData);
+          });
+        }
+        const infoBtn = wrap.querySelector('[data-ng-info="1"]');
+        if (infoBtn) {
+          infoBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            state.expandedProdIdx = state.expandedProdIdx === pIdx ? null : pIdx;
+            if (state.expandedProdIdx === pIdx) {
+              state.expandedSpecIdx = null;
+              state.expandedCompareIdx = null;
+            }
             renderProducts(state.productsData);
           });
         }
@@ -2078,9 +2322,29 @@
 
     document.getElementById("btnNgRunStop").addEventListener("click", startOrStopRun);
 
+    document.getElementById("btnNgSortFormats").addEventListener("click", async () => {
+      if (state.jobState && state.jobState.running) return;
+      const { formats, inherited } = getActiveFormatsView();
+      if (inherited || formats.length < 2) return;
+      const countAttrs = (fmt) => (
+        fmt && Array.isArray(fmt.tokens)
+          ? fmt.tokens.filter((t) => t.type === "attr").length
+          : 0
+      );
+      const sorted = [...formats].sort((a, b) => countAttrs(a) - countAttrs(b));
+      const sortedIds = sorted.map((f) => f.id);
+      if (sortedIds.every((id, idx) => id === formats[idx].id)) return;
+      await mutateFormat({
+        action: "reorder",
+        scope: getActiveScope(),
+        category: state.selectedCategory,
+        format_ids: sortedIds,
+      });
+    });
+
     document.getElementById("btnNgSelectAllFormats").addEventListener("click", () => {
       if (state.jobState && state.jobState.running) return;
-      const { formats } = getActiveFormatsView();
+      const { formats, inherited } = getActiveFormatsView();
       if (!formats.length) return;
       const allSelected = formats.every((f) => state.checkedFormatIds.has(f.id));
       if (allSelected) {
@@ -2125,6 +2389,7 @@
       state.expandedGroups.clear();
       state.expandedProdIdx = null;
       state.expandedSpecIdx = null;
+      state.expandedCompareIdx = null;
       state.limit = 50;
       document.getElementById("ngAttrSearchInput").value = "";
       document.getElementById("ngCatSearchInput").value = "";
@@ -2315,7 +2580,7 @@
       menu.querySelectorAll(".ng-view-opt-btn[data-ng-view]").forEach((optBtn) => {
         optBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          if (state.checkedFormatIds.size > 0) return;
+          if (isPartialFormatFilter()) return;
           const nextView = optBtn.getAttribute("data-ng-view") || "all";
           state.dupView = nextView;
           state.collapsedInDupView.clear();

@@ -342,6 +342,11 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert init_d["total_products"] == 6
     assert "Collection" in init_d["attributes"]
     assert "Brand" in init_d["attributes"]
+    assert init_d["global_attr_counts"]["brand"] == 6
+    assert init_d["global_attr_counts"]["collection"] == 5
+    assert init_d["category_attr_counts"]["Beds"]["collection"] == 4
+    assert init_d["category_attr_counts"]["Beds"]["bed size"] == 5
+    assert init_d["category_attr_counts"]["Chests"].get("bed size", 0) == 0
     beds_cat = next(c for c in init_d["categories"] if c["Category"] == "Beds")
     assert beds_cat["Items"] == 5
     assert beds_cat["format_count"] == 0
@@ -597,15 +602,29 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert 'id="ngViewCntDupGrp"' in pg_txt
     assert 'id="btnNgClearAttrFilter"' in pg_txt
     assert 'id="btnNgSelectAllFormats"' in pg_txt
+    assert 'id="btnNgSortFormats"' in pg_txt
     assert "Deselect All" in pg_txt
     assert "data-fmt-move" not in pg_txt
+    assert "ng-attr-pct" in pg_txt
+    assert "isPartialFormatFilter" in pg_txt
+    assert "getFormatPosLabel" in pg_txt
+    assert "ng-orig-name-val" in pg_txt
+    assert "renderWordDiffHtml" in pg_txt
+    assert "getFixedConnectorWordSet" in pg_txt
+    assert 'data-ng-info="1"' in pg_txt
+    assert "renderCompareDrawerHtml" in pg_txt
+    assert "explorer_compare_rows" in pg_txt
+    assert "ng-cmp-dot-missing" in pg_txt
+    assert "Format Attributes" in pg_txt
     assert "fmt-match-sum-table" in pg_txt
     assert "card-draggable" in pg_txt
-    assert "filteredAttrs.filter((a) => isAttrAssignedToSelectedCat(a))" in pg_txt
+    assert "if (aUnassigned !== bUnassigned) return aUnassigned - bUnassigned;" in pg_txt
+    assert "return bCnt - aCnt;" in pg_txt
     assert "Duplicate Group`" in pg_txt
     assert "Total ·" in pg_txt
     s_css, css_txt = asyncio.run(_call_asgi("GET", "/static/style.css"))
     assert s_css == 200
+    assert "#ngProdListBody .product-detail-drawer" in css_txt
     assert ".ng-tok-attr {" in css_txt
     attr_rule_idx = css_txt.index(".ng-tok-attr {")
     attr_rule_block = css_txt[attr_rule_idx:css_txt.index("}", attr_rule_idx)]

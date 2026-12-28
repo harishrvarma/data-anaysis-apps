@@ -2920,6 +2920,11 @@ section[aria-label="Products Panel"] #prodCountPill {
   box-shadow: 0 0 0 2px rgba(220, 38, 38, 0.18);
 }
 
+.match-dot.ng-cmp-dot-missing {
+  background: #94a3b8;
+  box-shadow: 0 0 0 2px rgba(148, 163, 184, 0.22);
+}
+
 /* Specification eye-icon 2-column scrollable table (~5 rows) */
 .spec-table-wrap {
   max-height: 168px;
@@ -2984,7 +2989,7 @@ section[aria-label="Products Panel"] #prodCountPill {
   width: 100%;
   padding: 12px 14px;
   display: grid;
-  grid-template-columns: minmax(260px, 24%) minmax(520px, 43%) minmax(365px, 1fr);
+  grid-template-columns: minmax(245px, 22%) minmax(560px, 46%) minmax(365px, 1fr);
   gap: 12px;
 }
 
@@ -2992,7 +2997,7 @@ section[aria-label="Products Panel"] #prodCountPill {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(150px, 0.48fr) minmax(350px, 1.52fr);
+  grid-template-columns: minmax(215px, 0.68fr) minmax(340px, 1.32fr);
 }
 
 #ngCatListBody .item-title {
@@ -3983,4 +3988,151 @@ section[aria-label="Products Panel"] .panel-head-left {
 .ng-select-all-btn:disabled {
   opacity: 0.5;
   cursor: not-allowed;
+}
+
+.ng-sort-fmts-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 3px;
+  padding: 4px 8px;
+  border-radius: 6px;
+  border: 1px solid var(--border-strong);
+  background: #ffffff;
+  color: var(--text);
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 600;
+  white-space: nowrap;
+  cursor: pointer;
+  transition: background 0.14s ease, border-color 0.14s ease, color 0.14s ease;
+}
+
+.ng-sort-fmts-btn:hover:not(:disabled) {
+  background: var(--primary-soft);
+  border-color: var(--primary-border);
+  color: var(--primary);
+}
+
+.ng-sort-fmts-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.ng-attr-pct {
+  flex-shrink: 0;
+  padding: 1px 6px;
+  border-radius: 999px;
+  font-size: 11px;
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+  background: var(--primary-soft);
+  color: var(--primary);
+  border: 1px solid var(--primary-border);
+}
+
+.ng-attr-pct.is-high {
+  background: var(--green-soft);
+  color: var(--green);
+  border-color: var(--green-border);
+}
+
+.ng-attr-pct.is-zero {
+  background: #f1f5f9;
+  color: #64748b;
+  border-color: #cbd5e1;
+}
+
+.item-card.ng-attr-unassigned .ng-attr-pct {
+  background: rgba(255, 255, 255, 0.72);
+  color: var(--red);
+  border-color: var(--red-border);
+}
+
+/* Products dropdown: yellow border only (no yellow background) + Name value size */
+#ngProdListBody .product-row.active,
+#ngProdListBody .product-row.active:hover {
+  background: #ffffff !important;
+  border-color: #fcd34d;
+  border-bottom-color: var(--border);
+  box-shadow: none;
+}
+
+#ngProdListBody .product-detail-drawer {
+  background: #ffffff !important;
+  border-color: #fcd34d;
+}
+
+#ngProdListBody .ng-orig-box {
+  background: #ffffff;
+  border-color: var(--border);
+}
+
+#ngProdListBody .prod-compare-table th,
+#ngProdListBody .prod-compare-table td {
+  background: transparent;
+  border-bottom-color: var(--border);
+}
+
+#ngProdListBody .ng-orig-name-box {
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+#ngProdListBody .ng-orig-name-val {
+  font-size: 12.5px;
+  line-height: 1.4;
+  color: var(--text);
+}
+
+.ng-word-diff {
+  color: #dc2626;
+  font-weight: 600;
+}
+
+.ng-cmp-match-cell {
+  text-align: center;
+  width: 56px;
+}
+
+.ng-cmp-tick {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--green-soft);
+  color: var(--green);
+  border: 1px solid var(--green-border);
+  font-size: 12px;
+  font-weight: 800;
+}
+
+.ng-cmp-cross {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: var(--red-soft);
+  color: var(--red);
+  border: 1px solid var(--red-border);
+  font-size: 11px;
+  font-weight: 800;
+}
+
+.ng-cmp-missing {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 999px;
+  background: #f3e8ff;
+  color: #7e22ce;
+  border: 1px solid #c084fc;
+  font-size: 12px;
+  font-weight: 800;
 }

@@ -202,7 +202,7 @@
         "signature": "[[\"attr\", \"collection\"], [\"priority\", \"\"], [\"attr\", \"brand\"], [\"attr\", \"style\"], [\"attr\", \"material\"], [\"attr\", \"bed size\"], [\"attr\", \"number of drawers\"], [\"attr\", \"bed type\"], [\"connector\", \"in\"], [\"attr\", \"color\"]]",
         "is_global": false,
         "created_at": "2026-12-28 11:18:09",
-        "updated_at": "2026-12-28 11:18:09"
+        "updated_at": "2026-12-28 13:10:13"
       }
     ]
   }

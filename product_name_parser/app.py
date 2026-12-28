@@ -3223,6 +3223,8 @@ def _get_namegen_catalog() -> Optional[Dict[str, Any]]:
 
         products: List[Dict[str, Any]] = []
         by_category: Dict[str, List[Dict[str, Any]]] = {}
+        global_attr_counts: Dict[str, int] = {}
+        category_attr_counts: Dict[str, Dict[str, int]] = {}
         seen_spec_labels: Set[str] = {"Brand"}
         for lbl in code_to_label.values():
             if lbl:
@@ -3278,6 +3280,10 @@ def _get_namegen_catalog() -> Optional[Dict[str, Any]]:
             }
             products.append(rec)
             by_category.setdefault(cat, []).append(rec)
+            cat_attr_bucket = category_attr_counts.setdefault(cat, {})
+            for lbl_low in specs_lower.keys():
+                global_attr_counts[lbl_low] = global_attr_counts.get(lbl_low, 0) + 1
+                cat_attr_bucket[lbl_low] = cat_attr_bucket.get(lbl_low, 0) + 1
 
         categories: List[Dict[str, Any]] = []
         for cat_name, plist in by_category.items():
@@ -3297,6 +3303,8 @@ def _get_namegen_catalog() -> Optional[Dict[str, Any]]:
             "by_category": by_category,
             "categories": categories,
             "all_attributes": all_attributes,
+            "global_attr_counts": global_attr_counts,
+            "category_attr_counts": category_attr_counts,
             "total_products": len(products),
         }
         _NAMEGEN_CATALOG_CACHE["mtime_key"] = mtime_key
@@ -3679,6 +3687,159 @@ def _namegen_effective_formats(formats_data: Dict[str, Any], category: str) -> T
     return inherited, True
 
 
+_EXPLORER_NG_LOOKUP_CACHE: Dict[str, Any] = {"mtime_key": None, "by_wid": {}, "by_name": {}}
+_EXPLORER_NG_LOOKUP_LOCK = threading.Lock()
+
+
+def _get_explorer_namegen_lookup() -> Tuple[Dict[str, Tuple[str, str]], Dict[str, Tuple[str, str]]]:
+    """Return cached ({wid: (data_json, other_json)}, {name_lower: (data_json, other_json)}) from all_products_extraction.csv."""
+    p1 = OUTPUT_DIR / "all_products_extraction.csv"
+    if not p1.exists():
+        return {}, {}
+    mtime_key = (str(p1), p1.stat().st_mtime)
+    with _EXPLORER_NG_LOOKUP_LOCK:
+        if _EXPLORER_NG_LOOKUP_CACHE["mtime_key"] == mtime_key:
+            return _EXPLORER_NG_LOOKUP_CACHE["by_wid"], _EXPLORER_NG_LOOKUP_CACHE["by_name"]
+
+        by_wid: Dict[str, Tuple[str, str]] = {}
+        by_name: Dict[str, Tuple[str, str]] = {}
+        explorer_bundle = _get_explorer_bundle()
+        if explorer_bundle is not None:
+            df_all = explorer_bundle[0]
+            wids = df_all["WebID"].tolist() if "WebID" in df_all.columns else [""] * len(df_all)
+            names = df_all["Product Name"].tolist() if "Product Name" in df_all.columns else [""] * len(df_all)
+            datas = df_all["Data"].tolist() if "Data" in df_all.columns else ["{}"] * len(df_all)
+            others = df_all["other_attributes"].tolist() if "other_attributes" in df_all.columns else ["{}"] * len(df_all)
+            for w, nm, d_s, o_s in zip(wids, names, datas, others):
+                w_s = str(w or "").strip()
+                nm_s = str(nm or "").strip().lower()
+                pair = (str(d_s or "{}"), str(o_s or "{}"))
+                if w_s and w_s not in by_wid:
+                    by_wid[w_s] = pair
+                if nm_s and nm_s not in by_name:
+                    by_name[nm_s] = pair
+
+        _EXPLORER_NG_LOOKUP_CACHE["mtime_key"] = mtime_key
+        _EXPLORER_NG_LOOKUP_CACHE["by_wid"] = by_wid
+        _EXPLORER_NG_LOOKUP_CACHE["by_name"] = by_name
+        return by_wid, by_name
+
+
+def _attach_explorer_compare_fields(items: List[Dict[str, Any]]) -> None:
+    """Attach `explorer_original_format` and `explorer_original_data` to serialized items (and group children)."""
+    if not items:
+        return
+    by_wid, by_name = _get_explorer_namegen_lookup()
+    if not by_wid and not by_name:
+        return
+
+    attr_idx = _get_attribute_options_index()
+    canon_by_label: Dict[str, Dict[str, str]] = (attr_idx.get("canon_by_label") or {}) if attr_idx else {}
+    tol_map = _get_category_tolerate_map()
+
+    def _populate_one(row: Dict[str, Any]) -> None:
+        wid = str(row.get("WebID") or "").strip()
+        orig_name_low = str(row.get("Original Name") or "").strip().lower()
+        pair = by_wid.get(wid) if wid else None
+        if pair is None and orig_name_low:
+            pair = by_name.get(orig_name_low)
+        if pair is None:
+            return
+        data_raw, other_raw = pair
+        combined: Dict[str, str] = {}
+        try:
+            d_obj = json.loads(data_raw) if data_raw else {}
+            if isinstance(d_obj, dict):
+                for k, v in d_obj.items():
+                    ks = str(k or "").strip()
+                    vs = str(v or "").strip()
+                    if ks and vs:
+                        combined[ks] = vs
+        except Exception:
+            pass
+        try:
+            o_obj = json.loads(other_raw) if other_raw else {}
+            if isinstance(o_obj, dict):
+                for k, v in o_obj.items():
+                    ks = str(k or "").strip()
+                    vs = str(v or "").strip()
+                    if ks and vs and ks not in combined:
+                        combined[ks] = vs
+        except Exception:
+            pass
+        row["explorer_original_format"] = " + ".join(combined.keys())
+        row["explorer_original_data"] = combined
+
+        # Compute comparison rows using the same Identified vs 1SB matching logic
+        placed = row.get("placed") if isinstance(row.get("placed"), list) else []
+        ordered_attrs: List[str] = []
+        seen_keys: Set[str] = set()
+        new_val_by_key: Dict[str, str] = {}
+        orig_val_by_key: Dict[str, str] = {}
+
+        def _add_key(raw_k: str) -> None:
+            ks = str(raw_k or "").strip()
+            if not ks:
+                return
+            kl = ks.lower()
+            if kl not in seen_keys:
+                seen_keys.add(kl)
+                ordered_attrs.append(ks)
+
+        for item in placed:
+            if not isinstance(item, dict) or item.get("status") == "fixed":
+                continue
+            attr_s = str(item.get("attribute") or "").strip()
+            if not attr_s:
+                continue
+            _add_key(attr_s)
+            if item.get("status") in {"used", "fallback_used"} and item.get("value"):
+                kl = attr_s.lower()
+                if kl not in new_val_by_key:
+                    new_val_by_key[kl] = str(item["value"]).strip()
+
+        for k_s, v_s in combined.items():
+            _add_key(k_s)
+            orig_val_by_key[k_s.lower()] = v_s
+
+        cat_s = str(row.get("Category") or "").strip().lower()
+        cat_leaf = cat_s.split("/")[-1].strip() if "/" in cat_s else cat_s
+        cat_tol_map = tol_map.get(cat_s) or tol_map.get(cat_leaf) or {}
+
+        compare_rows: List[Dict[str, str]] = []
+        for attr_lbl in ordered_attrs:
+            kl = attr_lbl.lower()
+            nv = new_val_by_key.get(kl, "")
+            ov = orig_val_by_key.get(kl, "")
+            if not nv and not ov:
+                continue
+            if not nv or not ov:
+                st = "missing"
+            else:
+                tol_flag = bool(
+                    cat_tol_map.get(kl)
+                    or (cat_tol_map.get("product type") if kl == "ptype" else False)
+                )
+                matched = _values_match_with_synonyms(nv, ov, attr_lbl, canon_by_label, tolerate=tol_flag)
+                st = "matched" if matched else "unmatched"
+            compare_rows.append(
+                {
+                    "attribute": attr_lbl,
+                    "new_val": nv,
+                    "orig_val": ov,
+                    "status": st,
+                }
+            )
+        row["explorer_compare_rows"] = compare_rows
+
+    for entry in items:
+        if entry.get("is_group"):
+            for ch in (entry.get("children") or []):
+                _populate_one(ch)
+        else:
+            _populate_one(entry)
+
+
 def _serialize_namegen_product_row(prod: Dict[str, Any], res_entry: Optional[Dict[str, Any]]) -> Dict[str, Any]:
     gen_name = res_entry["generated_name"] if res_entry else ""
     disp_name = gen_name if res_entry is not None else prod["name"]
@@ -3879,6 +4040,8 @@ def _build_namegen_init_payload() -> Dict[str, Any]:
     return {
         "ready": True,
         "attributes": catalog["all_attributes"],
+        "global_attr_counts": catalog.get("global_attr_counts") or {},
+        "category_attr_counts": catalog.get("category_attr_counts") or {},
         "categories": cat_rows,
         "category_assigned_attributes": cat_assigned_out,
         "has_category_attr_rules": bool(assigned_exact),
@@ -4232,6 +4395,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
             filtered.append(_serialize_namegen_product_row(prod, r))
 
         sliced = filtered[:limit]
+        _attach_explorer_compare_fields(sliced)
         return JSONResponse(
             {
                 "ready": True,
@@ -4280,6 +4444,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
         dup_prod_cnt = sum(int(e.get("count") or 0) for e in entries if e.get("is_group"))
         visible_entries = _filter_grouped_entries(entries)
         sliced_entries = visible_entries[:limit]
+        _attach_explorer_compare_fields(sliced_entries)
         return JSONResponse(
             {
                 "ready": True,
@@ -4298,6 +4463,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
         )
 
     sliced_glob = serialized_all[:limit]
+    _attach_explorer_compare_fields(sliced_glob)
     unique_glob = 0
     dup_prod_glob = 0
     dup_grp_glob = 0
@@ -4367,6 +4533,7 @@ async def api_namegen_group_items(request: Request) -> JSONResponse:
             matched_items.append(item)
 
     sliced = matched_items[offset : offset + limit]
+    _attach_explorer_compare_fields(sliced)
     return JSONResponse(
         {
             "ok": True,

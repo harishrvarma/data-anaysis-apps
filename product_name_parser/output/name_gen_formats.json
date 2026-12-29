@@ -205,5 +205,139 @@
         "updated_at": "2026-12-28 13:10:13"
       }
     ]
+  },
+  "global_rule": {
+    "is_global": false,
+    "direction": "top_to_bottom",
+    "rows": [
+      {
+        "id": "row_default_1",
+        "position": 1,
+        "required": true,
+        "tokens": [
+          {
+            "type": "attr",
+            "value": "Brand"
+          },
+          {
+            "type": "either"
+          },
+          {
+            "type": "attr",
+            "value": "Collection"
+          }
+        ]
+      }
+    ]
+  },
+  "category_rules": {
+    "Beds": {
+      "is_global": false,
+      "direction": "top_to_bottom",
+      "rows": [
+        {
+          "id": "row_default_1",
+          "position": 1,
+          "required": true,
+          "tokens": [
+            {
+              "type": "attr",
+              "value": "Collection"
+            },
+            {
+              "type": "either"
+            },
+            {
+              "type": "attr",
+              "value": "Brand"
+            }
+          ]
+        },
+        {
+          "id": "row_vwsk1nh",
+          "position": 1,
+          "required": false,
+          "tokens": [
+            {
+              "type": "attr",
+              "value": "Material"
+            },
+            {
+              "type": "or"
+            },
+            {
+              "type": "attr",
+              "value": "Style"
+            },
+            {
+              "type": "or"
+            },
+            {
+              "type": "attr",
+              "value": "Virtual Styles"
+            }
+          ]
+        },
+        {
+          "id": "row_j4sedls",
+          "position": 2,
+          "required": true,
+          "tokens": [
+            {
+              "type": "attr",
+              "value": "Bed Size"
+            }
+          ]
+        },
+        {
+          "id": "row_lhacwpd",
+          "position": 3,
+          "required": true,
+          "tokens": [
+            {
+              "type": "attr",
+              "value": "Bed Type"
+            },
+            {
+              "type": "either"
+            },
+            {
+              "type": "attr",
+              "value": "PType"
+            }
+          ]
+        },
+        {
+          "id": "row_5c4h8cv",
+          "position": 2,
+          "required": false,
+          "tokens": [
+            {
+              "type": "connector",
+              "value": "with"
+            },
+            {
+              "type": "attr",
+              "value": "Number Of Drawers"
+            }
+          ]
+        },
+        {
+          "id": "row_cd5yevl",
+          "position": 4,
+          "required": true,
+          "tokens": [
+            {
+              "type": "connector",
+              "value": "in"
+            },
+            {
+              "type": "attr",
+              "value": "Color"
+            }
+          ]
+        }
+      ]
+    }
   }
 }

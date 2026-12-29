@@ -66,12 +66,14 @@ from .name_generator import (
     NameGenCancelledError,
     build_grouped_products_view,
     clean_attribute_value,
+    compile_rule_formats,
     format_display_label,
     format_signature,
     generate_name_for_product,
     normalize_name_key,
     process_formats_sequence,
     validate_format_tokens,
+    validate_rule_config,
 )
 from .pipeline import (
     PipelineCancelledError,
@@ -3322,18 +3324,29 @@ def _namegen_db_path() -> Path:
 
 def _load_namegen_formats() -> Dict[str, Any]:
     fpath = _namegen_formats_path()
+    default_rule = {"is_global": False, "direction": "top_to_bottom", "rows": []}
     with _NAMEGEN_FORMATS_LOCK:
         if fpath.exists():
             try:
                 data = json.loads(fpath.read_text(encoding="utf-8"))
                 if isinstance(data, dict):
+                    g_rule = data.get("global_rule")
+                    if not isinstance(g_rule, dict):
+                        g_rule = dict(default_rule)
                     return {
                         "global_formats": list(data.get("global_formats") or []),
                         "category_formats": dict(data.get("category_formats") or {}),
+                        "global_rule": g_rule,
+                        "category_rules": dict(data.get("category_rules") or {}),
                     }
             except Exception:
                 pass
-    return {"global_formats": [], "category_formats": {}}
+    return {
+        "global_formats": [],
+        "category_formats": {},
+        "global_rule": dict(default_rule),
+        "category_rules": {},
+    }
 
 
 def _save_namegen_formats(data: Dict[str, Any]) -> None:
@@ -3687,6 +3700,43 @@ def _namegen_effective_formats(formats_data: Dict[str, Any], category: str) -> T
     return inherited, True
 
 
+def _namegen_effective_rule(formats_data: Dict[str, Any], category: str) -> Tuple[Dict[str, Any], bool]:
+    """Return `(rule_config, is_inherited_global)` for the given category or global scope."""
+    empty_rule: Dict[str, Any] = {"is_global": False, "direction": "top_to_bottom", "rows": []}
+    g_rule = formats_data.get("global_rule") if isinstance(formats_data.get("global_rule"), dict) else dict(empty_rule)
+    if not category:
+        return g_rule, False
+    c_rules = formats_data.get("category_rules") if isinstance(formats_data.get("category_rules"), dict) else {}
+    c_rule = c_rules.get(category)
+    if isinstance(c_rule, dict) and c_rule.get("rows"):
+        return c_rule, False
+    if g_rule.get("is_global") and g_rule.get("rows"):
+        return dict(g_rule, inherited_global=True), True
+    return dict(empty_rule), False
+
+
+def _serialize_compiled_rule_summary(compiled_res: Dict[str, Any]) -> Dict[str, Any]:
+    """Strip internal evaluation slots before returning compiled rule formats to the frontend."""
+    fmts = []
+    for f in (compiled_res.get("formats") or []):
+        fmts.append(
+            {
+                "id": f.get("id", ""),
+                "parent_id": f.get("parent_id", ""),
+                "fallback_label": f.get("fallback_label", ""),
+                "label": f.get("label", ""),
+                "rule_label": f.get("rule_label", ""),
+                "tokens": f.get("tokens") or [],
+                "is_mandatory_only": bool(f.get("is_mandatory_only", False)),
+            }
+        )
+    return {
+        "formats": fmts,
+        "truncated": bool(compiled_res.get("truncated", False)),
+        "total_possible": int(compiled_res.get("total_possible", len(fmts))),
+    }
+
+
 _EXPLORER_NG_LOOKUP_CACHE: Dict[str, Any] = {"mtime_key": None, "by_wid": {}, "by_name": {}}
 _EXPLORER_NG_LOOKUP_LOCK = threading.Lock()
 
@@ -4023,6 +4073,14 @@ def _build_namegen_init_payload() -> Dict[str, Any]:
     catalog = _get_namegen_catalog()
     formats_data = _load_namegen_formats()
     cat_stats, fmt_runs = _read_namegen_summary_state()
+    g_rule = formats_data.get("global_rule") or {"is_global": False, "direction": "bottom_to_top", "rows": []}
+    cat_rules_map = formats_data.get("category_rules") or {}
+    g_compiled_summary = _serialize_compiled_rule_summary(compile_rule_formats(g_rule))
+    cat_compiled_map: Dict[str, Any] = {
+        c_name: _serialize_compiled_rule_summary(compile_rule_formats(c_rule))
+        for c_name, c_rule in cat_rules_map.items()
+        if isinstance(c_rule, dict) and c_rule.get("rows")
+    }
 
     if catalog is None:
         return {
@@ -4031,6 +4089,10 @@ def _build_namegen_init_payload() -> Dict[str, Any]:
             "categories": [],
             "global_formats": formats_data["global_formats"],
             "category_formats": formats_data["category_formats"],
+            "global_rule": g_rule,
+            "category_rules": cat_rules_map,
+            "global_compiled": g_compiled_summary,
+            "category_compiled": cat_compiled_map,
             "format_runs": fmt_runs,
             "total_products": 0,
         }
@@ -4040,7 +4102,10 @@ def _build_namegen_init_payload() -> Dict[str, Any]:
     for c in catalog["categories"]:
         c_name = c["Category"]
         tot = int(c["Items"])
-        custom_cnt = len(cat_fmts_map.get(c_name) or [])
+        if c_name in cat_compiled_map:
+            custom_cnt = len(cat_compiled_map[c_name]["formats"])
+        else:
+            custom_cnt = len(cat_fmts_map.get(c_name) or [])
         st = cat_stats.get(c_name)
         unique_cnt = int(st["unique_count"]) if st else 0
         cat_rows.append(
@@ -4080,6 +4145,10 @@ def _build_namegen_init_payload() -> Dict[str, Any]:
         "has_category_attr_rules": bool(assigned_exact),
         "global_formats": formats_data["global_formats"],
         "category_formats": cat_fmts_map,
+        "global_rule": g_rule,
+        "category_rules": cat_rules_map,
+        "global_compiled": g_compiled_summary,
+        "category_compiled": cat_compiled_map,
         "format_runs": fmt_runs,
         "total_products": catalog["total_products"],
         "job_state": job_state,
@@ -4108,6 +4177,80 @@ async def api_namegen_formats(request: Request) -> JSONResponse:
     formats_data = _load_namegen_formats()
     now_str = time.strftime("%Y-%m-%d %H:%M:%S")
     scope_key = "global" if scope == "global" else f"cat:{category}"
+
+    # --- Step-by-step Rule actions ---
+    if action == "save_rule":
+        raw_rule = payload.get("rule") if isinstance(payload.get("rule"), dict) else payload
+        raw_rows = raw_rule.get("rows") if isinstance(raw_rule, dict) else None
+        if isinstance(raw_rows, list) and len(raw_rows) == 0:
+            dir_val = str(raw_rule.get("direction") or "top_to_bottom").strip().lower()
+            if dir_val not in {"bottom_to_top", "top_to_bottom"}:
+                dir_val = "top_to_bottom"
+            if scope == "global":
+                formats_data["global_rule"] = {"is_global": False, "direction": dir_val, "rows": []}
+                _save_namegen_formats(formats_data)
+                _clear_format_run_record(scope_key, "", clear_all_for_scope=True)
+                return JSONResponse({"ok": True, "rule": formats_data["global_rule"], "state": _build_namegen_init_payload()})
+            formats_data.setdefault("category_rules", {}).pop(category, None)
+            _save_namegen_formats(formats_data)
+            _clear_format_run_record(scope_key, "", clear_all_for_scope=True, category=category)
+            return JSONResponse({"ok": True, "rule": None, "state": _build_namegen_init_payload()})
+
+        ok, err_msg, clean_rule = validate_rule_config(raw_rule)
+        if not ok:
+            return JSONResponse({"ok": False, "error": err_msg}, status_code=400)
+        if scope == "global":
+            prev_is_glob = bool((formats_data.get("global_rule") or {}).get("is_global", False))
+            clean_rule["is_global"] = bool(payload.get("is_global", prev_is_glob))
+            formats_data["global_rule"] = clean_rule
+        else:
+            clean_rule["is_global"] = False
+            formats_data.setdefault("category_rules", {})[category] = clean_rule
+        _save_namegen_formats(formats_data)
+        _clear_format_run_record(scope_key, "", clear_all_for_scope=True, category=category)
+        return JSONResponse({"ok": True, "rule": clean_rule, "state": _build_namegen_init_payload()})
+
+    if action == "set_direction":
+        direction = str(payload.get("direction") or "top_to_bottom").strip().lower()
+        if direction not in {"bottom_to_top", "top_to_bottom"}:
+            return JSONResponse({"ok": False, "error": "Invalid combination direction."}, status_code=400)
+        if scope == "global":
+            g_rule = formats_data.setdefault("global_rule", {"is_global": False, "direction": direction, "rows": []})
+            g_rule["direction"] = direction
+        else:
+            eff_rule, inherited = _namegen_effective_rule(formats_data, category)
+            if not eff_rule.get("rows"):
+                return JSONResponse({"ok": False, "error": "Add rule rows before setting combination direction."}, status_code=400)
+            cat_rule = {
+                "is_global": False,
+                "direction": direction,
+                "rows": [dict(r) for r in eff_rule["rows"]],
+            }
+            formats_data.setdefault("category_rules", {})[category] = cat_rule
+        _save_namegen_formats(formats_data)
+        return JSONResponse({"ok": True, "state": _build_namegen_init_payload()})
+
+    if action == "set_global_rule":
+        if scope != "global":
+            return JSONResponse(
+                {"ok": False, "error": "Cannot make a rule global from a category view."},
+                status_code=400,
+            )
+        g_rule = formats_data.get("global_rule") or {}
+        if not (g_rule.get("rows")):
+            return JSONResponse({"ok": False, "error": "Save at least one rule row before setting Global."}, status_code=400)
+        g_rule["is_global"] = bool(payload.get("is_global", True))
+        formats_data["global_rule"] = g_rule
+        _save_namegen_formats(formats_data)
+        return JSONResponse({"ok": True, "state": _build_namegen_init_payload()})
+
+    if action == "reset_category_rule":
+        if scope != "category":
+            return JSONResponse({"ok": False, "error": "Reset category rule applies to category scope only."}, status_code=400)
+        formats_data.setdefault("category_rules", {}).pop(category, None)
+        _save_namegen_formats(formats_data)
+        _clear_format_run_record(scope_key, "", clear_all_for_scope=True, category=category)
+        return JSONResponse({"ok": True, "state": _build_namegen_init_payload()})
 
     if scope == "global":
         target_list: List[Dict[str, Any]] = formats_data["global_formats"]
@@ -4244,14 +4387,24 @@ async def api_namegen_run(request: Request) -> JSONResponse:
         return JSONResponse({"ok": False, "error": "Invalid scope."}, status_code=400)
     if scope == "category" and not category:
         return JSONResponse({"ok": False, "error": "Missing category."}, status_code=400)
-    if not selected_ids:
-        return JSONResponse({"ok": False, "error": "Please select at least one format to run."}, status_code=400)
 
     formats_data = _load_namegen_formats()
-    avail_formats, _ = _namegen_effective_formats(formats_data, "" if scope == "global" else category)
-    # Preserve container sequence order (first come, first serve) filtered to selected IDs
-    selected_set = set(selected_ids)
-    ordered_formats = [f for f in avail_formats if f.get("id") in selected_set]
+    eff_rule, _ = _namegen_effective_rule(formats_data, "" if scope == "global" else category)
+    compiled_rule_formats = compile_rule_formats(eff_rule)["formats"] if eff_rule.get("rows") else []
+    if compiled_rule_formats:
+        if selected_ids:
+            selected_set = set(selected_ids)
+            ordered_formats = [f for f in compiled_rule_formats if f.get("id") in selected_set]
+            if not ordered_formats:
+                ordered_formats = compiled_rule_formats
+        else:
+            ordered_formats = compiled_rule_formats
+    else:
+        if not selected_ids:
+            return JSONResponse({"ok": False, "error": "Please build at least one rule row or select format(s) to run."}, status_code=400)
+        avail_formats, _ = _namegen_effective_formats(formats_data, "" if scope == "global" else category)
+        selected_set = set(selected_ids)
+        ordered_formats = [f for f in avail_formats if f.get("id") in selected_set]
     if not ordered_formats:
         return JSONResponse({"ok": False, "error": "Selected formats were not found."}, status_code=404)
 

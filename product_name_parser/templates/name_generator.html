@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Name Generator - Product Name Attribute System</title>
-  <link rel="stylesheet" href="/static/style.css?v=20261228k" />
+  <link rel="stylesheet" href="/static/style.css?v=20261229h" />
 </head>
 
 <body class="explorer-body">
@@ -79,41 +79,56 @@
           </div>
         </div>
 
-        <!-- COLUMN 3: FORMATS BUILDER & SEQUENTIAL RUNNER -->
+        <!-- COLUMN 3: STEP-BY-STEP FORMAT RULES & GENERATED COMBINATIONS -->
         <div class="sub-col">
           <div class="panel-head ng-fmt-head">
             <div class="panel-head-left">
               <span class="panel-title-text">Formats</span>
-              <span id="ngFmtCountPill" class="pill pill-green" title="Formats in current scope">0</span>
+              <span id="ngFmtCountPill" class="pill pill-green" title="Generated formats count">0</span>
               <button type="button" id="btnNgAddFormat" class="ng-icon-btn"
-                title="Add new format container">+</button>
+                title="Add new row container">+</button>
               <div class="op-dd-wrap" id="ngOptsDdWrap">
                 <button type="button" id="ngOptsDdBtn" class="op-select-btn"
-                  title="Insert Priority, Connector (in/with/and), or Custom Text into active format"
+                  title="Insert Either or OR into active row"
                   aria-haspopup="listbox" aria-expanded="false">
                   <span>Options</span>
                   <span class="caret" aria-hidden="true">&#9662;</span>
                 </button>
-                <div class="op-dd-menu" id="ngOptsDdMenu" role="listbox" aria-label="Format element options">
-                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="priority"
+                <div class="op-dd-menu" id="ngOptsDdMenu" role="listbox" aria-label="Rule options">
+                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="either"
                     title="Place between two attributes: uses left attribute if present, else right attribute">
-                    <span>Priority</span>
-                    <span class="ng-opt-tag priority">Priority</span>
+                    <span>Either</span>
+                    <span class="ng-opt-tag priority">Either</span>
                   </button>
+                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="or"
+                    title="Place between attributes/branches to generate OR combinations">
+                    <span>OR</span>
+                    <span class="ng-opt-tag or">OR</span>
+                  </button>
+                </div>
+              </div>
+              <div class="op-dd-wrap" id="ngConnDdWrap">
+                <button type="button" id="ngConnDdBtn" class="op-select-btn"
+                  title="Insert connector (in / with / of) or Custom Text into active row"
+                  aria-haspopup="listbox" aria-expanded="false">
+                  <span>Connectors</span>
+                  <span class="caret" aria-hidden="true">&#9662;</span>
+                </button>
+                <div class="op-dd-menu" id="ngConnDdMenu" role="listbox" aria-label="Connector options">
                   <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="in"
-                    title="Insert fixed word 'in' (e.g. Bed in White)">
+                    title="Insert connector 'in' (joins row attributes; uses 'and' for multi-attribute OR combinations)">
                     <span>in</span>
                     <span class="ng-opt-tag conn">in</span>
                   </button>
                   <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="with"
-                    title="Insert fixed word 'with' (e.g. Bed with Storage)">
+                    title="Insert connector 'with' (joins row attributes; uses 'and' for multi-attribute OR combinations)">
                     <span>with</span>
                     <span class="ng-opt-tag conn">with</span>
                   </button>
-                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="and"
-                    title="Insert fixed word 'and' (e.g. Wood and Glass)">
-                    <span>and</span>
-                    <span class="ng-opt-tag conn">and</span>
+                  <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="of"
+                    title="Insert connector 'of'">
+                    <span>of</span>
+                    <span class="ng-opt-tag conn">of</span>
                   </button>
                   <button type="button" class="op-dd-item ng-opt-dd-item" data-ng-elem="custom"
                     title="Add custom text box where you can type and save fixed text">
@@ -124,19 +139,17 @@
               </div>
             </div>
             <div class="panel-head-right">
-              <button type="button" id="btnNgSortFormats" class="ng-sort-fmts-btn"
-                title="Sort formats by attribute count (low to high)" disabled>&#8593;&#8595; Sort</button>
-              <button type="button" id="btnNgSelectAllFormats" class="ng-select-all-btn"
-                title="Select all formats" disabled>Select All</button>
+              <button type="button" id="btnNgEditRows" class="ng-fmt-action-btn"
+                title="Edit selected row(s), or all rows if none selected"><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg></button>
+              <button type="button" id="btnNgDeleteRow" class="ng-fmt-action-btn del"
+                title="Delete selected row(s)" disabled><svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><polyline points="3 6 5 6 21 6"/><path d="M19 6v14a2 2 0 0 1-2 2H7a2 2 0 0 1-2-2V6m3 0V4a2 2 0 0 1 2-2h4a2 2 0 0 1 2 2v2"/></svg></button>
               <button type="button" id="btnNgSetGlobal" class="ng-global-btn"
-                title="Set selected format as Global Format (only available in Global View)" disabled>Global</button>
+                title="Set rule as Global Rule (only available in Global View)" disabled>Global</button>
               <button type="button" id="btnNgRunStop" class="ng-run-btn"
-                title="Run selected formats in sequence" disabled>&#9654; Run</button>
-              <button type="button" class="icon-reset-btn" id="btnNgClearFormats"
-                title="Clear selected formats" disabled>&#10005;</button>
+                title="Run generated formats sequentially" disabled>&#9654; Run</button>
             </div>
           </div>
-          <div class="panel-scroll" id="ngFmtListBody">
+          <div class="panel-scroll ng-fmt-split-body" id="ngFmtListBody">
             <div class="empty-state">Loading formats...</div>
           </div>
         </div>
@@ -273,6 +286,10 @@
       hasCategoryAttrRules: false,
       globalFormats: [],
       categoryFormats: {},
+      globalRule: { is_global: false, direction: "top_to_bottom", rows: [] },
+      categoryRules: {},
+      globalCompiled: { formats: [], truncated: false, total_possible: 0 },
+      categoryCompiled: {},
       formatRuns: {},
       totalCatalogProducts: 0,
 
@@ -285,7 +302,11 @@
       prodSearch: "",
       limit: 50,
 
-      editingDraft: null, // { mode: "create"|"edit", scope: "global"|"category", category, formatId, tokens: [...], error: "" }
+      draftRows: null,
+      selectedRowIds: new Set(),
+      editingRowIds: new Set(),
+      activeEditRowId: null,
+      editingRowError: "",
       openReportIds: new Set(),
       expandedGroups: new Map(), // groupKey -> { extraItems: [...], loading: false }
       expandedProdIdx: null,
@@ -299,6 +320,7 @@
       dragCardFmtId: null,
       missingMap: {}, // { [attrName]: "green" | "red" }
       missingSearch: "",
+      compiledSortUnique: "none", // "none" | "desc" | "asc"
       isExporting: false,
     };
 
@@ -359,26 +381,79 @@
       return state.selectedCategory ? "category" : "global";
     }
 
-    function getActiveFormatsView() {
+    function getActiveRuleView() {
+      const empty = { is_global: false, direction: "top_to_bottom", rows: [] };
+      const gRule = (state.globalRule && Array.isArray(state.globalRule.rows)) ? state.globalRule : empty;
       if (!state.selectedCategory) {
-        return { formats: state.globalFormats || [], inherited: false };
+        return { rule: gRule, inherited: false };
       }
-      const catList = (state.categoryFormats && state.categoryFormats[state.selectedCategory]) || [];
-      if (catList.length > 0) {
-        return { formats: catList, inherited: false };
+      const cRule = state.categoryRules && state.categoryRules[state.selectedCategory];
+      if (cRule && Array.isArray(cRule.rows) && cRule.rows.length > 0) {
+        return { rule: cRule, inherited: false };
       }
-      const inherited = (state.globalFormats || [])
-        .filter((f) => f.is_global)
-        .map((f) => ({ ...f, inherited_global: true }));
-      return { formats: inherited, inherited: true };
+      if (gRule.is_global && gRule.rows.length > 0) {
+        return { rule: { ...gRule, inherited_global: true }, inherited: true };
+      }
+      return { rule: empty, inherited: false };
     }
 
-    function getPrimaryGlobalTemplateTokens() {
-      const globs = state.globalFormats || [];
-      const marked = globs.find((f) => f.is_global);
-      const source = marked || globs[0] || null;
-      if (!source || !Array.isArray(source.tokens)) return [];
-      return source.tokens.map((t) => ({ ...t }));
+    function getActiveFormatsView() {
+      if (!state.selectedCategory) {
+        const compiled = (state.globalCompiled && Array.isArray(state.globalCompiled.formats))
+          ? state.globalCompiled.formats
+          : [];
+        return { formats: compiled, inherited: false };
+      }
+      const catComp = state.categoryCompiled && state.categoryCompiled[state.selectedCategory];
+      if (catComp && Array.isArray(catComp.formats) && catComp.formats.length > 0) {
+        return { formats: catComp.formats, inherited: false };
+      }
+      const gRule = state.globalRule || {};
+      const gCompiled = (state.globalCompiled && Array.isArray(state.globalCompiled.formats))
+        ? state.globalCompiled.formats
+        : [];
+      if (gRule.is_global && gCompiled.length > 0) {
+        return { formats: gCompiled.map((f) => ({ ...f, inherited_global: true })), inherited: true };
+      }
+      return { formats: [], inherited: false };
+    }
+
+    function genRuleRowId() {
+      return "row_" + Math.random().toString(36).slice(2, 9);
+    }
+
+    function getWorkingRuleRows() {
+      if (Array.isArray(state.draftRows)) return state.draftRows;
+      const { rule } = getActiveRuleView();
+      return (rule.rows || []).map((r, i) => ({
+        id: r.id || `row_${i + 1}`,
+        position: Number(r.position || (i + 1)),
+        required: r.required !== false,
+        tokens: Array.isArray(r.tokens) ? r.tokens.map((t) => ({ ...t })) : [],
+      }));
+    }
+
+    function ensureWorkingDraftRows(openDefaultEmpty = true) {
+      if (!Array.isArray(state.draftRows)) {
+        state.draftRows = getWorkingRuleRows();
+      }
+      if (state.draftRows.length === 0 && openDefaultEmpty) {
+        const newRow = { id: genRuleRowId(), position: 1, required: true, tokens: [], _isNew: true };
+        state.draftRows.push(newRow);
+        state.editingRowIds = new Set([newRow.id]);
+        state.activeEditRowId = newRow.id;
+        state.editingRowError = "";
+      }
+      return state.draftRows;
+    }
+
+    function getEditingRow() {
+      if (!Array.isArray(state.draftRows) || state.editingRowIds.size === 0) return null;
+      if (state.activeEditRowId && state.editingRowIds.has(state.activeEditRowId)) {
+        const hit = state.draftRows.find((r) => r.id === state.activeEditRowId);
+        if (hit) return hit;
+      }
+      return state.draftRows.find((r) => state.editingRowIds.has(r.id)) || null;
     }
 
     function getScopeRunMap() {
@@ -398,7 +473,8 @@
     function syncHeaderControls() {
       const isRunning = Boolean(state.jobState && state.jobState.running);
       const isCategory = Boolean(state.selectedCategory);
-      const { formats, inherited } = getActiveFormatsView();
+      const { formats } = getActiveFormatsView();
+      const { rule } = getActiveRuleView();
       const validIds = new Set(formats.map((f) => f.id));
       for (const fid of Array.from(state.checkedFormatIds)) {
         if (!validIds.has(fid)) state.checkedFormatIds.delete(fid);
@@ -406,11 +482,36 @@
 
       const btnGlobal = document.getElementById("btnNgSetGlobal");
       if (btnGlobal) {
-        // Disabled whenever any category is selected OR running OR no format checked
-        btnGlobal.disabled = isCategory || isRunning || state.checkedFormatIds.size === 0;
+        const hasGlobalSavedRows = Boolean(state.globalRule && Array.isArray(state.globalRule.rows) && state.globalRule.rows.length > 0);
+        btnGlobal.disabled = isCategory || isRunning || !hasGlobalSavedRows;
+        if (!isCategory && state.globalRule && state.globalRule.is_global) {
+          btnGlobal.textContent = "Global ✓";
+          btnGlobal.classList.add("is-active");
+        } else {
+          btnGlobal.textContent = "Global";
+          btnGlobal.classList.remove("is-active");
+        }
         btnGlobal.title = isCategory
-          ? "Disabled in Category View (formats can only be made Global from Global View)"
-          : "Set selected format as the Global Format";
+          ? "Disabled in Category View (rules can only be made Global from Global View)"
+          : "Set this rule as the Global Rule for all categories";
+      }
+
+      const btnEditRows = document.getElementById("btnNgEditRows");
+      if (btnEditRows) {
+        const workingRows = getWorkingRuleRows();
+        btnEditRows.disabled = isRunning || workingRows.length === 0;
+        btnEditRows.classList.toggle("active", state.editingRowIds.size > 0);
+        btnEditRows.title = state.selectedRowIds.size > 0
+          ? `Edit ${state.selectedRowIds.size} selected row(s)`
+          : "Edit all rows";
+      }
+
+      const btnDeleteRow = document.getElementById("btnNgDeleteRow");
+      if (btnDeleteRow) {
+        btnDeleteRow.disabled = isRunning || state.selectedRowIds.size === 0;
+        btnDeleteRow.title = state.selectedRowIds.size > 0
+          ? `Delete ${state.selectedRowIds.size} selected row(s)`
+          : "Select a row first to delete";
       }
 
       const btnRunStop = document.getElementById("btnNgRunStop");
@@ -423,35 +524,15 @@
         } else {
           btnRunStop.classList.remove("is-running");
           btnRunStop.innerHTML = "&#9654; Run";
-          btnRunStop.disabled = state.checkedFormatIds.size === 0;
-          btnRunStop.title = state.checkedFormatIds.size === 0
-            ? "Select one or more formats to run"
-            : "Process selected formats in sequence";
+          btnRunStop.disabled = formats.length === 0;
+          btnRunStop.title = formats.length === 0
+            ? "Build and save at least one rule row to generate formats"
+            : `Process ${formats.length} generated format(s) sequentially`;
         }
       }
 
       const btnAdd = document.getElementById("btnNgAddFormat");
       if (btnAdd) btnAdd.disabled = isRunning;
-
-      const btnSortFmts = document.getElementById("btnNgSortFormats");
-      if (btnSortFmts) {
-        btnSortFmts.disabled = isRunning || inherited || formats.length < 2;
-        btnSortFmts.title = inherited
-          ? "Customize formats in this category to sort"
-          : "Sort formats by attribute count (low to high)";
-      }
-
-      const btnSelectAll = document.getElementById("btnNgSelectAllFormats");
-      if (btnSelectAll) {
-        const allSelected = formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id));
-        btnSelectAll.disabled = isRunning || formats.length === 0;
-        btnSelectAll.textContent = allSelected ? "Deselect All" : "Select All";
-        btnSelectAll.classList.toggle("is-deselect", allSelected);
-        btnSelectAll.title = allSelected ? "Deselect all formats" : "Select all formats";
-      }
-
-      const btnClearFmts = document.getElementById("btnNgClearFormats");
-      if (btnClearFmts) btnClearFmts.disabled = isRunning || state.checkedFormatIds.size === 0;
 
       const btnClearAttr = document.getElementById("btnNgClearAttr");
       if (btnClearAttr) btnClearAttr.disabled = !state.attrSearch.trim();
@@ -553,6 +634,21 @@
       `;
     }
 
+    function getUsedAttrRowMap(excludeRowId = null) {
+      const usedMap = new Map();
+      const rows = getWorkingRuleRows();
+      rows.forEach((r, idx) => {
+        if (excludeRowId && r.id === excludeRowId) return;
+        for (const t of (r.tokens || [])) {
+          if (t && t.type === "attr" && t.value) {
+            const al = String(t.value).trim().toLowerCase();
+            if (!usedMap.has(al)) usedMap.set(al, idx + 1);
+          }
+        }
+      });
+      return usedMap;
+    }
+
     function renderAttributes() {
       const container = document.getElementById("ngAttrListBody");
       if (!container) return;
@@ -591,26 +687,38 @@
         return bCnt - aCnt;
       });
 
+      const activeRow = getEditingRow();
       const activeDraftAttrs = new Set(
-        state.editingDraft
-          ? state.editingDraft.tokens.filter((t) => t.type === "attr").map((t) => t.value.toLowerCase())
+        activeRow
+          ? (activeRow.tokens || []).filter((t) => t.type === "attr").map((t) => t.value.toLowerCase())
           : []
       );
+      const usedOtherMap = getUsedAttrRowMap(activeRow ? activeRow.id : null);
 
       container.innerHTML = attrs.map((attrName) => {
-        const isSel = activeDraftAttrs.has(attrName.toLowerCase());
+        const attrLow = attrName.toLowerCase();
+        const isSel = activeDraftAttrs.has(attrLow);
+        const usedRowNum = usedOtherMap.get(attrLow) || 0;
+        const isUsedOther = usedRowNum > 0;
         const isUnassigned = !isAttrAssignedToSelectedCat(attrName);
-        const cnt = Number(attrCountsMap[attrName.toLowerCase()] || 0);
+        const cnt = Number(attrCountsMap[attrLow] || 0);
         const pct = scopeTotal > 0 ? (cnt * 100) / scopeTotal : 0;
         const pctStr = `${Number(pct.toFixed(2))}%`;
         const pctCls = cnt === 0 ? "is-zero" : (pct >= 80 ? "is-high" : "");
         const countHover = `${fmtNum(cnt)} / ${fmtNum(scopeTotal)} products have ${attrName} (${pctStr})`;
-        const cardTitle = isUnassigned
-          ? `${countHover} — Not assigned to '${state.selectedCategory}'`
-          : `${countHover} — Click to add '${attrName}' to format`;
+        const usedHint = isUsedOther ? `Already used in Row ${usedRowNum}` : "";
+        const cardTitle = [
+          countHover,
+          usedHint,
+          isUnassigned ? `Not assigned to '${state.selectedCategory}'` : "",
+        ].filter(Boolean).join(" — ");
+        const usedPillHtml = isUsedOther
+          ? `<span class="ng-attr-used-row-pill" title="Used in Row ${usedRowNum}">R${usedRowNum}</span>`
+          : "";
         return `
-          <div class="item-card ${isSel ? "selected-blue" : ""} ${isUnassigned ? "ng-attr-unassigned" : ""}" data-ng-attr="${esc(attrName)}" title="${esc(cardTitle)}">
+          <div class="item-card ${isSel ? "selected-blue" : ""} ${isUsedOther ? "ng-attr-used-other" : ""} ${isUnassigned ? "ng-attr-unassigned" : ""}" data-ng-attr="${esc(attrName)}" title="${esc(cardTitle)}">
             <span class="item-title">${esc(attrName)}</span>
+            ${usedPillHtml}
             <span class="ng-attr-pct ${pctCls}" title="${esc(countHover)}">${pctStr}</span>
           </div>
         `;
@@ -629,16 +737,28 @@
 
     function handleAttributeClick(attrName) {
       if (state.jobState && state.jobState.running) return;
-      if (!state.editingDraft) {
-        // Convenience: if Global View has 0 formats, clicking an attribute opens the Global draft automatically
-        if (!state.selectedCategory && (state.globalFormats || []).length === 0) {
-          startCreateFormatDraft();
+      const rows = ensureWorkingDraftRows(true);
+      let row = getEditingRow();
+      if (!row) {
+        const emptyRow = rows.find((r) => !r.tokens || r.tokens.length === 0);
+        if (emptyRow) {
+          state.editingRowIds = new Set([emptyRow.id]);
+          state.activeEditRowId = emptyRow.id;
+          row = emptyRow;
         } else {
-          showToast("Click '+' or Edit (pen) on a format box to select attributes.");
+          showToast("Click '+' to add a row or click Edit in Formats header to add attributes.");
           return;
         }
       }
-      const tokens = state.editingDraft.tokens;
+      const usedOtherMap = getUsedAttrRowMap(row.id);
+      const existingUsedRow = usedOtherMap.get(attrName.toLowerCase());
+      if (existingUsedRow) {
+        const msg = `'${attrName}' is already used in Row ${existingUsedRow} and cannot be repeated in another row.`;
+        state.editingRowError = msg;
+        showToast(msg);
+        return;
+      }
+      const tokens = row.tokens;
       const existingIdx = tokens.findIndex(
         (t) => t.type === "attr" && t.value.toLowerCase() === attrName.toLowerCase()
       );
@@ -647,7 +767,7 @@
       } else {
         tokens.push({ type: "attr", value: attrName });
       }
-      state.editingDraft.error = "";
+      state.editingRowError = "";
       renderAttributes();
       renderFormats();
     }
@@ -707,7 +827,11 @@
           state.selectedCategory = state.selectedCategory === cat ? "" : cat;
           state.checkedFormatIds.clear();
           state.missingMap = {};
-          state.editingDraft = null;
+          state.draftRows = null;
+          state.selectedRowIds.clear();
+          state.editingRowIds.clear();
+          state.activeEditRowId = null;
+          state.editingRowError = "";
           state.openReportIds.clear();
           state.expandedGroups.clear();
           state.collapsedInDupView.clear();
@@ -726,27 +850,14 @@
     }
 
     function describeTokensPreview(tokens) {
-      if (!tokens || !tokens.length) return "Empty format";
+      if (!tokens || !tokens.length) return "Empty row";
       const parts = [];
-      let i = 0;
-      while (i < tokens.length) {
-        const t = tokens[i];
-        if (t.type === "attr") {
-          const chain = [t.value];
-          while (i + 2 < tokens.length && tokens[i + 1].type === "priority" && tokens[i + 2].type === "attr") {
-            chain.push(tokens[i + 2].value);
-            i += 2;
-          }
-          parts.push(chain.join(" (else "));
-          if (chain.length > 1) parts[parts.length - 1] += ")".repeat(chain.length - 1);
-        } else if (t.type === "priority") {
-          parts.push("[Priority]");
-        } else if (t.type === "connector") {
-          parts.push(t.value);
-        } else if (t.type === "custom") {
-          parts.push(`"${t.value || "..."}"`);
-        }
-        i += 1;
+      for (const t of tokens) {
+        if (t.type === "attr") parts.push(t.value);
+        else if (t.type === "either" || t.type === "priority") parts.push("Either");
+        else if (t.type === "or") parts.push("OR");
+        else if (t.type === "connector") parts.push(t.value);
+        else if (t.type === "custom") parts.push(`"${t.value || "..."}"`);
       }
       return parts.join(" ");
     }
@@ -757,8 +868,11 @@
           const isUnassigned = !isAttrAssignedToSelectedCat(t.value);
           return `<span class="ng-tok-chip ng-tok-attr ${isUnassigned ? "ng-attr-unassigned" : ""}"${isUnassigned ? ` title="Not assigned to ${esc(state.selectedCategory)}"` : ""}>${esc(t.value)}</span>`;
         }
-        if (t.type === "priority") {
-          return `<span class="ng-tok-chip ng-tok-priority" title="Priority: uses left attribute if present, else right attribute">Priority</span>`;
+        if (t.type === "either" || t.type === "priority") {
+          return `<span class="ng-tok-chip ng-tok-priority" title="Either: uses left attribute if present, else right attribute">Either</span>`;
+        }
+        if (t.type === "or") {
+          return `<span class="ng-tok-chip ng-tok-or" title="OR: tries each option individually and in combination">OR</span>`;
         }
         if (t.type === "connector") {
           return `<span class="ng-tok-chip ng-tok-conn">${esc(t.value)}</span>`;
@@ -770,234 +884,323 @@
       }).join("");
     }
 
-    function renderDraftCardHtml() {
-      const draft = state.editingDraft;
-      if (!draft) return "";
-      const tokens = draft.tokens || [];
-      let tokensHtml = "";
+    function renderRowTokensEditInline(row) {
+      const tokens = row.tokens || [];
       if (!tokens.length) {
-        tokensHtml = '<div class="ng-edit-placeholder">Select attributes to make format</div>';
-      } else {
-        tokensHtml = tokens.map((t, idx) => {
-          if (t.type === "attr") {
-            const isUnassigned = !isAttrAssignedToSelectedCat(t.value);
-            return `
-              <span class="ng-tok-chip ng-tok-attr ${isUnassigned ? "ng-attr-unassigned" : ""} draggable" draggable="true" data-tok-idx="${idx}" title="${isUnassigned ? `Not assigned to ${esc(state.selectedCategory)} — drag to reorder` : "Drag to reorder"}">
-                <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
-                <span>${esc(t.value)}</span>
-                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
-              </span>
-            `;
-          }
-          if (t.type === "priority") {
-            return `
-              <span class="ng-tok-chip ng-tok-priority draggable" draggable="true" data-tok-idx="${idx}" title="Drag between two attributes">
-                <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
-                <span>Priority</span>
-                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
-              </span>
-            `;
-          }
-          if (t.type === "connector") {
-            return `
-              <span class="ng-tok-chip ng-tok-conn draggable" draggable="true" data-tok-idx="${idx}" title="Drag to reorder">
-                <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
-                <span>${esc(t.value)}</span>
-                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
-              </span>
-            `;
-          }
-          if (t.type === "custom") {
-            if (t._editing) {
-              return `
-                <span class="ng-custom-inline" data-tok-idx="${idx}">
-                  <input type="text" class="ng-custom-input" data-custom-input="${idx}" value="${esc(t.value || "")}" placeholder="Custom text..." autocomplete="off" />
-                  <button type="button" class="ng-custom-save-btn" data-custom-save="${idx}" title="Save custom text">&#10003;</button>
-                  <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
-                </span>
-              `;
-            }
-            return `
-              <span class="ng-tok-chip ng-tok-custom draggable" draggable="true" data-tok-idx="${idx}" title="Drag to reorder or click text to edit">
-                <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
-                <span class="ng-tok-custom-text" data-custom-reedit="${idx}">${esc(t.value)}</span>
-                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
-              </span>
-            `;
-          }
-          return "";
-        }).join("");
+        return '<span class="ng-edit-placeholder">Select attributes on left, or insert Options / Connectors</span>';
       }
-
-      return `
-        <div class="ng-fmt-card editing-active" id="ngEditingDraftCard">
-          <div class="ng-fmt-card-top">
-            <div class="ng-fmt-card-left">
-              <span class="pill pill-blue">${draft.mode === "edit" ? "Edit Format" : "New Format"}</span>
-              <span style="font-size:11px;color:var(--muted);">Click attributes on left &bull; Drag boxes to sort</span>
-            </div>
-          </div>
-          <div class="ng-edit-tokens" id="ngEditTokensZone">
-            ${tokensHtml}
-          </div>
-          ${tokens.length ? `<div class="ng-edit-preview"><strong>Pattern:</strong> ${esc(describeTokensPreview(tokens))}</div>` : ""}
-          ${draft.error ? `<div class="ng-edit-error">${esc(draft.error)}</div>` : ""}
-          <div class="ng-edit-footer">
-            <button type="button" class="btn" id="btnNgCancelDraft">Cancel</button>
-            <button type="button" class="btn primary" id="btnNgSaveDraft">Save Format</button>
-          </div>
-        </div>
-      `;
+      return tokens.map((t, idx) => {
+        if (t.type === "attr") {
+          const isUnassigned = !isAttrAssignedToSelectedCat(t.value);
+          return `
+            <span class="ng-tok-chip ng-tok-attr ${isUnassigned ? "ng-attr-unassigned" : ""} draggable" draggable="true" data-tok-idx="${idx}" title="${isUnassigned ? `Not assigned to ${esc(state.selectedCategory)} — drag to reorder` : "Drag to reorder"}">
+              <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+              <span>${esc(t.value)}</span>
+              <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+            </span>
+          `;
+        }
+        if (t.type === "either" || t.type === "priority") {
+          return `
+            <span class="ng-tok-chip ng-tok-priority draggable" draggable="true" data-tok-idx="${idx}" title="Drag between two attributes">
+              <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+              <span>Either</span>
+              <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+            </span>
+          `;
+        }
+        if (t.type === "or") {
+          return `
+            <span class="ng-tok-chip ng-tok-or draggable" draggable="true" data-tok-idx="${idx}" title="Drag between attributes/branches">
+              <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+              <span>OR</span>
+              <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+            </span>
+          `;
+        }
+        if (t.type === "connector") {
+          return `
+            <span class="ng-tok-chip ng-tok-conn draggable" draggable="true" data-tok-idx="${idx}" title="Drag to reorder">
+              <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+              <span>${esc(t.value)}</span>
+              <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+            </span>
+          `;
+        }
+        if (t.type === "custom") {
+          if (t._editing) {
+            return `
+              <span class="ng-custom-inline" data-tok-idx="${idx}">
+                <input type="text" class="ng-custom-input" data-custom-input="${idx}" value="${esc(t.value || "")}" placeholder="Custom text..." autocomplete="off" />
+                <button type="button" class="ng-custom-save-btn" data-custom-save="${idx}" title="Save custom text">&#10003;</button>
+                <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+              </span>
+            `;
+          }
+          return `
+            <span class="ng-tok-chip ng-tok-custom draggable" draggable="true" data-tok-idx="${idx}" title="Drag to reorder or click text to edit">
+              <span class="ng-tok-grip" aria-hidden="true">&#8942;&#8942;</span>
+              <span class="ng-tok-custom-text" data-custom-reedit="${idx}">${esc(t.value)}</span>
+              <button type="button" class="ng-tok-remove" data-tok-del="${idx}" title="Remove">&times;</button>
+            </span>
+          `;
+        }
+        return "";
+      }).join("");
     }
 
     function renderFormats() {
       const container = document.getElementById("ngFmtListBody");
       if (!container) return;
-      const prevScroll = container.scrollTop;
-      const { formats, inherited } = getActiveFormatsView();
+      const prevRulesScroll = container.querySelector(".ng-rules-pane") ? container.querySelector(".ng-rules-pane").scrollTop : 0;
+      const prevCompiledScroll = container.querySelector(".ng-compiled-list") ? container.querySelector(".ng-compiled-list").scrollTop : 0;
+
+      const { rule, inherited } = getActiveRuleView();
+      const { formats } = getActiveFormatsView();
+      const compiledMeta = state.selectedCategory
+        ? ((state.categoryCompiled && state.categoryCompiled[state.selectedCategory]) || (inherited ? state.globalCompiled : null))
+        : state.globalCompiled;
       const runMap = getScopeRunMap();
       const isGlobalView = !state.selectedCategory;
       const isRunning = Boolean(state.jobState && state.jobState.running);
       const activeFmtId = isRunning ? state.jobState.active_format_id : null;
       const queuedSet = new Set(isRunning ? (state.jobState.queued_format_ids || []) : []);
 
+      let displayRows = Array.isArray(state.draftRows)
+        ? state.draftRows
+        : (rule.rows || []).map((r, i) => ({
+            id: r.id || `row_${i + 1}`,
+            position: Number(r.position || (i + 1)),
+            required: r.required !== false,
+            tokens: Array.isArray(r.tokens) ? r.tokens : [],
+          }));
+      if (displayRows.length === 0) {
+        const defRow = { id: "row_default_1", position: 1, required: true, tokens: [], _isNew: true };
+        state.draftRows = [defRow];
+        state.editingRowIds = new Set([defRow.id]);
+        state.activeEditRowId = defRow.id;
+        displayRows = state.draftRows;
+      }
+
+      const dispRowIds = new Set(displayRows.map((r) => r.id));
+      for (const sid of Array.from(state.selectedRowIds)) {
+        if (!dispRowIds.has(sid)) state.selectedRowIds.delete(sid);
+      }
+      for (const eid of Array.from(state.editingRowIds)) {
+        if (!dispRowIds.has(eid)) state.editingRowIds.delete(eid);
+      }
+      if (state.activeEditRowId && !state.editingRowIds.has(state.activeEditRowId)) {
+        state.activeEditRowId = state.editingRowIds.values().next().value || null;
+      }
+
       document.getElementById("ngFmtCountPill").textContent = String(formats.length);
       syncHeaderControls();
 
-      // Global View empty state -> centered "Make Global Format" CTA
-      if (isGlobalView && formats.length === 0 && !state.editingDraft) {
-        container.innerHTML = `
-          ${state.toastMsg ? `<div class="ng-toast-bar">${esc(state.toastMsg)}</div>` : ""}
-          <div class="ng-empty-center">
-            <button type="button" class="ng-make-global-btn" id="btnNgMakeGlobal">+ Make Global Format</button>
-            <div class="ng-empty-hint">Create a global name format for all categories, or select a category to customize.</div>
+      const ruleBadge = isGlobalView
+        ? `<span class="ng-badge-global">${rule.is_global ? "Global Rule Active" : "Global Rule"}</span>`
+        : (inherited
+          ? '<span class="ng-badge-inherited">Using Global Rule</span>'
+          : '<span class="pill pill-blue">Category Rule</span>');
+
+      const resetCatBtn = (!isGlobalView && !inherited && !isRunning)
+        ? `<button type="button" class="ng-reset-cat-rule-btn" id="btnNgResetCatRule" title="Revert this category back to the Global Rule">Reset to Global</button>`
+        : "";
+
+      const rowsHtml = displayRows.map((row, idx) => {
+        const isEditing = state.editingRowIds.has(row.id);
+        const isSelected = state.selectedRowIds.has(row.id);
+        const isActiveTarget = state.activeEditRowId === row.id;
+        const isOpt = row.required === false;
+        const canDragRow = !isEditing && !isRunning && displayRows.length > 1;
+        return `
+          <div class="ng-rule-row-card ${isSelected ? "is-row-selected" : ""} ${isEditing ? "is-editing" : ""} ${isEditing && isActiveTarget ? "is-active-edit-target" : ""} ${canDragRow ? "row-draggable" : ""}" data-row-id="${esc(row.id)}" ${canDragRow ? 'draggable="true"' : ""}>
+            <div class="ng-row-inline">
+              <div class="ng-row-controls">
+                ${canDragRow ? '<span class="ng-fmt-drag-grip" title="Drag to change row position">&#8942;&#8942;</span>' : ""}
+                <span class="ng-row-num">${idx + 1}.</span>
+                <button type="button" class="ng-row-status-dot ${isOpt ? "is-optional" : "is-mandatory"}" data-row-req="${esc(row.id)}"
+                  title="${isOpt ? "Optional — click to switch to Mandatory" : "Mandatory — click to switch to Optional"}" ${isRunning ? "disabled" : ""}></button>
+                <label class="ng-row-pos-wrap" title="${isOpt ? "Optional introduction order (lower Pos introduced first)" : "Mandatory (Pos locked to 0)"}">
+                  <span>Pos</span>
+                  <input type="number" min="1" class="ng-row-pos-inp" data-row-pos="${esc(row.id)}" value="${isOpt ? Number(row.position || 1) : 0}" ${(!isOpt || isRunning) ? "disabled" : ""} />
+                </label>
+              </div>
+              <div class="ng-row-tokens-inline" ${isEditing ? `data-edit-tokens-zone="${esc(row.id)}"` : ""}>
+                ${isEditing
+                  ? renderRowTokensEditInline(row)
+                  : (row.tokens && row.tokens.length ? renderSavedTokensHtml(row.tokens) : '<span style="font-size:11px;color:var(--muted);">Empty row — click Edit in header to add attributes</span>')}
+              </div>
+            </div>
           </div>
         `;
-        const mkBtn = document.getElementById("btnNgMakeGlobal");
-        if (mkBtn) {
-          mkBtn.addEventListener("click", () => {
-            startCreateFormatDraft();
+      }).join("");
+
+      const isAnyEditing = state.editingRowIds.size > 0;
+      const editFooterHtml = isAnyEditing
+        ? `
+          <div class="ng-rule-edit-footer">
+            ${state.editingRowError ? `<div class="ng-edit-error" style="flex:1 1 100%;">${esc(state.editingRowError)}</div>` : ""}
+            <div class="ng-rule-edit-footer-actions">
+              <button type="button" class="btn" id="btnNgCancelDraft">Cancel</button>
+              <button type="button" class="btn primary" id="btnNgSaveDraft">Save Rule</button>
+            </div>
+          </div>
+        `
+        : "";
+
+      const ruleCardHtml = `
+        <div class="ng-main-rule-card ${isGlobalView && rule.is_global ? "is-global-rule" : ""}">
+          <div class="ng-main-rule-head">
+            <div class="ng-main-rule-head-left">
+              ${ruleBadge}
+              <span style="font-size:11px;color:var(--muted);">Top &rarr; Bottom combinations</span>
+            </div>
+            <div class="ng-main-rule-head-right">
+              ${resetCatBtn}
+            </div>
+          </div>
+          ${rowsHtml}
+          ${editFooterHtml}
+        </div>
+      `;
+
+      let compiledListHtml = "";
+      if (!formats.length) {
+        compiledListHtml = '<div class="empty-state" style="padding:18px 10px;">Build &amp; save at least one rule row above to see generated format combinations here.</div>';
+      } else {
+        const compiledItems = formats.map((f, idx) => ({ fmt: f, origIdx: idx }));
+        if (state.compiledSortUnique === "desc" || state.compiledSortUnique === "asc") {
+          const dirMul = state.compiledSortUnique === "desc" ? -1 : 1;
+          compiledItems.sort((a, b) => {
+            const repA = runMap[a.fmt.id] || null;
+            const repB = runMap[b.fmt.id] || null;
+            const hasA = repA !== null ? 1 : 0;
+            const hasB = repB !== null ? 1 : 0;
+            if (hasA !== hasB) return hasB - hasA;
+            if (hasA && hasB) {
+              const uA = Number(repA.unique_count || 0);
+              const uB = Number(repB.unique_count || 0);
+              if (uA !== uB) return (uA - uB) * dirMul;
+            }
+            return a.origIdx - b.origIdx;
           });
         }
-        return;
+
+        compiledListHtml = compiledItems.map(({ fmt: f, origIdx }) => {
+          const isChecked = state.checkedFormatIds.has(f.id);
+          const rep = runMap[f.id] || null;
+          const isThisProcessing = activeFmtId === f.id;
+          const isThisQueued = queuedSet.has(f.id);
+          const hasZeroUnique = Boolean(rep && Number(rep.unique_count || 0) === 0);
+
+          let statusHtml = "";
+          if (isThisProcessing) {
+            statusHtml = `<span class="ng-status-processing"><span class="ng-spinner"></span>Processing...</span>`;
+          } else if (isThisQueued) {
+            statusHtml = `<span class="ng-status-queued">Queued...</span>`;
+          } else if (rep) {
+            const allUniq = rep.cumulative_unique >= rep.total_products && rep.total_products > 0;
+            statusHtml = `<span class="pill ${allUniq ? "pill-green" : "pill-blue"}" title="Cumulative unique names after this format">${fmtNum(rep.cumulative_unique)} / ${fmtNum(rep.total_products)}</span>`;
+          }
+
+          const statsBarHtml = rep
+            ? `
+              <div class="ng-fmt-stats-bar">
+                <span class="ng-fmt-stat-chip">Came: <strong>${fmtNum(rep.came_for_process)}</strong></span>
+                <span class="ng-fmt-stat-chip">Unique: <strong class="green">${fmtNum(rep.unique_count)}</strong></span>
+                <span class="ng-fmt-stat-chip">Duplicates: <strong class="red">${fmtNum(rep.duplicates_count)}</strong></span>
+              </div>
+            `
+            : "";
+
+          const fallbackBadgeHtml = f.fallback_label
+            ? `<span class="ng-fallback-info-icon" title="${esc(f.fallback_label)}" aria-label="${esc(f.fallback_label)}">${FMT_INFO_SVG}</span>`
+            : "";
+
+          const mandatoryDotHtml = Boolean(f.is_mandatory_only)
+            ? `<span class="ng-mandatory-dot" title="Mandatory Pass (${esc(f.rule_label)})"></span>`
+            : "";
+
+          return `
+            <div class="ng-fmt-card ${isChecked ? "checked" : ""}" data-fmt-card="${esc(f.id)}" title="Click to view unique products generated by Format #${origIdx + 1}">
+              <div class="ng-fmt-card-top">
+                <div class="ng-fmt-card-left">
+                  <input type="checkbox" class="ng-fmt-check" data-fmt-check="${esc(f.id)}" ${isChecked ? "checked" : ""} ${isRunning ? "disabled" : ""} />
+                  <span class="ng-fmt-seq ${hasZeroUnique ? "is-no-unique" : ""}" title="${hasZeroUnique ? "0 unique names generated" : `Format #${origIdx + 1}`}">#${origIdx + 1}</span>
+                  ${mandatoryDotHtml}
+                  ${fallbackBadgeHtml}
+                </div>
+                <div class="ng-fmt-card-right">
+                  ${statusHtml}
+                </div>
+              </div>
+              <div class="ng-tokens-preview">${renderSavedTokensHtml(f.tokens)}</div>
+              ${statsBarHtml}
+            </div>
+          `;
+        }).join("");
       }
 
-      // Category View with no custom formats and no global format marked yet
-      if (!isGlobalView && formats.length === 0 && !state.editingDraft) {
-        container.innerHTML = `
-          ${state.toastMsg ? `<div class="ng-toast-bar">${esc(state.toastMsg)}</div>` : ""}
-          <div class="ng-empty-center">
-            <button type="button" class="ng-make-global-btn" id="btnNgCatCreateEmpty">+ Create Format</button>
-            <div class="ng-empty-hint">No Global Format is active yet. Click + to build a format for ${esc(state.selectedCategory)}.</div>
+      const sortMode = state.compiledSortUnique || "none";
+      const sortBtnLabel = sortMode === "desc"
+        ? "Unique &#9660;"
+        : (sortMode === "asc" ? "Unique &#9650;" : "Unique");
+      const sortBtnTitle = sortMode === "none"
+        ? "Sort by Unique count (High to Low)"
+        : (sortMode === "desc" ? "Sorted High to Low (click for Low to High)" : "Sorted Low to High (click to reset to default order)");
+
+      const usefulCount = formats.reduce((acc, f) => {
+        const r = runMap[f.id];
+        return acc + (r && Number(r.unique_count || 0) > 0 ? 1 : 0);
+      }, 0);
+
+      const truncWarn = (compiledMeta && compiledMeta.truncated)
+        ? `<span class="pill pill-amber" title="Capped at 2,000 generated formats (out of ${fmtNum(compiledMeta.total_possible)})">Capped 2,000</span>`
+        : "";
+
+      container.innerHTML = `
+        <div class="ng-fmt-split-wrap">
+          <div class="ng-rules-pane">
+            ${state.toastMsg ? `<div class="ng-toast-bar" style="margin-bottom:6px;">${esc(state.toastMsg)}</div>` : ""}
+            ${ruleCardHtml}
           </div>
-        `;
-        const catBtn = document.getElementById("btnNgCatCreateEmpty");
-        if (catBtn) {
-          catBtn.addEventListener("click", () => startCreateFormatDraft());
-        }
-        return;
-      }
-
-      let html = "";
-      if (state.toastMsg) {
-        html += `<div class="ng-toast-bar">${esc(state.toastMsg)}</div>`;
-      }
-      if (isGlobalView && formats.length > 0 && !formats.some((f) => f.is_global)) {
-        html += `<div class="ng-banner-hint">Select a format checkbox and click <strong>Global</strong> on top to make it the Global Format for all categories.</div>`;
-      }
-      if (!isGlobalView && inherited && formats.length > 0) {
-        html += `<div class="ng-banner-hint">Using Global Format (0 custom formats in this category). Click <strong>+</strong> or the Pen icon to customize.</div>`;
-      }
-
-      for (let idx = 0; idx < formats.length; idx++) {
-        const f = formats[idx];
-        if (state.editingDraft && state.editingDraft.mode === "edit" && state.editingDraft.formatId === f.id) {
-          html += renderDraftCardHtml();
-          continue;
-        }
-        const isChecked = state.checkedFormatIds.has(f.id);
-        const rep = runMap[f.id] || null;
-        const isThisProcessing = activeFmtId === f.id;
-        const isThisQueued = queuedSet.has(f.id);
-        const reportOpen = state.openReportIds.has(f.id);
-
-        let statusHtml = "";
-        if (isThisProcessing) {
-          statusHtml = `<span class="ng-status-processing"><span class="ng-spinner"></span>Processing...</span>`;
-        } else if (isThisQueued) {
-          statusHtml = `<span class="ng-status-queued">Queued...</span>`;
-        } else if (rep) {
-          const allUniq = rep.cumulative_unique >= rep.total_products && rep.total_products > 0;
-          statusHtml = `<span class="pill ${allUniq ? "pill-green" : "pill-blue"}" title="Cumulative unique names after this format">${rep.cumulative_unique}/${rep.total_products}</span>`;
-        }
-
-        const infoBtn = rep
-          ? `<button type="button" class="ng-fmt-action-btn info ${reportOpen ? "active" : ""}" data-fmt-info="${esc(f.id)}" title="View format processing report">${FMT_INFO_SVG}</button>`
-          : "";
-
-        const delBtn = (!inherited)
-          ? `<button type="button" class="ng-fmt-action-btn del" data-fmt-del="${esc(f.id)}" title="Delete format" ${isRunning ? "disabled" : ""}>${FMT_DEL_SVG}</button>`
-          : "";
-
-        const reportHtml = (rep && reportOpen)
-          ? `
-            <div class="ng-fmt-report-box">
-              <div class="ng-rep-item"><span class="ng-rep-lbl">Came for Process</span><span class="ng-rep-val">${fmtNum(rep.came_for_process)}</span></div>
-              <div class="ng-rep-item"><span class="ng-rep-lbl">Got Unique</span><span class="ng-rep-val green">${fmtNum(rep.unique_count)}</span></div>
-              <div class="ng-rep-item"><span class="ng-rep-lbl">Duplicates</span><span class="ng-rep-val red">${fmtNum(rep.duplicates_count)}</span></div>
-              <div class="ng-rep-item"><span class="ng-rep-lbl">Same Names Exists</span><span class="ng-rep-val amber">${fmtNum(rep.same_names_count)}</span></div>
-              ${rep.cross_collisions_count > 0 ? `<div class="ng-rep-item"><span class="ng-rep-lbl">Cross-Format Collisions</span><span class="ng-rep-val amber">${fmtNum(rep.cross_collisions_count)}</span></div>` : ""}
-              ${rep.empty_count > 0 ? `<div class="ng-rep-item"><span class="ng-rep-lbl">Empty / Missing Attrs</span><span class="ng-rep-val">${fmtNum(rep.empty_count)}</span></div>` : ""}
-              <div class="ng-rep-item" style="grid-column:1 / -1;border-top:1px dashed var(--border);padding-top:4px;margin-top:2px;">
-                <span class="ng-rep-lbl">Total Unique (Cumulative)</span>
-                <span class="ng-rep-val blue">${fmtNum(rep.cumulative_unique)} / ${fmtNum(rep.total_products)}</span>
+          <div class="ng-compiled-pane">
+            <div class="ng-compiled-subhead">
+              <div class="ng-compiled-subhead-left">
+                <span class="ng-compiled-title">GENERATED</span>
+                <span class="pill pill-blue" title="Total generated formats">${formats.length}</span>
+                <span class="ng-compiled-title">/</span>
+                <span class="ng-compiled-title">USEFUL</span>
+                <span class="pill pill-green" title="Formats that generated at least 1 unique name">${usefulCount}</span>
+                ${truncWarn}
+              </div>
+              <div class="ng-compiled-subhead-right">
+                <button type="button" class="ng-sort-unique-btn ${formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id)) ? "is-active" : ""}" id="btnNgSelectAllFormats"
+                  title="${formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id)) ? "Deselect all generated formats" : "Select all generated formats"}" ${isRunning || formats.length === 0 ? "disabled" : ""}>${formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id)) ? "Deselect All" : "Select All"}</button>
+                <button type="button" class="ng-sort-unique-btn ${sortMode !== "none" ? "is-active" : ""}" id="btnNgSortUnique"
+                  title="${esc(sortBtnTitle)}" ${formats.length === 0 ? "disabled" : ""}>${sortBtnLabel}</button>
+                <button type="button" class="icon-reset-btn" id="btnNgClearFormats"
+                  title="Clear selected format filter" ${isRunning || state.checkedFormatIds.size === 0 ? "disabled" : ""}>&#10005;</button>
               </div>
             </div>
-          `
-          : "";
-
-        const canDragCard = !inherited && formats.length > 1 && !isRunning;
-        const dragGripHtml = canDragCard
-          ? `<span class="ng-fmt-drag-grip" title="Drag to reorder format">&#8942;&#8942;</span>`
-          : "";
-
-        html += `
-          <div class="ng-fmt-card ${isChecked ? "checked" : ""} ${f.is_global ? "is-global-marked" : ""} ${canDragCard ? "card-draggable" : ""}" data-fmt-card="${esc(f.id)}" ${canDragCard ? 'draggable="true"' : ""}>
-            <div class="ng-fmt-card-top">
-              <div class="ng-fmt-card-left">
-                ${dragGripHtml}
-                <input type="checkbox" class="ng-fmt-check" data-fmt-check="${esc(f.id)}" ${isChecked ? "checked" : ""} ${isRunning ? "disabled" : ""} />
-                <span class="ng-fmt-seq">#${idx + 1}</span>
-                ${isGlobalView && f.is_global ? '<span class="ng-badge-global">Global</span>' : ""}
-                ${!isGlobalView && inherited ? '<span class="ng-badge-inherited">Global Template</span>' : ""}
-              </div>
-              <div class="ng-fmt-card-right">
-                ${statusHtml}
-                ${infoBtn}
-                <button type="button" class="ng-fmt-action-btn" data-fmt-edit="${esc(f.id)}" title="Edit format" ${isRunning ? "disabled" : ""}>${FMT_PEN_SVG}</button>
-                ${delBtn}
-              </div>
+            <div class="ng-compiled-list">
+              ${compiledListHtml}
             </div>
-            <div class="ng-tokens-preview">${renderSavedTokensHtml(f.tokens)}</div>
-            ${reportHtml}
           </div>
-        `;
-      }
+        </div>
+      `;
 
-      if (state.editingDraft && state.editingDraft.mode === "create") {
-        html += renderDraftCardHtml();
-      }
+      const rulesPaneEl = container.querySelector(".ng-rules-pane");
+      const compListEl = container.querySelector(".ng-compiled-list");
+      if (rulesPaneEl) rulesPaneEl.scrollTop = prevRulesScroll;
+      if (compListEl) compListEl.scrollTop = prevCompiledScroll;
 
-      container.innerHTML = html;
-      container.scrollTop = prevScroll;
-      bindFormatCardEvents(container);
-      syncMissingFilterUI();
+      bindRuleAndCompiledEvents(container);
       syncProdViewFilterUI();
       syncMissingFilterUI();
     }
 
-    function bindFormatCardEvents(container) {
-      // Saved card checkbox & click selection
+    function bindRuleAndCompiledEvents(container) {
       container.querySelectorAll(".ng-fmt-card[data-fmt-card]").forEach((card) => {
         const fid = card.getAttribute("data-fmt-card");
         const cb = card.querySelector(".ng-fmt-check");
@@ -1021,198 +1224,292 @@
         });
       });
 
-      // Info button
-      container.querySelectorAll("[data-fmt-info]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
-          const fid = btn.getAttribute("data-fmt-info");
-          if (state.openReportIds.has(fid)) state.openReportIds.delete(fid);
-          else state.openReportIds.add(fid);
-          renderFormats();
-        });
-      });
-
-      // Edit pen button
-      container.querySelectorAll("[data-fmt-edit]").forEach((btn) => {
-        btn.addEventListener("click", (e) => {
-          e.stopPropagation();
+      const btnSelectAll = document.getElementById("btnNgSelectAllFormats");
+      if (btnSelectAll) {
+        btnSelectAll.addEventListener("click", () => {
           if (state.jobState && state.jobState.running) return;
-          const fid = btn.getAttribute("data-fmt-edit");
-          const { formats, inherited } = getActiveFormatsView();
-          const target = formats.find((f) => f.id === fid);
-          if (!target) return;
-          state.editingDraft = {
-            mode: "edit",
-            scope: getActiveScope(),
+          const { formats } = getActiveFormatsView();
+          if (!formats.length) return;
+          const allSelected = formats.every((f) => state.checkedFormatIds.has(f.id));
+          if (allSelected) {
+            state.checkedFormatIds.clear();
+          } else {
+            for (const f of formats) state.checkedFormatIds.add(f.id);
+          }
+          state.limit = 50;
+          syncHeaderControls();
+          renderFormats();
+          loadProducts();
+        });
+      }
+
+      const btnSortUnique = document.getElementById("btnNgSortUnique");
+      if (btnSortUnique) {
+        btnSortUnique.addEventListener("click", () => {
+          const cur = state.compiledSortUnique || "none";
+          state.compiledSortUnique = cur === "none" ? "desc" : (cur === "desc" ? "asc" : "none");
+          renderFormats();
+        });
+      }
+
+      const btnClearSel = document.getElementById("btnNgClearFormats");
+      if (btnClearSel) {
+        btnClearSel.addEventListener("click", () => {
+          if (state.jobState && state.jobState.running) return;
+          if (state.checkedFormatIds.size === 0) return;
+          state.checkedFormatIds.clear();
+          state.missingMap = {};
+          state.limit = 50;
+          syncHeaderControls();
+          renderFormats();
+          loadProducts();
+        });
+      }
+
+      const btnResetCat = document.getElementById("btnNgResetCatRule");
+      if (btnResetCat) {
+        btnResetCat.addEventListener("click", async () => {
+          if ((state.jobState && state.jobState.running) || !state.selectedCategory) return;
+          state.draftRows = null;
+          state.selectedRowIds.clear();
+          state.editingRowIds.clear();
+          state.activeEditRowId = null;
+          state.editingRowError = "";
+          await mutateFormat({
+            action: "reset_category_rule",
+            scope: "category",
             category: state.selectedCategory,
-            formatId: fid,
-            tokens: (target.tokens || []).map((t) => ({ ...t })),
-            error: "",
-          };
-          renderAttributes();
+          });
+          loadProducts();
+        });
+      }
+
+      // Click on a row: if in edit mode, set active edit target; if not editing, toggle row selection
+      container.querySelectorAll(".ng-rule-row-card[data-row-id]").forEach((card) => {
+        card.addEventListener("click", (e) => {
+          if (shouldIgnoreClickForSelection()) return;
+          if (e.target.closest("button, input, label, .ng-tok-remove, .ng-tok-custom-text, .ng-fmt-drag-grip")) return;
+          if (state.jobState && state.jobState.running) return;
+          const rid = card.getAttribute("data-row-id");
+          if (!rid) return;
+          if (state.editingRowIds.has(rid)) {
+            state.activeEditRowId = rid;
+            renderAttributes();
+            renderFormats();
+            return;
+          }
+          if (state.selectedRowIds.has(rid)) state.selectedRowIds.delete(rid);
+          else state.selectedRowIds.add(rid);
+          syncHeaderControls();
           renderFormats();
         });
       });
 
-      // Delete button
-      container.querySelectorAll("[data-fmt-del]").forEach((btn) => {
+      container.querySelectorAll("[data-row-req]").forEach((btn) => {
         btn.addEventListener("click", async (e) => {
           e.stopPropagation();
           if (state.jobState && state.jobState.running) return;
-          const fid = btn.getAttribute("data-fmt-del");
-          await mutateFormat({
-            action: "delete",
-            scope: getActiveScope(),
-            category: state.selectedCategory,
-            format_id: fid,
-          });
+          const rid = btn.getAttribute("data-row-req");
+          const rows = ensureWorkingDraftRows(false);
+          const target = rows.find((r) => r.id === rid);
+          if (!target) return;
+          target.required = !target.required;
+          if (!target.required && (!target.position || target.position < 1)) {
+            const maxOptPos = rows
+              .filter((r) => r.id !== rid && r.required === false)
+              .reduce((m, r) => Math.max(m, Number(r.position || 0)), 0);
+            target.position = maxOptPos + 1;
+          }
+          if (state.editingRowIds.size > 0) {
+            renderFormats();
+          } else {
+            await persistWorkingRuleRows(rows);
+          }
         });
       });
 
-      // Vertical drag-and-drop sorting for saved format cards
-      const clearCardDropClasses = () => {
-        container.querySelectorAll(".ng-fmt-card").forEach((el) => {
-          el.classList.remove("card-drop-before", "card-drop-after", "card-dragging");
+      container.querySelectorAll("[data-row-pos]").forEach((inp) => {
+        inp.addEventListener("click", (e) => e.stopPropagation());
+        inp.addEventListener("change", async () => {
+          if (state.jobState && state.jobState.running) return;
+          const rid = inp.getAttribute("data-row-pos");
+          const val = Math.max(1, parseInt(inp.value || "1", 10) || 1);
+          inp.value = String(val);
+          const rows = ensureWorkingDraftRows(false);
+          const target = rows.find((r) => r.id === rid);
+          if (!target) return;
+          target.position = val;
+          if (state.editingRowIds.size > 0) {
+            renderFormats();
+          } else {
+            await persistWorkingRuleRows(rows);
+          }
+        });
+      });
+
+      // Drag and drop to change real row order
+      let dragRowId = null;
+      const clearRowDropClasses = () => {
+        container.querySelectorAll(".ng-rule-row-card").forEach((el) => {
+          el.classList.remove("row-dragging", "row-drop-before", "row-drop-after");
         });
       };
-      container.querySelectorAll(".ng-fmt-card.card-draggable[data-fmt-card]").forEach((card) => {
-        const fid = card.getAttribute("data-fmt-card");
+      container.querySelectorAll(".ng-rule-row-card.row-draggable[data-row-id]").forEach((card) => {
+        const rid = card.getAttribute("data-row-id");
         card.addEventListener("dragstart", (e) => {
           if (state.jobState && state.jobState.running) {
             e.preventDefault();
             return;
           }
-          if (e.target && e.target.closest && e.target.closest("button, input")) {
+          if (e.target && e.target.closest && e.target.closest("button, input, label")) {
             e.preventDefault();
             return;
           }
-          state.dragCardFmtId = fid;
-          card.classList.add("card-dragging");
+          dragRowId = rid;
+          card.classList.add("row-dragging");
           if (e.dataTransfer) {
             e.dataTransfer.effectAllowed = "move";
-            e.dataTransfer.setData("text/plain", fid);
+            e.dataTransfer.setData("text/plain", rid);
           }
         });
         card.addEventListener("dragover", (e) => {
-          if (!state.dragCardFmtId || state.dragCardFmtId === fid) return;
+          if (!dragRowId || dragRowId === rid) return;
           e.preventDefault();
           if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
-          container.querySelectorAll(".ng-fmt-card").forEach((el) => {
-            if (el !== card) el.classList.remove("card-drop-before", "card-drop-after");
+          container.querySelectorAll(".ng-rule-row-card").forEach((el) => {
+            if (el !== card) el.classList.remove("row-drop-before", "row-drop-after");
           });
           const rect = card.getBoundingClientRect();
           const before = e.clientY < rect.top + rect.height / 2;
-          card.classList.toggle("card-drop-before", before);
-          card.classList.toggle("card-drop-after", !before);
+          card.classList.toggle("row-drop-before", before);
+          card.classList.toggle("row-drop-after", !before);
         });
         card.addEventListener("dragleave", () => {
-          card.classList.remove("card-drop-before", "card-drop-after");
+          card.classList.remove("row-drop-before", "row-drop-after");
         });
         card.addEventListener("dragend", () => {
-          state.dragCardFmtId = null;
-          clearCardDropClasses();
+          dragRowId = null;
+          clearRowDropClasses();
         });
         card.addEventListener("drop", async (e) => {
           e.preventDefault();
-          const fromId = state.dragCardFmtId;
-          state.dragCardFmtId = null;
+          e.stopPropagation();
+          const fromId = dragRowId;
+          dragRowId = null;
           const rect = card.getBoundingClientRect();
           const insertBefore = e.clientY < rect.top + rect.height / 2;
-          clearCardDropClasses();
-          if (!fromId || fromId === fid) return;
-          const { formats, inherited } = getActiveFormatsView();
-          const ids = formats.map((f) => f.id);
-          const fromIdx = ids.indexOf(fromId);
+          clearRowDropClasses();
+          if (!fromId || fromId === rid) return;
+          const rows = ensureWorkingDraftRows(false);
+          const fromIdx = rows.findIndex((r) => r.id === fromId);
           if (fromIdx === -1) return;
-          ids.splice(fromIdx, 1);
-          let toIdx = ids.indexOf(fid);
+          const [moved] = rows.splice(fromIdx, 1);
+          let toIdx = rows.findIndex((r) => r.id === rid);
           if (toIdx === -1) return;
           if (!insertBefore) toIdx += 1;
-          ids.splice(toIdx, 0, fromId);
-          await mutateFormat({
-            action: "reorder",
-            scope: getActiveScope(),
-            category: state.selectedCategory,
-            format_ids: ids,
-          });
+          rows.splice(toIdx, 0, moved);
+          const hasNonEmptySaved = rows.some((r) => Array.isArray(r.tokens) && r.tokens.length > 0);
+          if (state.editingRowIds.size > 0 || !hasNonEmptySaved) {
+            renderFormats();
+          } else {
+            await persistWorkingRuleRows(rows);
+          }
         });
       });
 
-      // Editing Draft events
-      const draftCard = document.getElementById("ngEditingDraftCard");
-      if (!draftCard || !state.editingDraft) return;
-      draftCard.addEventListener("click", (e) => e.stopPropagation());
+      if (state.editingRowIds.size === 0) return;
 
-      // Remove token X
-      draftCard.querySelectorAll("[data-tok-del]").forEach((btn) => {
+      const findDraftRowByEl = (el) => {
+        const card = el && el.closest ? el.closest("[data-row-id]") : null;
+        const rid = card ? card.getAttribute("data-row-id") : null;
+        return (rid && Array.isArray(state.draftRows)) ? state.draftRows.find((r) => r.id === rid) : getEditingRow();
+      };
+
+      container.querySelectorAll("[data-tok-del]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
+          const rowObj = findDraftRowByEl(btn);
+          if (!rowObj) return;
+          state.activeEditRowId = rowObj.id;
           const idx = Number(btn.getAttribute("data-tok-del"));
-          state.editingDraft.tokens.splice(idx, 1);
-          state.editingDraft.error = "";
+          rowObj.tokens.splice(idx, 1);
+          state.editingRowError = "";
           renderAttributes();
           renderFormats();
         });
       });
 
-      // Custom text save & enter & re-edit
-      draftCard.querySelectorAll("[data-custom-save]").forEach((btn) => {
+      container.querySelectorAll("[data-custom-save]").forEach((btn) => {
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
+          const rowObj = findDraftRowByEl(btn);
+          if (!rowObj) return;
+          state.activeEditRowId = rowObj.id;
           const idx = Number(btn.getAttribute("data-custom-save"));
-          const inp = draftCard.querySelector(`[data-custom-input="${idx}"]`);
+          const rowCard = container.querySelector(`.ng-rule-row-card[data-row-id="${CSS.escape(rowObj.id)}"]`);
+          const inp = rowCard ? rowCard.querySelector(`[data-custom-input="${idx}"]`) : null;
           const val = inp ? inp.value.trim() : "";
           if (!val) {
-            state.editingDraft.error = "Please type custom text before saving, or remove the box.";
+            state.editingRowError = "Please type custom text before saving, or remove the box.";
             renderFormats();
             return;
           }
-          state.editingDraft.tokens[idx] = { type: "custom", value: val };
-          state.editingDraft.error = "";
+          rowObj.tokens[idx] = { type: "custom", value: val };
+          state.editingRowError = "";
           renderFormats();
         });
       });
-      draftCard.querySelectorAll("[data-custom-input]").forEach((inp) => {
+
+      container.querySelectorAll("[data-custom-input]").forEach((inp) => {
         inp.addEventListener("input", () => {
+          const rowObj = findDraftRowByEl(inp);
+          if (!rowObj) return;
+          state.activeEditRowId = rowObj.id;
           const idx = Number(inp.getAttribute("data-custom-input"));
-          if (state.editingDraft && state.editingDraft.tokens[idx]) {
-            state.editingDraft.tokens[idx].value = inp.value;
-          }
+          if (rowObj.tokens[idx]) rowObj.tokens[idx].value = inp.value;
         });
         inp.addEventListener("keydown", (e) => {
           if (e.key === "Enter") {
             e.preventDefault();
+            const rowObj = findDraftRowByEl(inp);
+            if (!rowObj) return;
+            state.activeEditRowId = rowObj.id;
             const idx = Number(inp.getAttribute("data-custom-input"));
             const val = inp.value.trim();
             if (!val) {
-              state.editingDraft.error = "Please type custom text before saving, or remove the box.";
+              state.editingRowError = "Please type custom text before saving, or remove the box.";
               renderFormats();
               return;
             }
-            state.editingDraft.tokens[idx] = { type: "custom", value: val };
-            state.editingDraft.error = "";
+            rowObj.tokens[idx] = { type: "custom", value: val };
+            state.editingRowError = "";
             renderFormats();
           }
         });
       });
-      draftCard.querySelectorAll("[data-custom-reedit]").forEach((sp) => {
+
+      container.querySelectorAll("[data-custom-reedit]").forEach((sp) => {
         sp.addEventListener("click", (e) => {
           e.stopPropagation();
+          const rowObj = findDraftRowByEl(sp);
+          if (!rowObj) return;
+          state.activeEditRowId = rowObj.id;
           const idx = Number(sp.getAttribute("data-custom-reedit"));
-          if (state.editingDraft && state.editingDraft.tokens[idx]) {
-            state.editingDraft.tokens[idx]._editing = true;
+          if (rowObj.tokens[idx]) {
+            rowObj.tokens[idx]._editing = true;
             renderFormats();
-            const inp = document.querySelector(`[data-custom-input="${idx}"]`);
+            const rowCard = container.querySelector(`.ng-rule-row-card[data-row-id="${CSS.escape(rowObj.id)}"]`);
+            const inp = rowCard ? rowCard.querySelector(`[data-custom-input="${idx}"]`) : null;
             if (inp) inp.focus();
           }
         });
       });
 
-      // Drag & Drop Reorder inside editing tokens zone
-      const zone = document.getElementById("ngEditTokensZone");
-      if (zone) {
-        zone.querySelectorAll(".ng-tok-chip.draggable[data-tok-idx]").forEach((chip) => {
+      container.querySelectorAll("[data-edit-tokens-zone]").forEach((zoneEl) => {
+        const zoneRowId = zoneEl.getAttribute("data-edit-tokens-zone");
+        zoneEl.querySelectorAll(".ng-tok-chip.draggable[data-tok-idx]").forEach((chip) => {
           chip.addEventListener("dragstart", (e) => {
+            state.activeEditRowId = zoneRowId;
             state.dragTokenIdx = Number(chip.getAttribute("data-tok-idx"));
             chip.classList.add("dragging");
             if (e.dataTransfer) {
@@ -1222,11 +1519,11 @@
           });
           chip.addEventListener("dragend", () => {
             state.dragTokenIdx = null;
-            zone.querySelectorAll(".ng-tok-chip").forEach((c) => c.classList.remove("dragging", "drop-over"));
+            zoneEl.querySelectorAll(".ng-tok-chip").forEach((c) => c.classList.remove("dragging", "drop-over"));
           });
           chip.addEventListener("dragover", (e) => {
             e.preventDefault();
-            if (state.dragTokenIdx === null) return;
+            if (state.dragTokenIdx === null || state.activeEditRowId !== zoneRowId) return;
             const targetIdx = Number(chip.getAttribute("data-tok-idx"));
             if (targetIdx !== state.dragTokenIdx) chip.classList.add("drop-over");
           });
@@ -1239,38 +1536,44 @@
             const fromIdx = state.dragTokenIdx;
             const toIdx = Number(chip.getAttribute("data-tok-idx"));
             state.dragTokenIdx = null;
-            if (fromIdx === null || isNaN(toIdx) || fromIdx === toIdx) return;
-            const arr = state.editingDraft.tokens;
+            if (state.activeEditRowId !== zoneRowId) return;
+            const rowObj = (state.draftRows || []).find((r) => r.id === zoneRowId);
+            if (!rowObj || fromIdx === null || isNaN(toIdx) || fromIdx === toIdx) return;
+            const arr = rowObj.tokens;
             const [moved] = arr.splice(fromIdx, 1);
             arr.splice(toIdx, 0, moved);
-            state.editingDraft.error = "";
+            state.editingRowError = "";
             renderFormats();
           });
         });
-
-        zone.addEventListener("dragover", (e) => {
-          if (state.dragTokenIdx !== null) e.preventDefault();
+        zoneEl.addEventListener("dragover", (e) => {
+          if (state.dragTokenIdx !== null && state.activeEditRowId === zoneRowId) e.preventDefault();
         });
-        zone.addEventListener("drop", (e) => {
-          if (state.dragTokenIdx === null) return;
+        zoneEl.addEventListener("drop", (e) => {
+          if (state.dragTokenIdx === null || state.activeEditRowId !== zoneRowId) return;
           if (e.target.closest(".ng-tok-chip.draggable[data-tok-idx]")) return;
           e.preventDefault();
           const fromIdx = state.dragTokenIdx;
           state.dragTokenIdx = null;
-          const arr = state.editingDraft.tokens;
+          const rowObj = (state.draftRows || []).find((r) => r.id === zoneRowId);
+          if (!rowObj) return;
+          const arr = rowObj.tokens;
           if (fromIdx >= 0 && fromIdx < arr.length) {
             const [moved] = arr.splice(fromIdx, 1);
             arr.push(moved);
-            state.editingDraft.error = "";
+            state.editingRowError = "";
             renderFormats();
           }
         });
-      }
+      });
 
       const btnCancel = document.getElementById("btnNgCancelDraft");
       if (btnCancel) {
         btnCancel.addEventListener("click", () => {
-          state.editingDraft = null;
+          state.draftRows = null;
+          state.editingRowIds.clear();
+          state.activeEditRowId = null;
+          state.editingRowError = "";
           renderAttributes();
           renderFormats();
         });
@@ -1278,56 +1581,64 @@
 
       const btnSave = document.getElementById("btnNgSaveDraft");
       if (btnSave) {
-        btnSave.addEventListener("click", saveEditingDraft);
+        btnSave.addEventListener("click", saveEditingRuleRow);
       }
     }
 
-    function startCreateFormatDraft() {
+    function startAddRuleRow() {
       if (state.jobState && state.jobState.running) return;
-      if (state.editingDraft) {
-        if (state.editingDraft.tokens && state.editingDraft.tokens.length > 0) {
-          showToast("Save or cancel the current editing format first.");
-        }
-        return;
-      }
-      const isCat = Boolean(state.selectedCategory);
-      let initialTokens = [];
-      if (state.checkedFormatIds.size > 0) {
-        const { formats, inherited } = getActiveFormatsView();
-        const firstSelected = formats.find((f) => state.checkedFormatIds.has(f.id));
-        if (firstSelected && Array.isArray(firstSelected.tokens)) {
-          initialTokens = firstSelected.tokens.map((t) => ({ ...t }));
-        }
-      }
-      if (!initialTokens.length && isCat) {
-        initialTokens = getPrimaryGlobalTemplateTokens();
-      }
-      state.editingDraft = {
-        mode: "create",
-        scope: getActiveScope(),
-        category: state.selectedCategory,
-        formatId: null,
-        tokens: initialTokens,
-        error: "",
+      const rows = ensureWorkingDraftRows(false);
+      const maxPos = rows.reduce((m, r) => Math.max(m, Number(r.position || 0)), 0);
+      const newRow = {
+        id: genRuleRowId(),
+        position: maxPos + 1,
+        required: true,
+        tokens: [],
+        _isNew: true,
       };
+      rows.push(newRow);
+      state.editingRowIds.add(newRow.id);
+      state.activeEditRowId = newRow.id;
+      state.editingRowError = "";
       renderAttributes();
       renderFormats();
     }
 
     function insertElementIntoDraft(elemKind) {
       if (state.jobState && state.jobState.running) return;
-      if (!state.editingDraft) {
-        startCreateFormatDraft();
+      const rows = ensureWorkingDraftRows(true);
+      let row = getEditingRow();
+      if (!row) {
+        const emptyRow = rows.find((r) => !r.tokens || r.tokens.length === 0);
+        if (emptyRow) {
+          state.editingRowIds = new Set([emptyRow.id]);
+          state.activeEditRowId = emptyRow.id;
+          row = emptyRow;
+        } else {
+          startAddRuleRow();
+          row = getEditingRow();
+        }
       }
-      const tokens = state.editingDraft.tokens;
-      if (elemKind === "priority") {
-        tokens.push({ type: "priority" });
-      } else if (elemKind === "in" || elemKind === "with" || elemKind === "and") {
-        tokens.push({ type: "connector", value: elemKind });
+      const tokens = row.tokens;
+      if (elemKind === "either" || elemKind === "priority" || elemKind === "or") {
+        const tokObj = { type: elemKind === "or" ? "or" : "either" };
+        // If last two tokens are both attributes, insert directly between them; otherwise append at end
+        if (
+          tokens.length >= 2
+          && tokens[tokens.length - 1].type === "attr"
+          && tokens[tokens.length - 2].type === "attr"
+        ) {
+          tokens.splice(tokens.length - 1, 0, tokObj);
+        } else {
+          tokens.push(tokObj);
+        }
+      } else if (elemKind === "in" || elemKind === "with" || elemKind === "of") {
+        // Insert connector at the starting position of the row
+        tokens.unshift({ type: "connector", value: elemKind });
       } else if (elemKind === "custom") {
         tokens.push({ type: "custom", value: "", _editing: true });
       }
-      state.editingDraft.error = "";
+      state.editingRowError = "";
       renderFormats();
       if (elemKind === "custom") {
         const lastIdx = tokens.length - 1;
@@ -1336,87 +1647,143 @@
       }
     }
 
-    function validateDraftLocally(tokens) {
-      if (!tokens.length) return "Select attributes to make format.";
-      if (!tokens.some((t) => t.type === "attr")) return "Select at least one attribute to make a format.";
+    function validateRuleRowLocally(tokens) {
+      if (!tokens.length) return "Select attributes to build this row.";
+      if (!tokens.some((t) => t.type === "attr")) return "Row must contain at least one attribute.";
       for (let i = 0; i < tokens.length; i++) {
         const t = tokens[i];
         if (t.type === "custom" && !String(t.value || "").trim()) {
           return "Custom text box cannot be empty. Type text and save or remove it.";
         }
-        if (t.type === "priority") {
+        if (t.type === "either" || t.type === "priority") {
           if (i === 0 || i === tokens.length - 1) {
-            return "Priority must be placed between two attributes (not at the start or end).";
+            return "Either must be placed between two attributes.";
           }
           const left = tokens[i - 1];
           const right = tokens[i + 1];
           if (left.type !== "attr" || right.type !== "attr") {
-            return "Priority can only be placed between two attributes, not next to 'in', 'with', 'and', or custom text.";
+            return "Either can only be placed between two attributes.";
           }
           if (left.value.toLowerCase() === right.value.toLowerCase()) {
-            return "Priority must connect two different attributes.";
+            return "Either must connect two different attributes.";
+          }
+        }
+        if (t.type === "or") {
+          if (i === 0 || i === tokens.length - 1) {
+            return "OR cannot be at the start or end of a row.";
+          }
+          const prev = tokens[i - 1];
+          const next = tokens[i + 1];
+          if (prev.type === "or" || prev.type === "either" || next.type === "or" || next.type === "either") {
+            return "OR must separate valid attributes or branches.";
           }
         }
       }
       return "";
     }
 
-    async function saveEditingDraft() {
-      const draft = state.editingDraft;
-      if (!draft) return;
-
-      // Auto-commit any open custom text box with typed content
-      const cleanTokens = [];
-      for (let i = 0; i < draft.tokens.length; i++) {
-        const t = draft.tokens[i];
+    function cleanRowTokensList(rawTokens, rowId = null) {
+      const clean = [];
+      const rowCard = rowId ? document.querySelector(`.ng-rule-row-card[data-row-id="${CSS.escape(rowId)}"]`) : null;
+      for (let i = 0; i < rawTokens.length; i++) {
+        const t = rawTokens[i];
         if (t.type === "custom") {
-          const domInp = document.querySelector(`[data-custom-input="${i}"]`);
+          const domInp = rowCard ? rowCard.querySelector(`[data-custom-input="${i}"]`) : null;
           const val = (domInp ? domInp.value : t.value || "").trim();
-          cleanTokens.push({ type: "custom", value: val });
+          clean.push({ type: "custom", value: val });
         } else if (t.type === "attr") {
-          cleanTokens.push({ type: "attr", value: t.value });
+          clean.push({ type: "attr", value: t.value });
         } else if (t.type === "connector") {
-          cleanTokens.push({ type: "connector", value: t.value });
-        } else if (t.type === "priority") {
-          cleanTokens.push({ type: "priority" });
+          clean.push({ type: "connector", value: t.value });
+        } else if (t.type === "either" || t.type === "priority") {
+          clean.push({ type: "either" });
+        } else if (t.type === "or") {
+          clean.push({ type: "or" });
         }
       }
+      return clean;
+    }
 
-      const localErr = validateDraftLocally(cleanTokens);
-      if (localErr) {
-        draft.error = localErr;
-        renderFormats();
-        return;
-      }
+    async function persistWorkingRuleRows(rowsToSave) {
+      const ordered = [...rowsToSave].map((r, idx) => ({
+        id: r.id || `row_${idx + 1}`,
+        position: Math.max(1, Number(r.position || 1)),
+        required: r.required !== false,
+        tokens: cleanRowTokensList(r.tokens || [], r.id),
+      }));
 
-      const body = draft.mode === "edit"
-        ? {
-            action: "update",
-            scope: draft.scope,
-            category: draft.category,
-            format_id: draft.formatId,
-            tokens: cleanTokens,
-          }
-        : {
-            action: "create",
-            scope: draft.scope,
-            category: draft.category,
-            tokens: cleanTokens,
-          };
-
-      const res = await mutateFormat(body, true);
+      const res = await mutateFormat(
+        {
+          action: "save_rule",
+          scope: getActiveScope(),
+          category: state.selectedCategory,
+          rule: {
+            direction: "top_to_bottom",
+            rows: ordered,
+          },
+        },
+        true
+      );
       if (res && res.ok) {
-        if (res.format && res.format.id) {
-          state.checkedFormatIds.add(res.format.id);
-        }
-        state.editingDraft = null;
+        state.draftRows = null;
+        state.selectedRowIds.clear();
+        state.editingRowIds.clear();
+        state.activeEditRowId = null;
+        state.editingRowError = "";
+        state.checkedFormatIds.clear();
         renderAttributes();
         renderFormats();
         loadProducts();
       } else if (res && res.error) {
-        draft.error = res.error;
+        state.editingRowError = res.error;
         renderFormats();
       }
+      return res;
+    }
+
+    async function saveEditingRuleRow() {
+      if (!Array.isArray(state.draftRows) || state.editingRowIds.size === 0) return;
+      const candidateRows = state.draftRows.filter((r) => {
+        if (!state.editingRowIds.has(r.id)) return Array.isArray(r.tokens) && r.tokens.length > 0;
+        if (r._isNew && (!r.tokens || r.tokens.length === 0)) return false;
+        return true;
+      });
+      const rowsToValidate = candidateRows.length ? candidateRows : state.draftRows.filter((r) => state.editingRowIds.has(r.id));
+      const seenAttrs = new Map();
+
+      for (let i = 0; i < rowsToValidate.length; i++) {
+        const row = rowsToValidate[i];
+        const cleanTokens = cleanRowTokensList(row.tokens || [], row.id);
+        const localErr = validateRuleRowLocally(cleanTokens);
+        if (localErr) {
+          state.activeEditRowId = row.id;
+          state.editingRowError = `Row ${i + 1}: ${localErr}`;
+          renderFormats();
+          return;
+        }
+        for (const tok of cleanTokens) {
+          if (tok.type === "attr") {
+            const al = tok.value.toLowerCase();
+            const prevRowNum = seenAttrs.get(al);
+            if (prevRowNum) {
+              state.activeEditRowId = row.id;
+              state.editingRowError = `Row ${i + 1}: '${tok.value}' is already used in Row ${prevRowNum} and cannot be repeated in another row.`;
+              renderFormats();
+              return;
+            }
+            seenAttrs.set(al, i + 1);
+          }
+        }
+        row.tokens = cleanTokens;
+        delete row._isNew;
+      }
+
+      if (!rowsToValidate.some((r) => r.required !== false)) {
+        state.editingRowError = "At least one row must be Mandatory.";
+        renderFormats();
+        return;
+      }
+      await persistWorkingRuleRows(rowsToValidate);
     }
 
     async function mutateFormat(payload, returnResult = false) {
@@ -1460,6 +1827,10 @@
       state.hasCategoryAttrRules = Boolean(data && data.has_category_attr_rules);
       state.globalFormats = (data && data.global_formats) || [];
       state.categoryFormats = (data && data.category_formats) || {};
+      state.globalRule = (data && data.global_rule) || { is_global: false, direction: "top_to_bottom", rows: [] };
+      state.categoryRules = (data && data.category_rules) || {};
+      state.globalCompiled = (data && data.global_compiled) || { formats: [], truncated: false, total_possible: 0 };
+      state.categoryCompiled = (data && data.category_compiled) || {};
       state.formatRuns = (data && data.format_runs) || {};
       state.totalCatalogProducts = Number((data && data.total_products) || 0);
       if (data && data.job_state) {
@@ -1508,18 +1879,16 @@
         return;
       }
 
-      const { formats, inherited } = getActiveFormatsView();
-      const orderedSelectedIds = formats
-        .filter((f) => state.checkedFormatIds.has(f.id))
-        .map((f) => f.id);
-      if (!orderedSelectedIds.length) return;
+      const { formats } = getActiveFormatsView();
+      if (!formats.length) return;
+      const allFmtIds = formats.map((f) => f.id);
 
       state.jobState = {
         running: true,
         scope: getActiveScope(),
         category: state.selectedCategory,
-        active_format_id: orderedSelectedIds[0],
-        queued_format_ids: orderedSelectedIds.slice(1),
+        active_format_id: allFmtIds[0],
+        queued_format_ids: allFmtIds.slice(1),
         completed_format_ids: [],
       };
       renderFormats();
@@ -1532,7 +1901,8 @@
           body: JSON.stringify({
             scope: getActiveScope(),
             category: state.selectedCategory,
-            format_ids: orderedSelectedIds,
+            use_rule: true,
+            format_ids: allFmtIds,
           }),
         });
         const data = await res.json();
@@ -2345,69 +2715,62 @@
 
     // Header Actions & Search Bindings
     document.getElementById("btnNgAddFormat").addEventListener("click", () => {
-      startCreateFormatDraft();
+      startAddRuleRow();
     });
 
     document.getElementById("btnNgSetGlobal").addEventListener("click", async () => {
-      if (state.selectedCategory || state.checkedFormatIds.size === 0) return;
+      if (state.selectedCategory || state.jobState.running) return;
+      const hasRows = Boolean(state.globalRule && Array.isArray(state.globalRule.rows) && state.globalRule.rows.length > 0);
+      if (!hasRows) {
+        showToast("Save at least one rule row before setting Global.");
+        return;
+      }
       await mutateFormat({
-        action: "set_global",
+        action: "set_global_rule",
         scope: "global",
-        format_ids: Array.from(state.checkedFormatIds),
+        is_global: !Boolean(state.globalRule.is_global),
       });
+    });
+
+    document.getElementById("btnNgEditRows").addEventListener("click", () => {
+      if (state.jobState && state.jobState.running) return;
+      const rows = ensureWorkingDraftRows(false);
+      if (!rows.length) return;
+      const targetIds = state.selectedRowIds.size > 0
+        ? Array.from(state.selectedRowIds).filter((id) => rows.some((r) => r.id === id))
+        : rows.map((r) => r.id);
+      if (!targetIds.length) return;
+      const sameSet = targetIds.length === state.editingRowIds.size && targetIds.every((id) => state.editingRowIds.has(id));
+      if (sameSet) {
+        state.draftRows = null;
+        state.editingRowIds.clear();
+        state.activeEditRowId = null;
+        state.editingRowError = "";
+      } else {
+        state.editingRowIds = new Set(targetIds);
+        state.activeEditRowId = targetIds[0];
+        state.editingRowError = "";
+      }
+      renderAttributes();
+      renderFormats();
+    });
+
+    document.getElementById("btnNgDeleteRow").addEventListener("click", async () => {
+      if (state.jobState && state.jobState.running) return;
+      if (state.selectedRowIds.size === 0) return;
+      const delSet = new Set(state.selectedRowIds);
+      const remaining = ensureWorkingDraftRows(false).filter((r) => !delSet.has(r.id));
+      state.selectedRowIds.clear();
+      for (const id of delSet) state.editingRowIds.delete(id);
+      if (state.activeEditRowId && delSet.has(state.activeEditRowId)) {
+        state.activeEditRowId = state.editingRowIds.values().next().value || null;
+      }
+      state.editingRowError = "";
+      const nonEmptyRows = remaining.filter((r) => Array.isArray(r.tokens) && r.tokens.length > 0);
+      await persistWorkingRuleRows(nonEmptyRows);
     });
 
     document.getElementById("btnNgRunStop").addEventListener("click", startOrStopRun);
-
-    document.getElementById("btnNgSortFormats").addEventListener("click", async () => {
-      if (state.jobState && state.jobState.running) return;
-      const { formats, inherited } = getActiveFormatsView();
-      if (inherited || formats.length < 2) return;
-      const countAttrs = (fmt) => (
-        fmt && Array.isArray(fmt.tokens)
-          ? fmt.tokens.filter((t) => t.type === "attr").length
-          : 0
-      );
-      const sorted = [...formats].sort((a, b) => countAttrs(a) - countAttrs(b));
-      const sortedIds = sorted.map((f) => f.id);
-      if (sortedIds.every((id, idx) => id === formats[idx].id)) return;
-      await mutateFormat({
-        action: "reorder",
-        scope: getActiveScope(),
-        category: state.selectedCategory,
-        format_ids: sortedIds,
-      });
-    });
-
-    document.getElementById("btnNgSelectAllFormats").addEventListener("click", () => {
-      if (state.jobState && state.jobState.running) return;
-      const { formats, inherited } = getActiveFormatsView();
-      if (!formats.length) return;
-      const allSelected = formats.every((f) => state.checkedFormatIds.has(f.id));
-      if (allSelected) {
-        state.checkedFormatIds.clear();
-        state.missingMap = {};
-      } else {
-        for (const f of formats) {
-          state.checkedFormatIds.add(f.id);
-        }
-      }
-      state.limit = 50;
-      syncHeaderControls();
-      renderFormats();
-      loadProducts();
-    });
-
-    document.getElementById("btnNgClearFormats").addEventListener("click", () => {
-      if (state.jobState && state.jobState.running) return;
-      if (state.checkedFormatIds.size === 0) return;
-      state.checkedFormatIds.clear();
-      state.missingMap = {};
-      state.limit = 50;
-      syncHeaderControls();
-      renderFormats();
-      loadProducts();
-    });
 
     document.getElementById("btnNgResetView").addEventListener("click", () => {
       if (state.jobState && state.jobState.running) return;
@@ -2419,7 +2782,11 @@
       state.missingSearch = "";
       const missInp = document.getElementById("ngMissingAttrSearch");
       if (missInp) missInp.value = "";
-      state.editingDraft = null;
+      state.draftRows = null;
+      state.selectedRowIds.clear();
+      state.editingRowIds.clear();
+      state.activeEditRowId = null;
+      state.editingRowError = "";
       state.attrSearch = "";
       state.catSearch = "";
       state.prodSearch = "";
@@ -2455,7 +2822,11 @@
       if (hadCat) {
         state.checkedFormatIds.clear();
         state.missingMap = {};
-        state.editingDraft = null;
+        state.draftRows = null;
+        state.selectedRowIds.clear();
+        state.editingRowIds.clear();
+        state.activeEditRowId = null;
+        state.editingRowError = "";
         state.openReportIds.clear();
         state.expandedGroups.clear();
         state.collapsedInDupView.clear();
@@ -2469,41 +2840,54 @@
       renderFormats();
     });
 
-    // Options Dropdown (priority, in, with, and, custom text)
-    (function initOptionsDropdown() {
-      const wrap = document.getElementById("ngOptsDdWrap");
-      const btn = document.getElementById("ngOptsDdBtn");
-      const menu = document.getElementById("ngOptsDdMenu");
-      if (!wrap || !btn || !menu) return;
-
-      const closeMenu = () => {
-        menu.classList.remove("open");
-        btn.classList.remove("open");
-        btn.setAttribute("aria-expanded", "false");
+    // Options (Either, OR) and Connectors (in, with, of, Custom Text) Dropdowns
+    (function initRuleElementDropdowns() {
+      const ddPairs = [
+        ["ngOptsDdWrap", "ngOptsDdBtn", "ngOptsDdMenu"],
+        ["ngConnDdWrap", "ngConnDdBtn", "ngConnDdMenu"],
+      ];
+      const closeAll = () => {
+        for (const [, btnId, menuId] of ddPairs) {
+          const btn = document.getElementById(btnId);
+          const menu = document.getElementById(menuId);
+          if (menu) menu.classList.remove("open");
+          if (btn) {
+            btn.classList.remove("open");
+            btn.setAttribute("aria-expanded", "false");
+          }
+        }
       };
-
-      btn.addEventListener("click", (e) => {
-        e.stopPropagation();
-        const willOpen = !menu.classList.contains("open");
-        menu.classList.toggle("open", willOpen);
-        btn.classList.toggle("open", willOpen);
-        btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
-      });
-
-      menu.querySelectorAll("[data-ng-elem]").forEach((item) => {
-        item.addEventListener("click", (e) => {
+      for (const [wrapId, btnId, menuId] of ddPairs) {
+        const wrap = document.getElementById(wrapId);
+        const btn = document.getElementById(btnId);
+        const menu = document.getElementById(menuId);
+        if (!wrap || !btn || !menu) continue;
+        btn.addEventListener("click", (e) => {
           e.stopPropagation();
-          const elem = item.getAttribute("data-ng-elem");
-          closeMenu();
-          insertElementIntoDraft(elem);
+          const willOpen = !menu.classList.contains("open");
+          closeAll();
+          menu.classList.toggle("open", willOpen);
+          btn.classList.toggle("open", willOpen);
+          btn.setAttribute("aria-expanded", willOpen ? "true" : "false");
         });
-      });
-
+        menu.querySelectorAll("[data-ng-elem]").forEach((item) => {
+          item.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const elem = item.getAttribute("data-ng-elem");
+            closeAll();
+            insertElementIntoDraft(elem);
+          });
+        });
+      }
       document.addEventListener("click", (e) => {
-        if (!wrap.contains(e.target)) closeMenu();
+        const insideAny = ddPairs.some(([wrapId]) => {
+          const w = document.getElementById(wrapId);
+          return w && w.contains(e.target);
+        });
+        if (!insideAny) closeAll();
       });
       document.addEventListener("keydown", (e) => {
-        if (e.key === "Escape") closeMenu();
+        if (e.key === "Escape") closeAll();
       });
     })();
 

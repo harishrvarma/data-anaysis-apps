@@ -87,6 +87,15 @@ def test_clean_collection_and_validate_format_tokens() -> None:
     assert ng_mod.clean_collection_value("Elberta Collection Collection") == "Elberta"
     assert ng_mod.clean_collection_value("Collection") == ""
     assert ng_mod.clean_collection_value("Mercana Signature") == "Mercana Signature"
+    # Multi-option rules (1 direct, 2 with 'and' unless 'and' exists, >2 ignored)
+    assert ng_mod.clean_attribute_value("Color", "White") == "White"
+    assert ng_mod.clean_attribute_value("Color", "White / Black") == "White and Black"
+    assert ng_mod.clean_attribute_value("Color", "White, Gray") == "White and Gray"
+    assert ng_mod.clean_attribute_value("Finish", "Black and White, Silver") == "Black and White, Silver"
+    assert ng_mod.clean_attribute_value("Color", "White, Black, Gray") == ""
+    assert ng_mod.clean_attribute_value("Bed Size", "Queen 1/2") == "Queen 1/2"
+    assert ng_mod.clean_collection_value("Acme Collection, Freya Collection") == "Acme and Freya"
+    assert ng_mod.clean_collection_value("A Collection, B Collection, C Collection") == ""
 
     # Valid Priority between two attributes
     ok, err, toks = ng_mod.validate_format_tokens([
@@ -321,11 +330,15 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert 'id="ngCatListBody"' in b_ng
     assert 'id="btnNgAddFormat"' in b_ng
     assert 'id="ngOptsDdMenu"' in b_ng
+    assert 'id="ngConnDdMenu"' in b_ng
+    assert 'id="btnNgDirToggle"' not in b_ng
+    assert 'id="btnNgEditRows"' in b_ng
+    assert 'id="btnNgDeleteRow"' in b_ng
     assert 'id="btnNgSetGlobal"' in b_ng
     assert 'id="btnNgRunStop"' in b_ng
     assert 'id="btnNgClearFormats"' in b_ng
     assert 'id="btnNgExport"' in b_ng
-    assert "Make Global Format" in b_ng
+    assert "ng-fmt-split-wrap" in b_ng
 
     s_exp, b_exp = asyncio.run(_call_asgi("GET", "/"))
     assert s_exp == 200
@@ -618,10 +631,27 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert 'id="ngViewCntDup"' in pg_txt
     assert 'id="ngViewCntDupGrp"' in pg_txt
     assert 'id="btnNgClearAttrFilter"' in pg_txt
-    assert 'id="btnNgSelectAllFormats"' in pg_txt
-    assert 'id="btnNgSortFormats"' in pg_txt
-    assert "Deselect All" in pg_txt
+    assert 'id="btnNgDirToggle"' not in pg_txt
+    assert 'id="btnNgEditRows"' in pg_txt
+    assert 'id="btnNgDeleteRow"' in pg_txt
+    assert 'id="ngConnDdMenu"' in pg_txt
+    assert 'id="btnNgSortFormats"' not in pg_txt
+    assert "ng-row-status-dot" in pg_txt
+    assert "ng-row-pos-inp" in pg_txt
+    assert "ng-fallback-info-icon" in pg_txt
+    assert "Boolean(f.is_mandatory_only)" in pg_txt
+    assert '<span class="ng-compiled-title">USEFUL</span>' in pg_txt
+    assert "btnNgSelectAllFormats" in pg_txt
+    assert "btnNgSortUnique" in pg_txt
+    assert "ng-mandatory-dot" in pg_txt
+    assert "is-no-unique" in pg_txt
+    assert "Dup Groups:" not in pg_txt
+    assert "tokens.unshift({ type: \"connector\", value: elemKind });" in pg_txt
+    assert "tokens.splice(tokens.length - 1, 0, tokObj);" in pg_txt
+    assert "row-draggable" in pg_txt
     assert "data-fmt-move" not in pg_txt
+    assert "data-row-edit" not in pg_txt
+    assert "data-row-del" not in pg_txt
     assert "ng-attr-pct" in pg_txt
     assert "isPartialFormatFilter" in pg_txt
     assert "getFormatPosLabel" in pg_txt
@@ -637,7 +667,7 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert "baseList.filter((a) => isAttrAssignedToSelectedCat(a))" in pg_txt
     assert "Format Attributes" in pg_txt
     assert "fmt-match-sum-table" in pg_txt
-    assert "card-draggable" in pg_txt
+    assert "ng-fmt-stats-bar" in pg_txt
     assert "if (aUnassigned !== bUnassigned) return aUnassigned - bUnassigned;" in pg_txt
     assert "return bCnt - aCnt;" in pg_txt
     assert "Duplicate Group`" in pg_txt
@@ -709,3 +739,190 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     s_stop, b_stop = asyncio.run(_call_asgi("POST", "/api/name-gen/stop"))
     assert s_stop == 200
     assert json.loads(b_stop)["ok"] is True
+
+
+def test_step_by_step_rule_compiler_and_sequential_execution(tmp_path: Path, monkeypatch) -> None:
+    # Build user's demonstration rule:
+    #   Row 1 (pos 1, Mandatory): Collection Either Brand
+    #   Row 2 (pos 2, Optional): Material
+    #   Row 3 (pos 3, Mandatory): Bed Size OR Bed Type
+    #   Row 4 (pos 4, Mandatory): in Color OR Color Group
+    rule_cfg = {
+        "direction": "bottom_to_top",
+        "rows": [
+            {
+                "id": "r1",
+                "position": 1,
+                "required": True,
+                "tokens": [{"type": "attr", "value": "Collection"}, {"type": "either"}, {"type": "attr", "value": "Brand"}],
+            },
+            {
+                "id": "r2",
+                "position": 2,
+                "required": False,
+                "tokens": [{"type": "attr", "value": "Material"}],
+            },
+            {
+                "id": "r3",
+                "position": 3,
+                "required": True,
+                "tokens": [{"type": "attr", "value": "Bed Size"}, {"type": "or"}, {"type": "attr", "value": "Bed Type"}],
+            },
+            {
+                "id": "r4",
+                "position": 4,
+                "required": True,
+                "tokens": [
+                    {"type": "connector", "value": "in"},
+                    {"type": "attr", "value": "Color"},
+                    {"type": "or"},
+                    {"type": "attr", "value": "Finish"},
+                ],
+            },
+        ],
+    }
+
+    ok, err, clean_rule = ng_mod.validate_rule_config(rule_cfg)
+    assert ok is True, err
+
+    # Default rule direction is top_to_bottom when omitted
+    _, _, default_dir_rule = ng_mod.validate_rule_config({"rows": [{"id": "x1", "required": True, "tokens": [{"type": "attr", "value": "Collection"}]}]})
+    assert default_dir_rule["direction"] == "top_to_bottom"
+
+    # Reject repeated attribute across different rows
+    dup_attr_rule = {
+        "direction": "bottom_to_top",
+        "rows": [
+            {"id": "a1", "position": 1, "required": True, "tokens": [{"type": "attr", "value": "Collection"}]},
+            {"id": "a2", "position": 2, "required": True, "tokens": [{"type": "attr", "value": "Collection"}, {"type": "or"}, {"type": "attr", "value": "Color"}]},
+        ],
+    }
+    ok_dup, err_dup, _ = ng_mod.validate_rule_config(dup_attr_rule)
+    assert ok_dup is False
+    assert "Row 1" in err_dup
+    comp = ng_mod.compile_rule_formats(clean_rule)
+    fmts = comp["formats"]
+    # Each pass splits Either (Collection Either Brand) into 2 separated visual formats:
+    # (9 Mandatory-only passes + 9 +Optional Material passes) * 2 = 36 separated visual formats
+    assert len(fmts) == 36
+    assert not any(t.get("type") == "either" for f in fmts for t in f["tokens"])
+    assert fmts[0]["rule_label"] == "Collection + SKIP + Bed Size + in Color"
+    assert fmts[0]["fallback_label"] == ""
+    assert fmts[1]["rule_label"] == "Brand + SKIP + Bed Size + in Color"
+    assert fmts[1]["fallback_label"] == "If Collection missing"
+    assert fmts[2]["rule_label"] == "Collection + SKIP + Bed Size + in Finish"
+    assert fmts[3]["rule_label"] == "Brand + SKIP + Bed Size + in Finish"
+    assert fmts[4]["rule_label"] == "Collection + SKIP + Bed Size + in Color and Finish"
+    assert fmts[6]["rule_label"] == "Collection + SKIP + Bed Type + in Color"
+    assert fmts[12]["rule_label"] == "Collection + SKIP + Bed Size Bed Type + in Color"
+    assert fmts[18]["rule_label"] == "Collection + Material + Bed Size + in Color"
+
+    # Top-to-bottom (default) varies upper rows first (Row 3 Bed Size -> Bed Type -> Bed Size Bed Type before Row 4 changes)
+    comp_top = ng_mod.compile_rule_formats({**clean_rule, "direction": "top_to_bottom"})["formats"]
+    assert comp_top[0]["rule_label"] == "Collection + SKIP + Bed Size + in Color"
+    assert comp_top[1]["rule_label"] == "Brand + SKIP + Bed Size + in Color"
+    assert comp_top[2]["rule_label"] == "Collection + SKIP + Bed Type + in Color"
+    assert comp_top[4]["rule_label"] == "Collection + SKIP + Bed Size Bed Type + in Color"
+
+    # Verify incremental Optional introduction order with 2 Optional rows:
+    # Real name position comes from row list order (o1 Material stays before o2 Style),
+    # while `position` controls ONLY Optional introduction order (pos=1 Style first, then pos=2 Material).
+    two_opt_rule = {
+        "direction": "bottom_to_top",
+        "rows": [
+            {"id": "m1", "position": 1, "required": True, "tokens": [{"type": "attr", "value": "Collection"}]},
+            {"id": "o1", "position": 2, "required": False, "tokens": [{"type": "attr", "value": "Material"}]},
+            {"id": "o2", "position": 1, "required": False, "tokens": [{"type": "attr", "value": "Style"}]},
+        ],
+    }
+    two_opt_labels = [f["rule_label"] for f in ng_mod.compile_rule_formats(two_opt_rule)["formats"]]
+    assert two_opt_labels == [
+        "Collection + SKIP + SKIP",
+        "Collection + SKIP + Style",
+        "Collection + Material + SKIP",
+        "Collection + Material + Style",
+    ]
+
+    # Verify Rule 3 & strict missing skipping on synthetic products:
+    # P1 & P2 collide on F1 ("Freya Twin in White"), then P2 lacks Finish so skips F2 & F3,
+    # P1 gets unique on F2 ("Freya Twin in Matte White"), and P2 wins F4 ("Freya Bunk Bed in White").
+    products = [
+        {
+            "idx": 0, "wid": "qb1", "category": "Beds", "name": "Orig 1",
+            "specs_lower": {
+                "collection": ("Collection", "Freya"),
+                "brand": ("Brand", "ACME"),
+                "bed size": ("Bed Size", "Twin"),
+                "bed type": ("Bed Type", "Panel Bed"),
+                "material": ("Material", "Wood"),
+                "color": ("Color", "White"),
+                "finish": ("Finish", "Matte White"),
+            },
+        },
+        {
+            "idx": 1, "wid": "qb2", "category": "Beds", "name": "Orig 2",
+            "specs_lower": {
+                "collection": ("Collection", "Freya"),
+                "brand": ("Brand", "ACME"),
+                "bed size": ("Bed Size", "Twin"),
+                "bed type": ("Bed Type", "Bunk Bed"),
+                "material": ("Material", "Wood"),
+                "color": ("Color", "White"),
+                # No Finish -> F2/F3 must skip qb2 cleanly!
+            },
+        },
+        {
+            "idx": 2, "wid": "qb3", "category": "Beds", "name": "Orig 3",
+            "specs_lower": {
+                # No Collection -> falls back to Brand via Either!
+                "brand": ("Brand", "ACME"),
+                "bed size": ("Bed Size", "Twin"),
+                "color": ("Color", "White"),
+                "finish": ("Finish", "Matte White"),
+            },
+        },
+    ]
+    res = ng_mod.process_formats_sequence(products, fmts)
+    assert res["unique_count"] == 3
+    # qb3 falls back to Brand via Either and reports under separated Brand variant fmts[1]
+    assert res["assignments"][2]["generated_name"] == "ACME Twin in White"
+    assert res["assignments"][2]["format_id"] == fmts[1]["id"]
+    assert res["assignments"][0]["generated_name"] == "Freya Twin in Matte White"
+    assert res["assignments"][0]["format_id"] == fmts[2]["id"]
+    assert res["assignments"][1]["generated_name"] == "Freya Bunk Bed in White"
+    assert res["assignments"][1]["format_id"] == fmts[6]["id"]
+
+    # Test rule API routes save_rule / set_direction / set_global_rule (isolated to tmp_path)
+    out_dir = tmp_path / "output"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    monkeypatch.setattr(web_mod, "OUTPUT_DIR", out_dir)
+    monkeypatch.setattr(web_mod, "_find_detail_source_files", lambda: (tmp_path / "a.xlsx", None, tmp_path / "p.xlsx"))
+    monkeypatch.setitem(web_mod._NAMEGEN_CATALOG_CACHE, "mtime_key", None)
+    monkeypatch.setitem(web_mod._NAMEGEN_CATALOG_CACHE, "catalog", None)
+
+    json_hdr = [(b"content-type", b"application/json")]
+    s_sv, b_sv = asyncio.run(_call_asgi(
+        "POST", "/api/name-gen/formats",
+        body=json.dumps({"action": "save_rule", "scope": "global", "rule": rule_cfg}).encode("utf-8"),
+        headers=json_hdr,
+    ))
+    assert s_sv == 200
+    sv_d = json.loads(b_sv)
+    assert len(sv_d["state"]["global_compiled"]["formats"]) == 36
+
+    s_dir, b_dir = asyncio.run(_call_asgi(
+        "POST", "/api/name-gen/formats",
+        body=json.dumps({"action": "set_direction", "scope": "global", "direction": "top_to_bottom"}).encode("utf-8"),
+        headers=json_hdr,
+    ))
+    assert s_dir == 200
+    dir_fmts = json.loads(b_dir)["state"]["global_compiled"]["formats"]
+    assert dir_fmts[2]["rule_label"] == "Collection + SKIP + Bed Type + in Color"
+
+    s_sg, b_sg = asyncio.run(_call_asgi(
+        "POST", "/api/name-gen/formats",
+        body=json.dumps({"action": "set_global_rule", "scope": "global", "is_global": True}).encode("utf-8"),
+        headers=json_hdr,
+    ))
+    assert s_sg == 200
+    assert json.loads(b_sg)["state"]["global_rule"]["is_global"] is True

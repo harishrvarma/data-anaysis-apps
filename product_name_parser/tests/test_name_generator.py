@@ -619,6 +619,25 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert wb_ex_d.active.max_row == 3  # 1 header + 2 duplicate products
     wb_ex_d.close()
 
+    # Test Presence filter (presence_attr=Attr:green|red) on /api/name-gen/products
+    # Skipped (Priority) attributes are NOT treated as Green (used); they match Red instead
+    skipped_row = {"placed": [{"type": "attr", "attribute": "Collection", "value": "Freya", "status": "used"}, {"type": "attr", "attribute": "Brand", "value": "ACME", "status": "skipped_priority"}]}
+    assert web_mod._matches_presence_attr_rules(skipped_row, {"specs_lower": {}}, [("brand", "green")]) is False
+    assert web_mod._matches_presence_attr_rules(skipped_row, {"specs_lower": {}}, [("brand", "red")]) is True
+    s_pr_g, b_pr_g = asyncio.run(_call_asgi(
+        "GET", "/api/name-gen/products",
+        urlencode({"category": "Beds", "presence_attr": "Collection:green"}),
+    ))
+    assert s_pr_g == 200
+    assert json.loads(b_pr_g)["total_items"] >= 1
+    s_pr_r, b_pr_r = asyncio.run(_call_asgi(
+        "GET", "/api/name-gen/products",
+        urlencode({"category": "Beds", "presence_attr": "Collection:red"}),
+    ))
+    assert s_pr_r == 200
+    pr_r_wids = {it["WebID"] for it in json.loads(b_pr_r)["items"] if not it.get("is_group")}
+    assert "qb103" in pr_r_wids and "qb101" not in pr_r_wids
+
     # 8c. HTML layout order, view dropdown, unassigned attribute & chip CSS (white attr chip, red unassigned container)
     s_pg_html, pg_txt = asyncio.run(_call_asgi("GET", "/product-name-generator"))
     assert s_pg_html == 200
@@ -640,8 +659,20 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert "ng-row-pos-inp" in pg_txt
     assert "ng-fallback-info-icon" in pg_txt
     assert "Boolean(f.is_mandatory_only)" in pg_txt
-    assert '<span class="ng-compiled-title">USEFUL</span>' in pg_txt
+    assert "FORMATS :" in pg_txt
+    assert "ngCompiledViewDdBtn" in pg_txt
+    assert "<span>View</span>" in pg_txt
+    assert "ngPresenceDdBtn" in pg_txt
+    assert "ngPresenceTbody" in pg_txt
+    assert "<span>Presence</span>" in pg_txt
+    assert "Group By Attribute" in pg_txt
+    assert "Group By Format" in pg_txt
+    assert "Sequence" in pg_txt
+    assert "renderEitherTreeView" in pg_txt
+    assert "btnNgExpandCloseGroups" in pg_txt
     assert "btnNgSelectAllFormats" in pg_txt
+    assert "ng-either-group-card" in pg_txt
+    assert "ng-either-group-children" in pg_txt
     assert "btnNgSortUnique" in pg_txt
     assert "ng-mandatory-dot" in pg_txt
     assert "is-no-unique" in pg_txt
@@ -806,6 +837,7 @@ def test_step_by_step_rule_compiler_and_sequential_execution(tmp_path: Path, mon
     # (9 Mandatory-only passes + 9 +Optional Material passes) * 2 = 36 separated visual formats
     assert len(fmts) == 36
     assert not any(t.get("type") == "either" for f in fmts for t in f["tokens"])
+    assert any(t.get("type") == "either" for t in fmts[0]["parent_tokens"])
     assert fmts[0]["rule_label"] == "Collection + SKIP + Bed Size + in Color"
     assert fmts[0]["fallback_label"] == ""
     assert fmts[1]["rule_label"] == "Brand + SKIP + Bed Size + in Color"
@@ -887,6 +919,28 @@ def test_step_by_step_rule_compiler_and_sequential_execution(tmp_path: Path, mon
     # qb3 falls back to Brand via Either and reports under separated Brand variant fmts[1]
     assert res["assignments"][2]["generated_name"] == "ACME Twin in White"
     assert res["assignments"][2]["format_id"] == fmts[1]["id"]
+
+    # Verify early missing row (e.g. Material) before a 2nd Either chain still records full variant_key
+    two_either_rule = ng_mod.compile_rule_formats({
+        "direction": "top_to_bottom",
+        "rows": [
+            {"id": "e1", "required": True, "tokens": [{"type": "attr", "value": "Collection"}, {"type": "either"}, {"type": "attr", "value": "Brand"}]},
+            {"id": "m1", "required": True, "tokens": [{"type": "attr", "value": "Material"}]},
+            {"id": "e2", "required": True, "tokens": [{"type": "attr", "value": "Bed Type"}, {"type": "either"}, {"type": "attr", "value": "PType"}]},
+        ],
+    })["formats"]
+    p_miss_mat = {
+        "idx": 0, "wid": "qb_mm", "category": "Beds", "name": "Orig MM",
+        "specs_lower": {
+            "brand": ("Brand", "ACME"),
+            "ptype": ("PType", "Panel Bed"),
+            # Collection, Material, Bed Type missing -> full variant_key must be (1, 1) (Brand + PType), not partial (1,)
+        },
+    }
+    res_mm = ng_mod.process_formats_sequence([p_miss_mat], two_either_rule)
+    rep_by_id = {r["format_id"]: r for r in res_mm["format_reports"]}
+    assert rep_by_id[two_either_rule[0]["id"]]["came_for_process"] == 0
+    assert rep_by_id[two_either_rule[3]["id"]]["came_for_process"] == 1
     assert res["assignments"][0]["generated_name"] == "Freya Twin in Matte White"
     assert res["assignments"][0]["format_id"] == fmts[2]["id"]
     assert res["assignments"][1]["generated_name"] == "Freya Bunk Bed in White"

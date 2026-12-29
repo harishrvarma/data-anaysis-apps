@@ -72,6 +72,7 @@ from .name_generator import (
     generate_name_for_product,
     normalize_name_key,
     process_formats_sequence,
+    resolve_product_attr_value,
     validate_format_tokens,
     validate_rule_config,
 )
@@ -3723,6 +3724,9 @@ def _serialize_compiled_rule_summary(compiled_res: Dict[str, Any]) -> Dict[str, 
             {
                 "id": f.get("id", ""),
                 "parent_id": f.get("parent_id", ""),
+                "parent_label": f.get("parent_label", ""),
+                "parent_tokens": f.get("parent_tokens") or [],
+                "variant_key": f.get("variant_key") or [],
                 "fallback_label": f.get("fallback_label", ""),
                 "label": f.get("label", ""),
                 "rule_label": f.get("rule_label", ""),
@@ -4549,6 +4553,64 @@ def _matches_missing_attr_rules(
     return True
 
 
+def _parse_presence_attr_rules(query_params) -> List[Tuple[str, str]]:
+    """Parse `presence_attr=AttrName:green|red` query params into (attr_lower, color) pairs."""
+    rules: List[Tuple[str, str]] = []
+    for raw in query_params.getlist("presence_attr"):
+        s = str(raw or "").strip()
+        if ":" not in s:
+            continue
+        attr_name, color = s.rsplit(":", 1)
+        attr_lower = attr_name.strip().lower()
+        color_norm = color.strip().lower()
+        if attr_lower and color_norm in ("green", "red"):
+            rules.append((attr_lower, color_norm))
+    return rules
+
+
+def _matches_presence_attr_rules(
+    r: Optional[Dict[str, Any]],
+    prod: Dict[str, Any],
+    rules: List[Tuple[str, str]],
+) -> bool:
+    """
+    Return True if product satisfies format-attribute Presence rules:
+      - `green`: attribute was actually used in the generated name (`used` / `fallback_used` / `deduplicated`)
+      - `red`: attribute is `empty` or `skipped_priority` (not used in the generated name)
+    """
+    if not rules:
+        return True
+
+    if r is not None:
+        placed_map: Dict[str, bool] = {}
+        for part in (r.get("placed") or []):
+            if part.get("type") != "attr":
+                continue
+            a_key = str(part.get("attribute") or "").strip().lower()
+            if not a_key:
+                continue
+            is_used = bool(str(part.get("value") or "").strip()) and part.get("status") in {"used", "fallback_used", "deduplicated"}
+            placed_map[a_key] = placed_map.get(a_key, False) or is_used
+
+        for attr_lower, color in rules:
+            is_present = placed_map.get(attr_lower, False)
+            if color == "green" and not is_present:
+                return False
+            if color == "red" and is_present:
+                return False
+        return True
+
+    specs_lower = prod.get("specs_lower") or {}
+    for attr_lower, color in rules:
+        _, cv = resolve_product_attr_value(specs_lower, attr_lower)
+        is_present = bool(cv)
+        if color == "green" and not is_present:
+            return False
+        if color == "red" and is_present:
+            return False
+    return True
+
+
 async def api_namegen_products(request: Request) -> JSONResponse:
     catalog = _get_namegen_catalog()
     if catalog is None:
@@ -4557,6 +4619,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
     category = request.query_params.get("category", "").strip()
     format_ids = [f.strip() for f in request.query_params.getlist("format_id") if f.strip()]
     missing_rules = _parse_missing_attr_rules(request.query_params)
+    presence_rules = _parse_presence_attr_rules(request.query_params)
     dup_view = request.query_params.get("dup_view", "all").strip().lower()
     if dup_view not in {"all", "unique", "duplicate", "duplicate_group"}:
         dup_view = "all"
@@ -4639,6 +4702,8 @@ async def api_namegen_products(request: Request) -> JSONResponse:
             _track_used_attrs(r, prod)
             if missing_rules and not _matches_missing_attr_rules(r, missing_rules, prod=prod, compare_ctx=compare_ctx):
                 continue
+            if presence_rules and not _matches_presence_attr_rules(r, prod, presence_rules):
+                continue
             filtered.append(_serialize_namegen_product_row(prod, r))
 
         sliced = filtered[:limit]
@@ -4648,7 +4713,7 @@ async def api_namegen_products(request: Request) -> JSONResponse:
                 "ready": True,
                 "mode": "formats",
                 "has_run": True,
-                "format_not_run": (not any_fmt_ran) and (not matched_any_for_fmt) and (not q) and (not missing_rules),
+                "format_not_run": (not any_fmt_ran) and (not matched_any_for_fmt) and (not q) and (not missing_rules) and (not presence_rules),
                 "total_items": len(filtered),
                 "showing_items": len(sliced),
                 "total_products_in_scope": len(base_prods),
@@ -4669,6 +4734,8 @@ async def api_namegen_products(request: Request) -> JSONResponse:
         if has_run and (category or len(base_prods) <= 20000):
             _track_used_attrs(r, prod)
         if missing_rules and not _matches_missing_attr_rules(r, missing_rules, prod=prod, compare_ctx=compare_ctx):
+            continue
+        if presence_rules and not _matches_presence_attr_rules(r, prod, presence_rules):
             continue
         item = _serialize_namegen_product_row(prod, r)
         if q:
@@ -4758,6 +4825,7 @@ async def api_namegen_group_items(request: Request) -> JSONResponse:
     category = request.query_params.get("category", "").strip()
     group_key = request.query_params.get("group_key", "").strip()
     missing_rules = _parse_missing_attr_rules(request.query_params)
+    presence_rules = _parse_presence_attr_rules(request.query_params)
     q = request.query_params.get("q", "").strip().lower()
     offset = max(0, int(request.query_params.get("offset", "0")))
     limit = max(1, min(500, int(request.query_params.get("limit", "100"))))
@@ -4771,6 +4839,8 @@ async def api_namegen_group_items(request: Request) -> JSONResponse:
     for prod in base_prods:
         r = res_map.get(prod["idx"]) if has_run else None
         if missing_rules and not _matches_missing_attr_rules(r, missing_rules, prod=prod, compare_ctx=compare_ctx):
+            continue
+        if presence_rules and not _matches_presence_attr_rules(r, prod, presence_rules):
             continue
         item = _serialize_namegen_product_row(prod, r)
         if q:
@@ -4807,6 +4877,7 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
     category = request.query_params.get("category", "").strip()
     format_ids = [f.strip() for f in request.query_params.getlist("format_id") if f.strip()]
     missing_rules = _parse_missing_attr_rules(request.query_params)
+    presence_rules = _parse_presence_attr_rules(request.query_params)
     dup_view = request.query_params.get("dup_view", "all").strip().lower()
     if dup_view not in {"all", "unique", "duplicate", "duplicate_group"}:
         dup_view = "all"
@@ -4877,6 +4948,8 @@ async def api_namegen_export(request: Request) -> FileResponse | JSONResponse:
                 if not r or r["format_id"] not in fmt_set or not r["is_unique"]:
                     continue
             if missing_rules and not _matches_missing_attr_rules(r, missing_rules, prod=prod, compare_ctx=compare_ctx):
+                continue
+            if presence_rules and not _matches_presence_attr_rules(r, prod, presence_rules):
                 continue
             gen_name = r["generated_name"] if r else ""
             disp_name = gen_name if r is not None else prod["name"]

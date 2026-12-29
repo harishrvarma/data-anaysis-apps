@@ -690,6 +690,8 @@ def _expand_either_visual_variants(
             }
         ]
 
+    parent_tokens = _format_rule_tokens_preview(slots_full)
+    parent_label = " + ".join(p for p in label_parts if p != "SKIP")
     variants: List[Dict[str, Any]] = []
     for v_idx, choice_tuple in enumerate(itertools.product(*[range(len(c)) for c in chains])):
         chain_cursor = [0]
@@ -753,6 +755,8 @@ def _expand_either_visual_variants(
             {
                 "id": f"{fmt_id}_e{v_idx}",
                 "parent_id": fmt_id,
+                "parent_label": parent_label,
+                "parent_tokens": parent_tokens,
                 "variant_key": list(choice_tuple),
                 "fallback_label": ", ".join(dict.fromkeys(fallback_notes)),
                 "label": v_display_lbl,
@@ -1030,12 +1034,10 @@ def _eval_compiled_format_with_variant(
             pass
 
         if not branch_texts:
-            if strict_missing and row_missing:
-                return "", placed_items, True, tuple(chosen_vkey_parts)
             continue
 
         if strict_missing and row_missing:
-            return "", placed_items, True, tuple(chosen_vkey_parts)
+            continue
 
         if row_conn:
             joined_branches = " and ".join(branch_texts) if len(branch_texts) > 1 else branch_texts[0]

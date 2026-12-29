@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Name Generator - Product Name Attribute System</title>
-  <link rel="stylesheet" href="/static/style.css?v=20261229h" />
+  <link rel="stylesheet" href="/static/style.css?v=20261229k" />
 </head>
 
 <body class="explorer-body">
@@ -189,6 +189,54 @@
               </button>
             </div>
           </div>
+          <div class="op-dd-wrap prod-filter-dd-wrap" id="ngPresenceDdWrap">
+            <button type="button" class="op-select-btn prod-filter-dd-btn" id="ngPresenceDdBtn"
+              aria-haspopup="true" aria-expanded="false" title="Filter products by Format Attribute Presence (Present / Missing)">
+              <span>Presence</span>
+              <span id="ngPresenceEyeBtn" class="fmt-match-eye-btn" role="button" tabindex="0"
+                title="View selected Presence rules" style="display:none;" aria-label="View selected Presence rules">
+                <svg viewBox="0 0 24 24" width="12" height="12" fill="none" stroke="currentColor" stroke-width="2"
+                  stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z" />
+                  <circle cx="12" cy="12" r="3" />
+                </svg>
+              </span>
+              <span class="op-dd-caret">&#9662;</span>
+            </button>
+            <div class="op-dd-menu fmt-match-summary-pop" id="ngPresenceSummaryPop" role="dialog" aria-label="Selected Presence rules"></div>
+            <div class="op-dd-menu fmt-match-dd-menu" id="ngPresenceDdMenu" role="menu">
+              <div class="fmt-match-dd-top">
+                <div class="fmt-match-search-wrap">
+                  <input type="text" id="ngPresenceAttrSearch" class="fmt-match-search-input" placeholder="Search attribute..." autocomplete="off" />
+                  <button type="button" class="fmt-match-search-clear" id="btnNgClearPresenceSearch" aria-label="Clear attribute search"
+                    title="Clear" style="display:none;">&times;</button>
+                </div>
+                <button type="button" class="fmt-match-clear-btn" id="btnNgClearPresence" title="Clear Presence filters">Clear</button>
+              </div>
+              <div class="fmt-match-table-wrap">
+                <table class="fmt-match-table">
+                  <thead>
+                    <tr>
+                      <th>Attribute</th>
+                      <th class="fmt-match-dot-th">
+                        <button type="button" id="ngPresenceAllGreen" class="fmt-match-hdr-dot-btn"
+                          title="Select all visible as Green (Present / Used)">
+                          <span class="match-dot matched" title="Present in product format attributes"></span>
+                        </button>
+                      </th>
+                      <th class="fmt-match-dot-th">
+                        <button type="button" id="ngPresenceAllRed" class="fmt-match-hdr-dot-btn"
+                          title="Select all visible as Red (Missing / Empty)">
+                          <span class="match-dot unmatched" title="Missing in product format attributes"></span>
+                        </button>
+                      </th>
+                    </tr>
+                  </thead>
+                  <tbody id="ngPresenceTbody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
           <div class="op-dd-wrap prod-filter-dd-wrap" id="ngMissingDdWrap">
             <button type="button" class="op-select-btn prod-filter-dd-btn" id="ngMissingDdBtn"
               aria-haspopup="true" aria-expanded="false" title="Filter products by Attribute status (Green / Red)">
@@ -318,9 +366,14 @@
       toastMsg: "",
       dragTokenIdx: null,
       dragCardFmtId: null,
-      missingMap: {}, // { [attrName]: "green" | "red" }
+      missingMap: {}, // { [attrName]: "green" | "red" | "grey" }
       missingSearch: "",
+      presenceMap: {}, // { [attrName]: "green" | "red" }
+      presenceSearch: "",
       compiledSortUnique: "none", // "none" | "desc" | "asc"
+      compiledViewMode: "by_either", // "by_either" (Group By Attribute) | "by_pass" (Group By Format) | "flat" (Sequence)
+      collapsedEitherGroups: new Set(),
+      collapsedEitherTreeNodes: new Set(),
       isExporting: false,
     };
 
@@ -545,6 +598,7 @@
       syncSearchClear("ngProdSearchInput", "btnNgClearProdSearch");
       syncProdViewFilterUI();
       syncMissingFilterUI();
+      syncPresenceFilterUI();
     }
 
     const NG_DUP_VIEW_LABELS = {
@@ -827,6 +881,7 @@
           state.selectedCategory = state.selectedCategory === cat ? "" : cat;
           state.checkedFormatIds.clear();
           state.missingMap = {};
+          state.presenceMap = {};
           state.draftRows = null;
           state.selectedRowIds.clear();
           state.editingRowIds.clear();
@@ -1065,28 +1120,78 @@
       `;
 
       let compiledListHtml = "";
+      const groupEntriesForIndeterminate = [];
+      let eitherGroupIds = [];
       if (!formats.length) {
         compiledListHtml = '<div class="empty-state" style="padding:18px 10px;">Build &amp; save at least one rule row above to see generated format combinations here.</div>';
       } else {
-        const compiledItems = formats.map((f, idx) => ({ fmt: f, origIdx: idx }));
+        // Group consecutive formats sharing the same `parent_id` (Either expansions)
+        const topNodes = [];
+        formats.forEach((f, idx) => {
+          const pid = f.parent_id || f.id;
+          const prev = topNodes.length ? topNodes[topNodes.length - 1] : null;
+          if (prev && prev.parentId === pid) {
+            prev.items.push({ fmt: f, origIdx: idx });
+          } else {
+            topNodes.push({ parentId: pid, items: [{ fmt: f, origIdx: idx }] });
+          }
+        });
+        eitherGroupIds = topNodes.filter((n) => n.items.length > 1).map((n) => n.parentId);
+
+        const getGroupMetrics = (node) => {
+          let hasRep = false;
+          let came = 0;
+          let unique = 0;
+          let duplicates = 0;
+          let maxCum = 0;
+          let totalProd = 0;
+          for (const it of node.items) {
+            const r = runMap[it.fmt.id] || null;
+            if (r) {
+              hasRep = true;
+              came += Number(r.came_for_process || 0);
+              unique += Number(r.unique_count || 0);
+              duplicates += Number(r.duplicates_count || 0);
+              if (Number(r.cumulative_unique || 0) > maxCum) maxCum = Number(r.cumulative_unique || 0);
+              if (Number(r.total_products || 0) > totalProd) totalProd = Number(r.total_products || 0);
+            }
+          }
+          return { hasRep, came, unique, duplicates, maxCum, totalProd };
+        };
+
         if (state.compiledSortUnique === "desc" || state.compiledSortUnique === "asc") {
           const dirMul = state.compiledSortUnique === "desc" ? -1 : 1;
-          compiledItems.sort((a, b) => {
-            const repA = runMap[a.fmt.id] || null;
-            const repB = runMap[b.fmt.id] || null;
-            const hasA = repA !== null ? 1 : 0;
-            const hasB = repB !== null ? 1 : 0;
+          topNodes.sort((a, b) => {
+            const mA = getGroupMetrics(a);
+            const mB = getGroupMetrics(b);
+            const hasA = mA.hasRep ? 1 : 0;
+            const hasB = mB.hasRep ? 1 : 0;
             if (hasA !== hasB) return hasB - hasA;
-            if (hasA && hasB) {
-              const uA = Number(repA.unique_count || 0);
-              const uB = Number(repB.unique_count || 0);
-              if (uA !== uB) return (uA - uB) * dirMul;
+            if (hasA && hasB && mA.unique !== mB.unique) {
+              return (mA.unique - mB.unique) * dirMul;
             }
-            return a.origIdx - b.origIdx;
+            return a.items[0].origIdx - b.items[0].origIdx;
           });
+          for (const node of topNodes) {
+            if (node.items.length > 1) {
+              node.items.sort((a, b) => {
+                const repA = runMap[a.fmt.id] || null;
+                const repB = runMap[b.fmt.id] || null;
+                const hasA = repA !== null ? 1 : 0;
+                const hasB = repB !== null ? 1 : 0;
+                if (hasA !== hasB) return hasB - hasA;
+                if (hasA && hasB) {
+                  const uA = Number(repA.unique_count || 0);
+                  const uB = Number(repB.unique_count || 0);
+                  if (uA !== uB) return (uA - uB) * dirMul;
+                }
+                return a.origIdx - b.origIdx;
+              });
+            }
+          }
         }
 
-        compiledListHtml = compiledItems.map(({ fmt: f, origIdx }) => {
+        const renderSingleFormatCard = ({ fmt: f, origIdx }) => {
           const isChecked = state.checkedFormatIds.has(f.id);
           const rep = runMap[f.id] || null;
           const isThisProcessing = activeFmtId === f.id;
@@ -1138,7 +1243,334 @@
               ${statsBarHtml}
             </div>
           `;
+        };
+
+        const renderEitherTreeView = () => {
+          const getEitherChainsFromTokens = (ptoks) => {
+            const chains = [];
+            let i = 0;
+            while (i < ptoks.length) {
+              if (ptoks[i] && ptoks[i].type === "attr") {
+                const ch = [ptoks[i].value];
+                while (i + 2 < ptoks.length && (ptoks[i + 1].type === "either" || ptoks[i + 1].type === "priority") && ptoks[i + 2].type === "attr") {
+                  ch.push(ptoks[i + 2].value);
+                  i += 2;
+                }
+                if (ch.length > 1) chains.push(ch);
+              }
+              i += 1;
+            }
+            return chains;
+          };
+
+          const getItemEitherPath = (it) => {
+            const f = it.fmt;
+            const pid = f.parent_id || f.id;
+            const siblingItems = topNodes.find((n) => n.parentId === pid)?.items || [it];
+            const ptoks = (f.parent_tokens && f.parent_tokens.length)
+              ? f.parent_tokens
+              : (siblingItems.length > 1 ? buildGroupParentTokens(siblingItems) : (f.tokens || []));
+            const chains = getEitherChainsFromTokens(ptoks);
+            if (!chains.length) return [];
+            if (Array.isArray(f.variant_key) && f.variant_key.length === chains.length) {
+              return chains.map((ch, idx) => ch[f.variant_key[idx]] || ch[0]);
+            }
+            const fAttrs = new Set((f.tokens || []).filter((t) => t.type === "attr").map((t) => t.value.toLowerCase()));
+            return chains.map((ch) => ch.find((opt) => fAttrs.has(opt.toLowerCase())) || ch[0]);
+          };
+
+          const enriched = formats.map((f, idx) => {
+            const it = { fmt: f, origIdx: idx };
+            it.eitherPath = getItemEitherPath(it);
+            return it;
+          });
+
+          const passTotalByPid = new Map();
+          for (const f of formats) {
+            const r = runMap[f.id] || null;
+            if (!r) continue;
+            const pid = f.parent_id || f.id;
+            passTotalByPid.set(pid, (passTotalByPid.get(pid) || 0) + Number(r.came_for_process || 0));
+          }
+
+          const calcItemsMetrics = (itemsList) => {
+            let hasRep = false;
+            let unique = 0;
+            let maxCum = 0;
+            let totalProd = 0;
+            let firstRepOrigIdx = Infinity;
+            let firstPassId = null;
+
+            for (const it of itemsList) {
+              const r = runMap[it.fmt.id] || null;
+              if (r) {
+                hasRep = true;
+                unique += Number(r.unique_count || 0);
+                if (Number(r.cumulative_unique || 0) > maxCum) maxCum = Number(r.cumulative_unique || 0);
+                if (Number(r.total_products || 0) > totalProd) totalProd = Number(r.total_products || 0);
+                if (it.origIdx < firstRepOrigIdx) {
+                  firstRepOrigIdx = it.origIdx;
+                  firstPassId = it.fmt.parent_id || it.fmt.id;
+                }
+              }
+            }
+
+            let found = 0;
+            if (hasRep && firstPassId !== null) {
+              for (const it of itemsList) {
+                const pid = it.fmt.parent_id || it.fmt.id;
+                if (pid !== firstPassId) continue;
+                const r = runMap[it.fmt.id] || null;
+                if (r) found += Number(r.came_for_process || 0);
+              }
+            }
+            const total = (firstPassId !== null && passTotalByPid.has(firstPassId))
+              ? Number(passTotalByPid.get(firstPassId) || 0)
+              : totalProd;
+            const notFound = Math.max(0, total - found);
+            const duplicates = Math.max(0, found - unique);
+            return { hasRep, total, found, notFound, unique, duplicates, maxCum, totalProd };
+          };
+
+          const renderTreeLevel = (itemsList, depth, prefixParts) => {
+            const buckets = [];
+            const bucketMap = new Map();
+            const leafItems = [];
+
+            for (const it of itemsList) {
+              if (depth < it.eitherPath.length) {
+                const key = it.eitherPath[depth];
+                if (!bucketMap.has(key)) {
+                  const b = { label: key, items: [] };
+                  bucketMap.set(key, b);
+                  buckets.push(b);
+                }
+                bucketMap.get(key).items.push(it);
+              } else {
+                leafItems.push(it);
+              }
+            }
+
+            if (state.compiledSortUnique === "desc" || state.compiledSortUnique === "asc") {
+              const dirMul = state.compiledSortUnique === "desc" ? -1 : 1;
+              buckets.sort((a, b) => {
+                const mA = calcItemsMetrics(a.items);
+                const mB = calcItemsMetrics(b.items);
+                const hasA = mA.hasRep ? 1 : 0;
+                const hasB = mB.hasRep ? 1 : 0;
+                if (hasA !== hasB) return hasB - hasA;
+                if (hasA && hasB && mA.unique !== mB.unique) return (mA.unique - mB.unique) * dirMul;
+                return a.items[0].origIdx - b.items[0].origIdx;
+              });
+              leafItems.sort((a, b) => {
+                const repA = runMap[a.fmt.id] || null;
+                const repB = runMap[b.fmt.id] || null;
+                const hasA = repA !== null ? 1 : 0;
+                const hasB = repB !== null ? 1 : 0;
+                if (hasA !== hasB) return hasB - hasA;
+                if (hasA && hasB) {
+                  const uA = Number(repA.unique_count || 0);
+                  const uB = Number(repB.unique_count || 0);
+                  if (uA !== uB) return (uA - uB) * dirMul;
+                }
+                return a.origIdx - b.origIdx;
+              });
+            }
+
+            const bucketsHtml = buckets.map((b) => {
+              const nodeParts = [...prefixParts, b.label];
+              const nodeKey = nodeParts.join(" > ");
+              eitherGroupIds.push(nodeKey);
+              const isCollapsed = state.collapsedEitherTreeNodes.has(nodeKey);
+              const childFmtIds = b.items.map((it) => it.fmt.id);
+              const checkedCnt = childFmtIds.filter((id) => state.checkedFormatIds.has(id)).length;
+              const allChecked = checkedCnt === childFmtIds.length;
+              const someChecked = checkedCnt > 0 && checkedCnt < childFmtIds.length;
+              if (someChecked) groupEntriesForIndeterminate.push({ attr: "data-either-tree-check", val: nodeKey });
+
+              const m = calcItemsMetrics(b.items);
+              const grpZeroUnique = m.hasRep && m.unique === 0;
+              const grpProcessing = b.items.some((it) => activeFmtId === it.fmt.id);
+              const grpQueued = !grpProcessing && b.items.some((it) => queuedSet.has(it.fmt.id));
+
+              let grpStatusHtml = "";
+              if (grpProcessing) {
+                grpStatusHtml = `<span class="ng-status-processing"><span class="ng-spinner"></span>Processing...</span>`;
+              } else if (grpQueued) {
+                grpStatusHtml = `<span class="ng-status-queued">Queued...</span>`;
+              } else if (m.hasRep) {
+                const allUniq = m.maxCum >= m.totalProd && m.totalProd > 0;
+                grpStatusHtml = `<span class="pill ${allUniq ? "pill-green" : "pill-blue"}" title="Cumulative unique names across ${esc(nodeKey)}">${fmtNum(m.maxCum)} / ${fmtNum(m.totalProd)}</span>`;
+              }
+
+              const grpStatsHtml = m.hasRep
+                ? `
+                  <div class="ng-fmt-stats-bar">
+                    <span class="ng-fmt-stat-chip">Total : <strong>${fmtNum(m.total)}</strong></span>
+                    <span class="ng-fmt-stat-chip">Found : <strong class="blue">${fmtNum(m.found)}</strong></span>
+                    <span class="ng-fmt-stat-chip">Not Found : <strong>${fmtNum(m.notFound)}</strong></span>
+                    <span class="ng-fmt-stat-chip">Unique : <strong class="green">${fmtNum(m.unique)}</strong></span>
+                    <span class="ng-fmt-stat-chip">Duplicate : <strong class="red">${fmtNum(m.duplicates)}</strong></span>
+                  </div>
+                `
+                : "";
+
+              const childrenHtml = isCollapsed
+                ? ""
+                : `<div class="ng-either-tree-children">${renderTreeLevel(b.items, depth + 1, nodeParts)}</div>`;
+
+              return `
+                <div class="ng-either-group-card ${allChecked ? "checked" : ""}" data-either-tree-node="${esc(nodeKey)}">
+                  <div class="ng-either-group-head" data-either-tree-head="${esc(nodeKey)}" title="Click to expand/collapse ${esc(b.label)}">
+                    <div class="ng-fmt-card-top">
+                      <div class="ng-fmt-card-left">
+                        <input type="checkbox" class="ng-either-tree-check" data-either-tree-check="${esc(nodeKey)}" data-child-ids="${esc(childFmtIds.join(","))}" ${allChecked ? "checked" : ""} ${isRunning ? "disabled" : ""} />
+                        <button type="button" class="ng-either-toggle-btn" data-either-tree-toggle="${esc(nodeKey)}" title="${isCollapsed ? "Expand" : "Collapse"}">${isCollapsed ? "&#9656;" : "&#9662;"}</button>
+                        <span class="ng-either-tree-label ${grpZeroUnique ? "is-no-unique" : ""}">${esc(b.label)}</span>
+                        <span class="pill pill-blue" style="font-size:10px;padding:1px 6px;">${b.items.length} formats</span>
+                      </div>
+                      <div class="ng-fmt-card-right">
+                        ${grpStatusHtml}
+                      </div>
+                    </div>
+                    ${grpStatsHtml}
+                  </div>
+                  ${childrenHtml}
+                </div>
+              `;
+            }).join("");
+
+            const leavesHtml = leafItems.map(renderSingleFormatCard).join("");
+            return bucketsHtml + leavesHtml;
+          };
+
+          return renderTreeLevel(enriched, 0, []);
+        };
+
+        if (state.compiledViewMode === "flat") {
+          eitherGroupIds = [];
+          const flatItems = formats.map((f, idx) => ({ fmt: f, origIdx: idx }));
+          if (state.compiledSortUnique === "desc" || state.compiledSortUnique === "asc") {
+            const dirMul = state.compiledSortUnique === "desc" ? -1 : 1;
+            flatItems.sort((a, b) => {
+              const repA = runMap[a.fmt.id] || null;
+              const repB = runMap[b.fmt.id] || null;
+              const hasA = repA !== null ? 1 : 0;
+              const hasB = repB !== null ? 1 : 0;
+              if (hasA !== hasB) return hasB - hasA;
+              if (hasA && hasB) {
+                const uA = Number(repA.unique_count || 0);
+                const uB = Number(repB.unique_count || 0);
+                if (uA !== uB) return (uA - uB) * dirMul;
+              }
+              return a.origIdx - b.origIdx;
+            });
+          }
+          compiledListHtml = flatItems.map(renderSingleFormatCard).join("");
+        } else if (state.compiledViewMode === "by_either") {
+          eitherGroupIds = [];
+          compiledListHtml = renderEitherTreeView();
+        } else {
+          compiledListHtml = topNodes.map((node) => {
+          if (node.items.length === 1) {
+            return renderSingleFormatCard(node.items[0]);
+          }
+          const pid = node.parentId;
+          const firstFmt = node.items[0].fmt;
+          const firstIdx = Math.min(...node.items.map((it) => it.origIdx));
+          const lastIdx = Math.max(...node.items.map((it) => it.origIdx));
+          const isCollapsed = state.collapsedEitherGroups.has(pid);
+          const childIds = node.items.map((it) => it.fmt.id);
+          const checkedCnt = childIds.filter((id) => state.checkedFormatIds.has(id)).length;
+          const allChecked = checkedCnt === childIds.length;
+          const someChecked = checkedCnt > 0 && checkedCnt < childIds.length;
+          if (someChecked) groupEntriesForIndeterminate.push({ attr: "data-either-check", val: pid });
+
+          const m = getGroupMetrics(node);
+          const grpZeroUnique = m.hasRep && m.unique === 0;
+          const grpProcessing = node.items.some((it) => activeFmtId === it.fmt.id);
+          const grpQueued = !grpProcessing && node.items.some((it) => queuedSet.has(it.fmt.id));
+
+          let grpStatusHtml = "";
+          if (grpProcessing) {
+            grpStatusHtml = `<span class="ng-status-processing"><span class="ng-spinner"></span>Processing...</span>`;
+          } else if (grpQueued) {
+            grpStatusHtml = `<span class="ng-status-queued">Queued...</span>`;
+          } else if (m.hasRep) {
+            const allUniq = m.maxCum >= m.totalProd && m.totalProd > 0;
+            grpStatusHtml = `<span class="pill ${allUniq ? "pill-green" : "pill-blue"}" title="Cumulative unique names after this Either group">${fmtNum(m.maxCum)} / ${fmtNum(m.totalProd)}</span>`;
+          }
+
+          const grpStatsHtml = m.hasRep
+            ? `
+              <div class="ng-fmt-stats-bar">
+                <span class="ng-fmt-stat-chip">Came: <strong>${fmtNum(m.came)}</strong></span>
+                <span class="ng-fmt-stat-chip">Unique: <strong class="green">${fmtNum(m.unique)}</strong></span>
+                <span class="ng-fmt-stat-chip">Duplicates: <strong class="red">${fmtNum(m.duplicates)}</strong></span>
+              </div>
+            `
+            : "";
+
+          const grpMandatoryDotHtml = Boolean(firstFmt.is_mandatory_only)
+            ? `<span class="ng-mandatory-dot" title="Mandatory Pass"></span>`
+            : "";
+
+          const buildGroupParentTokens = (items) => {
+            const ordered = [...items].sort((a, b) => a.origIdx - b.origIdx);
+            const base = (ordered[0] && ordered[0].fmt && ordered[0].fmt.tokens) || [];
+            const merged = [];
+            for (let i = 0; i < base.length; i++) {
+              const t = base[i];
+              if (t && t.type === "attr") {
+                const seen = [];
+                for (const it of ordered) {
+                  const tok = (it.fmt.tokens || [])[i];
+                  if (tok && tok.type === "attr" && tok.value && !seen.some((v) => v.toLowerCase() === tok.value.toLowerCase())) {
+                    seen.push(tok.value);
+                  }
+                }
+                for (let sIdx = 0; sIdx < seen.length; sIdx++) {
+                  if (sIdx > 0) merged.push({ type: "either" });
+                  merged.push({ type: "attr", value: seen[sIdx] });
+                }
+              } else if (t) {
+                merged.push(t);
+              }
+            }
+            return merged;
+          };
+
+          const parentToks = (firstFmt.parent_tokens && firstFmt.parent_tokens.length)
+            ? firstFmt.parent_tokens
+            : buildGroupParentTokens(node.items);
+
+          const childrenHtml = isCollapsed
+            ? ""
+            : `<div class="ng-either-group-children">${node.items.map(renderSingleFormatCard).join("")}</div>`;
+
+          return `
+            <div class="ng-either-group-card ${allChecked ? "checked" : ""}" data-either-group="${esc(pid)}">
+              <div class="ng-either-group-head" data-either-head="${esc(pid)}" title="Click to expand/collapse Either formats">
+                <div class="ng-fmt-card-top">
+                  <div class="ng-fmt-card-left">
+                    <input type="checkbox" class="ng-either-group-check" data-either-check="${esc(pid)}" ${allChecked ? "checked" : ""} ${isRunning ? "disabled" : ""} />
+                    <button type="button" class="ng-either-toggle-btn" data-either-toggle="${esc(pid)}" title="${isCollapsed ? "Expand formats" : "Collapse formats"}">${isCollapsed ? "&#9656;" : "&#9662;"}</button>
+                    <span class="ng-fmt-seq ${grpZeroUnique ? "is-no-unique" : ""}">#${firstIdx + 1}&ndash;${lastIdx + 1}</span>
+                    ${grpMandatoryDotHtml}
+                    <span class="pill pill-blue" style="font-size:10px;padding:1px 6px;">${node.items.length} formats</span>
+                  </div>
+                  <div class="ng-fmt-card-right">
+                    ${grpStatusHtml}
+                  </div>
+                </div>
+                <div class="ng-tokens-preview">${renderSavedTokensHtml(parentToks)}</div>
+                ${grpStatsHtml}
+              </div>
+              ${childrenHtml}
+            </div>
+          `;
         }).join("");
+        }
       }
 
       const sortMode = state.compiledSortUnique || "none";
@@ -1167,14 +1599,38 @@
           <div class="ng-compiled-pane">
             <div class="ng-compiled-subhead">
               <div class="ng-compiled-subhead-left">
-                <span class="ng-compiled-title">GENERATED</span>
-                <span class="pill pill-blue" title="Total generated formats">${formats.length}</span>
-                <span class="ng-compiled-title">/</span>
-                <span class="ng-compiled-title">USEFUL</span>
-                <span class="pill pill-green" title="Formats that generated at least 1 unique name">${usefulCount}</span>
+                <span class="ng-compiled-title">FORMATS :</span>
+                <span class="pill pill-blue" title="Useful formats (${usefulCount}) / Total generated formats (${formats.length})">${usefulCount}/${formats.length}</span>
                 ${truncWarn}
               </div>
               <div class="ng-compiled-subhead-right">
+                ${(() => {
+                  const vm = state.compiledViewMode || "by_either";
+                  const vmLabel = vm === "by_either"
+                    ? "Group By Attribute"
+                    : (vm === "by_pass" ? "Group By Format" : "Sequence");
+                  return `
+                    <div class="op-dd-wrap" id="ngCompiledViewDdWrap">
+                      <button type="button" id="ngCompiledViewDdBtn" class="op-select-btn"
+                        title="View: ${esc(vmLabel)}"
+                        aria-haspopup="listbox" aria-expanded="false" ${formats.length === 0 ? "disabled" : ""}>
+                        <span>View</span>
+                        <span class="caret" aria-hidden="true">&#9662;</span>
+                      </button>
+                      <div class="op-dd-menu" id="ngCompiledViewDdMenu" role="listbox" aria-label="Formats view mode">
+                        <button type="button" class="op-dd-item ng-view-opt-btn ${vm === "by_either" ? "is-active" : ""}" data-compiled-view="by_either">Group By Attribute</button>
+                        <button type="button" class="op-dd-item ng-view-opt-btn ${vm === "by_pass" ? "is-active" : ""}" data-compiled-view="by_pass">Group By Format</button>
+                        <button type="button" class="op-dd-item ng-view-opt-btn ${vm === "flat" ? "is-active" : ""}" data-compiled-view="flat">Sequence</button>
+                      </div>
+                    </div>
+                  `;
+                })()}
+                ${(() => {
+                  const collapsedSet = state.compiledViewMode === "by_either" ? state.collapsedEitherTreeNodes : state.collapsedEitherGroups;
+                  const allGrpExpanded = eitherGroupIds.length > 0 && eitherGroupIds.every((pid) => !collapsedSet.has(pid));
+                  return `<button type="button" class="ng-sort-unique-btn ${allGrpExpanded ? "is-active" : ""}" id="btnNgExpandCloseGroups"
+                    title="${allGrpExpanded ? "Close all groups" : "Expand all groups"}" ${eitherGroupIds.length === 0 ? "disabled" : ""}>${allGrpExpanded ? "Close" : "Expand"}</button>`;
+                })()}
                 <button type="button" class="ng-sort-unique-btn ${formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id)) ? "is-active" : ""}" id="btnNgSelectAllFormats"
                   title="${formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id)) ? "Deselect all generated formats" : "Select all generated formats"}" ${isRunning || formats.length === 0 ? "disabled" : ""}>${formats.length > 0 && formats.every((f) => state.checkedFormatIds.has(f.id)) ? "Deselect All" : "Select All"}</button>
                 <button type="button" class="ng-sort-unique-btn ${sortMode !== "none" ? "is-active" : ""}" id="btnNgSortUnique"
@@ -1194,13 +1650,178 @@
       const compListEl = container.querySelector(".ng-compiled-list");
       if (rulesPaneEl) rulesPaneEl.scrollTop = prevRulesScroll;
       if (compListEl) compListEl.scrollTop = prevCompiledScroll;
+      for (const entry of groupEntriesForIndeterminate) {
+        const cb = container.querySelector(`input[${entry.attr}="${CSS.escape(entry.val)}"]`);
+        if (cb) cb.indeterminate = true;
+      }
 
       bindRuleAndCompiledEvents(container);
       syncProdViewFilterUI();
       syncMissingFilterUI();
+      syncPresenceFilterUI();
+      syncPresenceFilterUI();
     }
 
     function bindRuleAndCompiledEvents(container) {
+      const viewDdWrap = document.getElementById("ngCompiledViewDdWrap");
+      const viewDdBtn = document.getElementById("ngCompiledViewDdBtn");
+      const viewDdMenu = document.getElementById("ngCompiledViewDdMenu");
+      if (viewDdBtn && viewDdMenu) {
+        viewDdBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const isOpen = viewDdMenu.classList.contains("open");
+          viewDdMenu.classList.toggle("open", !isOpen);
+          viewDdBtn.classList.toggle("open", !isOpen);
+          viewDdBtn.setAttribute("aria-expanded", String(!isOpen));
+        });
+        viewDdMenu.querySelectorAll("[data-compiled-view]").forEach((opt) => {
+          opt.addEventListener("click", (e) => {
+            e.stopPropagation();
+            const val = opt.getAttribute("data-compiled-view") || "by_either";
+            viewDdMenu.classList.remove("open");
+            viewDdBtn.classList.remove("open");
+            viewDdBtn.setAttribute("aria-expanded", "false");
+            if (state.compiledViewMode !== val) {
+              state.compiledViewMode = val;
+              renderFormats();
+            }
+          });
+        });
+        if (!window._ngCompiledViewOutsideBound) {
+          window._ngCompiledViewOutsideBound = true;
+          document.addEventListener("click", (e) => {
+            const w = document.getElementById("ngCompiledViewDdWrap");
+            const b = document.getElementById("ngCompiledViewDdBtn");
+            const m = document.getElementById("ngCompiledViewDdMenu");
+            if (w && m && !w.contains(e.target)) {
+              m.classList.remove("open");
+              if (b) {
+                b.classList.remove("open");
+                b.setAttribute("aria-expanded", "false");
+              }
+            }
+          });
+        }
+      }
+
+      const btnExpandClose = document.getElementById("btnNgExpandCloseGroups");
+      if (btnExpandClose) {
+        btnExpandClose.addEventListener("click", () => {
+          if (state.compiledViewMode === "by_either") {
+            const allKeys = Array.from(container.querySelectorAll(".ng-either-group-card[data-either-tree-node]"))
+              .map((el) => el.getAttribute("data-either-tree-node"))
+              .filter(Boolean);
+            if (!allKeys.length) return;
+            const allExpanded = allKeys.every((k) => !state.collapsedEitherTreeNodes.has(k));
+            if (allExpanded) {
+              for (const k of allKeys) state.collapsedEitherTreeNodes.add(k);
+            } else {
+              state.collapsedEitherTreeNodes.clear();
+            }
+            renderFormats();
+            return;
+          }
+          const allGrpCards = Array.from(container.querySelectorAll(".ng-either-group-card[data-either-group]"))
+            .map((el) => el.getAttribute("data-either-group"))
+            .filter(Boolean);
+          if (!allGrpCards.length) return;
+          const allExpanded = allGrpCards.every((pid) => !state.collapsedEitherGroups.has(pid));
+          if (allExpanded) {
+            for (const pid of allGrpCards) state.collapsedEitherGroups.add(pid);
+          } else {
+            state.collapsedEitherGroups.clear();
+          }
+          renderFormats();
+        });
+      }
+
+      container.querySelectorAll(".ng-either-group-card[data-either-tree-node]").forEach((nodeEl) => {
+        const nodeKey = nodeEl.getAttribute("data-either-tree-node");
+        const head = nodeEl.querySelector(`:scope > [data-either-tree-head="${CSS.escape(nodeKey)}"]`);
+        const toggleBtn = head ? head.querySelector(`[data-either-tree-toggle="${CSS.escape(nodeKey)}"]`) : null;
+        const grpCb = head ? head.querySelector(`[data-either-tree-check="${CSS.escape(nodeKey)}"]`) : null;
+
+        const toggleExpand = () => {
+          if (state.collapsedEitherTreeNodes.has(nodeKey)) state.collapsedEitherTreeNodes.delete(nodeKey);
+          else state.collapsedEitherTreeNodes.add(nodeKey);
+          renderFormats();
+        };
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleExpand();
+          });
+        }
+        if (head) {
+          head.addEventListener("click", (e) => {
+            if (shouldIgnoreClickForSelection()) return;
+            if (e.target.closest("button") || e.target.closest("input")) return;
+            toggleExpand();
+          });
+        }
+        if (grpCb) {
+          grpCb.addEventListener("click", (e) => e.stopPropagation());
+          grpCb.addEventListener("change", () => {
+            if (state.jobState && state.jobState.running) return;
+            const childIds = (grpCb.getAttribute("data-child-ids") || "").split(",").filter(Boolean);
+            if (grpCb.checked) {
+              for (const id of childIds) state.checkedFormatIds.add(id);
+            } else {
+              for (const id of childIds) state.checkedFormatIds.delete(id);
+            }
+            state.limit = 50;
+            syncHeaderControls();
+            renderFormats();
+            loadProducts();
+          });
+        }
+      });
+
+      container.querySelectorAll(".ng-either-group-card[data-either-group]").forEach((grpEl) => {
+        const pid = grpEl.getAttribute("data-either-group");
+        const head = grpEl.querySelector(`[data-either-head="${CSS.escape(pid)}"]`);
+        const toggleBtn = grpEl.querySelector(`[data-either-toggle="${CSS.escape(pid)}"]`);
+        const grpCb = grpEl.querySelector(`[data-either-check="${CSS.escape(pid)}"]`);
+
+        const toggleExpand = () => {
+          if (state.collapsedEitherGroups.has(pid)) state.collapsedEitherGroups.delete(pid);
+          else state.collapsedEitherGroups.add(pid);
+          renderFormats();
+        };
+
+        if (toggleBtn) {
+          toggleBtn.addEventListener("click", (e) => {
+            e.stopPropagation();
+            toggleExpand();
+          });
+        }
+        if (head) {
+          head.addEventListener("click", (e) => {
+            if (shouldIgnoreClickForSelection()) return;
+            if (e.target.closest("button") || e.target.closest("input")) return;
+            toggleExpand();
+          });
+        }
+        if (grpCb) {
+          grpCb.addEventListener("click", (e) => e.stopPropagation());
+          grpCb.addEventListener("change", () => {
+            if (state.jobState && state.jobState.running) return;
+            const { formats } = getActiveFormatsView();
+            const childIds = formats.filter((f) => (f.parent_id || f.id) === pid).map((f) => f.id);
+            if (grpCb.checked) {
+              for (const id of childIds) state.checkedFormatIds.add(id);
+            } else {
+              for (const id of childIds) state.checkedFormatIds.delete(id);
+            }
+            state.limit = 50;
+            syncHeaderControls();
+            renderFormats();
+            loadProducts();
+          });
+        }
+      });
+
       container.querySelectorAll(".ng-fmt-card[data-fmt-card]").forEach((card) => {
         const fid = card.getAttribute("data-fmt-card");
         const cb = card.querySelector(".ng-fmt-check");
@@ -1259,6 +1880,7 @@
           if (state.checkedFormatIds.size === 0) return;
           state.checkedFormatIds.clear();
           state.missingMap = {};
+          state.presenceMap = {};
           state.limit = 50;
           syncHeaderControls();
           renderFormats();
@@ -1842,6 +2464,7 @@
       renderCategories();
       renderFormats();
       syncMissingFilterUI();
+      syncPresenceFilterUI();
       syncHeaderControls();
 
       if (state.jobState && state.jobState.running && !statusPollTimer) {
@@ -2020,7 +2643,7 @@
       btn.classList.toggle("active", hasRules);
       if (eyeBtn) eyeBtn.style.display = hasRules ? "inline-flex" : "none";
       if (clearBtn) clearBtn.disabled = !hasRules;
-      if (hdrResetBtn) hdrResetBtn.disabled = !hasRules;
+      if (hdrResetBtn) hdrResetBtn.disabled = !(hasRules || Object.keys(state.presenceMap || {}).length > 0);
       if (!hasRules && summaryPop) summaryPop.classList.remove("open");
 
       if (summaryPop && hasRules) {
@@ -2094,6 +2717,123 @@
       });
     }
 
+    function getPresenceFilterAttrs() {
+      const { formats } = getActiveFormatsView();
+      const targetFmts = isPartialFormatFilter()
+        ? formats.filter((f) => state.checkedFormatIds.has(f.id))
+        : formats;
+      const seen = new Set();
+      const attrs = [];
+      for (const f of targetFmts) {
+        const toks = (f.parent_tokens && f.parent_tokens.length) ? f.parent_tokens : (f.tokens || []);
+        for (const tok of toks) {
+          if (tok && tok.type === "attr" && tok.value && !seen.has(tok.value)) {
+            seen.add(tok.value);
+            attrs.push(tok.value);
+          }
+        }
+      }
+      if (state.selectedCategory && state.hasCategoryAttrRules) {
+        return [
+          ...attrs.filter((a) => isAttrAssignedToSelectedCat(a)),
+          ...attrs.filter((a) => !isAttrAssignedToSelectedCat(a)),
+        ];
+      }
+      return attrs;
+    }
+
+    function syncPresenceFilterUI() {
+      const tbody = document.getElementById("ngPresenceTbody");
+      const btn = document.getElementById("ngPresenceDdBtn");
+      const eyeBtn = document.getElementById("ngPresenceEyeBtn");
+      const clearBtn = document.getElementById("btnNgClearPresence");
+      const hdrResetBtn = document.getElementById("btnNgClearAttrFilter");
+      const clearSearchBtn = document.getElementById("btnNgClearPresenceSearch");
+      const summaryPop = document.getElementById("ngPresenceSummaryPop");
+      if (!tbody || !btn) return;
+
+      const availableAttrs = getPresenceFilterAttrs();
+      const availSet = new Set(availableAttrs);
+      for (const k of Object.keys(state.presenceMap)) {
+        if (!availSet.has(k)) delete state.presenceMap[k];
+      }
+
+      const activeEntries = Object.entries(state.presenceMap);
+      const hasRules = activeEntries.length > 0;
+      btn.classList.toggle("active", hasRules);
+      if (eyeBtn) eyeBtn.style.display = hasRules ? "inline-flex" : "none";
+      if (clearBtn) clearBtn.disabled = !hasRules;
+      if (hdrResetBtn) hdrResetBtn.disabled = !(hasRules || Object.keys(state.missingMap || {}).length > 0);
+      if (!hasRules && summaryPop) summaryPop.classList.remove("open");
+
+      if (summaryPop && hasRules) {
+        let sHtml = '<table class="fmt-match-sum-table"><thead><tr><th>Attribute</th><th>Status</th></tr></thead><tbody>';
+        for (const [attrName, col] of activeEntries) {
+          const dotCls = col === "green" ? "matched" : "unmatched";
+          const dotTitle = col === "green" ? "Present" : "Missing";
+          const isUnapp = !isAttrAssignedToSelectedCat(attrName);
+          sHtml += `
+            <tr>
+              <td class="fmt-sum-attr ${isUnapp ? "ng-miss-attr-unapproved" : ""}">${esc(attrName)}</td>
+              <td class="fmt-match-radio-cell"><span class="match-dot ${dotCls}" title="${dotTitle}"></span></td>
+            </tr>`;
+        }
+        sHtml += `</tbody></table><div class="fmt-match-sum-count">${activeEntries.length} selected</div>`;
+        summaryPop.innerHTML = sHtml;
+      }
+
+      const q = (state.presenceSearch || "").trim().toLowerCase();
+      if (clearSearchBtn) clearSearchBtn.style.display = q ? "inline-flex" : "none";
+
+      const filteredAttrs = q
+        ? availableAttrs.filter((a) => a.toLowerCase().includes(q))
+        : availableAttrs;
+
+      if (availableAttrs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="fmt-match-empty">No attributes in formats</td></tr>';
+        return;
+      }
+      if (filteredAttrs.length === 0) {
+        tbody.innerHTML = '<tr><td colspan="3" class="fmt-match-empty">No matching attributes</td></tr>';
+        return;
+      }
+
+      let rowsHtml = "";
+      filteredAttrs.forEach((attrName, idx) => {
+        const cur = state.presenceMap[attrName] || "";
+        const rName = `ng_pres_r_${idx}`;
+        const isUnapp = !isAttrAssignedToSelectedCat(attrName);
+        rowsHtml += `
+          <tr>
+            <td class="fmt-match-attr-cell ${isUnapp ? "ng-miss-attr-unapproved" : ""}" title="${esc(attrName)}${isUnapp ? " (Not approved for this category)" : ""}">${esc(attrName)}</td>
+            <td class="fmt-match-radio-cell">
+              <input type="radio" name="${rName}" value="green" data-pres-attr="${esc(attrName)}" ${cur === "green" ? "checked" : ""} title="Present / Used in format" />
+            </td>
+            <td class="fmt-match-radio-cell">
+              <input type="radio" name="${rName}" value="red" data-pres-attr="${esc(attrName)}" ${cur === "red" ? "checked" : ""} title="Missing / Empty in format" />
+            </td>
+          </tr>`;
+      });
+      tbody.innerHTML = rowsHtml;
+
+      tbody.querySelectorAll('input[type="radio"][data-pres-attr]').forEach((radioEl) => {
+        radioEl.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const a = radioEl.getAttribute("data-pres-attr");
+          const col = radioEl.value;
+          if (!a || !col) return;
+          if (state.presenceMap[a] === col) {
+            delete state.presenceMap[a];
+          } else {
+            state.presenceMap[a] = col;
+          }
+          state.limit = 50;
+          syncPresenceFilterUI();
+          loadProducts();
+        });
+      });
+    }
+
     function buildProductQuery() {
       const params = new URLSearchParams();
       if (state.selectedCategory) params.set("category", state.selectedCategory);
@@ -2104,6 +2844,9 @@
       }
       for (const [attrName, col] of Object.entries(state.missingMap || {})) {
         params.append("missing_attr", `${attrName}:${col}`);
+      }
+      for (const [attrName, col] of Object.entries(state.presenceMap || {})) {
+        params.append("presence_attr", `${attrName}:${col}`);
       }
       if (!isPartialFormatFilter() && state.dupView && state.dupView !== "all") {
         params.set("dup_view", state.dupView);
@@ -2518,6 +3261,7 @@
       }
       syncProdViewFilterUI();
       syncMissingFilterUI();
+      syncPresenceFilterUI();
 
       if (exportBtn && !state.isExporting) {
         exportBtn.disabled = scopeTotal === 0;
@@ -2645,6 +3389,9 @@
               if (state.prodSearch.trim()) params.set("q", state.prodSearch.trim());
               for (const [attrName, col] of Object.entries(state.missingMap || {})) {
                 params.append("missing_attr", `${attrName}:${col}`);
+              }
+              for (const [attrName, col] of Object.entries(state.presenceMap || {})) {
+                params.append("presence_attr", `${attrName}:${col}`);
               }
               const res = await fetch("/api/name-gen/group-items?" + params.toString());
               const gd = await res.json();
@@ -2780,8 +3527,12 @@
       state.collapsedInDupView.clear();
       state.missingMap = {};
       state.missingSearch = "";
+      state.presenceMap = {};
+      state.presenceSearch = "";
       const missInp = document.getElementById("ngMissingAttrSearch");
       if (missInp) missInp.value = "";
+      const presInp = document.getElementById("ngPresenceAttrSearch");
+      if (presInp) presInp.value = "";
       state.draftRows = null;
       state.selectedRowIds.clear();
       state.editingRowIds.clear();
@@ -2822,6 +3573,7 @@
       if (hadCat) {
         state.checkedFormatIds.clear();
         state.missingMap = {};
+        state.presenceMap = {};
         state.draftRows = null;
         state.selectedRowIds.clear();
         state.editingRowIds.clear();
@@ -2954,7 +3706,12 @@
       if (hdrResetBtn) {
         hdrResetBtn.addEventListener("click", (e) => {
           e.stopPropagation();
-          resetMissingSelection();
+          state.missingMap = {};
+          state.presenceMap = {};
+          state.limit = 50;
+          syncMissingFilterUI();
+          syncPresenceFilterUI();
+          loadProducts();
         });
       }
 
@@ -2974,6 +3731,88 @@
       if (allGreen) allGreen.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("green"); });
       if (allRed) allRed.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("red"); });
       if (allGrey) allGrey.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("grey"); });
+
+      menu.addEventListener("click", (e) => e.stopPropagation());
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) {
+          menu.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          if (summaryPop) summaryPop.classList.remove("open");
+        }
+      });
+    })();
+
+    (function initPresenceFilterDropdown() {
+      const wrap = document.getElementById("ngPresenceDdWrap");
+      const btn = document.getElementById("ngPresenceDdBtn");
+      const menu = document.getElementById("ngPresenceDdMenu");
+      const eyeBtn = document.getElementById("ngPresenceEyeBtn");
+      const summaryPop = document.getElementById("ngPresenceSummaryPop");
+      const searchInp = document.getElementById("ngPresenceAttrSearch");
+      const clearSearchBtn = document.getElementById("btnNgClearPresenceSearch");
+      const clearBtn = document.getElementById("btnNgClearPresence");
+      const allGreen = document.getElementById("ngPresenceAllGreen");
+      const allRed = document.getElementById("ngPresenceAllRed");
+      if (!wrap || !btn || !menu) return;
+
+      btn.addEventListener("click", (e) => {
+        if (e.target.closest("#ngPresenceEyeBtn")) return;
+        e.stopPropagation();
+        if (summaryPop) summaryPop.classList.remove("open");
+        const isOpen = menu.classList.toggle("open");
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+        if (isOpen) syncPresenceFilterUI();
+      });
+
+      if (eyeBtn && summaryPop) {
+        eyeBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          menu.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          summaryPop.classList.toggle("open");
+        });
+      }
+
+      if (searchInp) {
+        searchInp.addEventListener("input", (e) => {
+          state.presenceSearch = e.target.value;
+          syncPresenceFilterUI();
+        });
+      }
+      if (clearSearchBtn && searchInp) {
+        clearSearchBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          searchInp.value = "";
+          state.presenceSearch = "";
+          syncPresenceFilterUI();
+          searchInp.focus();
+        });
+      }
+      if (clearBtn) {
+        clearBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.presenceMap = {};
+          state.limit = 50;
+          syncPresenceFilterUI();
+          loadProducts();
+        });
+      }
+
+      const selectAllColor = (col) => {
+        const q = (state.presenceSearch || "").trim().toLowerCase();
+        const available = getPresenceFilterAttrs().filter((a) => !q || a.toLowerCase().includes(q));
+        if (available.length === 0) return;
+        const allSame = available.every((a) => state.presenceMap[a] === col);
+        for (const a of available) {
+          if (allSame) delete state.presenceMap[a];
+          else state.presenceMap[a] = col;
+        }
+        state.limit = 50;
+        syncPresenceFilterUI();
+        loadProducts();
+      };
+      if (allGreen) allGreen.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("green"); });
+      if (allRed) allRed.addEventListener("click", (e) => { e.stopPropagation(); selectAllColor("red"); });
 
       menu.addEventListener("click", (e) => e.stopPropagation());
       document.addEventListener("click", (e) => {
@@ -3012,6 +3851,7 @@
           btn.setAttribute("aria-expanded", "false");
           syncProdViewFilterUI();
       syncMissingFilterUI();
+      syncPresenceFilterUI();
           loadProducts();
         });
       });

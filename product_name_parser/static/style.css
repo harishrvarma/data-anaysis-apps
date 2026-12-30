@@ -649,7 +649,7 @@ body.explorer-body {
   width: 100%;
   padding: 12px 14px;
   display: grid;
-  grid-template-columns: minmax(200px, 17%) minmax(595px, 50%) minmax(365px, 1fr);
+  grid-template-columns: minmax(200px, 16.5%) minmax(660px, 53.5%) minmax(330px, 1fr);
   gap: 12px;
 }
 
@@ -1338,18 +1338,18 @@ section[aria-label="Products Panel"] #prodCountPill {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: minmax(252px, 0.80fr) minmax(325px, 1.20fr);
+  grid-template-columns: minmax(320px, 0.92fr) minmax(325px, 1.08fr);
 }
 
 .sub-col:first-child .panel-head {
-  padding: 8px 9px;
-  gap: 4px 6px;
-  flex-wrap: wrap;
+  padding: 8px 8px;
+  gap: 4px;
+  flex-wrap: nowrap;
 }
 
 .sub-col:first-child .panel-head-left {
-  gap: 5px;
-  flex: 1 1 auto;
+  gap: 4px;
+  flex: 0 0 auto;
 }
 
 .sub-col:first-child .panel-head-right {

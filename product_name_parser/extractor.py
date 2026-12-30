@@ -443,8 +443,13 @@ class ProductAttributeExtractor:
                 cands = [c for c in cands if c.attribute_id in allowed_attr_ids]
             if exclude_attr_ids is not None:
                 cands = [c for c in cands if c.attribute_id not in exclude_attr_ids]
-            # Color has 12k+ noisy options: require >=93% to prevent false hits like Stand->Sand or Details->Dovetail
-            valid = [c for c in cands if c.attribute_code != "color" or score >= 93.0]
+            # Color (12k+ noisy options) and Brand (proper names) require >=93% to prevent false hits like Talisker->Palliser or Stand->Sand
+            valid = [
+                c
+                for c in cands
+                if (c.attribute_code != "color" or score >= 93.0)
+                and (c.attribute_code != "brand" or score >= 93.0)
+            ]
             if not valid:
                 return None
             ordered = sorted(
@@ -652,6 +657,8 @@ class ProductAttributeExtractor:
             self._product_cache[cache_key] = res
             return res
 
+        if not brand_str and ref_specs_low.get("brand"):
+            brand_str = ref_specs_low["brand"]
         ref_brand_lower = normalize_phrase(brand_str) if brand_str else ""
         ref_cat_lower = cat_str.lower()
 
@@ -699,12 +706,13 @@ class ProductAttributeExtractor:
                 if span_len > 1 and tokens[j - 1].is_stopword:
                     continue
                 span_clean = " ".join(t.clean for t in tokens[i:j])
+                excl = (allowed_attr_ids | self._brand_attr_ids) if is_unapproved else self._brand_attr_ids
                 cands, m_type = self._find_exact_candidates(
                     span_clean,
                     brand_str,
                     ref_brand_lower,
                     allowed_attr_ids=None if is_unapproved else allowed_attr_ids,
-                    exclude_attr_ids=allowed_attr_ids if is_unapproved else None,
+                    exclude_attr_ids=excl,
                 )
                 cands = _passes_exact_guards(cands, span_len, i, span_clean)
                 if cands:
@@ -815,23 +823,28 @@ class ProductAttributeExtractor:
         extra_unmatched_from_slash: List[Tuple[int, str]] = []
 
         def _match_subtoken(sub: Token) -> Tuple[List[AttributeCandidate], str, float, bool]:
-            # Mapped exact -> Not-Mapped exact -> Mapped fuzzy -> Not-Mapped fuzzy
-            cands, m_type = self._find_exact_candidates(sub.clean, brand_str, ref_brand_lower, allowed_attr_ids)
+            # Mapped exact -> Not-Mapped exact -> Mapped fuzzy -> Not-Mapped fuzzy (Brand excluded; handled in Stage 0 only)
+            b_excl = self._brand_attr_ids
+            cands, m_type = self._find_exact_candidates(
+                sub.clean, brand_str, ref_brand_lower, allowed_attr_ids, exclude_attr_ids=b_excl
+            )
             if cands:
                 return cands, m_type, 100.0, False
             if allowed_attr_ids is not None:
                 ucands, um_type = self._find_exact_candidates(
-                    sub.clean, brand_str, ref_brand_lower, allowed_attr_ids=None, exclude_attr_ids=allowed_attr_ids
+                    sub.clean, brand_str, ref_brand_lower, allowed_attr_ids=None, exclude_attr_ids=allowed_attr_ids | b_excl
                 )
                 if ucands:
                     return ucands, um_type, 100.0, True
             if self.config.enable_fuzzy:
-                f_res = self._fuzzy_lookup_all(sub.norm, ref_cat_lower, allowed_attr_ids, attr_priority_pcts)
+                f_res = self._fuzzy_lookup_all(
+                    sub.norm, ref_cat_lower, allowed_attr_ids, attr_priority_pcts, exclude_attr_ids=b_excl
+                )
                 if f_res is not None:
                     return f_res[0], "Fuzzy", f_res[1], False
                 if allowed_attr_ids is not None:
                     uf_res = self._fuzzy_lookup_all(
-                        sub.norm, ref_cat_lower, allowed_attr_ids=None, attr_priority_pcts=None, exclude_attr_ids=allowed_attr_ids
+                        sub.norm, ref_cat_lower, allowed_attr_ids=None, attr_priority_pcts=None, exclude_attr_ids=allowed_attr_ids | b_excl
                     )
                     if uf_res is not None:
                         return uf_res[0], "Fuzzy", uf_res[1], True
@@ -880,7 +893,7 @@ class ProductAttributeExtractor:
         if self.config.enable_fuzzy:
             def _run_fuzzy_pass(is_unapproved: bool) -> None:
                 a_ids = None if is_unapproved else allowed_attr_ids
-                e_ids = allowed_attr_ids if is_unapproved else None
+                e_ids = (allowed_attr_ids | self._brand_attr_ids) if is_unapproved else self._brand_attr_ids
                 p_pcts = None if is_unapproved else attr_priority_pcts
                 # 2-word fuzzy bridge first (e.g. "Two Drawer" -> "Two Drawers"), then 1-word fuzzy
                 for span_len in (2, 1):

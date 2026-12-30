@@ -3927,6 +3927,11 @@ section[aria-label="Products Panel"] #prodCountPill {
   box-shadow: none;
 }
 
+#ngCatListBody .item-card.has-personal-rule .item-title {
+  color: var(--green);
+  font-weight: 600;
+}
+
 #ngAttrListBody .item-card.selected-blue {
   background: #ffffff;
   border-color: var(--primary);
@@ -4286,6 +4291,10 @@ section[aria-label="Products Panel"] .panel-head-left {
   border-color: #c084fc;
 }
 
+.ng-rules-pane.is-collapsed {
+  padding: 6px 10px;
+}
+
 .ng-main-rule-head {
   display: flex;
   align-items: center;
@@ -4294,6 +4303,12 @@ section[aria-label="Products Panel"] .panel-head-left {
   padding-bottom: 4px;
   border-bottom: 1px dashed var(--border);
   font-size: 11px;
+  cursor: pointer;
+}
+
+.ng-main-rule-card.is-collapsed .ng-main-rule-head {
+  padding-bottom: 0;
+  border-bottom: none;
 }
 
 .ng-main-rule-head-left,
@@ -4382,7 +4397,103 @@ section[aria-label="Products Panel"] .panel-head-left {
 }
 
 .ng-row-status-dot.is-optional::before {
-  background: #f59e0b;
+  background: #94a3b8;
+}
+
+#btnFmtSequence.is-active,
+#btnAttrPosMode.is-active {
+  border-color: var(--primary);
+  color: var(--primary);
+  background: var(--primary-soft);
+}
+
+.exp-pos-save-btn {
+  padding: 2px 8px;
+  border-radius: 5px;
+  border: 1px solid var(--primary);
+  background: var(--primary);
+  color: #ffffff;
+  font-family: inherit;
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+}
+
+.exp-pos-save-btn:hover:not(:disabled) {
+  filter: brightness(0.95);
+}
+
+.exp-pos-save-btn:disabled {
+  opacity: 0.55;
+  cursor: not-allowed;
+}
+
+.attr-pos-info-bar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  margin: 0 8px 6px;
+  padding: 5px 8px;
+  border-radius: 6px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: #1d4ed8;
+  font-size: 11px;
+  font-weight: 600;
+}
+
+.attr-pos-info-close {
+  border: none;
+  background: transparent;
+  color: #1d4ed8;
+  font-size: 14px;
+  line-height: 1;
+  cursor: pointer;
+  padding: 0 2px;
+}
+
+.item-card.attr-pos-disabled {
+  opacity: 0.55;
+  pointer-events: none;
+  cursor: not-allowed;
+}
+
+.item-card.attr-pos-dragging {
+  opacity: 0.45;
+}
+
+.item-card.attr-pos-drop-before {
+  border-top: 2px solid var(--primary);
+}
+
+.item-card.attr-pos-drop-after {
+  border-bottom: 2px solid var(--primary);
+}
+
+.exp-panel-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  padding: 28px 14px;
+  color: var(--text-secondary);
+  font-size: 12px;
+  font-weight: 600;
+}
+
+.exp-cat-spinner-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 1px 7px;
+  border-radius: 999px;
+  background: #eff6ff;
+  border: 1px solid #bfdbfe;
+  color: var(--primary);
+  font-size: 10.5px;
+  font-weight: 700;
 }
 
 .ng-row-status-dot:hover::before {

@@ -701,9 +701,37 @@ def save_all_outputs(pipeline_result: PipelineResult, output_dir: Union[str, Pat
         out / "format-records.xlsx",
     )
 
+    from product_name_parser.global_format_analyzer import (
+        analyze_categories_global_formats,
+        save_global_formats_xlsx,
+    )
+
+    cat_seq_modes: Dict[str, Dict[str, List[Dict[str, Any]]]] = {}
+    df_p = pipeline_result.all_products_df
+    if df_p is not None and not df_p.empty and "Category" in df_p.columns and "Sequence" in df_p.columns:
+        has_miss = (
+            df_p["Missing Format ID"].astype(str).str.strip() != ""
+            if "Missing Format ID" in df_p.columns
+            else pd.Series(False, index=df_p.index)
+        )
+        df_pres = df_p[~has_miss]
+        if not df_pres.empty:
+            grp = df_pres.groupby(["Category", "Sequence"], as_index=False).size()
+            for _, rr in grp.iterrows():
+                cat_s = str(rr["Category"]).strip()
+                seq_s = str(rr["Sequence"]).strip()
+                if not cat_s or not seq_s:
+                    continue
+                cat_seq_modes.setdefault(cat_s, {"present": []})["present"].append(
+                    {"attributes": seq_s, "count": int(rr["size"])}
+                )
+    df_gf = analyze_categories_global_formats(cat_seq_modes)
+    p_global_fmts = save_global_formats_xlsx(df_gf, out / "category-global-formats.xlsx")
+
     return {
         "all_products_extraction.csv": p_all,
         "category-wise-name-formats-mapped-attributes.xlsx": p_cat_mapped,
         "category-wise-name-formats-all-attributes.xlsx": p_cat_all,
         "format-records.xlsx": p_fmt_rec,
+        "category-global-formats.xlsx": p_global_fmts,
     }

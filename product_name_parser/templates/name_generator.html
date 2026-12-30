@@ -5,7 +5,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Name Generator - Product Name Attribute System</title>
-  <link rel="stylesheet" href="/static/style.css?v=20261229k" />
+  <link rel="stylesheet" href="/static/style.css?v=20261229n" />
 </head>
 
 <body class="explorer-body">
@@ -36,6 +36,18 @@
           <span class="panel-title-text">Category</span>
         </div>
         <div class="panel-head-right">
+          <div class="op-dd-wrap" id="ngCatHasRuleDdWrap" title="Filter categories by whether they have a personal rule">
+            <button type="button" class="op-select-btn" id="ngCatHasRuleDdBtn"
+              aria-haspopup="listbox" aria-expanded="false" title="Filter categories by personal rule">
+              <span id="ngCatHasRuleLabel">Has Rule</span>
+              <span class="caret" aria-hidden="true">&#9662;</span>
+            </button>
+            <div class="op-dd-menu" id="ngCatHasRuleDdMenu" role="listbox" aria-label="Category has rule filter">
+              <button type="button" class="op-dd-item ng-view-opt-btn is-active" data-cat-has-rule="default" role="option">Default</button>
+              <button type="button" class="op-dd-item ng-view-opt-btn" data-cat-has-rule="yes" role="option">Yes</button>
+              <button type="button" class="op-dd-item ng-view-opt-btn" data-cat-has-rule="no" role="option">No</button>
+            </div>
+          </div>
           <span id="ngCatCountPill" class="pill pill-slate" title="Categories displayed">0</span>
           <button type="button" class="icon-reset-btn" id="btnNgResetCats"
             title="Clear category selection &amp; search" disabled>&#10005;</button>
@@ -347,6 +359,7 @@
       collapsedInDupView: new Set(),
       attrSearch: "",
       catSearch: "",
+      catHasRuleFilter: "default", // "default" | "yes" | "no"
       prodSearch: "",
       limit: 50,
 
@@ -372,6 +385,8 @@
       presenceSearch: "",
       compiledSortUnique: "none", // "none" | "desc" | "asc"
       compiledViewMode: "by_either", // "by_either" (Group By Attribute) | "by_pass" (Group By Format) | "flat" (Sequence)
+      filterUsefulOnly: false,
+      rulePaneCollapsed: false,
       collapsedEitherGroups: new Set(),
       collapsedEitherTreeNodes: new Set(),
       isExporting: false,
@@ -591,7 +606,21 @@
       if (btnClearAttr) btnClearAttr.disabled = !state.attrSearch.trim();
 
       const btnResetCats = document.getElementById("btnNgResetCats");
-      if (btnResetCats) btnResetCats.disabled = !state.selectedCategory && !state.catSearch.trim();
+      if (btnResetCats) btnResetCats.disabled = !state.selectedCategory && !state.catSearch.trim() && (state.catHasRuleFilter || "default") === "default";
+
+      const hasRuleBtn = document.getElementById("ngCatHasRuleDdBtn");
+      const hasRuleLbl = document.getElementById("ngCatHasRuleLabel");
+      const hasRuleMenu = document.getElementById("ngCatHasRuleDdMenu");
+      const hrVal = state.catHasRuleFilter || "default";
+      if (hasRuleBtn) hasRuleBtn.classList.toggle("active", hrVal !== "default");
+      if (hasRuleLbl) {
+        hasRuleLbl.textContent = hrVal === "yes" ? "Has Rule: Yes" : (hrVal === "no" ? "Has Rule: No" : "Has Rule");
+      }
+      if (hasRuleMenu) {
+        hasRuleMenu.querySelectorAll("[data-cat-has-rule]").forEach((opt) => {
+          opt.classList.toggle("is-active", opt.getAttribute("data-cat-has-rule") === hrVal);
+        });
+      }
 
       syncSearchClear("ngAttrSearchInput", "btnNgClearAttrSearch");
       syncSearchClear("ngCatSearchInput", "btnNgClearCatSearch");
@@ -836,15 +865,19 @@
       }
       const allCats = state.categories || [];
       const q = state.catSearch.trim().toLowerCase();
-      const cats = q
-        ? allCats.filter((c) => {
-            const cName = String(c.Category || "").toLowerCase();
-            const cPath = String(c["Category Path"] || "").toLowerCase();
-            return cPath.includes(q) || cName.includes(q);
-          })
-        : allCats;
+      const hasRuleMode = state.catHasRuleFilter || "default";
+      const cats = allCats.filter((c) => {
+        if (hasRuleMode === "yes" && !c.has_personal_rule) return false;
+        if (hasRuleMode === "no" && c.has_personal_rule) return false;
+        if (q) {
+          const cName = String(c.Category || "").toLowerCase();
+          const cPath = String(c["Category Path"] || "").toLowerCase();
+          if (!cPath.includes(q) && !cName.includes(q)) return false;
+        }
+        return true;
+      });
 
-      document.getElementById("ngCatCountPill").textContent = q
+      document.getElementById("ngCatCountPill").textContent = (q || hasRuleMode !== "default")
         ? `${cats.length}/${allCats.length}`
         : `${allCats.length}`;
 
@@ -855,13 +888,14 @@
 
       container.innerHTML = cats.map((c) => {
         const isSel = state.selectedCategory === c.Category;
+        const hasPersonal = Boolean(c.has_personal_rule);
         const catPath = String(c["Category Path"] || c.Category || "");
         const totalItems = Number(c.Items || 0);
         const fmtCnt = Number(c.format_count || 0);
         const uniqCnt = Number(c.unique_count || 0);
         return `
-          <div class="item-card ${isSel ? "selected" : ""}" data-ng-cat="${esc(c.Category)}"
-            title="${esc(catPath)}: ${fmtNum(uniqCnt)}/${fmtNum(totalItems)} unique names, ${fmtNum(fmtCnt)} formats, ${fmtNum(totalItems)} total products">
+          <div class="item-card ${isSel ? "selected" : ""} ${hasPersonal ? "has-personal-rule" : ""}" data-ng-cat="${esc(c.Category)}"
+            title="${esc(catPath)}${hasPersonal ? " (Personal Rule)" : " (Global Rule)"}: ${fmtNum(uniqCnt)}/${fmtNum(totalItems)} unique names, ${fmtNum(fmtCnt)} formats, ${fmtNum(totalItems)} total products">
             <span class="item-title">${esc(catPath)}</span>
             <span class="item-pills">
               <span class="pill pill-blue" title="Unique Generated Names: ${fmtNum(uniqCnt)} / ${fmtNum(totalItems)}">${uniqCnt}/${totalItems}</span>
@@ -1103,19 +1137,21 @@
         `
         : "";
 
+      const isRuleCollapsed = Boolean(state.rulePaneCollapsed);
       const ruleCardHtml = `
-        <div class="ng-main-rule-card ${isGlobalView && rule.is_global ? "is-global-rule" : ""}">
-          <div class="ng-main-rule-head">
+        <div class="ng-main-rule-card ${isGlobalView && rule.is_global ? "is-global-rule" : ""} ${isRuleCollapsed ? "is-collapsed" : ""}">
+          <div class="ng-main-rule-head" id="ngMainRuleHead" title="${isRuleCollapsed ? "Click to expand rule rows" : "Click to collapse rule rows"}">
             <div class="ng-main-rule-head-left">
+              <span class="ng-either-toggle-btn" aria-hidden="true">${isRuleCollapsed ? "&#9656;" : "&#9662;"}</span>
               ${ruleBadge}
-              <span style="font-size:11px;color:var(--muted);">Top &rarr; Bottom combinations</span>
+              <span style="font-size:11px;color:var(--muted);">Top &rarr; Bottom combinations (${displayRows.length} row${displayRows.length === 1 ? "" : "s"})</span>
             </div>
             <div class="ng-main-rule-head-right">
               ${resetCatBtn}
             </div>
           </div>
-          ${rowsHtml}
-          ${editFooterHtml}
+          ${isRuleCollapsed ? "" : rowsHtml}
+          ${isRuleCollapsed ? "" : editFooterHtml}
         </div>
       `;
 
@@ -1283,7 +1319,7 @@
             const it = { fmt: f, origIdx: idx };
             it.eitherPath = getItemEitherPath(it);
             return it;
-          });
+          }).filter((it) => !state.filterUsefulOnly || (runMap[it.fmt.id] && Number(runMap[it.fmt.id].unique_count || 0) > 0));
 
           const passTotalByPid = new Map();
           for (const f of formats) {
@@ -1293,12 +1329,13 @@
             passTotalByPid.set(pid, (passTotalByPid.get(pid) || 0) + Number(r.came_for_process || 0));
           }
 
-          const calcItemsMetrics = (itemsList) => {
+          const calcItemsMetrics = (itemsList, totalOverride = null) => {
             let hasRep = false;
             let unique = 0;
             let maxCum = 0;
             let totalProd = 0;
             let firstRepOrigIdx = Infinity;
+            let firstRep = null;
             let firstPassId = null;
 
             for (const it of itemsList) {
@@ -1310,6 +1347,7 @@
                 if (Number(r.total_products || 0) > totalProd) totalProd = Number(r.total_products || 0);
                 if (it.origIdx < firstRepOrigIdx) {
                   firstRepOrigIdx = it.origIdx;
+                  firstRep = r;
                   firstPassId = it.fmt.parent_id || it.fmt.id;
                 }
               }
@@ -1324,15 +1362,17 @@
                 if (r) found += Number(r.came_for_process || 0);
               }
             }
-            const total = (firstPassId !== null && passTotalByPid.has(firstPassId))
-              ? Number(passTotalByPid.get(firstPassId) || 0)
-              : totalProd;
+            const total = totalOverride !== null
+              ? Number(totalOverride)
+              : ((firstPassId !== null && passTotalByPid.has(firstPassId))
+                ? Number(passTotalByPid.get(firstPassId) || 0)
+                : totalProd);
             const notFound = Math.max(0, total - found);
             const duplicates = Math.max(0, found - unique);
             return { hasRep, total, found, notFound, unique, duplicates, maxCum, totalProd };
           };
 
-          const renderTreeLevel = (itemsList, depth, prefixParts) => {
+          const renderTreeLevel = (itemsList, depth, prefixParts, levelInitialTotal = null) => {
             const buckets = [];
             const bucketMap = new Map();
             const leafItems = [];
@@ -1351,11 +1391,22 @@
               }
             }
 
+            // Compute metrics in evaluation order:
+            //   1st sibling uses levelInitialTotal (or passTotal), subsequent siblings use previous sibling's Not Found.
+            let siblingRemaining = levelInitialTotal;
+            for (const b of buckets) {
+              const m = calcItemsMetrics(b.items, siblingRemaining);
+              b._metrics = m;
+              if (m.hasRep) {
+                siblingRemaining = m.notFound;
+              }
+            }
+
             if (state.compiledSortUnique === "desc" || state.compiledSortUnique === "asc") {
               const dirMul = state.compiledSortUnique === "desc" ? -1 : 1;
               buckets.sort((a, b) => {
-                const mA = calcItemsMetrics(a.items);
-                const mB = calcItemsMetrics(b.items);
+                const mA = a._metrics || calcItemsMetrics(a.items);
+                const mB = b._metrics || calcItemsMetrics(b.items);
                 const hasA = mA.hasRep ? 1 : 0;
                 const hasB = mB.hasRep ? 1 : 0;
                 if (hasA !== hasB) return hasB - hasA;
@@ -1388,7 +1439,7 @@
               const someChecked = checkedCnt > 0 && checkedCnt < childFmtIds.length;
               if (someChecked) groupEntriesForIndeterminate.push({ attr: "data-either-tree-check", val: nodeKey });
 
-              const m = calcItemsMetrics(b.items);
+              const m = b._metrics || calcItemsMetrics(b.items);
               const grpZeroUnique = m.hasRep && m.unique === 0;
               const grpProcessing = b.items.some((it) => activeFmtId === it.fmt.id);
               const grpQueued = !grpProcessing && b.items.some((it) => queuedSet.has(it.fmt.id));
@@ -1417,7 +1468,7 @@
 
               const childrenHtml = isCollapsed
                 ? ""
-                : `<div class="ng-either-tree-children">${renderTreeLevel(b.items, depth + 1, nodeParts)}</div>`;
+                : `<div class="ng-either-tree-children">${renderTreeLevel(b.items, depth + 1, nodeParts, m.hasRep ? m.found : null)}</div>`;
 
               return `
                 <div class="ng-either-group-card ${allChecked ? "checked" : ""}" data-either-tree-node="${esc(nodeKey)}">
@@ -1449,7 +1500,9 @@
 
         if (state.compiledViewMode === "flat") {
           eitherGroupIds = [];
-          const flatItems = formats.map((f, idx) => ({ fmt: f, origIdx: idx }));
+          const flatItems = formats
+            .map((f, idx) => ({ fmt: f, origIdx: idx }))
+            .filter((it) => !state.filterUsefulOnly || (runMap[it.fmt.id] && Number(runMap[it.fmt.id].unique_count || 0) > 0));
           if (state.compiledSortUnique === "desc" || state.compiledSortUnique === "asc") {
             const dirMul = state.compiledSortUnique === "desc" ? -1 : 1;
             flatItems.sort((a, b) => {
@@ -1472,15 +1525,19 @@
           compiledListHtml = renderEitherTreeView();
         } else {
           compiledListHtml = topNodes.map((node) => {
+          const visibleItems = state.filterUsefulOnly
+            ? node.items.filter((it) => runMap[it.fmt.id] && Number(runMap[it.fmt.id].unique_count || 0) > 0)
+            : node.items;
+          if (!visibleItems.length) return "";
           if (node.items.length === 1) {
-            return renderSingleFormatCard(node.items[0]);
+            return renderSingleFormatCard(visibleItems[0]);
           }
           const pid = node.parentId;
           const firstFmt = node.items[0].fmt;
-          const firstIdx = Math.min(...node.items.map((it) => it.origIdx));
-          const lastIdx = Math.max(...node.items.map((it) => it.origIdx));
+          const firstIdx = Math.min(...visibleItems.map((it) => it.origIdx));
+          const lastIdx = Math.max(...visibleItems.map((it) => it.origIdx));
           const isCollapsed = state.collapsedEitherGroups.has(pid);
-          const childIds = node.items.map((it) => it.fmt.id);
+          const childIds = visibleItems.map((it) => it.fmt.id);
           const checkedCnt = childIds.filter((id) => state.checkedFormatIds.has(id)).length;
           const allChecked = checkedCnt === childIds.length;
           const someChecked = checkedCnt > 0 && checkedCnt < childIds.length;
@@ -1546,7 +1603,7 @@
 
           const childrenHtml = isCollapsed
             ? ""
-            : `<div class="ng-either-group-children">${node.items.map(renderSingleFormatCard).join("")}</div>`;
+            : `<div class="ng-either-group-children">${visibleItems.map(renderSingleFormatCard).join("")}</div>`;
 
           return `
             <div class="ng-either-group-card ${allChecked ? "checked" : ""}" data-either-group="${esc(pid)}">
@@ -1592,7 +1649,7 @@
 
       container.innerHTML = `
         <div class="ng-fmt-split-wrap">
-          <div class="ng-rules-pane">
+          <div class="ng-rules-pane ${isRuleCollapsed ? "is-collapsed" : ""}">
             ${state.toastMsg ? `<div class="ng-toast-bar" style="margin-bottom:6px;">${esc(state.toastMsg)}</div>` : ""}
             ${ruleCardHtml}
           </div>
@@ -1600,7 +1657,10 @@
             <div class="ng-compiled-subhead">
               <div class="ng-compiled-subhead-left">
                 <span class="ng-compiled-title">FORMATS :</span>
-                <span class="pill pill-blue" title="Useful formats (${usefulCount}) / Total generated formats (${formats.length})">${usefulCount}/${formats.length}</span>
+                <button type="button" id="btnNgFilterUsefulFormats" class="pill ${state.filterUsefulOnly ? "pill-green" : "pill-blue"}"
+                  style="cursor:pointer;"
+                  title="${state.filterUsefulOnly ? "Showing formats with unique names only (click to show all)" : "Click to show only formats with unique names"}"
+                  ${formats.length === 0 ? "disabled" : ""}>${usefulCount}/${formats.length}</button>
                 ${truncWarn}
               </div>
               <div class="ng-compiled-subhead-right">
@@ -1636,7 +1696,7 @@
                 <button type="button" class="ng-sort-unique-btn ${sortMode !== "none" ? "is-active" : ""}" id="btnNgSortUnique"
                   title="${esc(sortBtnTitle)}" ${formats.length === 0 ? "disabled" : ""}>${sortBtnLabel}</button>
                 <button type="button" class="icon-reset-btn" id="btnNgClearFormats"
-                  title="Clear selected format filter" ${isRunning || state.checkedFormatIds.size === 0 ? "disabled" : ""}>&#10005;</button>
+                  title="Reset unique filter &amp; sort" ${isRunning || (!state.filterUsefulOnly && sortMode === "none") ? "disabled" : ""}>&#10005;</button>
               </div>
             </div>
             <div class="ng-compiled-list">
@@ -1663,6 +1723,14 @@
     }
 
     function bindRuleAndCompiledEvents(container) {
+      const btnUsefulFilter = document.getElementById("btnNgFilterUsefulFormats");
+      if (btnUsefulFilter) {
+        btnUsefulFilter.addEventListener("click", () => {
+          state.filterUsefulOnly = !state.filterUsefulOnly;
+          renderFormats();
+        });
+      }
+
       const viewDdWrap = document.getElementById("ngCompiledViewDdWrap");
       const viewDdBtn = document.getElementById("ngCompiledViewDdBtn");
       const viewDdMenu = document.getElementById("ngCompiledViewDdMenu");
@@ -1877,21 +1945,31 @@
       if (btnClearSel) {
         btnClearSel.addEventListener("click", () => {
           if (state.jobState && state.jobState.running) return;
-          if (state.checkedFormatIds.size === 0) return;
-          state.checkedFormatIds.clear();
-          state.missingMap = {};
-          state.presenceMap = {};
-          state.limit = 50;
-          syncHeaderControls();
+          if (!state.filterUsefulOnly && state.compiledSortUnique === "none") return;
+          state.filterUsefulOnly = false;
+          state.compiledSortUnique = "none";
           renderFormats();
-          loadProducts();
+        });
+      }
+
+      const mainRuleHead = document.getElementById("ngMainRuleHead");
+      if (mainRuleHead) {
+        mainRuleHead.addEventListener("click", (e) => {
+          if (e.target.closest("button")) return;
+          state.rulePaneCollapsed = !state.rulePaneCollapsed;
+          renderFormats();
         });
       }
 
       const btnResetCat = document.getElementById("btnNgResetCatRule");
       if (btnResetCat) {
-        btnResetCat.addEventListener("click", async () => {
+        btnResetCat.addEventListener("click", async (e) => {
+          e.stopPropagation();
           if ((state.jobState && state.jobState.running) || !state.selectedCategory) return;
+          const okConfirm = window.confirm(
+            `Reset "${state.selectedCategory}" to the Global Rule?\n\nThis will remove its personal category rule and clear its saved execution results.`
+          );
+          if (!okConfirm) return;
           state.draftRows = null;
           state.selectedRowIds.clear();
           state.editingRowIds.clear();
@@ -3461,6 +3539,37 @@
     }
 
     // Header Actions & Search Bindings
+    (function initCatHasRuleDropdown() {
+      const wrap = document.getElementById("ngCatHasRuleDdWrap");
+      const btn = document.getElementById("ngCatHasRuleDdBtn");
+      const menu = document.getElementById("ngCatHasRuleDdMenu");
+      if (!wrap || !btn || !menu) return;
+      btn.addEventListener("click", (e) => {
+        e.stopPropagation();
+        const isOpen = menu.classList.toggle("open");
+        btn.classList.toggle("open", isOpen);
+        btn.setAttribute("aria-expanded", isOpen ? "true" : "false");
+      });
+      menu.querySelectorAll("[data-cat-has-rule]").forEach((opt) => {
+        opt.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.catHasRuleFilter = opt.getAttribute("data-cat-has-rule") || "default";
+          menu.classList.remove("open");
+          btn.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+          syncHeaderControls();
+          renderCategories();
+        });
+      });
+      document.addEventListener("click", (e) => {
+        if (!wrap.contains(e.target)) {
+          menu.classList.remove("open");
+          btn.classList.remove("open");
+          btn.setAttribute("aria-expanded", "false");
+        }
+      });
+    })();
+
     document.getElementById("btnNgAddFormat").addEventListener("click", () => {
       startAddRuleRow();
     });
@@ -3540,6 +3649,7 @@
       state.editingRowError = "";
       state.attrSearch = "";
       state.catSearch = "";
+      state.catHasRuleFilter = "default";
       state.prodSearch = "";
       state.expandedGroups.clear();
       state.expandedProdIdx = null;
@@ -3569,6 +3679,7 @@
       const hadCat = Boolean(state.selectedCategory);
       state.selectedCategory = "";
       state.catSearch = "";
+      state.catHasRuleFilter = "default";
       document.getElementById("ngCatSearchInput").value = "";
       if (hadCat) {
         state.checkedFormatIds.clear();

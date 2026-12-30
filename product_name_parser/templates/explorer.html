@@ -6,6 +6,231 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Explorer - Product Name Attribute System</title>
   <link rel="stylesheet" href="/static/style.css?v=20261217g" />
+  <style>
+    .fmt-query-box {
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      padding: 3px 44px 3px 6px;
+      min-height: 30px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      cursor: text;
+      position: relative;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .fmt-query-box.is-builder-active {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.18);
+    }
+    .fmt-query-box input[type="text"] {
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      flex: 1;
+      min-width: 90px;
+      font-size: 12px;
+      padding: 2px 2px !important;
+      height: 22px;
+    }
+    .fmt-q-chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 6px;
+      border-radius: 4px;
+      font-size: 11px;
+      font-weight: 600;
+      cursor: grab;
+      user-select: none;
+      border: 1px solid transparent;
+      line-height: 1.25;
+    }
+    .fmt-q-chip:active { cursor: grabbing; }
+    .fmt-q-chip.kind-attr {
+      background: #eff6ff;
+      color: #1d4ed8;
+      border-color: #bfdbfe;
+    }
+    .fmt-q-chip.kind-op {
+      background: #fef3c7;
+      color: #92400e;
+      border-color: #fde68a;
+    }
+    .fmt-q-chip.kind-op.op-neg {
+      background: #fee2e2;
+      color: #b91c1c;
+      border-color: #fecaca;
+    }
+    .fmt-q-chip.dragging { opacity: 0.45; }
+    .fmt-q-chip.drop-before { box-shadow: -2px 0 0 #2563eb; }
+    .fmt-q-chip.drop-after { box-shadow: 2px 0 0 #2563eb; }
+    .fmt-q-chip-x {
+      border: none;
+      background: transparent;
+      color: inherit;
+      cursor: pointer;
+      font-size: 12px;
+      line-height: 1;
+      padding: 0 1px;
+      opacity: 0.65;
+    }
+    .fmt-q-chip-x:hover { opacity: 1; }
+    .fmt-query-actions {
+      position: absolute;
+      right: 6px;
+      top: 50%;
+      transform: translateY(-50%);
+      display: inline-flex;
+      align-items: center;
+      gap: 3px;
+    }
+    .fmt-query-actions .search-clear-btn {
+      position: static;
+      transform: none;
+    }
+    .attr-opt-text.is-opt-used {
+      color: #15803d;
+      font-weight: 600;
+    }
+    .fmt-filter-rows-host {
+      padding: 6px 10px 6px;
+      border-bottom: 1px solid #e2e8f0;
+      background: #f8fafc;
+      display: flex;
+      align-items: flex-start;
+      gap: 6px;
+    }
+    .fmt-single-box {
+      flex: 1;
+      min-width: 0;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      background: #fff;
+      padding: 4px 26px 4px 6px;
+      min-height: 30px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      cursor: text;
+      position: relative;
+      transition: border-color 0.15s, box-shadow 0.15s;
+    }
+    .fmt-single-box.is-active {
+      border-color: #2563eb;
+      box-shadow: 0 0 0 2px rgba(37, 99, 235, 0.14);
+    }
+    .fmt-inner-line {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 4px;
+      padding: 2px 4px;
+      border-radius: 4px;
+      border: 1px dashed transparent;
+    }
+    .fmt-inner-line.is-active-line {
+      background: #f8fafc;
+      border-color: #cbd5e1;
+    }
+    .fmt-single-box input.fmt-row-text-input {
+      border: none !important;
+      outline: none !important;
+      box-shadow: none !important;
+      background: transparent !important;
+      flex: 1;
+      min-width: 90px;
+      font-size: 12px;
+      padding: 1px 2px !important;
+      height: 22px;
+    }
+    .tri-slide-switch {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      cursor: pointer;
+      user-select: none;
+      border: 1px solid #cbd5e1;
+      background: #fff;
+      border-radius: 999px;
+      padding: 2px 8px;
+      font-size: 11px;
+      font-weight: 600;
+      color: #64748b;
+      height: 24px;
+    }
+    .tri-slide-lbl {
+      cursor: pointer;
+      transition: color 0.15s;
+    }
+    .tri-slide-switch[data-mode="grouped"] .tri-lbl-grouped {
+      color: #0f172a;
+      font-weight: 700;
+    }
+    .tri-slide-switch[data-mode="global"] .tri-lbl-global {
+      color: #059669;
+      font-weight: 700;
+    }
+    .tri-slide-switch[data-mode="sequence"] .tri-lbl-sequence {
+      color: #2563eb;
+      font-weight: 700;
+    }
+    .tri-slide-track {
+      position: relative;
+      width: 36px;
+      height: 16px;
+      border-radius: 999px;
+      background: #2563eb;
+      transition: background 0.18s;
+      flex-shrink: 0;
+    }
+    .tri-slide-switch[data-mode="grouped"] .tri-slide-track {
+      background: #64748b;
+    }
+    .tri-slide-switch[data-mode="global"] .tri-slide-track {
+      background: #059669;
+    }
+    .tri-slide-thumb {
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #fff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: left 0.18s;
+    }
+    .tri-slide-switch[data-mode="grouped"] .tri-slide-thumb {
+      left: 12px;
+    }
+    .tri-slide-switch[data-mode="global"] .tri-slide-thumb {
+      left: 22px;
+    }
+    .exp-analyze-btn {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      padding: 5px 10px;
+      border-radius: 6px;
+      border: 1px solid #2563eb;
+      background: #eff6ff;
+      color: #1d4ed8;
+      font-size: 12px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .exp-analyze-btn:hover:not(:disabled) {
+      background: #dbeafe;
+    }
+    .exp-analyze-btn:disabled {
+      opacity: 0.65;
+      cursor: not-allowed;
+    }
+  </style>
 </head>
 
 <body class="explorer-body">
@@ -18,6 +243,8 @@
     </div>
     <div class="topbar-right">
       <span id="globalSummaryPills" style="display:flex;gap:6px;align-items:center;"></span>
+      <button id="btnAnalyzeFormats" class="exp-analyze-btn" title="Analyze Sequence Present formats and generate Global Formats (all categories, or selected category)">Analysis Formats</button>
+      <button id="btnExplorerRun" class="ng-run-btn" title="Select a single category to rerun extraction" disabled>&#9654; Run</button>
       <button id="btnGlobalReset" class="btn" title="Reset all filters to global view"
         style="padding:5px 10px;font-size:12px;">&#10005; Reset All</button>
       <nav class="nav-links">
@@ -74,6 +301,18 @@
               </div>
             </div>
             <div class="panel-head-right">
+              <label class="cat-multi-switch" title="When on, show only attribute options that are used in products (including via synonyms)">
+                <input type="checkbox" id="attrOptUsedToggle" />
+                <span class="cat-switch-track" aria-hidden="true"><span class="cat-switch-thumb"></span></span>
+                <span class="cat-switch-lbl">Opt Used</span>
+              </label>
+              <label class="cat-multi-switch" id="attrPosSwitchWrap" title="Select a single category to view &amp; reorder attribute positions">
+                <input type="checkbox" id="attrPosToggle" disabled />
+                <span class="cat-switch-track" aria-hidden="true"><span class="cat-switch-thumb"></span></span>
+                <span class="cat-switch-lbl">Position</span>
+              </label>
+              <button type="button" id="btnAttrPosSave" class="exp-pos-save-btn"
+                title="Save updated attribute positions to 1sb-category_attributes.xlsx" style="display:none;">Save</button>
               <span id="attrCountPill" class="pill pill-blue" title="Attributes available in current scope">0</span>
               <button type="button" class="icon-reset-btn" id="btnResetAttrs"
                 title="Clear attribute selection &amp; search" disabled>&#10005;</button>
@@ -85,6 +324,10 @@
               <button type="button" class="search-clear-btn" id="btnClearAttrSearch"
                 aria-label="Clear attribute search" title="Clear attribute search">&times;</button>
             </div>
+          </div>
+          <div class="attr-pos-info-bar" id="attrPosInfoBanner" style="display:none;">
+            <span id="attrPosInfoText">Positions saved. Click Run to rerun this category.</span>
+            <button type="button" class="attr-pos-info-close" id="btnCloseAttrPosInfo" title="Dismiss">&times;</button>
           </div>
           <div class="panel-scroll" id="attrListBody">
             <div class="empty-state">Loading attributes...</div>
@@ -100,52 +343,37 @@
                 <span>Formats</span>
                 <span id="fmtSortIcon" class="sort-indicator" aria-hidden="true">&#8693;</span>
               </button>
-              <div class="op-dd-wrap" id="fmtModeDdWrap">
-                <button type="button" id="fmtModeDdBtn" class="op-select-btn mode-select-btn"
-                  title="Show Missing Format (MF###) for products with unapproved attributes, and Approved Format (F###) otherwise" aria-haspopup="listbox" aria-expanded="false">
-                  <span id="fmtModeDdLabel">All</span>
-                  <span class="caret" aria-hidden="true">&#9662;</span>
+            </div>
+            <div class="panel-head-right" style="gap:6px;">
+              <button type="button" id="fmtTriSwitch" class="tri-slide-switch" data-mode="sequence"
+                title="Click to cycle: Sequence (left, default) → Grouped (middle) → Global (right)">
+                <span class="tri-slide-track" aria-hidden="true"><span class="tri-slide-thumb"></span></span>
+                <span id="fmtTriSwitchLabel" class="tri-slide-lbl">Sequence</span>
+              </button>
+              <div class="op-dd-wrap prod-filter-dd-wrap" id="fmtModeDdWrap">
+                <button type="button" id="fmtModeDdBtn" class="op-select-btn prod-filter-dd-btn mode-select-btn"
+                  title="Show only approved formats (F###) from products" aria-haspopup="listbox" aria-expanded="false">
+                  <span class="prod-dd-prefix">Attribute:</span>
+                  <span id="fmtModeDdLabel">Present</span>
+                  <span class="op-dd-caret" aria-hidden="true">&#9662;</span>
                 </button>
                 <div class="op-dd-menu" id="fmtModeDdMenu" role="listbox" aria-label="Format scope mode">
-                  <button type="button" class="op-dd-item active" data-fmt-mode="contains_missing"
+                  <button type="button" class="op-dd-item" data-fmt-mode="contains_missing"
                     title="Show Missing Format (MF###) for products with unapproved attributes, and Approved Format (F###) otherwise">All</button>
-                  <button type="button" class="op-dd-item" data-fmt-mode="present"
+                  <button type="button" class="op-dd-item active" data-fmt-mode="present"
                     title="Show only approved formats (F###) from products">Present</button>
                   <button type="button" class="op-dd-item not-op" data-fmt-mode="missing"
                     title="Show only Missing Formats (MF###) and only products with unapproved attributes">Missing</button>
-                  <div class="op-dd-hint" id="fmtModeDdHint">Show Missing Format (MF###) for products with unapproved attributes, and Approved Format (F###) otherwise</div>
+                  <div class="op-dd-hint" id="fmtModeDdHint">Show only approved formats (F###) from products</div>
                 </div>
               </div>
-              <div class="op-dd-wrap" id="opDdWrap">
-                <button type="button" id="opDdBtn" class="op-select-btn"
-                  title="Show formats that contain all selected attributes" aria-haspopup="listbox"
-                  aria-expanded="false">
-                  <span id="opDdLabel">Contains (AND)</span>
-                  <span class="caret" aria-hidden="true">&#9662;</span>
-                </button>
-                <div class="op-dd-menu" id="opDdMenu" role="listbox" aria-label="Attribute filter operator">
-                  <button type="button" class="op-dd-item active" data-op="AND"
-                    title="Show formats that contain all selected attributes">Contains (AND)</button>
-                  <button type="button" class="op-dd-item" data-op="OR"
-                    title="Show formats that contain at least one selected attribute">Contains (OR)</button>
-                  <button type="button" class="op-dd-item" data-op="EXACT"
-                    title="Show formats with the exact same attributes selected">EXACT</button>
-                  <button type="button" class="op-dd-item not-op" data-op="NOT AND"
-                    title="Filter out formats where the selected combination exists">Not Contains (AND)</button>
-                  <button type="button" class="op-dd-item not-op" data-op="NOT OR"
-                    title="Filter out formats where at least one selected attribute is present">Not Contains
-                    (OR)</button>
-                  <div class="op-dd-hint" id="opDdHint">Show formats that contain all selected attributes</div>
-                </div>
-              </div>
-            </div>
-            <div class="panel-head-right">
               <span id="fmtCountPill" class="pill pill-green"
                 title="Formats matching current category and attribute filters">0</span>
               <button type="button" class="icon-reset-btn" id="btnResetFormats" title="Clear format selection"
                 disabled>&#10005;</button>
             </div>
           </div>
+          <div id="fmtFilterRowsHost" class="fmt-filter-rows-host"></div>
           <div class="panel-scroll" id="fmtListBody">
             <div class="empty-state">Loading formats...</div>
           </div>
@@ -299,7 +527,12 @@
       selectedAttrs: new Set(),
       selectedFormats: new Set(),
       op: "AND",
-      fmtMode: "contains_missing", // "contains_missing" | "present" | "missing"
+      fmtMode: "present", // "present" | "contains_missing" | "missing"
+      fmtRows: [{ id: 1, op: "AND", attrs: [], text: "" }],
+      fmtActiveRowId: 1,
+      fmtNextRowId: 2,
+      fmtSeq: true,
+      fmtViewMode: "sequence", // "sequence" | "global" | "grouped"
       fmtSort: "default", // "default" | "asc" | "desc"
       missingMode: "all", // "all" | "only" | "none"
       unidentifiedMode: "all", // "all" | "only" | "none"
@@ -318,9 +551,20 @@
       catMultiSelect: false,
       attrSearch: "",
       attrSearchMode: "attr", // "attr" | "option"
+      attrOptUsedOnly: false,
+      attrPosMode: false,
+      attrPosDraft: [], // ordered approved attribute names in Pos mode
+      attrPosOrig: [], // saved order from server
+      attrPosDirty: false,
+      attrPosSaving: false,
+      attrPosInfoMsg: "",
+      isRerunningCategory: false,
+      rerunningCategory: "",
+      isAnalyzingFormats: false,
       q: "",
       limit: 50,
       expandedAttr: null,
+      collapsedOptionAttrs: new Set(),
       attrOptionSearch: "",
       attrOptionLimit: 200,
       expandedOptSyns: new Set(),
@@ -403,8 +647,15 @@
       for (const c of state.selectedCategories) params.append("category", c);
       for (const a of state.selectedAttrs) params.append("attr", a);
       for (const f of state.selectedFormats) params.append("format_id", f);
+      if (hasAnyFmtRowFilter()) {
+        const cleanRows = (state.fmtRows || [])
+          .filter((r) => (r.attrs && r.attrs.length > 0) || String(r.text || "").trim() !== "")
+          .map((r) => ({ op: r.op, attrs: r.attrs || [], text: String(r.text || "").trim() }));
+        if (cleanRows.length) params.set("fmt_rows", JSON.stringify(cleanRows));
+      }
       params.set("op", state.op);
       params.set("fmt_mode", state.fmtMode);
+      if (state.fmtSeq) params.set("fmt_seq", "1");
       if (state.missingMode !== "all") params.set("missing", state.missingMode);
       if (state.unidentifiedMode !== "all") params.set("unidentified", state.unidentifiedMode);
       if (state.matchedMode !== "default") params.set("matched", state.matchedMode);
@@ -518,6 +769,7 @@
       // Color sequence aligned with columns: Blue (Attributes), Green (Formats), Yellow (Products)
       container.innerHTML = cats.map((c) => {
         const isSel = state.selectedCategories.has(c.Category);
+        const isThisRerunning = state.isRerunningCategory && state.rerunningCategory === c.Category;
         const catPath = String(c["Category Path"] || c.Category || "");
         const itemsVal = Number(c["Items"] || 0);
         const attrsVal = Number(c["Total Attributes"] || 0);
@@ -526,6 +778,7 @@
           <div class="item-card ${isSel ? "selected" : ""}" data-cat="${esc(c.Category)}" title="${esc(catPath)}: ${fmtNum(attrsVal)} attributes, ${fmtNum(fmtsVal)} formats, ${fmtNum(itemsVal)} products">
             <span class="item-title">${esc(catPath)}</span>
             <span class="item-pills">
+              ${isThisRerunning ? '<span class="exp-cat-spinner-pill"><span class="ng-spinner"></span>Running...</span>' : ""}
               <span class="pill pill-blue" title="Attributes Count: ${fmtNum(attrsVal)} unique attributes">${attrsVal}</span>
               <span class="pill pill-green" title="Formats Count: ${fmtNum(fmtsVal)} unique formats">${fmtsVal}</span>
               <span class="pill pill-amber" title="Products Count: ${fmtNum(itemsVal)} products">${itemsVal}</span>
@@ -578,6 +831,7 @@
       const q = String(rawQuery || "").trim();
       const seq = ++optSearchSeq;
       if (!q) {
+        state.collapsedOptionAttrs.clear();
         state.attrOptionSearchResult = { q: "", loading: false, errorMsg: "", sourceMissing: false, counts: {}, matches: {}, synonyms: {} };
         if (state.lastData) {
           renderAttributes(state.lastData);
@@ -608,9 +862,16 @@
           matches: (d && d.matches) || {},
           synonyms: (d && d.synonyms) || {},
         };
+        state.collapsedOptionAttrs.clear();
         if (state.expandedAttr && !(counts[String(state.expandedAttr).toLowerCase()] > 0)) {
           state.expandedAttr = null;
           state.expandedOptSyns.clear();
+        }
+        if (state.lastData && Array.isArray(state.lastData.attributes)) {
+          const matchingAttrs = state.lastData.attributes.filter((a) => counts[String(a.name).toLowerCase()] > 0);
+          for (const ma of matchingAttrs) {
+            ensureAttrOptionsLoaded(ma.name);
+          }
         }
       } catch (err) {
         if (seq !== optSearchSeq) return;
@@ -637,32 +898,39 @@
       return Boolean(syns && syns.some((s) => String(s).toLowerCase().includes(queryLow)));
     }
 
+    function getAttrOptionsCacheKey(attrName) {
+      const aKey = String(attrName || "").toLowerCase();
+      const catsKey = Array.from(state.selectedCategories || []).sort().join("|");
+      return `${aKey}::${catsKey}`;
+    }
+
     function getFilteredAttrOptions(attrName) {
       const key = String(attrName || "").toLowerCase();
+      const cacheKey = getAttrOptionsCacheKey(attrName);
       const optModeQuery = getActiveOptionModeQuery();
       const innerQuery = state.attrOptionSearch.trim().toLowerCase();
-      const entry = attrOptionsCache.get(key);
+      const entry = attrOptionsCache.get(cacheKey);
       const preRes = state.attrOptionSearchResult;
       const preSynMap = (preRes && preRes.synonyms && preRes.synonyms[key]) || {};
+      const usedSet = (entry && entry.usedSet) ? entry.usedSet : new Set();
 
       if (entry && entry.loading) {
-        // While full list loads for >200 matches, show pre-fetched matching slice if available
-        if (optModeQuery && preRes.q.toLowerCase() === optModeQuery && Array.isArray(preRes.matches[key])) {
+        if (optModeQuery && !state.attrOptUsedOnly && preRes.q.toLowerCase() === optModeQuery && Array.isArray(preRes.matches[key])) {
           const base = preRes.matches[key];
           const filtered = innerQuery ? base.filter((o) => optionMatchesQuery(o, preSynMap, innerQuery)) : base;
-          return { loading: false, options: base, synonyms: preSynMap, filtered, sourceMissing: false, errorMsg: "" };
+          return { loading: false, options: base, synonyms: preSynMap, usedSet, filtered, sourceMissing: false, errorMsg: "" };
         }
-        return { loading: true, options: [], synonyms: {}, filtered: [], sourceMissing: false, errorMsg: "" };
+        return { loading: true, options: [], synonyms: {}, usedSet, filtered: [], sourceMissing: false, errorMsg: "" };
       }
-      if (entry && entry.errorMsg) return { loading: false, options: [], synonyms: {}, filtered: [], sourceMissing: false, errorMsg: entry.errorMsg };
-      if (entry && entry.sourceMissing) return { loading: false, options: [], synonyms: {}, filtered: [], sourceMissing: true, errorMsg: "" };
+      if (entry && entry.errorMsg) return { loading: false, options: [], synonyms: {}, usedSet, filtered: [], sourceMissing: false, errorMsg: entry.errorMsg };
+      if (entry && entry.sourceMissing) return { loading: false, options: [], synonyms: {}, usedSet, filtered: [], sourceMissing: true, errorMsg: "" };
 
       let baseOptions = null;
       let synonymsMap = {};
       if (entry) {
         baseOptions = entry.options;
         synonymsMap = entry.synonyms || {};
-      } else if (optModeQuery && preRes.q.toLowerCase() === optModeQuery) {
+      } else if (optModeQuery && !state.attrOptUsedOnly && preRes.q.toLowerCase() === optModeQuery) {
         const pre = preRes.matches[key];
         const cnt = Number(preRes.counts[key] || 0);
         if (Array.isArray(pre) && cnt <= pre.length) {
@@ -670,58 +938,57 @@
           synonymsMap = preSynMap;
         }
       }
-      if (!baseOptions) return { loading: true, options: [], synonyms: {}, filtered: [], sourceMissing: false, errorMsg: "" };
+      if (!baseOptions) return { loading: true, options: [], synonyms: {}, usedSet, filtered: [], sourceMissing: false, errorMsg: "" };
 
       const filtered = baseOptions.filter((o) => {
+        if (state.attrOptUsedOnly && !usedSet.has(o)) return false;
         if (optModeQuery && !optionMatchesQuery(o, synonymsMap, optModeQuery)) return false;
         if (innerQuery && !optionMatchesQuery(o, synonymsMap, innerQuery)) return false;
         return true;
       });
-      return { loading: false, options: baseOptions, synonyms: synonymsMap, filtered, sourceMissing: false, errorMsg: "" };
+      return { loading: false, options: baseOptions, synonyms: synonymsMap, usedSet, filtered, sourceMissing: false, errorMsg: "" };
     }
 
     async function ensureAttrOptionsLoaded(attrName) {
       const key = String(attrName || "").toLowerCase();
       if (!key) return;
-      const optModeQuery = getActiveOptionModeQuery();
-      if (optModeQuery && state.attrOptionSearchResult.q.toLowerCase() === optModeQuery) {
-        const pre = state.attrOptionSearchResult.matches[key];
-        const cnt = Number(state.attrOptionSearchResult.counts[key] || 0);
-        if (Array.isArray(pre) && cnt <= pre.length) {
-          return;
-        }
-      }
-      const existing = attrOptionsCache.get(key);
+      const cacheKey = getAttrOptionsCacheKey(attrName);
+      const existing = attrOptionsCache.get(cacheKey);
       if (existing && !existing.loading && !existing.errorMsg) return;
       if (existing && existing.loading) return;
 
-      attrOptionsCache.set(key, { loading: true, options: [], synonyms: {}, sourceMissing: false, errorMsg: "" });
+      attrOptionsCache.set(cacheKey, { loading: true, options: [], synonyms: {}, usedSet: new Set(), sourceMissing: false, errorMsg: "" });
       if (state.lastData && state.expandedAttr === attrName) {
         renderAttributes(state.lastData);
       }
       try {
-        const res = await fetch("/api/attribute-options?attr=" + encodeURIComponent(attrName));
+        const catsParam = Array.from(state.selectedCategories || []).join(",");
+        const url = "/api/attribute-options?attr=" + encodeURIComponent(attrName)
+          + (catsParam ? "&categories=" + encodeURIComponent(catsParam) : "");
+        const res = await fetch(url);
         if (!res.ok) {
           throw new Error(`HTTP ${res.status}`);
         }
         const d = await res.json();
-        attrOptionsCache.set(key, {
+        attrOptionsCache.set(cacheKey, {
           loading: false,
           options: Array.isArray(d && d.options) ? d.options : [],
           synonyms: (d && d.synonyms && typeof d.synonyms === "object") ? d.synonyms : {},
+          usedSet: new Set(Array.isArray(d && d.used_options) ? d.used_options : []),
           sourceMissing: Boolean(d && d.source_missing),
           errorMsg: "",
         });
       } catch (err) {
-        attrOptionsCache.set(key, {
+        attrOptionsCache.set(cacheKey, {
           loading: false,
           options: [],
           synonyms: {},
+          usedSet: new Set(),
           sourceMissing: false,
           errorMsg: `Unable to load options (${err && err.message ? err.message : "request failed"}). Restart server if recently updated.`,
         });
       }
-      if (state.lastData && state.expandedAttr === attrName) {
+      if (state.lastData && (state.expandedAttr === attrName || getActiveOptionModeQuery())) {
         renderAttributes(state.lastData);
       }
     }
@@ -767,14 +1034,15 @@
       `;
     }
 
-    function renderSingleAttrOptItemHtml(opt, synonymsMap) {
+    function renderSingleAttrOptItemHtml(opt, synonymsMap, usedSet) {
       const syns = synonymsMap && Array.isArray(synonymsMap[opt]) ? synonymsMap[opt] : [];
       const hasSyn = syns.length > 0;
+      const isUsed = Boolean(usedSet && usedSet.has(opt));
       const isEditingThis = Boolean(state.editingOptSyn && state.editingOptSyn.opt === opt);
       const isOpen = hasSyn ? (state.expandedOptSyns.has(opt) || isEditingThis) : isEditingThis;
       const synText = syns.join(", ");
 
-      const rowTitle = hasSyn ? `${opt} — Synonyms: ${synText}` : opt;
+      const rowTitle = `${opt}${isUsed ? " (Used in products)" : ""}${hasSyn ? ` — Synonyms: ${synText}` : ""}`;
       const actionBtn = hasSyn
         ? `<button type="button" class="attr-opt-info-btn ${isOpen ? "active" : ""}" data-opt-toggle="${esc(opt)}" title="Synonyms: ${esc(synText)}" aria-label="View or edit synonyms for ${esc(opt)}" aria-expanded="${isOpen ? "true" : "false"}">${OPT_INFO_SVG}</button>`
         : `<button type="button" class="attr-opt-add-btn ${isOpen ? "active" : ""}" data-opt-add="${esc(opt)}" title="Add synonyms for ${esc(opt)}" aria-label="Add synonyms for ${esc(opt)}" aria-expanded="${isOpen ? "true" : "false"}">${OPT_PLUS_SVG}</button>`;
@@ -782,7 +1050,7 @@
       return `
         <div class="attr-opt-item ${isOpen ? "syn-open" : ""}" data-opt-item="${esc(opt)}">
           <div class="attr-opt-row ${hasSyn ? "has-syn" : ""}" title="${esc(rowTitle)}">
-            <span class="attr-opt-text">${esc(opt)}</span>
+            <span class="attr-opt-text ${isUsed ? "is-opt-used" : ""}">${esc(opt)}</span>
             ${actionBtn}
           </div>
           ${isOpen ? renderAttrOptSynBoxHtml(opt, syns) : ""}
@@ -790,13 +1058,13 @@
       `;
     }
 
-    function renderAttrOptionsRowsHtml(filtered, synonymsMap, startIdx, endIdx) {
+    function renderAttrOptionsRowsHtml(filtered, synonymsMap, usedSet, startIdx, endIdx) {
       if (!filtered.length) {
-        return '<div class="kv-empty">No matching options found.</div>';
+        return `<div class="kv-empty">${state.attrOptUsedOnly ? "No used options match." : "No matching options found."}</div>`;
       }
       return filtered
         .slice(startIdx, endIdx)
-        .map((opt) => renderSingleAttrOptItemHtml(opt, synonymsMap))
+        .map((opt) => renderSingleAttrOptItemHtml(opt, synonymsMap, usedSet))
         .join("");
     }
 
@@ -816,7 +1084,7 @@
       }
       const optModeQuery = getActiveOptionModeQuery();
       const filterPlaceholder = optModeQuery ? "Refine related options..." : "Filter options...";
-      const rowsHtml = renderAttrOptionsRowsHtml(info.filtered, info.synonyms, 0, state.attrOptionLimit);
+      const rowsHtml = renderAttrOptionsRowsHtml(info.filtered, info.synonyms, info.usedSet, 0, state.attrOptionLimit);
       return `
         <div class="attr-options-drawer" data-attr-drawer="${esc(attrName)}">
           <div class="attr-options-head">
@@ -846,14 +1114,15 @@
     }
 
     function bindAttrOptionsDrawerEvents(attrName) {
-      const drawer = document.querySelector(".attr-options-drawer");
+      const drawers = Array.from(document.querySelectorAll(".attr-options-drawer[data-attr-drawer]"));
+      const drawer = drawers.find((el) => el.getAttribute("data-attr-drawer") === attrName);
       if (!drawer) return;
       drawer.addEventListener("click", (e) => e.stopPropagation());
 
-      const filterInput = document.getElementById("attrOptFilterInput");
-      const clearBtn = document.getElementById("btnClearAttrOptFilter");
-      const scrollBox = document.getElementById("attrOptionsScroll");
-      const countPill = document.getElementById("attrOptCountPill");
+      const filterInput = drawer.querySelector(".attr-opt-filter");
+      const clearBtn = drawer.querySelector(".attr-options-head .search-clear-btn");
+      const scrollBox = drawer.querySelector(".attr-options-scroll");
+      const countPill = drawer.querySelector(".attr-options-head .pill-blue");
 
       const applyOptFilterVal = (val) => {
         state.attrOptionSearch = val;
@@ -862,7 +1131,7 @@
         const info = getFilteredAttrOptions(attrName);
         if (countPill) countPill.textContent = fmtNum(info.filtered.length);
         if (scrollBox) {
-          scrollBox.innerHTML = renderAttrOptionsRowsHtml(info.filtered, info.synonyms, 0, state.attrOptionLimit);
+          scrollBox.innerHTML = renderAttrOptionsRowsHtml(info.filtered, info.synonyms, info.usedSet, 0, state.attrOptionLimit);
           scrollBox.scrollTop = 0;
         }
       };
@@ -889,7 +1158,7 @@
           if (newSyns.length) synMap[opt] = newSyns;
           else delete synMap[opt];
         };
-        const entry = attrOptionsCache.get(key);
+        const entry = attrOptionsCache.get(getAttrOptionsCacheKey(targetAttr));
         if (entry) applyToMap(entry.synonyms);
         const preRes = state.attrOptionSearchResult;
         if (preRes && preRes.synonyms && preRes.synonyms[key]) {
@@ -901,7 +1170,7 @@
         if (!itemEl || !itemEl.parentNode) return;
         const info = getFilteredAttrOptions(attrName);
         const temp = document.createElement("div");
-        temp.innerHTML = renderSingleAttrOptItemHtml(opt, info.synonyms).trim();
+        temp.innerHTML = renderSingleAttrOptItemHtml(opt, info.synonyms, info.usedSet).trim();
         const nextEl = temp.firstElementChild;
         if (!nextEl) return;
         itemEl.replaceWith(nextEl);
@@ -1096,16 +1365,58 @@
           state.attrOptionLimit += 200;
           scrollBox.insertAdjacentHTML(
             "beforeend",
-            renderAttrOptionsRowsHtml(info.filtered, info.synonyms, prevLimit, state.attrOptionLimit)
+            renderAttrOptionsRowsHtml(info.filtered, info.synonyms, info.usedSet, prevLimit, state.attrOptionLimit)
           );
         });
       }
+    }
+
+    function getPosOrderedApprovedNames(allAttrs) {
+      const approved = allAttrs.filter((a) => !a.is_unapproved);
+      const sorted = [...approved].sort((a, b) => {
+        const pA = (a.position !== null && a.position !== undefined) ? Number(a.position) : 999999;
+        const pB = (b.position !== null && b.position !== undefined) ? Number(b.position) : 999999;
+        if (pA !== pB) return pA - pB;
+        return String(a.name || "").localeCompare(String(b.name || ""));
+      });
+      return sorted.map((a) => a.name);
     }
 
     function renderAttributes(data) {
       const container = document.getElementById("attrListBody");
       const prevScroll = container.scrollTop;
       const allAttrs = data.attributes || [];
+      if (state.isRerunningCategory) {
+        container.innerHTML = `<div class="exp-panel-loading"><span class="ng-spinner"></span><span>Re-running ${esc(state.rerunningCategory)}...</span></div>`;
+        return;
+      }
+
+      if (state.selectedCategories.size !== 1 && state.attrPosMode) {
+        state.attrOptUsedOnly = false;
+      const optUsedToggle = document.getElementById("attrOptUsedToggle");
+      if (optUsedToggle) optUsedToggle.checked = false;
+      state.attrPosMode = false;
+        state.attrPosDirty = false;
+        state.attrPosDraft = [];
+        state.attrPosOrig = [];
+      }
+
+      if (state.attrPosMode) {
+        const origNames = getPosOrderedApprovedNames(allAttrs);
+        state.attrPosOrig = origNames;
+        if (!state.attrPosDirty || !state.attrPosDraft.length) {
+          state.attrPosDraft = [...origNames];
+        } else {
+          const origSet = new Set(origNames);
+          const kept = state.attrPosDraft.filter((n) => origSet.has(n));
+          const keptSet = new Set(kept);
+          for (const n of origNames) {
+            if (!keptSet.has(n)) kept.push(n);
+          }
+          state.attrPosDraft = kept;
+        }
+      }
+
       const qAttr = state.attrSearch.trim().toLowerCase();
       const isOptionSearch = state.attrSearchMode === "option" && Boolean(qAttr);
       const optRes = state.attrOptionSearchResult;
@@ -1131,11 +1442,19 @@
         }
       }
 
+      let baseAttrs = allAttrs;
+      if (state.attrPosMode) {
+        const byName = new Map(allAttrs.filter((a) => !a.is_unapproved).map((a) => [a.name, a]));
+        const orderedApproved = state.attrPosDraft.map((n) => byName.get(n)).filter(Boolean);
+        const unapproved = allAttrs.filter((a) => a.is_unapproved);
+        baseAttrs = [...orderedApproved, ...unapproved];
+      }
+
       const attrs = !qAttr
-        ? allAttrs
+        ? baseAttrs
         : isOptionSearch
-          ? allAttrs.filter((a) => Number((optRes.counts || {})[String(a.name || "").toLowerCase()] || 0) > 0)
-          : allAttrs.filter((a) => String(a.name || "").toLowerCase().includes(qAttr));
+          ? baseAttrs.filter((a) => Number((optRes.counts || {})[String(a.name || "").toLowerCase()] || 0) > 0)
+          : baseAttrs.filter((a) => String(a.name || "").toLowerCase().includes(qAttr));
 
       if (!attrs.length) {
         container.innerHTML = isOptionSearch
@@ -1146,26 +1465,46 @@
 
       const infoSvg = '<svg viewBox="0 0 24 24" width="13" height="13" fill="none" stroke="currentColor" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>';
 
+      let posSeq = 0;
+      const optModeActive = Boolean(getActiveOptionModeQuery());
+      const allFmtRowAttrSet = new Set((state.fmtRows || []).flatMap((r) => r.attrs || []));
+      const totalScopeProds = (data.formats && data.formats.length > 0 && Number(data.formats[0].total || 0) > 0)
+        ? Number(data.formats[0].total)
+        : Number(data.filtered_total_products || 0);
       container.innerHTML = attrs.map((a) => {
-        const isSel = state.selectedAttrs.has(a.name);
-        const isOpen = state.expandedAttr === a.name;
+        const isSel = state.selectedAttrs.has(a.name) || allFmtRowAttrSet.has(a.name);
+        const isOpen = optModeActive ? !state.collapsedOptionAttrs.has(a.name) : (state.expandedAttr === a.name);
         const isUnapp = Boolean(a.is_unapproved);
         const pctStr = formatPct(a.format_count, a.total_formats);
+        const prodPctStr = formatPct(a.product_count, totalScopeProds);
         const pillHover = `${fmtNum(a.format_count)} / ${fmtNum(a.total_formats)} formats (${pctStr})`;
-        const rowHover = `${a.name}${isUnapp ? " (Unapproved / Missing)" : ""}: ${pillHover} • ${fmtNum(a.product_count)} products`;
+        const prodPillHover = `${fmtNum(a.product_count)} / ${fmtNum(totalScopeProds)} products (${prodPctStr})`;
+        const rowHover = `${a.name}${isUnapp ? " (Unapproved / Missing)" : ""}: ${pillHover} • ${prodPillHover}`;
+        const canDragPos = state.attrPosMode && !isUnapp;
+        if (canDragPos) posSeq += 1;
         const cardCls = [
           "item-card",
           isUnapp ? "unapproved-attr" : "",
+          (state.attrPosMode && isUnapp) ? "attr-pos-disabled" : "",
           isSel ? (isUnapp ? "selected-red" : "selected-blue") : "",
           isOpen ? "drawer-open" : "",
         ].filter(Boolean).join(" ");
         const pillCls = isUnapp ? "pill pill-red" : "pill pill-green";
+        const posBadgeHtml = state.attrPosMode
+          ? (isUnapp
+              ? '<span class="pill pill-red" title="Not assigned in 1sb-category_attributes.xlsx (Disabled)">-</span>'
+              : `<span class="pill pill-blue" title="Position #${posSeq} (drag to reorder)">${posSeq}</span>`)
+          : `<span class="${pillCls}" title="${esc(pillHover)}">${esc(pctStr)}</span><span class="pill pill-amber" title="${esc(prodPillHover)}">${esc(prodPctStr)}</span>`;
+        const gripHtml = canDragPos
+          ? '<span class="ng-fmt-drag-grip" title="Drag to change Position">&#8942;&#8942;</span>'
+          : "";
         return `
           <div class="attr-item-wrap">
-            <div class="${cardCls}" data-attr="${esc(a.name)}" data-unapproved="${isUnapp ? "1" : "0"}" title="${esc(rowHover)}">
+            <div class="${cardCls}" data-attr="${esc(a.name)}" data-unapproved="${isUnapp ? "1" : "0"}" ${canDragPos ? 'draggable="true"' : ""} title="${esc(rowHover)}">
+              ${gripHtml}
               <span class="item-title">${esc(a.name)}</span>
               <span class="item-pills">
-                <span class="${pillCls}" title="${esc(pillHover)}">${esc(pctStr)}</span>
+                ${posBadgeHtml}
                 <button type="button" class="attr-info-btn ${isOpen ? "active" : ""}" data-info-attr="${esc(a.name)}" title="View options for ${esc(a.name)}" aria-label="View options for ${esc(a.name)}" aria-expanded="${isOpen ? "true" : "false"}">${infoSvg}</button>
               </span>
             </div>
@@ -1175,20 +1514,87 @@
       }).join("");
       container.scrollTop = prevScroll;
 
+      if (state.attrPosMode) {
+        let dragAttrName = null;
+        const clearDropClasses = () => {
+          container.querySelectorAll(".item-card[data-attr]").forEach((el) => {
+            el.classList.remove("attr-pos-dragging", "attr-pos-drop-before", "attr-pos-drop-after");
+          });
+        };
+        container.querySelectorAll('.item-card[data-attr][draggable="true"]').forEach((card) => {
+          const aName = card.getAttribute("data-attr");
+          card.addEventListener("dragstart", (e) => {
+            if (e.target && e.target.closest && e.target.closest("button")) {
+              e.preventDefault();
+              return;
+            }
+            dragAttrName = aName;
+            card.classList.add("attr-pos-dragging");
+            if (e.dataTransfer) {
+              e.dataTransfer.effectAllowed = "move";
+              e.dataTransfer.setData("text/plain", aName);
+            }
+          });
+          card.addEventListener("dragover", (e) => {
+            if (!dragAttrName || dragAttrName === aName) return;
+            e.preventDefault();
+            if (e.dataTransfer) e.dataTransfer.dropEffect = "move";
+            container.querySelectorAll(".item-card[data-attr]").forEach((el) => {
+              if (el !== card) el.classList.remove("attr-pos-drop-before", "attr-pos-drop-after");
+            });
+            const rect = card.getBoundingClientRect();
+            const before = e.clientY < rect.top + rect.height / 2;
+            card.classList.toggle("attr-pos-drop-before", before);
+            card.classList.toggle("attr-pos-drop-after", !before);
+          });
+          card.addEventListener("dragleave", () => {
+            card.classList.remove("attr-pos-drop-before", "attr-pos-drop-after");
+          });
+          card.addEventListener("dragend", () => {
+            dragAttrName = null;
+            clearDropClasses();
+          });
+          card.addEventListener("drop", (e) => {
+            e.preventDefault();
+            e.stopPropagation();
+            const fromName = dragAttrName;
+            dragAttrName = null;
+            const rect = card.getBoundingClientRect();
+            const insertBefore = e.clientY < rect.top + rect.height / 2;
+            clearDropClasses();
+            if (!fromName || fromName === aName) return;
+            const fromIdx = state.attrPosDraft.indexOf(fromName);
+            if (fromIdx === -1) return;
+            const [moved] = state.attrPosDraft.splice(fromIdx, 1);
+            let toIdx = state.attrPosDraft.indexOf(aName);
+            if (toIdx === -1) return;
+            if (!insertBefore) toIdx += 1;
+            state.attrPosDraft.splice(toIdx, 0, moved);
+            state.attrPosDirty = state.attrPosDraft.some((n, i) => state.attrPosOrig[i] !== n);
+            renderAttributes(state.lastData);
+            updateResetButtons();
+          });
+        });
+      }
+
       container.querySelectorAll(".item-card[data-attr]").forEach((card) => {
         card.addEventListener("click", () => {
           if (shouldIgnoreClickForSelection()) return;
           const attrName = card.getAttribute("data-attr");
           const isUnapp = card.getAttribute("data-unapproved") === "1";
-          const wasSel = state.selectedAttrs.has(attrName);
+          const existingRow = (state.fmtRows || []).find((r) => (r.attrs || []).includes(attrName));
           let added = false;
-          if (wasSel) {
-            state.selectedAttrs.delete(attrName);
+          if (existingRow) {
+            existingRow.attrs = existingRow.attrs.filter((a) => a !== attrName);
+            if (state.fmtRows.length > 1 && existingRow.id !== state.fmtActiveRowId && existingRow.attrs.length === 0 && !String(existingRow.text || "").trim()) {
+              state.fmtRows = state.fmtRows.filter((r) => r.id !== existingRow.id);
+            }
             if (isOptionSearch && state.expandedAttr === attrName) {
               state.expandedAttr = null;
             }
           } else {
-            state.selectedAttrs.add(attrName);
+            const row = getActiveFmtRow();
+            row.attrs.push(attrName);
             added = true;
             if (isOptionSearch) {
               state.expandedAttr = attrName;
@@ -1199,13 +1605,14 @@
               ensureAttrOptionsLoaded(attrName);
             }
           }
+          renderFmtFilterRows();
+          state.selectedFormats.clear();
+          state.prodFilterState = null;
+          state.limit = 50;
           if (added && isUnapp && state.fmtMode === "present") {
             state.fmtMode = "contains_missing";
             syncFmtModeButtons("contains_missing");
           }
-          state.selectedFormats.clear();
-          state.prodFilterState = null;
-          state.limit = 50;
           loadExplorerView();
         });
       });
@@ -1214,6 +1621,16 @@
         btn.addEventListener("click", (e) => {
           e.stopPropagation();
           const attrName = btn.getAttribute("data-info-attr");
+          if (getActiveOptionModeQuery()) {
+            if (state.collapsedOptionAttrs.has(attrName)) {
+              state.collapsedOptionAttrs.delete(attrName);
+              ensureAttrOptionsLoaded(attrName);
+            } else {
+              state.collapsedOptionAttrs.add(attrName);
+            }
+            renderAttributes(state.lastData);
+            return;
+          }
           if (state.expandedAttr === attrName) {
             state.expandedAttr = null;
             state.expandedOptSyns.clear();
@@ -1231,9 +1648,10 @@
         });
       });
 
-      if (state.expandedAttr) {
-        bindAttrOptionsDrawerEvents(state.expandedAttr);
-      }
+      container.querySelectorAll(".attr-options-drawer[data-attr-drawer]").forEach((drEl) => {
+        const dName = drEl.getAttribute("data-attr-drawer");
+        if (dName) bindAttrOptionsDrawerEvents(dName);
+      });
     }
 
     function getFormatAttrCount(f) {
@@ -1258,14 +1676,679 @@
       }
     }
 
+    function getActiveFmtRow() {
+      if (!Array.isArray(state.fmtRows) || !state.fmtRows.length) {
+        state.fmtRows = [{ id: 1, op: "AND", attrs: [], text: "" }];
+        state.fmtActiveRowId = 1;
+        state.fmtNextRowId = 2;
+      }
+      let r = state.fmtRows.find((x) => x.id === state.fmtActiveRowId);
+      if (!r) {
+        r = state.fmtRows[0];
+        state.fmtActiveRowId = r.id;
+      }
+      return r;
+    }
+
+    function hasAnyFmtRowFilter() {
+      return (state.fmtRows || []).some((r) => (r.attrs && r.attrs.length > 0) || String(r.text || "").trim() !== "");
+    }
+
+    function buildFmtEquationString() {
+      const rowExprs = [];
+      for (const r of (state.fmtRows || [])) {
+        const parts = [...(r.attrs || [])];
+        const t = String(r.text || "").trim();
+        if (t) parts.push(t);
+        if (!parts.length) continue;
+        if (r.op === "AND") {
+          rowExprs.push(parts.length > 1 ? `(${parts.join(" AND ")})` : parts[0]);
+        } else if (r.op === "OR") {
+          rowExprs.push(parts.length > 1 ? `(${parts.join(" OR ")})` : parts[0]);
+        } else if (r.op === "EXACT") {
+          rowExprs.push(`EXACT(${parts.join(", ")})`);
+        } else if (r.op === "NOT AND") {
+          rowExprs.push(`NOT (${parts.join(" AND ")})`);
+        } else if (r.op === "NOT OR") {
+          rowExprs.push(`NOT (${parts.join(" OR ")})`);
+        }
+      }
+      return rowExprs.join(" AND ");
+    }
+
+    function renderFmtFilterRows() {
+      const host = document.getElementById("fmtFilterRowsHost");
+      if (!host) return;
+      const activeRow = getActiveFmtRow();
+      const rows = state.fmtRows;
+
+      const opLabels = {
+        "AND": "Contains (AND)",
+        "OR": "Contains (OR)",
+        "EXACT": "EXACT",
+        "NOT AND": "Not Contains (AND)",
+        "NOT OR": "Not Contains (OR)",
+      };
+
+      const hasAnyContent = hasAnyFmtRowFilter() || rows.length > 1 || (activeRow && activeRow.op !== "AND");
+      const linesHtml = rows.map((r) => {
+        const isActive = r.id === state.fmtActiveRowId;
+        const isNeg = r.op === "NOT AND" || r.op === "NOT OR";
+        const showOpChip = (r.attrs && r.attrs.length > 0) || rows.length > 1 || r.op !== "AND";
+        const opChipHtml = showOpChip
+          ? `<span class="fmt-q-chip kind-op ${isNeg ? "op-neg" : ""}" title="Operation for this line (click × to remove this line)">${esc(opLabels[r.op] || r.op)}<button type="button" class="fmt-q-chip-x" data-del-row="${r.id}" aria-label="Remove line">&times;</button></span>`
+          : "";
+        const chipsHtml = (r.attrs || []).map((a, aIdx) =>
+          `<span class="fmt-q-chip kind-attr" draggable="true" data-row-id="${r.id}" data-attr-idx="${aIdx}" title="Drag to reorder">${esc(a)}<button type="button" class="fmt-q-chip-x" data-rm-row="${r.id}" data-rm-idx="${aIdx}" aria-label="Remove ${esc(a)}">&times;</button></span>`
+        ).join("");
+        const placeholder = (r.attrs && r.attrs.length)
+          ? "Add more..."
+          : (rows.length > 1 ? "Select attributes for this line..." : "Select attributes or type...");
+        const inputHtml = isActive
+          ? `<input type="text" class="fmt-row-text-input" data-inp-row-id="${r.id}" value="${esc(r.text || "")}" placeholder="${esc(placeholder)}" autocomplete="off" />`
+          : (r.text ? `<span style="font-size:12px;color:#334155;">${esc(r.text)}</span>` : "");
+
+        return `
+          <div class="fmt-inner-line ${isActive && rows.length > 1 ? "is-active-line" : ""}" data-fmt-row-id="${r.id}">
+            ${opChipHtml}
+            ${chipsHtml}
+            ${inputHtml}
+          </div>
+        `;
+      }).join("");
+
+      const activeOp = activeRow ? activeRow.op : "AND";
+      const isActiveNeg = activeOp === "NOT AND" || activeOp === "NOT OR";
+      const canUseExact = rows.length === 1;
+
+      host.innerHTML = `
+        <div class="fmt-single-box ${hasAnyContent ? "is-active" : ""}" id="fmtSingleBox">
+          ${linesHtml}
+          <div class="fmt-query-actions" style="top:14px;transform:translateY(-50%);">
+            <button type="button" class="search-clear-btn ${hasAnyContent ? "visible" : ""}" id="btnClearFmtAllRows" title="Clear all format filters">&times;</button>
+          </div>
+        </div>
+        <div class="op-dd-wrap prod-filter-dd-wrap" data-row-op-wrap="main" style="flex-shrink:0;">
+          <button type="button" class="op-select-btn prod-filter-dd-btn ${isActiveNeg ? "not-op" : ""}" data-row-op-btn="main" aria-haspopup="listbox" aria-expanded="false" title="${esc((OP_META[activeOp] && OP_META[activeOp].desc) || "")}">
+            <span class="prod-dd-prefix">Operation:</span>
+            <span>${esc(opLabels[activeOp] || activeOp)}</span>
+            <span class="op-dd-caret" aria-hidden="true">&#9662;</span>
+          </button>
+          <div class="op-dd-menu" data-row-op-menu="main" role="listbox">
+            <button type="button" class="op-dd-item ${activeOp === "AND" ? "active" : ""}" data-row-set-op="AND" title="Contains (AND): Format must contain ALL attributes in this line">Contains (AND)</button>
+            <button type="button" class="op-dd-item ${activeOp === "OR" ? "active" : ""}" data-row-set-op="OR" title="Contains (OR): Format must contain AT LEAST ONE attribute in this line">Contains (OR)</button>
+            <button type="button" class="op-dd-item ${activeOp === "EXACT" ? "active" : ""}" data-row-set-op="EXACT" ${canUseExact ? "" : "disabled"} title="${canUseExact ? "EXACT: Format must have these exact attributes (1 row only)" : "EXACT is only available when there is 1 row"}">EXACT</button>
+            <button type="button" class="op-dd-item not-op ${activeOp === "NOT AND" ? "active" : ""}" data-row-set-op="NOT AND" title="Not Contains (AND): Exclude formats that contain ALL attributes in this line">Not Contains (AND)</button>
+            <button type="button" class="op-dd-item not-op ${activeOp === "NOT OR" ? "active" : ""}" data-row-set-op="NOT OR" title="Not Contains (OR): Exclude formats that contain ANY attribute in this line">Not Contains (OR)</button>
+          </div>
+        </div>
+      `;
+
+      // Clicking a line selects it as active
+      host.querySelectorAll(".fmt-inner-line[data-fmt-row-id]").forEach((lineEl) => {
+        const rid = Number(lineEl.getAttribute("data-fmt-row-id"));
+        lineEl.addEventListener("click", (e) => {
+          if (e.target && e.target.closest && e.target.closest(".fmt-q-chip-x")) return;
+          if (state.fmtActiveRowId !== rid) {
+            state.fmtActiveRowId = rid;
+            renderFmtFilterRows();
+            const inp = host.querySelector(`.fmt-row-text-input[data-inp-row-id="${rid}"]`);
+            if (inp) inp.focus();
+            if (state.lastData) renderAttributes(state.lastData);
+          }
+        });
+      });
+
+      host.querySelectorAll(".fmt-row-text-input[data-inp-row-id]").forEach((inp) => {
+        const rid = Number(inp.getAttribute("data-inp-row-id"));
+        inp.addEventListener("input", (e) => {
+          const row = state.fmtRows.find((x) => x.id === rid);
+          if (!row) return;
+          row.text = e.target.value;
+          const clr = document.getElementById("btnClearFmtAllRows");
+          if (clr) clr.classList.toggle("visible", hasAnyFmtRowFilter() || state.fmtRows.length > 1 || row.op !== "AND");
+          if (state.lastData) renderFormats(state.lastData);
+          updateResetButtons();
+          clearTimeout(searchDebounce);
+          searchDebounce = setTimeout(() => {
+            state.selectedFormats.clear();
+            state.prodFilterState = null;
+            state.limit = 50;
+            loadExplorerView();
+          }, 220);
+        });
+        inp.addEventListener("keydown", (e) => {
+          const row = state.fmtRows.find((x) => x.id === rid);
+          if (e.key === "Backspace" && !inp.value && row) {
+            if (row.attrs.length > 0) {
+              row.attrs.pop();
+            } else if (state.fmtRows.length > 1) {
+              state.fmtRows = state.fmtRows.filter((x) => x.id !== rid);
+              state.fmtActiveRowId = state.fmtRows[state.fmtRows.length - 1].id;
+            }
+            renderFmtFilterRows();
+            state.selectedFormats.clear();
+            state.prodFilterState = null;
+            state.limit = 50;
+            loadExplorerView();
+          }
+        });
+      });
+
+      host.querySelectorAll(".fmt-q-chip-x[data-rm-row]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const rid = Number(btn.getAttribute("data-rm-row"));
+          const aIdx = Number(btn.getAttribute("data-rm-idx"));
+          const row = state.fmtRows.find((x) => x.id === rid);
+          if (!row) return;
+          row.attrs.splice(aIdx, 1);
+          renderFmtFilterRows();
+          state.selectedFormats.clear();
+          state.prodFilterState = null;
+          state.limit = 50;
+          loadExplorerView();
+        });
+      });
+
+      host.querySelectorAll(".fmt-q-chip-x[data-del-row]").forEach((btn) => {
+        btn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const rid = Number(btn.getAttribute("data-del-row"));
+          if (state.fmtRows.length > 1) {
+            state.fmtRows = state.fmtRows.filter((x) => x.id !== rid);
+            if (state.fmtActiveRowId === rid) {
+              state.fmtActiveRowId = state.fmtRows[state.fmtRows.length - 1].id;
+            }
+          } else {
+            state.fmtRows[0].attrs = [];
+            state.fmtRows[0].text = "";
+            state.fmtRows[0].op = "AND";
+          }
+          renderFmtFilterRows();
+          state.selectedFormats.clear();
+          state.prodFilterState = null;
+          state.limit = 50;
+          loadExplorerView();
+        });
+      });
+
+      const clrAllBtn = document.getElementById("btnClearFmtAllRows");
+      if (clrAllBtn) {
+        clrAllBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          state.fmtRows = [{ id: 1, op: "AND", attrs: [], text: "" }];
+          state.fmtActiveRowId = 1;
+          state.fmtNextRowId = 2;
+          renderFmtFilterRows();
+          state.selectedFormats.clear();
+          state.prodFilterState = null;
+          state.limit = 50;
+          loadExplorerView();
+        });
+      }
+
+      // Drag & drop attribute chips within each line
+      let dragState = null;
+      host.querySelectorAll(".fmt-q-chip[data-row-id]").forEach((chip) => {
+        const rid = Number(chip.getAttribute("data-row-id"));
+        const aIdx = Number(chip.getAttribute("data-attr-idx"));
+        chip.addEventListener("dragstart", (e) => {
+          if (e.target && e.target.closest && e.target.closest("button")) {
+            e.preventDefault();
+            return;
+          }
+          dragState = { rid, aIdx };
+          chip.classList.add("dragging");
+          if (e.dataTransfer) {
+            e.dataTransfer.effectAllowed = "move";
+            e.dataTransfer.setData("text/plain", String(aIdx));
+          }
+        });
+        chip.addEventListener("dragend", () => {
+          dragState = null;
+          host.querySelectorAll(".fmt-q-chip").forEach((el) => el.classList.remove("dragging", "drop-before", "drop-after"));
+        });
+        chip.addEventListener("dragover", (e) => {
+          if (!dragState || dragState.rid !== rid || dragState.aIdx === aIdx) return;
+          e.preventDefault();
+          host.querySelectorAll(`.fmt-q-chip[data-row-id="${rid}"]`).forEach((el) => el.classList.remove("drop-before", "drop-after"));
+          const rect = chip.getBoundingClientRect();
+          chip.classList.add(e.clientX > rect.left + rect.width / 2 ? "drop-after" : "drop-before");
+        });
+        chip.addEventListener("dragleave", () => chip.classList.remove("drop-before", "drop-after"));
+        chip.addEventListener("drop", (e) => {
+          e.preventDefault();
+          e.stopPropagation();
+          if (!dragState || dragState.rid !== rid || dragState.aIdx === aIdx) return;
+          const row = state.fmtRows.find((x) => x.id === rid);
+          if (!row) return;
+          const rect = chip.getBoundingClientRect();
+          const after = e.clientX > rect.left + rect.width / 2;
+          const moved = row.attrs.splice(dragState.aIdx, 1)[0];
+          let targetIdx = aIdx;
+          if (dragState.aIdx < aIdx) targetIdx -= 1;
+          if (after) targetIdx += 1;
+          targetIdx = Math.max(0, Math.min(row.attrs.length, targetIdx));
+          row.attrs.splice(targetIdx, 0, moved);
+          dragState = null;
+          renderFmtFilterRows();
+          if (state.lastData) renderFormats(state.lastData);
+        });
+      });
+
+      // Single Operation dropdown: selecting another operation when active line has attrs adds a new line below!
+      const opBtn = host.querySelector('[data-row-op-btn="main"]');
+      const opMenu = host.querySelector('[data-row-op-menu="main"]');
+      if (opBtn && opMenu) {
+        opBtn.addEventListener("click", (e) => {
+          e.stopPropagation();
+          const wasOpen = opMenu.classList.contains("open");
+          opMenu.classList.toggle("open", !wasOpen);
+          opBtn.classList.toggle("open", !wasOpen);
+        });
+        opMenu.querySelectorAll("[data-row-set-op]").forEach((item) => {
+          item.addEventListener("click", (e) => {
+            e.stopPropagation();
+            if (item.disabled) return;
+            const newOp = item.getAttribute("data-row-set-op");
+            if (!newOp) return;
+            const cur = getActiveFmtRow();
+            if (newOp === "EXACT") {
+              if (state.fmtRows.length > 1) return;
+              cur.op = "EXACT";
+            } else if (cur.op !== "EXACT" && ((cur.attrs && cur.attrs.length > 0) || String(cur.text || "").trim() !== "")) {
+              // Active line already has attributes: add a new line right below with the chosen operation!
+              const newId = state.fmtNextRowId++;
+              state.fmtRows.push({ id: newId, op: newOp, attrs: [], text: "" });
+              state.fmtActiveRowId = newId;
+            } else {
+              cur.op = newOp;
+            }
+            opMenu.classList.remove("open");
+            opBtn.classList.remove("open");
+            renderFmtFilterRows();
+            state.selectedFormats.clear();
+            state.prodFilterState = null;
+            state.limit = 50;
+            loadExplorerView();
+          });
+        });
+      }
+    }
+
+    function doesFormatMatchRows(fmt, knownAttrNormSet, seqExactOrder) {
+      const rows = state.fmtRows || [];
+      if (!rows.length) return true;
+
+      const fmtList = String(fmt.attributes || "")
+        .split(",")
+        .map((x) => normFormatAttrName(x))
+        .filter(Boolean);
+      const fmtSet = new Set(fmtList);
+
+      for (const r of rows) {
+        const chipNorms = (r.attrs || []).map((a) => normFormatAttrName(a)).filter(Boolean);
+        const rawText = String(r.text || "").trim();
+
+        if (rawText && /\b(and|or|not|but\s+not|exact)\b|[()"]/i.test(rawText)) {
+          const pred = compileFormatQuery(rawText, knownAttrNormSet, seqExactOrder);
+          if (pred && !pred(fmt)) return false;
+        } else if (rawText) {
+          for (const part of rawText.split(",").map((s) => normFormatAttrName(s)).filter(Boolean)) {
+            chipNorms.push(part);
+          }
+        }
+
+        if (!chipNorms.length) continue;
+
+        const matchesTerm = (t) => {
+          if (fmtSet.has(t)) return true;
+          if (!knownAttrNormSet.has(t)) {
+            for (const a of fmtSet) {
+              if (a.includes(t)) return true;
+            }
+          }
+          return false;
+        };
+
+        if (r.op === "AND") {
+          if (!chipNorms.every(matchesTerm)) return false;
+        } else if (r.op === "OR") {
+          if (!chipNorms.some(matchesTerm)) return false;
+        } else if (r.op === "EXACT") {
+          if (seqExactOrder) {
+            if (fmtList.length !== chipNorms.length) return false;
+            for (let i = 0; i < chipNorms.length; i++) {
+              const t = chipNorms[i];
+              const a = fmtList[i];
+              if (!(a === t || (!knownAttrNormSet.has(t) && a.includes(t)))) return false;
+            }
+          } else {
+            if (fmtSet.size !== new Set(chipNorms).size) return false;
+            if (!chipNorms.every(matchesTerm)) return false;
+          }
+        } else if (r.op === "NOT AND") {
+          if (chipNorms.every(matchesTerm)) return false;
+        } else if (r.op === "NOT OR") {
+          if (chipNorms.some(matchesTerm)) return false;
+        }
+      }
+      return true;
+    }
+
+    function normFormatAttrName(s) {
+      return String(s || "").toLowerCase().replace(/[^a-z0-9]/g, "");
+    }
+
+    function compileFormatQuery(rawQuery, knownAttrNormSet, seqExactOrder = false) {
+      const q = String(rawQuery || "").trim();
+      if (!q) return null;
+
+      const hasBoolSyntax = /\b(and|or|not|but\s+not|exact)\b|[()"]/i.test(q);
+      if (!hasBoolSyntax) {
+        const parts = q.split(",").map((s) => s.trim()).filter(Boolean);
+        return (fmt) => {
+          const rawAttrs = String(fmt.attributes || "");
+          const rawLower = rawAttrs.toLowerCase();
+          const attrList = rawAttrs.split(",").map((x) => normFormatAttrName(x)).filter(Boolean);
+          return parts.every((p) => {
+            const pLow = p.toLowerCase();
+            const pNorm = normFormatAttrName(p);
+            return rawLower.includes(pLow) || (pNorm && attrList.some((a) => a.includes(pNorm)));
+          });
+        };
+      }
+
+      function splitTopLevelButNot(str) {
+        const chunks = [];
+        let depth = 0;
+        let lastIdx = 0;
+        let i = 0;
+        const lower = str.toLowerCase();
+        while (i < str.length) {
+          const ch = str[i];
+          if (ch === "(") {
+            depth++;
+            i++;
+          } else if (ch === ")") {
+            if (depth > 0) depth--;
+            i++;
+          } else if (depth === 0) {
+            const rest = lower.slice(i);
+            const m = rest.match(/^but\s+not\b/);
+            if (m && (i === 0 || /\s|\)/.test(str[i - 1]))) {
+              chunks.push(str.slice(lastIdx, i).trim());
+              i += m[0].length;
+              lastIdx = i;
+              continue;
+            }
+            i++;
+          } else {
+            i++;
+          }
+        }
+        chunks.push(str.slice(lastIdx).trim());
+        return chunks;
+      }
+
+      function tokenizeExpr(exprStr) {
+        const tokens = [];
+        let i = 0;
+        const s = exprStr.trim();
+        while (i < s.length) {
+          if (/\s/.test(s[i])) {
+            i++;
+            continue;
+          }
+          if (s[i] === "(" || s[i] === ")") {
+            tokens.push({ type: s[i], val: s[i] });
+            i++;
+            continue;
+          }
+          if (s[i] === '"' || s[i] === "'") {
+            const quote = s[i++];
+            let buf = "";
+            while (i < s.length && s[i] !== quote) buf += s[i++];
+            if (i < s.length && s[i] === quote) i++;
+            if (buf.trim()) tokens.push({ type: "TERM", val: buf.trim() });
+            continue;
+          }
+          const termParts = [];
+          while (i < s.length) {
+            if (s[i] === "(" || s[i] === ")") break;
+            if (/\s/.test(s[i])) {
+              i++;
+              continue;
+            }
+            const rest = s.slice(i);
+            const opMatch = rest.match(/^(and|or|not|exact)(?=\s|$|[()])/i);
+            if (opMatch) {
+              if (termParts.length > 0) break;
+              tokens.push({ type: opMatch[1].toUpperCase(), val: opMatch[1].toUpperCase() });
+              i += opMatch[1].length;
+              break;
+            }
+            let word = "";
+            while (i < s.length && !/\s|[()]/.test(s[i])) {
+              word += s[i++];
+            }
+            if (word) termParts.push(word);
+          }
+          if (termParts.length > 0) {
+            tokens.push({ type: "TERM", val: termParts.join(" ") });
+          }
+        }
+        return tokens;
+      }
+
+      function parseBoolAst(exprStr) {
+        const tokens = tokenizeExpr(exprStr);
+        let pos = 0;
+        function peek() { return tokens[pos] || null; }
+        function consume() { return tokens[pos++] || null; }
+
+        function parseOr() {
+          let node = parseAnd();
+          while (peek() && peek().type === "OR") {
+            consume();
+            const right = parseAnd();
+            node = { type: "OR", left: node, right };
+          }
+          return node;
+        }
+        function parseAnd() {
+          let node = parseNot();
+          while (peek()) {
+            if (peek().type === "AND") {
+              consume();
+              const right = parseNot();
+              node = { type: "AND", left: node, right };
+            } else if (peek().type === "TERM" || peek().type === "NOT" || peek().type === "(") {
+              const right = parseNot();
+              node = { type: "AND", left: node, right };
+            } else {
+              break;
+            }
+          }
+          return node;
+        }
+        function parseNot() {
+          if (peek() && peek().type === "NOT") {
+            consume();
+            return { type: "NOT", child: parseNot() };
+          }
+          return parsePrimary();
+        }
+        function parsePrimary() {
+          const tok = peek();
+          if (!tok) return { type: "TRUE" };
+          if (tok.type === "(") {
+            consume();
+            const inner = parseOr();
+            if (peek() && peek().type === ")") consume();
+            return inner;
+          }
+          if (tok.type === "TERM") {
+            consume();
+            return { type: "TERM", val: tok.val };
+          }
+          consume();
+          return { type: "TRUE" };
+        }
+        return tokens.length ? parseOr() : { type: "TRUE" };
+      }
+
+      function evalAst(node, fmtAttrNormSet) {
+        if (!node || node.type === "TRUE") return true;
+        if (node.type === "NOT") return !evalAst(node.child, fmtAttrNormSet);
+        if (node.type === "AND") return evalAst(node.left, fmtAttrNormSet) && evalAst(node.right, fmtAttrNormSet);
+        if (node.type === "OR") return evalAst(node.left, fmtAttrNormSet) || evalAst(node.right, fmtAttrNormSet);
+        if (node.type === "TERM") {
+          const tNorm = normFormatAttrName(node.val);
+          if (!tNorm) return true;
+          if (fmtAttrNormSet.has(tNorm)) return true;
+          if (!knownAttrNormSet.has(tNorm)) {
+            for (const a of fmtAttrNormSet) {
+              if (a.includes(tNorm)) return true;
+            }
+          }
+          return false;
+        }
+        return true;
+      }
+
+      let isExactMode = false;
+      function extractExactAndPositive(str) {
+        const toks = tokenizeExpr(str);
+        const kept = [];
+        const posTerms = [];
+        for (const t of toks) {
+          if (t.type === "EXACT") {
+            isExactMode = true;
+          } else {
+            kept.push(t);
+            if (t.type === "TERM") posTerms.push(normFormatAttrName(t.val));
+          }
+        }
+        return {
+          expr: kept.map((t) => (t.type === "TERM" ? `"${t.val.replace(/"/g, "")}"` : t.val)).join(" "),
+          posTerms: posTerms.filter(Boolean),
+        };
+      }
+
+      const chunks = splitTopLevelButNot(q);
+      const incInfo = chunks[0] ? extractExactAndPositive(chunks[0]) : { expr: "", posTerms: [] };
+      const includeAst = incInfo.expr ? parseBoolAst(incInfo.expr) : { type: "TRUE" };
+      const excludeAsts = chunks.slice(1).filter(Boolean).map((c) => {
+        const exInfo = extractExactAndPositive(c);
+        return exInfo.expr ? parseBoolAst(exInfo.expr) : { type: "TRUE" };
+      });
+      const allowedExactTerms = new Set(incInfo.posTerms);
+
+      return (fmt) => {
+        const fmtAttrNormList = String(fmt.attributes || "")
+          .split(",")
+          .map((x) => normFormatAttrName(x))
+          .filter(Boolean);
+        const fmtAttrNormSet = new Set(fmtAttrNormList);
+        if (!evalAst(includeAst, fmtAttrNormSet)) return false;
+        for (const exAst of excludeAsts) {
+          if (evalAst(exAst, fmtAttrNormSet)) return false;
+        }
+        if (isExactMode && allowedExactTerms.size > 0) {
+          if (seqExactOrder) {
+            if (fmtAttrNormList.length !== incInfo.posTerms.length) return false;
+            for (let i = 0; i < incInfo.posTerms.length; i++) {
+              const t = incInfo.posTerms[i];
+              const a = fmtAttrNormList[i];
+              const ok = a === t || (!knownAttrNormSet.has(t) && a.includes(t));
+              if (!ok) return false;
+            }
+            return true;
+          }
+          for (const a of fmtAttrNormSet) {
+            let ok = allowedExactTerms.has(a);
+            if (!ok) {
+              for (const t of allowedExactTerms) {
+                if (!knownAttrNormSet.has(t) && a.includes(t)) {
+                  ok = true;
+                  break;
+                }
+              }
+            }
+            if (!ok) return false;
+          }
+        }
+        return true;
+      };
+    }
+
     function renderFormats(data) {
       const container = document.getElementById("fmtListBody");
       const prevScroll = container.scrollTop;
+      if (state.isRerunningCategory) {
+        container.innerHTML = `<div class="exp-panel-loading"><span class="ng-spinner"></span><span>Re-running ${esc(state.rerunningCategory)}...</span></div>`;
+        return;
+      }
+      if (state.fmtViewMode === "global") {
+        const rawGlobals = data.global_formats || [];
+        const knownAttrNormSet = new Set(
+          (data.attributes || []).map((a) => normFormatAttrName(a.name)).filter(Boolean)
+        );
+        const hasRowFilters = hasAnyFmtRowFilter();
+        const gfList = hasRowFilters
+          ? rawGlobals.filter((g) => doesFormatMatchRows({ attributes: g.global_format }, knownAttrNormSet, false))
+          : rawGlobals;
+        const pill = document.getElementById("fmtCountPill");
+        if (pill) {
+          pill.textContent = hasRowFilters && gfList.length !== rawGlobals.length
+            ? `${fmtNum(gfList.length)}/${fmtNum(rawGlobals.length)}`
+            : `${fmtNum(gfList.length)}`;
+          pill.title = `${fmtNum(gfList.length)} Global Format(s)`;
+        }
+        if (!gfList.length) {
+          container.innerHTML = '<div class="empty-state">No Global Format analyzed yet. Click <strong>Analysis Formats</strong> in the top header to generate.</div>';
+          return;
+        }
+        const showCatPrefix = state.selectedCategories.size !== 1;
+        container.innerHTML = gfList.map((g) => {
+          const fmtStr = g.global_format_either || g.global_format || "(No attributes)";
+          const fmtHtml = esc(fmtStr).replace(/\bEither\b/g, '<span style="color:#7c3aed;font-weight:700;">Either</span>');
+          const agreeStr = `${Number(g.agreement_pct || 0).toFixed(1)}% agree`;
+          const prodStr = `${fmtNum(g.total_products || 0)} prods`;
+          const tip = [
+            `Category: ${g.category}`,
+            `Global Format: ${g.global_format}`,
+            g.global_format_either && g.global_format_either !== g.global_format ? `With Either: ${g.global_format_either}` : "",
+            g.core_attributes ? `Core (>=50%): ${g.core_attributes}` : "",
+            g.optional_attributes ? `Optional (<50%): ${g.optional_attributes}` : "",
+            `Order Agreement: ${agreeStr} across ${fmtNum(g.total_seq_formats)} sequence formats`,
+          ].filter(Boolean).join("\n");
+          return `
+            <div class="item-card fmt-card" title="${esc(tip)}">
+              <span class="fmt-item-title">${showCatPrefix ? `<strong style="color:#1e40af;">${esc(g.category)}:</strong> ` : ""}${fmtHtml}</span>
+              <span class="item-pills">
+                <span class="pill pill-green" title="Pairwise order agreement across Sequence Present formats">${esc(agreeStr)}</span>
+                <span class="pill pill-amber" title="${fmtNum(g.total_products || 0)} products • ${fmtNum(g.total_seq_formats || 0)} seq formats">${esc(prodStr)}</span>
+              </span>
+            </div>
+          `;
+        }).join("");
+        container.scrollTop = prevScroll;
+        return;
+      }
       const rawFmts = data.formats || [];
-      let fmts = rawFmts;
+      const knownAttrNormSet = new Set(
+        (data.attributes || []).map((a) => normFormatAttrName(a.name)).filter(Boolean)
+      );
+      const hasRowFilters = hasAnyFmtRowFilter();
+      let fmts = hasRowFilters
+        ? rawFmts.filter((f) => doesFormatMatchRows(f, knownAttrNormSet, Boolean(state.fmtSeq)))
+        : rawFmts;
       if (state.fmtSort === "asc" || state.fmtSort === "desc") {
         const dir = state.fmtSort === "asc" ? 1 : -1;
-        fmts = [...rawFmts].sort((a, b) => {
+        fmts = [...fmts].sort((a, b) => {
           const diff = getFormatAttrCount(a) - getFormatAttrCount(b);
           if (diff !== 0) return diff * dir;
           const cntDiff = Number(b.count || 0) - Number(a.count || 0);
@@ -1278,7 +2361,7 @@
       const totalScopeFormats = Number(data.total_scope_formats || fmts.length);
       const pill = document.getElementById("fmtCountPill");
 
-      if (state.selectedAttrs.size > 0 && fmts.length !== totalScopeFormats) {
+      if ((state.selectedAttrs.size > 0 || hasRowFilters) && fmts.length !== totalScopeFormats) {
         pill.textContent = `${fmtNum(fmts.length)}/${fmtNum(totalScopeFormats)}`;
         pill.title = `${fmtNum(fmts.length)} / ${fmtNum(totalScopeFormats)} formats matching current filters`;
       } else {
@@ -1408,7 +2491,8 @@
         state.attrSearch = "";
         state.q = "";
         state.op = "AND";
-        state.fmtMode = "contains_missing";
+        state.fmtMode = "present";
+        state.fmtSeq = false;
         state.missingMode = "all";
         state.unidentifiedMode = "all";
         state.matchedMode = "default";
@@ -1427,7 +2511,8 @@
         syncMissingToggle();
         syncUnidentifiedToggle();
         syncMatchedToggle();
-        syncFmtModeButtons("contains_missing");
+        syncFmtModeButtons("present");
+        syncFmtSeqButton();
         syncOpButtons("AND");
         loadExplorerView();
         return;
@@ -1864,6 +2949,10 @@
       syncFormatMatchUI(data);
       const container = document.getElementById("prodListBody");
       const prevScroll = container.scrollTop;
+      if (state.isRerunningCategory) {
+        container.innerHTML = `<div class="exp-panel-loading"><span class="ng-spinner"></span><span>Re-running ${esc(state.rerunningCategory)}...</span></div>`;
+        return;
+      }
       const prods = data.products || [];
       const showing = Number(data.showing_products || prods.length);
       const filteredTotal = Number(data.filtered_total_products || 0);
@@ -2048,12 +3137,58 @@
     }
 
     function updateResetButtons() {
+      const singleCat = state.selectedCategories.size === 1;
       document.getElementById("btnResetCategories").disabled =
         state.selectedCategories.size === 0 && !state.catSearch.trim();
       document.getElementById("btnResetAttrs").disabled =
-        state.selectedAttrs.size === 0 && !state.attrSearch.trim();
+        state.selectedAttrs.size === 0 && !state.attrSearch.trim() && !(state.attrPosMode && state.attrPosDirty);
       document.getElementById("btnResetFormats").disabled =
-        state.selectedFormats.size === 0;
+        state.selectedFormats.size === 0 && !hasAnyFmtRowFilter() && (state.fmtRows || []).length <= 1;
+      const posToggle = document.getElementById("attrPosToggle");
+      if (posToggle) {
+        const disabled = !singleCat || state.isRerunningCategory;
+        posToggle.disabled = disabled;
+        posToggle.checked = Boolean(state.attrPosMode && singleCat);
+        const wrap = document.getElementById("attrPosSwitchWrap");
+        if (wrap) wrap.style.opacity = disabled ? "0.5" : "1";
+      }
+      const btnPosSave = document.getElementById("btnAttrPosSave");
+      if (btnPosSave) {
+        btnPosSave.style.display = (state.attrPosMode && (state.attrPosDirty || state.attrPosSaving) && singleCat) ? "inline-flex" : "none";
+        btnPosSave.disabled = state.attrPosSaving || state.isRerunningCategory;
+        btnPosSave.innerHTML = state.attrPosSaving
+          ? '<span class="ng-spinner"></span><span>Saving...</span>'
+          : "Save";
+      }
+      const infoBar = document.getElementById("attrPosInfoBanner");
+      const infoTxt = document.getElementById("attrPosInfoText");
+      if (infoBar && infoTxt) {
+        if (state.attrPosInfoMsg) {
+          infoTxt.textContent = state.attrPosInfoMsg;
+          infoBar.style.display = "flex";
+        } else {
+          infoBar.style.display = "none";
+        }
+      }
+      const btnAnalyze = document.getElementById("btnAnalyzeFormats");
+      if (btnAnalyze) {
+        btnAnalyze.disabled = state.isAnalyzingFormats || state.isRerunningCategory;
+        btnAnalyze.innerHTML = state.isAnalyzingFormats
+          ? '<span class="ng-spinner"></span><span>Analyzing...</span>'
+          : "Analysis Formats";
+        btnAnalyze.title = state.selectedCategories.size > 0
+          ? `Analyze Sequence Present formats for selected (${state.selectedCategories.size}) category`
+          : "Analyze Sequence Present formats for all categories";
+      }
+      const btnRun = document.getElementById("btnExplorerRun");
+      if (btnRun) {
+        btnRun.disabled = !singleCat || state.isRerunningCategory;
+        btnRun.classList.toggle("is-running", state.isRerunningCategory);
+        btnRun.innerHTML = state.isRerunningCategory ? "Running..." : "&#9654; Run";
+        btnRun.title = singleCat
+          ? `Re-run extraction for '${Array.from(state.selectedCategories)[0]}' only`
+          : "Select a single category to rerun extraction";
+      }
       const resetProdsBtn = document.getElementById("btnResetProducts");
       if (resetProdsBtn) {
         resetProdsBtn.disabled =
@@ -2097,6 +3232,15 @@
       state.prodFilterState = null;
       state.limit = 50;
       loadExplorerView();
+    }
+
+    function syncFmtSeqButton() {
+      const sw = document.getElementById("fmtTriSwitch");
+      const lbl = document.getElementById("fmtTriSwitchLabel");
+      const mode = state.fmtViewMode || (state.fmtSeq ? "sequence" : "grouped");
+      const labels = { sequence: "Sequence", global: "Global", grouped: "Grouped" };
+      if (sw) sw.setAttribute("data-mode", mode);
+      if (lbl) lbl.textContent = labels[mode] || "Sequence";
     }
 
     const OP_META = {
@@ -2296,6 +3440,13 @@
     });
 
     document.getElementById("btnResetAttrs").addEventListener("click", () => {
+      if (state.attrPosMode && state.attrPosDirty) {
+        state.attrPosDraft = [...state.attrPosOrig];
+        state.attrPosDirty = false;
+        if (state.lastData) renderAttributes(state.lastData);
+        updateResetButtons();
+        return;
+      }
       const hadSelectedAttrs = state.selectedAttrs.size > 0;
       state.selectedAttrs.clear();
       state.attrSearch = "";
@@ -2314,8 +3465,23 @@
       }
     });
 
+    renderFmtFilterRows();
+    document.addEventListener("click", (e) => {
+      const host = document.getElementById("fmtFilterRowsHost");
+      if (!host) return;
+      if (!e.target || !e.target.closest || !e.target.closest("[data-row-op-wrap]")) {
+        host.querySelectorAll("[data-row-op-menu]").forEach((m) => m.classList.remove("open"));
+        host.querySelectorAll("[data-row-op-btn]").forEach((b) => b.classList.remove("open"));
+      }
+    });
+
     document.getElementById("btnResetFormats").addEventListener("click", () => {
       state.selectedFormats.clear();
+      state.fmtRows = [{ id: 1, op: "AND", attrs: [], text: "" }];
+      state.fmtActiveRowId = 1;
+      state.fmtNextRowId = 2;
+      renderFmtFilterRows();
+      syncAllSearchClearButtons();
       state.prodFilterState = null;
       state.limit = 50;
       loadExplorerView();
@@ -2767,8 +3933,22 @@
       if (catMultiToggle) catMultiToggle.checked = false;
       document.getElementById("catSearchInput").value = "";
       state.op = "AND";
-      state.fmtMode = "contains_missing";
+      state.fmtMode = "present";
+      state.fmtViewMode = "sequence";
+      state.fmtSeq = true;
       state.fmtSort = "default";
+      state.fmtRows = [{ id: 1, op: "AND", attrs: [], text: "" }];
+      state.fmtActiveRowId = 1;
+      state.fmtNextRowId = 2;
+      renderFmtFilterRows();
+      state.attrOptUsedOnly = false;
+      const optUsedToggle = document.getElementById("attrOptUsedToggle");
+      if (optUsedToggle) optUsedToggle.checked = false;
+      state.attrPosMode = false;
+      state.attrPosDraft = [];
+      state.attrPosOrig = [];
+      state.attrPosDirty = false;
+      state.attrPosInfoMsg = "";
       state.missingMode = "all";
       state.unidentifiedMode = "all";
       state.matchedMode = "default";
@@ -2792,7 +3972,8 @@
       syncUnidentifiedToggle();
       syncMatchedToggle();
       syncFormatMatchUI(state.lastData);
-      syncFmtModeButtons("contains_missing");
+      syncFmtModeButtons("present");
+      syncFmtSeqButton();
       syncOpButtons("AND");
       resetDownstreamFiltersOnCategoryChange();
       loadExplorerView();
@@ -2813,6 +3994,195 @@
         updateFormatSortHeader();
       }
     });
+
+    // Attributes Pos mode, Save, Info dismiss, and single-category Run
+    const attrOptUsedToggle = document.getElementById("attrOptUsedToggle");
+    if (attrOptUsedToggle) {
+      attrOptUsedToggle.addEventListener("change", (e) => {
+        state.attrOptUsedOnly = Boolean(e.target.checked);
+        state.attrOptionLimit = 200;
+        if (state.expandedAttr) {
+          ensureAttrOptionsLoaded(state.expandedAttr);
+        }
+        if (getActiveOptionModeQuery() && state.lastData && Array.isArray(state.lastData.attributes)) {
+          const counts = (state.attrOptionSearchResult && state.attrOptionSearchResult.counts) || {};
+          for (const a of state.lastData.attributes) {
+            if (counts[String(a.name).toLowerCase()] > 0) {
+              ensureAttrOptionsLoaded(a.name);
+            }
+          }
+        }
+        if (state.lastData) {
+          renderAttributes(state.lastData);
+        }
+      });
+    }
+
+    const attrPosToggle = document.getElementById("attrPosToggle");
+    if (attrPosToggle) {
+      attrPosToggle.addEventListener("change", (e) => {
+        if (state.selectedCategories.size !== 1 || state.isRerunningCategory) {
+          attrPosToggle.checked = false;
+          return;
+        }
+        state.attrPosMode = Boolean(e.target.checked);
+        if (!state.attrPosMode) {
+          state.attrPosDirty = false;
+          state.attrPosDraft = [];
+        }
+        if (state.lastData) renderAttributes(state.lastData);
+        updateResetButtons();
+      });
+    }
+
+    const btnAttrPosSave = document.getElementById("btnAttrPosSave");
+    if (btnAttrPosSave) {
+      btnAttrPosSave.addEventListener("click", async () => {
+        if (state.selectedCategories.size !== 1 || !state.attrPosDirty || state.attrPosSaving) return;
+        const cat = Array.from(state.selectedCategories)[0];
+        state.attrPosSaving = true;
+        updateResetButtons();
+        try {
+          const res = await fetch("/api/explorer-attr-positions", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ category: cat, ordered_attributes: state.attrPosDraft }),
+          });
+          const d = await res.json();
+          if (!res.ok || !d.ok) {
+            alert((d && d.error) || "Failed to save positions.");
+          } else {
+            state.attrPosDirty = false;
+            state.attrPosInfoMsg = d.message || `Saved positions for '${cat}'. Click Run in header to re-process this category.`;
+            await loadExplorerView();
+          }
+        } catch (err) {
+          alert("Network error while saving positions.");
+        } finally {
+          state.attrPosSaving = false;
+          updateResetButtons();
+        }
+      });
+    }
+
+    const btnClosePosInfo = document.getElementById("btnCloseAttrPosInfo");
+    if (btnClosePosInfo) {
+      btnClosePosInfo.addEventListener("click", () => {
+        state.attrPosInfoMsg = "";
+        updateResetButtons();
+      });
+    }
+
+    let explorerRerunTimer = null;
+    async function pollExplorerRerun() {
+      try {
+        const res = await fetch("/api/explorer-rerun-status");
+        const d = await res.json();
+        const job = d && d.job;
+        if (!job) return;
+        if (!job.running) {
+          clearInterval(explorerRerunTimer);
+          explorerRerunTimer = null;
+          state.isRerunningCategory = false;
+          state.rerunningCategory = "";
+          if (job.error) {
+            alert("Rerun failed: " + job.error);
+          } else {
+            state.attrPosInfoMsg = "";
+          }
+          await loadExplorerView();
+        }
+      } catch (_err) {
+        /* keep polling */
+      }
+    }
+
+    const btnExplorerRun = document.getElementById("btnExplorerRun");
+    if (btnExplorerRun) {
+      btnExplorerRun.addEventListener("click", async () => {
+        if (state.selectedCategories.size !== 1 || state.isRerunningCategory) return;
+        const cat = Array.from(state.selectedCategories)[0];
+        state.isRerunningCategory = true;
+        state.rerunningCategory = cat;
+        if (state.lastData) renderAll(state.lastData);
+        updateResetButtons();
+        try {
+          const res = await fetch("/api/explorer-rerun-category", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ category: cat }),
+          });
+          const d = await res.json();
+          if (!res.ok || !d.ok) {
+            state.isRerunningCategory = false;
+            state.rerunningCategory = "";
+            alert((d && d.error) || "Unable to start category rerun.");
+            if (state.lastData) renderAll(state.lastData);
+            updateResetButtons();
+            return;
+          }
+          if (explorerRerunTimer) clearInterval(explorerRerunTimer);
+          explorerRerunTimer = setInterval(pollExplorerRerun, 450);
+        } catch (err) {
+          state.isRerunningCategory = false;
+          state.rerunningCategory = "";
+          alert("Network error starting category rerun.");
+          if (state.lastData) renderAll(state.lastData);
+          updateResetButtons();
+        }
+      });
+    }
+
+    // Analysis Formats button (all categories if none selected, else selected categories only)
+    const btnAnalyzeFormats = document.getElementById("btnAnalyzeFormats");
+    if (btnAnalyzeFormats) {
+      btnAnalyzeFormats.addEventListener("click", async () => {
+        if (state.isAnalyzingFormats || state.isRerunningCategory) return;
+        state.isAnalyzingFormats = true;
+        updateResetButtons();
+        try {
+          const cats = Array.from(state.selectedCategories || []);
+          const res = await fetch("/api/explorer-analyze-formats", {
+            method: "POST",
+            headers: { "Content-Type": "application/json" },
+            body: JSON.stringify({ categories: cats }),
+          });
+          const d = await res.json();
+          if (!res.ok || !d.ok) {
+            alert((d && d.error) || "Failed to analyze formats.");
+          } else {
+            await loadExplorerView();
+          }
+        } catch (err) {
+          alert("Network error while analyzing formats.");
+        } finally {
+          state.isAnalyzingFormats = false;
+          updateResetButtons();
+        }
+      });
+    }
+
+    // 3-state slide switch: Sequence (left, default) -> Grouped (middle) -> Global (right)
+    const fmtTriSwitch = document.getElementById("fmtTriSwitch");
+    if (fmtTriSwitch) {
+      fmtTriSwitch.addEventListener("click", () => {
+        const order = ["sequence", "grouped", "global"];
+        const idx = order.indexOf(state.fmtViewMode || "sequence");
+        const nextMode = order[(idx + 1) % order.length];
+        state.fmtViewMode = nextMode;
+        state.fmtSeq = nextMode === "sequence";
+        syncFmtSeqButton();
+        state.selectedFormats.clear();
+        state.prodFilterState = null;
+        state.limit = 50;
+        if (nextMode === "global" && state.lastData) {
+          renderFormats(state.lastData);
+          updateResetButtons();
+          return;
+        }
+        loadExplorerView();
+      });
+    }
 
     // Format mode dropdown (Present / All / Missing)
     (function initFmtModeDropdown() {
@@ -2908,7 +4278,26 @@
         item.addEventListener("click", (e) => {
           e.stopPropagation();
           closeMenu();
-          setOp(opKey);
+          if (state.fmtBuilderActive) {
+            const opTokenMap = {
+              "AND": "AND",
+              "OR": "OR",
+              "EXACT": "EXACT",
+              "BUT NOT": "BUT NOT",
+              "NOT AND": "BUT NOT",
+              "NOT OR": "NOT",
+            };
+            const mapped = opTokenMap[opKey] || opKey;
+            state.fmtQueryTokens.push({ kind: "op", val: mapped });
+            renderFmtQueryTokens();
+            syncAllSearchClearButtons();
+            if (state.lastData) renderFormats(state.lastData);
+            updateResetButtons();
+            const inp = document.getElementById("fmtSearchInput");
+            if (inp) inp.focus();
+            return;
+          }
+          setOp(opKey === "BUT NOT" ? "NOT AND" : opKey);
         });
       });
 

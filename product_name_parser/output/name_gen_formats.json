@@ -207,7 +207,7 @@
     ]
   },
   "global_rule": {
-    "is_global": false,
+    "is_global": true,
     "direction": "top_to_bottom",
     "rows": [
       {
@@ -225,6 +225,39 @@
           {
             "type": "attr",
             "value": "Collection"
+          }
+        ]
+      },
+      {
+        "id": "row_1x8au82",
+        "position": 2,
+        "required": true,
+        "tokens": [
+          {
+            "type": "attr",
+            "value": "Material"
+          },
+          {
+            "type": "or"
+          },
+          {
+            "type": "attr",
+            "value": "PType"
+          }
+        ]
+      },
+      {
+        "id": "row_cb64e24",
+        "position": 3,
+        "required": true,
+        "tokens": [
+          {
+            "type": "connector",
+            "value": "in"
+          },
+          {
+            "type": "attr",
+            "value": "Color"
           }
         ]
       }

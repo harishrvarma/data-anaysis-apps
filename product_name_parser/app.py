@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import csv
+import hashlib
 import html
 import json
 import os
@@ -52,7 +53,14 @@ from .config import (
     OUTPUT_DIR,
 )
 from .extractor import ProductAttributeExtractor, compute_unidentified_words_and_spans, find_value_spans_in_name
-from .file_handler import _sanitize_excel_cell, detect_product_columns, load_attribute_master, load_product_master
+from .file_handler import (
+    _sanitize_excel_cell,
+    detect_product_columns,
+    export_all_products_csv,
+    export_styled_xlsx,
+    load_attribute_master,
+    load_product_master,
+)
 from .format_identifier import _missing_format_id_from_index, sort_attributes_general_order
 from .matching import (
     _MATCH_GLUE_WORDS,
@@ -516,6 +524,280 @@ def _get_category_attr_rules_meta() -> Tuple[Dict[str, Dict[str, str]], Dict[str
         return ph_map, tol_map
 
 
+def _get_category_attr_positions_map(category: str) -> Dict[str, int]:
+    """Return `{attr_name_lower: int_position}` for `category` from `1sb-category_attributes.xlsx`."""
+    cat_s = str(category or "").strip()
+    if not cat_s:
+        return {}
+    _attr_p, cat_attrs_path, _prod_p = _find_detail_source_files()
+    if cat_attrs_path is None or not cat_attrs_path.exists():
+        return {}
+    try:
+        df = load_attribute_master(cat_attrs_path)
+    except Exception:
+        return {}
+    if df is None or df.empty:
+        return {}
+
+    cols = {str(c).strip().lower(): str(c) for c in df.columns}
+    cat_col = cols.get("category") or cols.get("category path")
+    aname_col = cols.get("attribute name") or cols.get("attribute_name")
+    pos_col = cols.get("position")
+    if not (cat_col and aname_col and pos_col):
+        return {}
+
+    cat_low = cat_s.lower()
+    cat_leaf = cat_low.split("/")[-1].strip()
+    exact_map: Dict[str, int] = {}
+    leaf_map: Dict[str, int] = {}
+
+    for raw_c, raw_a, raw_p in zip(df[cat_col].tolist(), df[aname_col].tolist(), df[pos_col].tolist()):
+        c_val = str(raw_c or "").strip().lower()
+        a_val = str(raw_a or "").strip()
+        if not c_val or not a_val or raw_p is None or pd.isna(raw_p) or str(raw_p).strip() == "":
+            continue
+        try:
+            pos_int = int(float(raw_p))
+        except (TypeError, ValueError):
+            continue
+        a_low = a_val.lower()
+        mapped_lbl = APPROVED_ATTR_TO_EXTRACTED_LABEL.get(a_low, "").strip().lower()
+        if c_val == cat_low:
+            if a_low not in exact_map or pos_int < exact_map[a_low]:
+                exact_map[a_low] = pos_int
+            if mapped_lbl and (mapped_lbl not in exact_map or pos_int < exact_map[mapped_lbl]):
+                exact_map[mapped_lbl] = pos_int
+        elif c_val.split("/")[-1].strip() == cat_leaf:
+            if a_low not in leaf_map or pos_int < leaf_map[a_low]:
+                leaf_map[a_low] = pos_int
+            if mapped_lbl and (mapped_lbl not in leaf_map or pos_int < leaf_map[mapped_lbl]):
+                leaf_map[mapped_lbl] = pos_int
+
+    return exact_map if exact_map else leaf_map
+
+
+_EXPLORER_RERUN_LOCK = threading.Lock()
+_EXPLORER_RERUN_JOB_ID = 0
+_EXPLORER_RERUN_STATE: Dict[str, Any] = {
+    "running": False,
+    "job_id": 0,
+    "category": "",
+    "message": "",
+    "error": "",
+    "finished_at": "",
+}
+
+
+def _run_explorer_single_category_thread(category: str, job_id: int) -> None:
+    """Re-run attribute extraction for ONLY `category`, preserving all other categories untouched."""
+    try:
+        attributes_path, cat_attrs_path, products_path = _find_detail_source_files()
+        if not (attributes_path and attributes_path.exists() and products_path and products_path.exists()):
+            raise RuntimeError("Missing attributes or enabled_products source file.")
+
+        attributes_df = load_attribute_master(attributes_path)
+        cat_attrs_df = load_attribute_master(cat_attrs_path) if (cat_attrs_path and cat_attrs_path.exists()) else None
+        products_df, meta = load_product_master(products_path)
+        det = meta["detected_columns"]
+
+        cat_col = det["category_col"]
+        cat_path_col = det.get("category_path_col")
+        target_low = category.strip().lower()
+        target_leaf = target_low.split("/")[-1].strip()
+
+        def _row_matches_cat(row_cat: Any, row_path: Any) -> bool:
+            c1 = str(row_cat or "").strip().lower()
+            c2 = str(row_path or "").strip().lower()
+            return (c1 == target_low) or (c2 == target_low) or (c1.split("/")[-1].strip() == target_leaf)
+
+        cat_vals = products_df[cat_col].tolist() if (cat_col and cat_col in products_df.columns) else [""] * len(products_df)
+        path_vals = products_df[cat_path_col].tolist() if (cat_path_col and cat_path_col in products_df.columns) else [""] * len(products_df)
+        mask = [_row_matches_cat(rc, rp) for rc, rp in zip(cat_vals, path_vals)]
+        cat_prods_df = products_df[mask].reset_index(drop=True)
+        if cat_prods_df.empty:
+            raise RuntimeError(f"No products found for category '{category}'.")
+
+        ignored_words = {w.lower() for w in _load_ignored_derived_words()}
+        cfg = ExtractionConfig(enable_fuzzy=True, fuzzy_threshold=0.86, ignored_derived_words=ignored_words)
+
+        res = run_extraction_pipeline(
+            products_df=cat_prods_df,
+            attributes_df=attributes_df,
+            name_col=det["name_col"],
+            brand_col=det["brand_col"],
+            category_col=det["category_col"],
+            category_path_col=cat_path_col,
+            web_id_col=det["web_id_col"],
+            approved_df=cat_attrs_df,
+            config=cfg,
+        )
+
+        p_all = OUTPUT_DIR / "all_products_extraction.csv"
+        p_mapped = OUTPUT_DIR / "category-wise-name-formats-mapped-attributes.xlsx"
+        p_all_attrs = OUTPUT_DIR / "category-wise-name-formats-all-attributes.xlsx"
+        p_fmt_rec = OUTPUT_DIR / "format-records.xlsx"
+
+        if p_all.exists():
+            df_existing = pd.read_csv(p_all, dtype=str, keep_default_na=False)
+            other_mask = df_existing["Category"].astype(str).str.strip().str.lower() != target_low
+            df_others = df_existing[other_mask].copy()
+
+            # Preserve existing global Format ID / Missing Format ID mappings from other categories
+            app_sig_to_fid: Dict[str, str] = {}
+            miss_sig_to_mfid: Dict[str, str] = {}
+            max_f = 0
+            max_mf = 0
+            for fid_v, attr_v in zip(df_others["Format ID"].tolist(), df_others["Attributes"].tolist()):
+                f_s = str(fid_v or "").strip()
+                a_s = str(attr_v or "").strip()
+                if f_s and a_s not in app_sig_to_fid:
+                    app_sig_to_fid[a_s] = f_s
+                if f_s.startswith("F") and f_s[1:].isdigit():
+                    max_f = max(max_f, int(f_s[1:]))
+            if "Missing Format ID" in df_others.columns and "Missing Attributes" in df_others.columns:
+                for mfid_v, mattr_v in zip(df_others["Missing Format ID"].tolist(), df_others["Missing Attributes"].tolist()):
+                    mf_s = str(mfid_v or "").strip()
+                    ma_s = str(mattr_v or "").strip()
+                    if mf_s and ma_s not in miss_sig_to_mfid:
+                        miss_sig_to_mfid[ma_s] = mf_s
+                    if mf_s.startswith("MF") and mf_s[2:].isdigit():
+                        max_mf = max(max_mf, int(mf_s[2:]))
+
+            df_new_cat = res.all_products_df.copy()
+            fid_remap: Dict[str, str] = {}
+            new_fids: List[str] = []
+            for old_fid, attr_v in zip(df_new_cat["Format ID"].tolist(), df_new_cat["Attributes"].tolist()):
+                old_s = str(old_fid or "").strip()
+                a_s = str(attr_v or "").strip()
+                if a_s in app_sig_to_fid:
+                    new_fid = app_sig_to_fid[a_s]
+                else:
+                    max_f += 1
+                    new_fid = f"F{max_f:03d}"
+                    app_sig_to_fid[a_s] = new_fid
+                fid_remap[old_s] = new_fid
+                new_fids.append(new_fid)
+            df_new_cat["Format ID"] = new_fids
+
+            mfid_remap: Dict[str, str] = {}
+            if "Missing Format ID" in df_new_cat.columns and "Missing Attributes" in df_new_cat.columns:
+                new_mfids: List[str] = []
+                for old_mfid, mattr_v in zip(df_new_cat["Missing Format ID"].tolist(), df_new_cat["Missing Attributes"].tolist()):
+                    old_ms = str(old_mfid or "").strip()
+                    if not old_ms:
+                        new_mfids.append("")
+                        continue
+                    ma_s = str(mattr_v or "").strip()
+                    if ma_s in miss_sig_to_mfid:
+                        new_mfid = miss_sig_to_mfid[ma_s]
+                    else:
+                        max_mf += 1
+                        new_mfid = f"MF{max_mf:03d}"
+                        miss_sig_to_mfid[ma_s] = new_mfid
+                    mfid_remap[old_ms] = new_mfid
+                    new_mfids.append(new_mfid)
+                df_new_cat["Missing Format ID"] = new_mfids
+
+            combined_all = pd.concat([df_others, df_new_cat], ignore_index=True)
+            export_all_products_csv(combined_all, p_all)
+
+            # Update category-wise-name-formats-mapped-attributes.xlsx (only target category)
+            new_cat_mapped = res.category_patterns_df.copy()
+            if not new_cat_mapped.empty and "Format ID" in new_cat_mapped.columns:
+                new_cat_mapped["Format ID"] = new_cat_mapped["Format ID"].map(lambda x: fid_remap.get(str(x).strip(), str(x).strip()))
+            if p_mapped.exists():
+                df_m_ex = pd.read_excel(p_mapped, keep_default_na=False)
+                df_m_oth = df_m_ex[df_m_ex["Category"].astype(str).str.strip().str.lower() != target_low]
+                df_m_out = pd.concat([df_m_oth, new_cat_mapped], ignore_index=True)
+            else:
+                df_m_out = new_cat_mapped
+            export_styled_xlsx(df_m_out, "Category Mapped Formats", p_mapped)
+
+            # Update category-wise-name-formats-all-attributes.xlsx (only target category)
+            new_cat_all = res.category_all_patterns_df.copy()
+            if not new_cat_all.empty and "Format ID" in new_cat_all.columns:
+                new_cat_all["Format ID"] = new_cat_all["Format ID"].map(
+                    lambda x: mfid_remap.get(str(x).strip(), fid_remap.get(str(x).strip(), str(x).strip()))
+                )
+            if p_all_attrs.exists():
+                df_a_ex = pd.read_excel(p_all_attrs, keep_default_na=False)
+                df_a_oth = df_a_ex[df_a_ex["Category"].astype(str).str.strip().str.lower() != target_low]
+                df_a_out = pd.concat([df_a_oth, new_cat_all], ignore_index=True).fillna("")
+            else:
+                df_a_out = new_cat_all.fillna("")
+            export_styled_xlsx(df_a_out, "Category All Formats", p_all_attrs)
+
+            # Rebuild format-records.xlsx totals cleanly from updated combined_all
+            rec_rows: List[Dict[str, Any]] = []
+            app_counts = combined_all.groupby(["Format ID", "Attributes"], as_index=False).size()
+            for _, rr in app_counts.iterrows():
+                attrs_str = str(rr["Attributes"]).strip()
+                attr_cnt = len([a for a in attrs_str.split(" + ") if a.strip()]) if attrs_str else 0
+                rec_rows.append({
+                    "Format ID": rr["Format ID"],
+                    "Format Type": "Approved",
+                    "Attributes": attrs_str,
+                    "Unapproved Attributes": "",
+                    "Attribute Used Count": attr_cnt,
+                    "Total Products": int(rr["size"]),
+                })
+            if "Missing Format ID" in combined_all.columns and "Missing Attributes" in combined_all.columns:
+                df_m_sub = combined_all[combined_all["Missing Format ID"].astype(str).str.strip() != ""]
+                if not df_m_sub.empty:
+                    group_cols = ["Missing Format ID", "Missing Attributes"]
+                    has_unapp = "Unapproved Attributes" in df_m_sub.columns
+                    if has_unapp:
+                        m_counts = df_m_sub.groupby(group_cols, as_index=False).agg(
+                            size=("Missing Format ID", "size"),
+                            unapp=("Unapproved Attributes", "first"),
+                        )
+                    else:
+                        m_counts = df_m_sub.groupby(group_cols, as_index=False).size()
+                    for _, rr in m_counts.iterrows():
+                        m_attrs_str = str(rr["Missing Attributes"]).strip()
+                        m_attr_cnt = len([a for a in m_attrs_str.split(" + ") if a.strip()]) if m_attrs_str else 0
+                        unapp_str = str(rr["unapp"]).strip() if has_unapp else ""
+                        rec_rows.append({
+                            "Format ID": rr["Missing Format ID"],
+                            "Format Type": "Missing",
+                            "Attributes": m_attrs_str,
+                            "Unapproved Attributes": unapp_str,
+                            "Attribute Used Count": m_attr_cnt,
+                            "Total Products": int(rr["size"]),
+                        })
+            df_rec_out = pd.DataFrame(
+                rec_rows,
+                columns=["Format ID", "Format Type", "Attributes", "Unapproved Attributes", "Attribute Used Count", "Total Products"],
+            )
+            if not df_rec_out.empty:
+                df_rec_out = df_rec_out.sort_values(["Format Type", "Total Products", "Format ID"], ascending=[True, False, True]).reset_index(drop=True)
+            export_styled_xlsx(df_rec_out, "Format Records", p_fmt_rec)
+        else:
+            save_all_outputs(res, output_dir=OUTPUT_DIR)
+
+        _invalidate_explorer_cache()
+        with _EXPLORER_RERUN_LOCK:
+            if _EXPLORER_RERUN_STATE["job_id"] == job_id:
+                _EXPLORER_RERUN_STATE.update(
+                    {
+                        "running": False,
+                        "message": f"Re-extracted {len(cat_prods_df):,} products for '{category}'.",
+                        "error": "",
+                        "finished_at": time.strftime("%Y-%m-%d %H:%M:%S"),
+                    }
+                )
+    except Exception as exc:
+        with _EXPLORER_RERUN_LOCK:
+            if _EXPLORER_RERUN_STATE["job_id"] == job_id:
+                _EXPLORER_RERUN_STATE.update(
+                    {
+                        "running": False,
+                        "error": str(exc),
+                        "message": f"Error: {exc}",
+                    }
+                )
+
+
 def _get_category_assigned_attrs_map() -> Tuple[Dict[str, Set[str]], Dict[str, Set[str]]]:
     """Return cached (assigned_exact, assigned_leaf) attribute sets per category."""
     _get_category_attr_rules_meta()
@@ -932,10 +1214,61 @@ def _ensure_missing_format_columns(df_all: pd.DataFrame, persist_path: Optional[
     return df_all
 
 
+def _ordered_seq_attrs(
+    pname: str,
+    d_obj: Optional[Dict[str, Any]],
+    o_obj: Optional[Dict[str, Any]],
+    fallback_str: str,
+) -> List[str]:
+    """Return attribute names in their original left-to-right appearance order in `Product Name`."""
+    pairs: List[Tuple[str, str]] = []
+    seen_k: Set[str] = set()
+    for obj in (d_obj, o_obj):
+        if not isinstance(obj, dict):
+            continue
+        for k, v in obj.items():
+            ks = str(k or "").strip()
+            if not ks:
+                continue
+            kl = ks.lower()
+            if kl in seen_k:
+                continue
+            seen_k.add(kl)
+            pairs.append((ks, str(v or "").strip()))
+
+    if not pairs:
+        return [p.strip() for p in str(fallback_str or "").split(",") if p.strip()]
+
+    if not o_obj:
+        # Data dict alone is already extracted in left-to-right sequence
+        return [k for k, _v in pairs]
+
+    pname_low = html.unescape(str(pname or "")).lower()
+    total_len = len(pname_low) + 1000
+    indexed: List[Tuple[int, int, str]] = []
+    for idx, (ks, vs) in enumerate(pairs):
+        v_low = html.unescape(vs).lower()
+        pos = pname_low.find(v_low) if v_low else -1
+        if pos < 0 and v_low:
+            # Fallback to first word match if multi-word value was normalized
+            first_w = v_low.split()[0] if v_low.split() else ""
+            if first_w:
+                pos = pname_low.find(first_w)
+        indexed.append((pos if pos >= 0 else total_len + idx, idx, ks))
+    indexed.sort(key=lambda item: (item[0], item[1]))
+    return [ks for _p, _i, ks in indexed]
+
+
 def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
-    """Single-pass aggregation building instant lookup tables for all 3 format modes."""
+    """Single-pass aggregation building instant lookup tables for all 3 format modes (clubbed & sequence)."""
     cat_mode_buckets: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {}
     glob_mode_buckets: Dict[str, Dict[str, Dict[str, Any]]] = {
+        "present": {},
+        "contains_missing": {},
+        "missing": {},
+    }
+    cat_seq_buckets: Dict[str, Dict[str, Dict[str, Dict[str, Any]]]] = {}
+    glob_seq_buckets: Dict[str, Dict[str, Dict[str, Any]]] = {
         "present": {},
         "contains_missing": {},
         "missing": {},
@@ -949,6 +1282,7 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
     attr_red_lists: Dict[str, List[int]] = {}
 
     cats_iter = df_all["Category"].tolist()
+    pnames_iter = df_all["Product Name"].tolist() if "Product Name" in df_all.columns else [""] * len(df_all)
     fids_iter = df_all["Format ID"].tolist()
     attrs_iter = df_all["Attributes"].tolist()
     mfids_iter = df_all["Missing Format ID"].tolist()
@@ -956,18 +1290,41 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
     uattrs_iter = df_all["Unapproved Attributes"].tolist()
     has_miss_iter = df_all["_has_missing"].tolist()
     data_iter = df_all["Data"].tolist() if "Data" in df_all.columns else ["{}"] * len(df_all)
+    other_iter = df_all["other_attributes"].tolist() if "other_attributes" in df_all.columns else ["{}"] * len(df_all)
     mm_iter = df_all["Match Map"].tolist() if "Match Map" in df_all.columns else ["{}"] * len(df_all)
 
-    for pos, (cat, fid, attr_s, mfid, mattr_s, uattr_s, is_miss, raw_d, raw_mm) in enumerate(zip(
-        cats_iter, fids_iter, attrs_iter, mfids_iter, mattrs_iter, uattrs_iter, has_miss_iter, data_iter, mm_iter
+    seq_present_fids: List[str] = []
+    seq_miss_fids: List[str] = []
+    seq_effective_fids: List[str] = []
+
+    for pos, (cat, pname, fid, attr_s, mfid, mattr_s, uattr_s, is_miss, raw_d, raw_o, raw_mm) in enumerate(zip(
+        cats_iter, pnames_iter, fids_iter, attrs_iter, mfids_iter, mattrs_iter, uattrs_iter, has_miss_iter, data_iter, other_iter, mm_iter
     )):
         s_d = str(raw_d or "").strip()
-        s_mm = str(raw_mm or "").strip()
-        if s_d and s_d not in {"{}", "null", "None", "nan"} and s_mm and s_mm not in {"{}", "null", "None", "nan"}:
+        d_obj: Optional[Dict[str, Any]] = None
+        if s_d and s_d not in {"{}", "null", "None", "nan"}:
             try:
-                d_obj = json.loads(s_d)
+                parsed_d = json.loads(s_d)
+                if isinstance(parsed_d, dict):
+                    d_obj = parsed_d
+            except Exception:
+                d_obj = None
+
+        s_o = str(raw_o or "").strip()
+        o_obj: Optional[Dict[str, Any]] = None
+        if s_o and s_o not in {"{}", "null", "None", "nan"}:
+            try:
+                parsed_o = json.loads(s_o)
+                if isinstance(parsed_o, dict):
+                    o_obj = parsed_o
+            except Exception:
+                o_obj = None
+
+        s_mm = str(raw_mm or "").strip()
+        if d_obj is not None and s_mm and s_mm not in {"{}", "null", "None", "nan"}:
+            try:
                 mm_obj = json.loads(s_mm)
-                if isinstance(d_obj, dict) and isinstance(mm_obj, dict):
+                if isinstance(mm_obj, dict):
                     d_keys_low = {str(k).strip().lower() for k in d_obj.keys() if str(k).strip()}
                     for mk, mv in mm_obj.items():
                         mkl = str(mk).strip().lower()
@@ -986,13 +1343,21 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
         if c_buckets is None:
             c_buckets = {"present": {}, "contains_missing": {}, "missing": {}}
             cat_mode_buckets[cat_s] = c_buckets
+            cat_seq_buckets[cat_s] = {"present": {}, "contains_missing": {}, "missing": {}}
             cat_approved_attrs[cat_s] = set()
             cat_unapproved_attrs[cat_s] = set()
             cat_missing_count[cat_s] = 0
+        cs_buckets = cat_seq_buckets[cat_s]
 
         app_parts = [p.strip() for p in attr_str.split(",") if p.strip()]
         cat_approved_attrs[cat_s].update(app_parts)
         glob_approved_attrs.update(app_parts)
+
+        # Sequence format keys (unclubbed left-to-right attribute order)
+        seq_pres_list = _ordered_seq_attrs(pname, d_obj, None, attr_str)
+        seq_pres_str = ", ".join(seq_pres_list)
+        seq_pres_fid = "SEQ_" + hashlib.sha1(("P::" + seq_pres_str).encode("utf-8")).hexdigest()[:10]
+        seq_present_fids.append(seq_pres_fid)
 
         # 1. Present mode (always uses approved Format ID)
         for bucket in (c_buckets["present"], glob_mode_buckets["present"]):
@@ -1008,6 +1373,19 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
             else:
                 entry["count"] += 1
 
+        for bucket in (cs_buckets["present"], glob_seq_buckets["present"]):
+            entry = bucket.get(seq_pres_fid)
+            if entry is None:
+                bucket[seq_pres_fid] = {
+                    "format_id": seq_pres_fid,
+                    "format_type": "Approved",
+                    "attributes": seq_pres_str,
+                    "unapproved_set": set(),
+                    "count": 1,
+                }
+            else:
+                entry["count"] += 1
+
         # 2. Contains Missing & Missing modes
         if is_miss:
             glob_missing_count += 1
@@ -1016,6 +1394,12 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
             mattr_str = str(mattr_s or "")
             u_parts = [p.strip() for p in str(uattr_s or "").split(",") if p.strip()]
             cat_unapproved_attrs[cat_s].update(u_parts)
+
+            seq_miss_list = _ordered_seq_attrs(pname, d_obj, o_obj, mattr_str)
+            seq_miss_str = ", ".join(seq_miss_list)
+            seq_miss_fid = "SEQM_" + hashlib.sha1(("M::" + seq_miss_str).encode("utf-8")).hexdigest()[:10]
+            seq_miss_fids.append(seq_miss_fid)
+            seq_effective_fids.append(seq_miss_fid)
 
             for bucket in (
                 c_buckets["contains_missing"],
@@ -1036,7 +1420,29 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
                     entry["count"] += 1
                     if u_parts:
                         entry["unapproved_set"].update(u_parts)
+
+            for bucket in (
+                cs_buckets["contains_missing"],
+                cs_buckets["missing"],
+                glob_seq_buckets["contains_missing"],
+                glob_seq_buckets["missing"],
+            ):
+                entry = bucket.get(seq_miss_fid)
+                if entry is None:
+                    bucket[seq_miss_fid] = {
+                        "format_id": seq_miss_fid,
+                        "format_type": "Missing",
+                        "attributes": seq_miss_str,
+                        "unapproved_set": set(u_parts),
+                        "count": 1,
+                    }
+                else:
+                    entry["count"] += 1
+                    if u_parts:
+                        entry["unapproved_set"].update(u_parts)
         else:
+            seq_miss_fids.append("")
+            seq_effective_fids.append(seq_pres_fid)
             for bucket in (c_buckets["contains_missing"], glob_mode_buckets["contains_missing"]):
                 entry = bucket.get(fid_s)
                 if entry is None:
@@ -1049,6 +1455,22 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
                     }
                 else:
                     entry["count"] += 1
+            for bucket in (cs_buckets["contains_missing"], glob_seq_buckets["contains_missing"]):
+                entry = bucket.get(seq_pres_fid)
+                if entry is None:
+                    bucket[seq_pres_fid] = {
+                        "format_id": seq_pres_fid,
+                        "format_type": "Approved",
+                        "attributes": seq_pres_str,
+                        "unapproved_set": set(),
+                        "count": 1,
+                    }
+                else:
+                    entry["count"] += 1
+
+    df_all["_seq_present_fid"] = seq_present_fids
+    df_all["_seq_miss_fid"] = seq_miss_fids
+    df_all["_seq_effective_fid"] = seq_effective_fids
 
     def _finalize_bucket(bucket: Dict[str, Dict[str, Any]]) -> List[Dict[str, Any]]:
         rows = []
@@ -1070,6 +1492,11 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
         cat_s: {m: _finalize_bucket(b) for m, b in m_dict.items()}
         for cat_s, m_dict in cat_mode_buckets.items()
     }
+    global_seq_modes = {m: _finalize_bucket(b) for m, b in glob_seq_buckets.items()}
+    cat_seq_modes = {
+        cat_s: {m: _finalize_bucket(b) for m, b in m_dict.items()}
+        for cat_s, m_dict in cat_seq_buckets.items()
+    }
     for cat_s, app_set in cat_approved_attrs.items():
         app_lower = {a.lower() for a in app_set}
         cat_unapproved_attrs[cat_s] = {
@@ -1079,6 +1506,8 @@ def _build_explorer_bundle(df_all: pd.DataFrame) -> Dict[str, Any]:
     return {
         "global_modes": global_modes,
         "cat_modes": cat_modes,
+        "global_seq_modes": global_seq_modes,
+        "cat_seq_modes": cat_seq_modes,
         "cat_approved_attrs": cat_approved_attrs,
         "cat_unapproved_attrs": cat_unapproved_attrs,
         "glob_approved_attrs": glob_approved_attrs,
@@ -1645,9 +2074,10 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
     selected_attrs = [a.strip() for a in query_params.getlist("attr") if a.strip()]
     selected_format_ids = [f.strip() for f in query_params.getlist("format_id") if f.strip()]
     op = query_params.get("op", "AND").upper().replace("_", " ").strip()
-    fmt_mode = query_params.get("fmt_mode", "contains_missing").strip().lower()
+    fmt_mode = query_params.get("fmt_mode", "present").strip().lower()
     if fmt_mode not in {"present", "contains_missing", "missing"}:
-        fmt_mode = "contains_missing"
+        fmt_mode = "present"
+    fmt_seq = query_params.get("fmt_seq", "0").strip().lower() in {"1", "true", "yes"}
     missing_mode = _parse_tri_filter_mode(query_params.get("missing", ""))
     unidentified_mode = _parse_tri_filter_mode(query_params.get("unidentified", ""))
     matched_mode = query_params.get("matched", "").strip().lower()
@@ -1693,12 +2123,13 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
     cat_view = summary_df
     all_category_names = sorted(summary_df["Category"].astype(str).unique().tolist())
 
-    def _merge_cat_formats(cats: List[str], mode_name: str) -> List[Dict[str, Any]]:
+    def _merge_cat_formats(cats: List[str], mode_name: str, use_seq: bool = False) -> List[Dict[str, Any]]:
+        modes_key = "cat_seq_modes" if use_seq else "cat_modes"
         if len(cats) == 1:
-            return list(bundle["cat_modes"].get(cats[0], {}).get(mode_name, []))
+            return list(bundle[modes_key].get(cats[0], {}).get(mode_name, []))
         merged: Dict[str, Dict[str, Any]] = {}
         for c in cats:
-            for row in bundle["cat_modes"].get(c, {}).get(mode_name, []):
+            for row in bundle[modes_key].get(c, {}).get(mode_name, []):
                 fid = row["format_id"]
                 cur = merged.get(fid)
                 if cur is None:
@@ -1726,7 +2157,7 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
         return out
 
     if selected_cats:
-        base_formats = _merge_cat_formats(selected_cats, fmt_mode)
+        base_formats = _merge_cat_formats(selected_cats, fmt_mode, use_seq=fmt_seq)
         approved_in_scope: Set[str] = set()
         unapproved_in_scope: Set[str] = set()
         for c in selected_cats:
@@ -1735,7 +2166,8 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
         app_lower = {a.lower() for a in approved_in_scope}
         unapproved_in_scope = {u for u in unapproved_in_scope if u.lower() not in app_lower}
     else:
-        base_formats = list(bundle["global_modes"].get(fmt_mode, []))
+        glob_key = "global_seq_modes" if fmt_seq else "global_modes"
+        base_formats = list(bundle[glob_key].get(fmt_mode, []))
         approved_in_scope = set(bundle["glob_approved_attrs"])
         unapproved_in_scope = set()
 
@@ -1753,6 +2185,7 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
                 attr_fmt_counter[p] = attr_fmt_counter.get(p, 0) + 1
                 attr_prod_counter[p] = attr_prod_counter.get(p, 0) + int(f["count"])
 
+    pos_map = _get_category_attr_positions_map(selected_cats[0]) if len(selected_cats) == 1 else {}
     approved_lower = {a.lower() for a in approved_in_scope}
     attributes_list: List[Dict[str, Any]] = [
         {
@@ -1761,8 +2194,12 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
             "total_formats": total_scope_formats,
             "product_count": attr_prod_counter.get(name, 0),
             "is_unapproved": False,
+            "position": pos_map.get(name.lower()),
         }
-        for name, cnt in sorted(attr_fmt_counter.items(), key=lambda x: (-x[1], x[0]))
+        for name, cnt in sorted(
+            attr_fmt_counter.items(),
+            key=lambda x: (-attr_prod_counter.get(x[0], 0), -x[1], x[0]),
+        )
         if name.lower() in approved_lower
     ]
 
@@ -1796,7 +2233,7 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
             for u_name in unapproved_in_scope
             if (fmt_mode != "missing" or red_fmt_counter.get(u_name, 0) > 0)
         ]
-        red_rows.sort(key=lambda r: (-r["format_count"], r["name"]))
+        red_rows.sort(key=lambda r: (-r["product_count"], -r["format_count"], r["name"]))
         attributes_list.extend(red_rows)
 
     filtered_formats = base_formats
@@ -1817,6 +2254,71 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
         else:
             filtered_formats = [f for f in base_formats if sel_set.issubset(_fmt_attr_set(f))]
 
+    has_fmt_rows = False
+    fmt_rows_raw = query_params.get("fmt_rows", "").strip()
+    if fmt_rows_raw:
+        try:
+            parsed_rows = json.loads(fmt_rows_raw)
+            if isinstance(parsed_rows, list):
+                known_norm = {re.sub(r"[^a-z0-9]+", "", str(a["name"]).lower()) for a in attributes_list if a.get("name")}
+                active_rows = []
+                for r in parsed_rows:
+                    if not isinstance(r, dict):
+                        continue
+                    r_op = str(r.get("op") or "AND").upper().strip()
+                    r_attrs = [re.sub(r"[^a-z0-9]+", "", str(x).lower()) for x in (r.get("attrs") or []) if str(x).strip()]
+                    r_text = str(r.get("text") or "").strip()
+                    if r_text:
+                        for part in r_text.split(","):
+                            pn = re.sub(r"[^a-z0-9]+", "", part.strip().lower())
+                            if pn:
+                                r_attrs.append(pn)
+                    r_attrs = [x for x in r_attrs if x]
+                    if r_attrs:
+                        active_rows.append((r_op, r_attrs))
+
+                if active_rows:
+                    has_fmt_rows = True
+
+                    def _row_matches_fmt(fmt_row: Dict[str, Any]) -> bool:
+                        f_list = [re.sub(r"[^a-z0-9]+", "", x.strip().lower()) for x in str(fmt_row["attributes"]).split(",") if x.strip()]
+                        f_set = set(f_list)
+                        for r_op, r_norms in active_rows:
+                            def _match_term(t: str) -> bool:
+                                if t in f_set:
+                                    return True
+                                if t not in known_norm:
+                                    return any(t in a for a in f_set)
+                                return False
+
+                            if r_op == "AND":
+                                if not all(_match_term(t) for t in r_norms):
+                                    return False
+                            elif r_op == "OR":
+                                if not any(_match_term(t) for t in r_norms):
+                                    return False
+                            elif r_op == "EXACT":
+                                if fmt_seq:
+                                    if len(f_list) != len(r_norms):
+                                        return False
+                                    for a_f, t_r in zip(f_list, r_norms):
+                                        if not (a_f == t_r or (t_r not in known_norm and t_r in a_f)):
+                                            return False
+                                else:
+                                    if len(f_set) != len(set(r_norms)) or not all(_match_term(t) for t in r_norms):
+                                        return False
+                            elif r_op == "NOT AND":
+                                if all(_match_term(t) for t in r_norms):
+                                    return False
+                            elif r_op == "NOT OR":
+                                if any(_match_term(t) for t in r_norms):
+                                    return False
+                        return True
+
+                    filtered_formats = [f for f in filtered_formats if _row_matches_fmt(f)]
+        except Exception:
+            pass
+
     format_rows = [
         {
             "format_id": f["format_id"],
@@ -1835,21 +2337,21 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
 
     if fmt_mode == "missing":
         prod_mask &= df_all["_has_missing"]
-        fid_col = "Missing Format ID"
+        fid_col = "_seq_miss_fid" if fmt_seq else "Missing Format ID"
         scope_total_products = (
             bundle["glob_missing_count"]
             if not selected_cats
             else sum(bundle["cat_missing_count"].get(c, 0) for c in selected_cats)
         )
     elif fmt_mode == "contains_missing":
-        fid_col = "_effective_fid"
+        fid_col = "_seq_effective_fid" if fmt_seq else "_effective_fid"
         scope_total_products = (
             len(df_all)
             if not selected_cats
             else int(summary_df.loc[summary_df["Category"].isin(selected_cats), "Items"].sum())
         )
     else:
-        fid_col = "Format ID"
+        fid_col = "_seq_present_fid" if fmt_seq else "Format ID"
         scope_total_products = (
             len(df_all)
             if not selected_cats
@@ -1858,7 +2360,7 @@ def _compute_explorer_filtered_data(query_params: Any) -> Optional[Dict[str, Any
 
     if selected_format_ids:
         prod_mask &= df_all[fid_col].isin(selected_format_ids)
-    elif selected_attrs:
+    elif selected_attrs or has_fmt_rows:
         allowed_fids = {f["format_id"] for f in filtered_formats}
         prod_mask &= df_all[fid_col].isin(allowed_fids)
 
@@ -2246,6 +2748,7 @@ async def api_explorer_view(request: Request) -> JSONResponse:
             "total_scope_formats": computed["total_scope_formats"],
             "filtered_formats_count": len(computed["format_rows"]),
             "formats": computed["format_rows"],
+            "global_formats": _get_explorer_global_formats(computed["filters"]["selected_cats"]),
             "products": prods_slice,
             "showing_products": len(prods_slice),
             "filtered_total_products": total_matching_prods,
@@ -2815,16 +3318,86 @@ async def api_attribute_options(request: Request) -> JSONResponse:
     """Return all unique sorted options (and any option synonyms) from attribute-option.xlsx for a single attribute."""
     attr_name = request.query_params.get("attr", "").strip()
     if not attr_name:
-        return JSONResponse({"ok": True, "attribute": "", "count": 0, "options": [], "synonyms": {}})
+        return JSONResponse({"ok": True, "attribute": "", "count": 0, "options": [], "synonyms": {}, "used_options": []})
 
     idx = _get_attribute_options_index()
     if idx is None:
         return JSONResponse(
-            {"ok": True, "attribute": attr_name, "count": 0, "options": [], "synonyms": {}, "source_missing": True}
+            {"ok": True, "attribute": attr_name, "count": 0, "options": [], "synonyms": {}, "used_options": [], "source_missing": True}
         )
 
     options = _resolve_options_for_attr(idx, attr_name)
     synonyms = _resolve_synonyms_for_attr(idx, attr_name)
+
+    # Compute which options are actually used in extracted products (including via synonyms)
+    used_options: List[str] = []
+    cats_param = request.query_params.get("categories", "").strip()
+    cat_filter = {c.strip() for c in cats_param.split(",") if c.strip()} if cats_param else set()
+    try:
+        bundle = _get_explorer_bundle()
+        df_all = bundle[0] if bundle else None
+    except Exception:
+        df_all = None
+
+    if df_all is not None and not df_all.empty and options:
+        if cat_filter and "Category" in df_all.columns:
+            df_sub = df_all[df_all["Category"].astype(str).isin(cat_filter)]
+        else:
+            df_sub = df_all
+
+        target_keys = {attr_name.lower()}
+        mapped_lbl = APPROVED_ATTR_TO_EXTRACTED_LABEL.get(attr_name.lower())
+        if mapped_lbl:
+            target_keys.add(mapped_lbl.lower())
+
+        used_vals_low: Set[str] = set()
+        used_vals_norm: Set[str] = set()
+
+        def _record_used_val(val_raw: Any) -> None:
+            s = str(val_raw or "").strip()
+            if not s or s in {"-", "nan", "None"}:
+                return
+            parts = [s]
+            if "," in s or "/" in s:
+                parts.extend([p.strip() for p in re.split(r"[,/]", s) if p.strip()])
+            for p in parts:
+                pl = p.lower()
+                used_vals_low.add(pl)
+                pn = re.sub(r"[^a-z0-9]+", "", pl)
+                if pn:
+                    used_vals_norm.add(pn)
+
+        for col_name in ("Data", "other_attributes"):
+            if col_name not in df_sub.columns:
+                continue
+            for raw_json in df_sub[col_name].tolist():
+                s_j = str(raw_json or "").strip()
+                if not s_j or s_j in {"{}", "null", "None", "nan"}:
+                    continue
+                try:
+                    obj = json.loads(s_j)
+                except Exception:
+                    continue
+                if not isinstance(obj, dict):
+                    continue
+                for k, v in obj.items():
+                    if str(k).strip().lower() in target_keys:
+                        _record_used_val(v)
+
+        for opt in options:
+            opt_l = opt.lower()
+            opt_n = re.sub(r"[^a-z0-9]+", "", opt_l)
+            is_used = (opt_l in used_vals_low) or (opt_n and opt_n in used_vals_norm)
+            if not is_used:
+                for syn in synonyms.get(opt, ()):
+                    syn_l = str(syn).strip().lower()
+                    syn_n = re.sub(r"[^a-z0-9]+", "", syn_l)
+                    if (syn_l in used_vals_low) or (syn_n and syn_n in used_vals_norm):
+                        is_used = True
+                        break
+            if is_used:
+                used_options.append(opt)
+
     return JSONResponse(
         {
             "ok": True,
@@ -2832,6 +3405,7 @@ async def api_attribute_options(request: Request) -> JSONResponse:
             "count": len(options),
             "options": options,
             "synonyms": synonyms,
+            "used_options": used_options,
         }
     )
 
@@ -4000,12 +4574,128 @@ def _run_namegen_job_thread(
                     }
                 )
 
-        run_out = process_formats_sequence(
-            products=products,
-            formats=ordered_formats,
-            cancel_check=lambda: not _namegen_is_job_active(job_id, stop_event),
-            progress_callback=on_progress,
-        )
+        if scope_type == "global":
+            formats_data = _load_namegen_formats()
+            g_rule_cfg = formats_data.get("global_rule") or {}
+            cat_rules_map = formats_data.get("category_rules") or {}
+            has_rule_mode = bool((g_rule_cfg.get("rows")) or any(
+                isinstance(cr, dict) and cr.get("rows") for cr in cat_rules_map.values()
+            ))
+            if has_rule_mode:
+                combined_assignments: Dict[int, Dict[str, Any]] = {}
+                global_rep_acc: Dict[str, Dict[str, Any]] = {
+                    str(f["id"]): {
+                        "format_id": str(f["id"]),
+                        "format_label": f.get("label") or format_display_label(f.get("tokens") or []),
+                        "came_for_process": 0,
+                        "unique_count": 0,
+                        "duplicates_count": 0,
+                        "same_names_count": 0,
+                        "cross_collisions_count": 0,
+                        "empty_count": 0,
+                        "cumulative_unique": 0,
+                        "total_products": 0,
+                        "status": "completed",
+                    }
+                    for f in ordered_formats
+                }
+                total_global_prods = len(products)
+                cats_list = catalog["categories"]
+                done_prods = 0
+                for cat_i, c_info in enumerate(cats_list):
+                    if not _namegen_is_job_active(job_id, stop_event):
+                        raise NameGenCancelledError("Stopped by user.")
+                    c_name = c_info["Category"]
+                    cat_prods = list(catalog["by_category"].get(c_name, []))
+                    if not cat_prods:
+                        continue
+                    c_rule = cat_rules_map.get(c_name)
+                    has_personal = isinstance(c_rule, dict) and bool(c_rule.get("rows"))
+                    cat_fmts = compile_rule_formats(c_rule)["formats"] if has_personal else ordered_formats
+                    if not cat_fmts:
+                        done_prods += len(cat_prods)
+                        continue
+
+                    def cat_progress(info: Dict[str, Any], _cn: str = c_name, _base: int = done_prods) -> None:
+                        if not _namegen_is_job_active(job_id, stop_event):
+                            return
+                        with _NAMEGEN_JOB_LOCK:
+                            if not _namegen_is_job_active(job_id, stop_event):
+                                return
+                            _NAMEGEN_JOB_STATE.update(
+                                {
+                                    "running": True,
+                                    "job_id": job_id,
+                                    "scope": scope_type,
+                                    "category": "",
+                                    "active_format_id": info.get("active_format_id"),
+                                    "processed": _base + int(info.get("processed", 0)),
+                                    "total": total_global_prods,
+                                    "message": f"[{_cn}] {info.get('message') or 'Processing...'}",
+                                }
+                            )
+
+                    cat_run_out = process_formats_sequence(
+                        products=cat_prods,
+                        formats=cat_fmts,
+                        cancel_check=lambda: not _namegen_is_job_active(job_id, stop_event),
+                        progress_callback=cat_progress,
+                    )
+                    _persist_namegen_run_results(
+                        scope_key=f"cat:{c_name}",
+                        scope_type="category",
+                        category=c_name,
+                        catalog=catalog,
+                        products=cat_prods,
+                        run_out=cat_run_out,
+                    )
+                    combined_assignments.update(cat_run_out["assignments"])
+                    if not has_personal:
+                        for rep in cat_run_out["format_reports"]:
+                            fid = str(rep["format_id"])
+                            if fid in global_rep_acc:
+                                g_acc = global_rep_acc[fid]
+                                g_acc["came_for_process"] += int(rep["came_for_process"])
+                                g_acc["unique_count"] += int(rep["unique_count"])
+                                g_acc["duplicates_count"] += int(rep["duplicates_count"])
+                                g_acc["same_names_count"] += int(rep["same_names_count"])
+                                g_acc["cross_collisions_count"] += int(rep["cross_collisions_count"])
+                                g_acc["empty_count"] += int(rep["empty_count"])
+                                g_acc["total_products"] += int(rep["total_products"])
+                    done_prods += len(cat_prods)
+
+                running_cum = 0
+                global_reports: List[Dict[str, Any]] = []
+                for f in ordered_formats:
+                    fid = str(f["id"])
+                    g_acc = global_rep_acc[fid]
+                    running_cum += int(g_acc["unique_count"])
+                    g_acc["cumulative_unique"] = running_cum
+                    if g_acc["total_products"] == 0:
+                        g_acc["total_products"] = total_global_prods
+                    global_reports.append(g_acc)
+
+                total_unique_all = sum(1 for a in combined_assignments.values() if a.get("is_unique"))
+                run_out = {
+                    "total_products": total_global_prods,
+                    "unique_count": total_unique_all,
+                    "format_reports": global_reports,
+                    "assignments": combined_assignments,
+                }
+            else:
+                run_out = process_formats_sequence(
+                    products=products,
+                    formats=ordered_formats,
+                    cancel_check=lambda: not _namegen_is_job_active(job_id, stop_event),
+                    progress_callback=on_progress,
+                )
+        else:
+            run_out = process_formats_sequence(
+                products=products,
+                formats=ordered_formats,
+                cancel_check=lambda: not _namegen_is_job_active(job_id, stop_event),
+                progress_callback=on_progress,
+            )
 
         if not _namegen_is_job_active(job_id, stop_event):
             raise NameGenCancelledError("Stopped by user.")
@@ -4112,6 +4802,7 @@ def _build_namegen_init_payload() -> Dict[str, Any]:
             custom_cnt = len(cat_fmts_map.get(c_name) or [])
         st = cat_stats.get(c_name)
         unique_cnt = int(st["unique_count"]) if st else 0
+        has_personal_rule = (c_name in cat_compiled_map) or bool(cat_fmts_map.get(c_name))
         cat_rows.append(
             {
                 "Category": c_name,
@@ -4120,6 +4811,7 @@ def _build_namegen_init_payload() -> Dict[str, Any]:
                 "format_count": custom_cnt,
                 "unique_count": min(unique_cnt, tot),
                 "has_run": st is not None,
+                "has_personal_rule": has_personal_rule,
             }
         )
 
@@ -4204,8 +4896,7 @@ async def api_namegen_formats(request: Request) -> JSONResponse:
         if not ok:
             return JSONResponse({"ok": False, "error": err_msg}, status_code=400)
         if scope == "global":
-            prev_is_glob = bool((formats_data.get("global_rule") or {}).get("is_global", False))
-            clean_rule["is_global"] = bool(payload.get("is_global", prev_is_glob))
+            clean_rule["is_global"] = bool(payload.get("is_global", True))
             formats_data["global_rule"] = clean_rule
         else:
             clean_rule["is_global"] = False
@@ -5078,6 +5769,198 @@ async def api_save_ignored_words(request: Request) -> JSONResponse:
     )
 
 
+async def api_explorer_attr_positions(request: Request) -> JSONResponse:
+    """Save updated `POSITION` values for a category into `1sb-category_attributes.xlsx`."""
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+
+    category = str((payload or {}).get("category") or "").strip()
+    ordered_attrs = [str(a).strip() for a in ((payload or {}).get("ordered_attributes") or []) if str(a).strip()]
+    if not category:
+        return JSONResponse({"ok": False, "error": "Category is required."}, status_code=400)
+    if not ordered_attrs:
+        return JSONResponse({"ok": False, "error": "No attributes provided to save."}, status_code=400)
+
+    _attr_p, cat_attrs_path, _prod_p = _find_detail_source_files()
+    if cat_attrs_path is None or not cat_attrs_path.exists():
+        return JSONResponse({"ok": False, "error": "1sb-category_attributes.xlsx not found."}, status_code=404)
+
+    order_rank: Dict[str, int] = {}
+    for idx, a_name in enumerate(ordered_attrs):
+        al = a_name.lower()
+        if al not in order_rank:
+            order_rank[al] = idx + 1
+        # Also map reverse label -> attribute name if applicable
+        for k_code, lbl in APPROVED_ATTR_TO_EXTRACTED_LABEL.items():
+            if lbl.strip().lower() == al and k_code not in order_rank:
+                order_rank[k_code] = idx + 1
+
+    cat_low = category.lower()
+    cat_leaf = cat_low.split("/")[-1].strip()
+    updated_rows = 0
+
+    with _CAT_PLACEHOLDER_LOCK:
+        wb = openpyxl.load_workbook(cat_attrs_path)
+        ws = wb.active
+        headers = [str(ws.cell(1, c).value or "").strip() for c in range(1, ws.max_column + 1)]
+        hdr_low = {h.lower(): idx + 1 for idx, h in enumerate(headers) if h}
+        cat_col_i = hdr_low.get("category") or hdr_low.get("category path")
+        aname_col_i = hdr_low.get("attribute name") or hdr_low.get("attribute_name")
+        pos_col_i = hdr_low.get("position")
+        if not (cat_col_i and aname_col_i):
+            wb.close()
+            return JSONResponse({"ok": False, "error": "Required columns (CATEGORY, ATTRIBUTE NAME) missing in xlsx."}, status_code=400)
+        if not pos_col_i:
+            pos_col_i = ws.max_column + 1
+            ws.cell(1, pos_col_i, value="POSITION")
+
+        exact_row_indices: List[int] = []
+        leaf_row_indices: List[int] = []
+        for r_i in range(2, ws.max_row + 1):
+            c_val = str(ws.cell(r_i, cat_col_i).value or "").strip().lower()
+            if not c_val:
+                continue
+            if c_val == cat_low:
+                exact_row_indices.append(r_i)
+            elif c_val.split("/")[-1].strip() == cat_leaf:
+                leaf_row_indices.append(r_i)
+
+        target_rows = exact_row_indices if exact_row_indices else leaf_row_indices
+        for r_i in target_rows:
+            a_val = str(ws.cell(r_i, aname_col_i).value or "").strip().lower()
+            if a_val in order_rank:
+                ws.cell(r_i, pos_col_i, value=int(order_rank[a_val]))
+                updated_rows += 1
+
+        tmp_xlsx = cat_attrs_path.with_suffix(".tmp.xlsx")
+        wb.save(tmp_xlsx)
+        wb.close()
+        tmp_xlsx.replace(cat_attrs_path)
+        _CAT_PLACEHOLDER_CACHE["mtime_key"] = None
+    return JSONResponse(
+        {
+            "ok": True,
+            "updated_rows": updated_rows,
+            "message": f"Saved attribute positions for '{category}'. Click Run in header to re-process this category.",
+        }
+    )
+
+
+async def api_explorer_rerun_category(request: Request) -> JSONResponse:
+    """Trigger a single-category extraction rerun without modifying other categories."""
+    global _EXPLORER_RERUN_JOB_ID
+    try:
+        payload = await request.json()
+    except Exception:
+        return JSONResponse({"ok": False, "error": "Invalid JSON body."}, status_code=400)
+
+    category = str((payload or {}).get("category") or "").strip()
+    if not category:
+        return JSONResponse({"ok": False, "error": "Select a single category to rerun."}, status_code=400)
+
+    with _EXPLORER_RERUN_LOCK:
+        if _EXPLORER_RERUN_STATE["running"]:
+            return JSONResponse({"ok": False, "error": "A category rerun is already in progress."}, status_code=409)
+        _EXPLORER_RERUN_JOB_ID += 1
+        job_id = _EXPLORER_RERUN_JOB_ID
+        _EXPLORER_RERUN_STATE.update(
+            {
+                "running": True,
+                "job_id": job_id,
+                "category": category,
+                "message": f"Re-processing '{category}'...",
+                "error": "",
+                "finished_at": "",
+            }
+        )
+        t = threading.Thread(
+            target=_run_explorer_single_category_thread,
+            args=(category, job_id),
+            daemon=True,
+        )
+        t.start()
+    return JSONResponse({"ok": True, "job_id": job_id, "category": category})
+
+
+_GLOBAL_FORMATS_CACHE: Dict[str, Any] = {"mtime": None, "rows": []}
+
+
+def _get_explorer_global_formats(selected_cats: Optional[List[str]] = None) -> List[Dict[str, Any]]:
+    """Load cached Global Formats from `category-global-formats.xlsx`, optionally filtered by `selected_cats`."""
+    p_gf = OUTPUT_DIR / "category-global-formats.xlsx"
+    if not p_gf.exists():
+        return []
+    mtime = p_gf.stat().st_mtime
+    with _CACHE_LOCK:
+        if _GLOBAL_FORMATS_CACHE["mtime"] != mtime:
+            try:
+                df_gf = pd.read_excel(p_gf, keep_default_na=False)
+                rows_out: List[Dict[str, Any]] = []
+                for _, rr in df_gf.iterrows():
+                    rows_out.append(
+                        {
+                            "category": str(rr.get("Category", "")).strip(),
+                            "global_format": str(rr.get("Global Format", "")).strip(),
+                            "global_format_either": str(rr.get("Global Format (Either)", "")).strip(),
+                            "core_attributes": str(rr.get("Core Attributes", "")).strip(),
+                            "optional_attributes": str(rr.get("Optional Attributes", "")).strip(),
+                            "agreement_pct": float(rr.get("Order Agreement (%)", 0) or 0),
+                            "total_products": int(float(rr.get("Total Products", 0) or 0)),
+                            "total_seq_formats": int(float(rr.get("Total Seq Formats", 0) or 0)),
+                        }
+                    )
+                _GLOBAL_FORMATS_CACHE["mtime"] = mtime
+                _GLOBAL_FORMATS_CACHE["rows"] = rows_out
+            except Exception:
+                return []
+        all_rows = list(_GLOBAL_FORMATS_CACHE["rows"])
+    if selected_cats:
+        sel_low = {c.strip().lower() for c in selected_cats if str(c).strip()}
+        return [r for r in all_rows if r["category"].lower() in sel_low]
+    return all_rows
+
+
+async def api_explorer_analyze_formats(request: Request) -> JSONResponse:
+    """Analyze Sequence Present formats and generate Global Formats for selected or all categories."""
+    try:
+        payload = await request.json()
+    except Exception:
+        payload = {}
+
+    cats = [str(c).strip() for c in ((payload or {}).get("categories") or []) if str(c).strip()]
+    res = _get_explorer_bundle()
+    if res is None:
+        return JSONResponse({"ok": False, "error": "No processed extraction data found."}, status_code=404)
+
+    cat_seq_modes = res[4].get("cat_seq_modes", {})
+    from product_name_parser.global_format_analyzer import (
+        analyze_categories_global_formats,
+        save_global_formats_xlsx,
+    )
+
+    df_new = analyze_categories_global_formats(cat_seq_modes, target_categories=cats or None)
+    p_gf = OUTPUT_DIR / "category-global-formats.xlsx"
+    save_global_formats_xlsx(df_new, p_gf, merge_categories=cats or None)
+    with _CACHE_LOCK:
+        _GLOBAL_FORMATS_CACHE["mtime"] = None
+
+    scope_desc = ", ".join(cats) if cats else f"all {len(df_new)} categories"
+    return JSONResponse(
+        {
+            "ok": True,
+            "count": len(df_new),
+            "message": f"Analyzed Global Formats for {scope_desc}.",
+        }
+    )
+
+
+async def api_explorer_rerun_status(request: Request) -> JSONResponse:
+    with _EXPLORER_RERUN_LOCK:
+        return JSONResponse({"ok": True, "job": dict(_EXPLORER_RERUN_STATE)})
+
+
 routes = [
     Route("/", page_explorer, methods=["GET"]),
     Route("/upload", page_upload, methods=["GET"]),
@@ -5094,6 +5977,10 @@ routes = [
     Route("/api/categories", api_categories, methods=["GET"]),
     Route("/api/category-detail", api_category_detail, methods=["GET"]),
     Route("/api/explorer-view", api_explorer_view, methods=["GET"]),
+    Route("/api/explorer-attr-positions", api_explorer_attr_positions, methods=["POST"]),
+    Route("/api/explorer-rerun-category", api_explorer_rerun_category, methods=["POST"]),
+    Route("/api/explorer-rerun-status", api_explorer_rerun_status, methods=["GET"]),
+    Route("/api/explorer-analyze-formats", api_explorer_analyze_formats, methods=["POST"]),
     Route("/api/export-products", api_export_products, methods=["GET"]),
     Route("/api/export-unidentified", api_export_unidentified, methods=["GET"]),
     Route("/api/product-detail", api_product_detail, methods=["GET"]),

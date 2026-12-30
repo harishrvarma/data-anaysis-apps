@@ -46,7 +46,6 @@ _FEET_ZERO_INCH_RE = re.compile(r"'-?0\"")
 _INCH_OPTION_RE = re.compile(r'^(\d+(?:\.\d+)?)"$')
 
 _WORD_TO_NUM: Dict[str, str] = {
-    "no": "0",
     "zero": "0",
     "one": "1",
     "two": "2",
@@ -65,7 +64,7 @@ _WORD_TO_NUM: Dict[str, str] = {
     "fifteen": "15",
 }
 _NUM_TO_WORD: Dict[str, str] = {
-    "0": "no",
+    "0": "zero",
     "1": "one",
     "2": "two",
     "3": "three",

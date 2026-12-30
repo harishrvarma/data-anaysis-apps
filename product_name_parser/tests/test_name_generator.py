@@ -660,9 +660,12 @@ def test_name_generator_web_routes_and_end_to_end_flow(tmp_path: Path, monkeypat
     assert "ng-fallback-info-icon" in pg_txt
     assert "Boolean(f.is_mandatory_only)" in pg_txt
     assert "FORMATS :" in pg_txt
+    assert "btnNgFilterUsefulFormats" in pg_txt
     assert "ngCompiledViewDdBtn" in pg_txt
     assert "<span>View</span>" in pg_txt
     assert "ngPresenceDdBtn" in pg_txt
+    assert "ngCatHasRuleDdBtn" in pg_txt
+    assert "has-personal-rule" in pg_txt
     assert "ngPresenceTbody" in pg_txt
     assert "<span>Presence</span>" in pg_txt
     assert "Group By Attribute" in pg_txt
@@ -963,6 +966,8 @@ def test_step_by_step_rule_compiler_and_sequential_execution(tmp_path: Path, mon
     assert s_sv == 200
     sv_d = json.loads(b_sv)
     assert len(sv_d["state"]["global_compiled"]["formats"]) == 36
+    # Saving a global rule automatically marks is_global=True
+    assert sv_d["state"]["global_rule"]["is_global"] is True
 
     s_dir, b_dir = asyncio.run(_call_asgi(
         "POST", "/api/name-gen/formats",

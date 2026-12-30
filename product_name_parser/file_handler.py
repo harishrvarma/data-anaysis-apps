@@ -180,7 +180,11 @@ def _append_styled_sheet(wb: openpyxl.Workbook, df: pd.DataFrame, sheet_name: st
 
     ws.freeze_panes = "A2"
     for col_idx, col_name in enumerate(headers, start=1):
-        sample_vals = df.iloc[:100, col_idx - 1].astype(str).tolist() if len(df) > 0 else []
+        sample_vals = (
+            ["" if pd.isna(v) else str(v) for v in df.iloc[:100, col_idx - 1].tolist()]
+            if len(df) > 0
+            else []
+        )
         max_len = max([len(col_name)] + [min(len(v), 55) for v in sample_vals])
         ws.column_dimensions[get_column_letter(col_idx)].width = min(max(max_len + 4, 12), 60)
 

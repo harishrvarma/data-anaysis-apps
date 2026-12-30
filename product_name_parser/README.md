@@ -38,3 +38,7 @@ For each product, it maps `CATEGORY ID` / `PRODUCT CATEGORY PATH` to `1sb-catego
 # Run unit tests
 /var/www/html/python_projects/applications/venv/bin/pytest product_name_parser/tests -v
 ```
+
+## Regenerating Primary Input XLSX Files
+
+See [`scripts/README.md`](./scripts/README.md) (and [`scripts/finalized-attributes.md`](./scripts/finalized-attributes.md)) for the full pipeline and `scripts/run_all.py` runner that builds `data/attribute-option.xlsx`, `data/enabled_products.xlsx`, and `data/1sb-category_attributes.xlsx`.
